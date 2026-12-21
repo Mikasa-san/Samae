@@ -205,6 +205,11 @@ final class StatusBarStore {
             guard let data = StatusBarArchive.data(from: config) else {
                 throw StatusBarStoreError.io(L("could not build StatusBarOverrides.archive"))
             }
+            // Pre-flight: never hand SpringBoard a malformed / wrong-subclass
+            // archive — it can crash-loop the status bar. Block the write first.
+            if let problem = StatusBarArchive.validateForSystem(data) {
+                throw StatusBarStoreError.io(L("status bar archive failed validation: ") + problem)
+            }
             try Hotd0g.writeCreating(archiveFile, data)
             if let readback = try Hotd0g.readOptional(archiveFile), readback == data {
                 log("wrote + verified StatusBarOverrides.archive (\(data.count)B)")

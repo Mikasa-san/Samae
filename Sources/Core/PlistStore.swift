@@ -5,6 +5,7 @@
 //  domain with a backup: other settings may have changed in the meantime.
 
 import Foundation
+import Darwin
 
 enum PlistDomain: String, CaseIterable {
     case springboard = "com.apple.springboard"
@@ -44,6 +45,26 @@ enum PlistDomain: String, CaseIterable {
     case chronod = "com.apple.chronod"
 
     var fileName: String { rawValue + ".plist" }
+
+    /// Darwin notifications that make the owning daemon reload this domain's
+    /// preferences live, so the change applies without a reboot. Empty for
+    /// domains whose client only re-reads on respring or relaunch.
+    var darwinNotifications: [String] {
+        switch self {
+        case .sharingd:
+            return ["com.apple.Sharing.prefsChanged"]
+        case .softwareUpdateServices, .mobileSoftwareUpdate:
+            return ["SUPreferencesChangedNotification", "SUPreferencesChangedNotificationAutoUpdate"]
+        case .accessibility:
+            return [
+                "com.apple.accessibility.cache.ax",
+                "com.apple.accessibility.cache.ast",
+                "com.apple.accessibility.cache.back.tap.enabled",
+            ]
+        default:
+            return []
+        }
+    }
 }
 
 enum PlistStoreError: LocalizedError {
@@ -110,6 +131,40 @@ final class PlistStore {
         UserDefaults.standard.set(map, forKey: recordKey)
     }
 
+    // MARK: - cfprefsd cache flush
+
+    private typealias CFPreferencesFlushFn = @convention(c) (CFString, CFString) -> Void
+
+    private static let cfPrefsFlushFn: CFPreferencesFlushFn? = {
+        let rtldDefault = UnsafeMutableRawPointer(bitPattern: -2)
+        guard let sym = dlsym(rtldDefault, "_CFPreferencesFlushCachesForIdentifier") else {
+            return nil
+        }
+        return unsafeBitCast(sym, to: CFPreferencesFlushFn.self)
+    }()
+
+    /// Forces `cfprefsd` (`handleFlushSourceForDomainMessage:`, XPC op 4 — unguarded
+    /// for all sandboxed clients) to synchronously flush any pending dirty changes to
+    /// disk, clear its in-memory `_plist` cache and cached fd, and bump the domain's
+    /// shared-memory generation counter so running processes reload from disk.
+    func flushPreferencesDaemon(for domain: PlistDomain) {
+        guard let flush = Self.cfPrefsFlushFn else { return }
+        if domain == .globalPreferences {
+            flush(kCFPreferencesAnyApplication, kCFPreferencesCurrentUser)
+        } else {
+            flush(domain.rawValue as CFString, kCFPreferencesCurrentUser)
+        }
+    }
+
+    /// Posts the domain's Darwin reload notifications so the owning daemon
+    /// re-reads the preference file immediately, avoiding a reboot.
+    func postDarwinNotifications(for domain: PlistDomain) {
+        let center = CFNotificationCenterGetDarwinNotifyCenter()
+        for name in domain.darwinNotifications {
+            CFNotificationCenterPostNotification(center, CFNotificationName(name as CFString), nil, nil, true)
+        }
+    }
+
     // MARK: - Direct system plist I/O via hotd0g
 
     /// Reads the real system preference file under `/private/var/mobile/Library/Preferences/`.
@@ -131,6 +186,9 @@ final class PlistStore {
 
     private func readDiskDictionary(_ domain: PlistDomain) -> [String: Any]? {
         guard (try? Hotd0g.grant("/private/var/mobile/Library")) != nil else { return nil }
+        // Flush cfprefsd before reading so any pending dirty keys in memory are
+        // committed to disk first and cfprefsd drops its cached _plist / fd.
+        flushPreferencesDaemon(for: domain)
         let path = "/private/var/mobile/Library/Preferences/" + domain.fileName
         guard let data = FileManager.default.contents(atPath: path),
               let obj = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil),
@@ -158,7 +216,15 @@ final class PlistStore {
         for (key, value) in changes {
             SamaeLog.shared.append("[prefs] set \(key) = \(value.map { "\($0)" } ?? "<remove>") in \(domain.fileName)")
         }
+        // Flush cfprefsd before writing so it commits any pending dirty keys and
+        // drops its cached copy (otherwise it can clobber our on-disk edit), then
+        // flush again after so it reloads our new values from disk and bumps the
+        // domain's shared-memory generation counter for running processes.
+        flushPreferencesDaemon(for: domain)
         try writeFileFallback(domain, changes: changes, captureOriginals: true, log: log)
+        flushPreferencesDaemon(for: domain)
+        // Tell the owning daemon to reload now so the change is live without a reboot.
+        postDarwinNotifications(for: domain)
         guard UserDefaults.standard.bool(forKey: Self.reassertDefaultsKey) else { return false }
         reinforce(domain, changes: changes, log: log)
         let didRevert = systemReverted(domain, changes: changes)

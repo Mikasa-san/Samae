@@ -113,11 +113,11 @@ struct SpringBoardTool: View {
                                 .font(.caption).foregroundStyle(.orange)
                         }
                         if group == "Control Center" {
-                            Text(L("Experimental — these Control Center icon-layout values may have no effect on some builds. Enable a key, adjust it, then Apply and force-restart."))
+                            Text(L("Experimental — these Control Center icon-layout values may have no effect on some builds. Enable a key, adjust it, then Apply, then Refresh SpringBoard."))
                                 .font(.caption).foregroundStyle(.orange)
                         }
                         if group == "Demo Mode" {
-                            Text(L("Dangerous — Apple Store demo-mode flags. They can lock your Home Screen, block Control Center and delete web clips on reboot. Only enable if you know what you are doing. To undo, turn every demo key off, Apply, then force-restart."))
+                            Text(L("Dangerous — Apple Store demo-mode flags. They can lock your Home Screen, block Control Center and delete web clips on reboot. Only enable if you know what you are doing. To undo, turn every demo key off, Apply, then Refresh SpringBoard."))
                                 .font(.caption).foregroundStyle(.red)
                         }
                     } label: {
@@ -135,7 +135,7 @@ struct SpringBoardTool: View {
                     Label(L("Open Reduce Motion settings"), systemImage: "arrow.up.forward.app")
                 }
             } footer: {
-                Text(L("If a tweak doesn’t take effect after Apply: apply it, open Reduce Motion, turn it on then off, and reboot your device."))
+                Text(L("If a tweak doesn’t take effect after Apply: apply it, open Reduce Motion, turn it on then off, then Refresh SpringBoard."))
             }
             .themedCard()
 

@@ -89,7 +89,7 @@ struct LiquidGlassTool: View {
             HStack(alignment: .top, spacing: 10) {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .foregroundStyle(.orange)
-                Text(L("Some Liquid Glass keys don\'t take effect on iOS 27. Disable Liquid Glass and Solarium Fallback are the two most reliable switches; the Solarium HDR, outer refraction, build-check and specular toggles may be ignored depending on your build. Force-restart your device after applying."))
+                Text(L("Some Liquid Glass keys don\'t take effect on iOS 27. Disable Liquid Glass and Solarium Fallback are the two most reliable switches; the Solarium HDR, outer refraction, build-check and specular toggles may be ignored depending on your build. Refresh SpringBoard after applying (reopen other apps to refresh their controls)."))
                     .font(.footnote)
             }
             .padding(.vertical, 2)
@@ -137,7 +137,7 @@ struct LiquidGlassTool: View {
         } header: {
             Label(L("System glass"), systemImage: "drop")
         } footer: {
-            Text(L("Native iOS Liquid Glass switches. Tap Apply, then force-restart your device."))
+            Text(L("Native iOS Liquid Glass switches. Tap Apply, then Refresh SpringBoard."))
                 .font(.footnote)
         }
         .themedCard()
@@ -179,7 +179,7 @@ struct LiquidGlassTool: View {
                 Text(store.name)
             } footer: {
                 if store.available {
-                    Text(L("Fully quit X before toggling, then force-restart your device so the system doesn't write the old values back."))
+                    Text(L("Fully quit X before toggling, then Refresh SpringBoard to apply."))
                         .font(.footnote)
                 }
             }

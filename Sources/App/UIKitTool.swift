@@ -54,7 +54,7 @@ enum UIKitCatalog {
                  detail: "Uses the desktop-style navigation bar in the selected app."),
         UIKitKey(key: "UseFloatingTabBar",
                  title: "Floating tab bar",
-                 detail: "Uses the floating Liquid Glass tab bar in apps that support it. Force-restart after applying."),
+                 detail: "Uses the floating Liquid Glass tab bar in apps that support it. Refresh SpringBoard after applying."),
         UIKitKey(key: "IgnoreFloatingTabBarLinkCheck",
                  title: "Ignore floating tab bar link check",
                  detail: "Skips the linked-SDK check so the floating tab bar applies even to apps not built for it."),

@@ -83,7 +83,7 @@ private struct ProfileEditor: View {
         let q = query.trimmingCharacters(in: .whitespaces)
         guard !q.isEmpty else { return options }
         return options.filter {
-            $0.key.localizedCaseInsensitiveContains(q) || Self.title(for: $0.key).localizedCaseInsensitiveContains(q)
+            $0.key.localizedCaseInsensitiveContains(q) || Self.title(for: $0.key).localizedCaseInsensitiveContains(q) || L(Self.title(for: $0.key)).localizedCaseInsensitiveContains(q)
         }
     }
 
@@ -107,7 +107,7 @@ private struct ProfileEditor: View {
                 Section {
                     ForEach(filtered) { option in
                         Toggle(isOn: binding(for: option.key)) {
-                            Text(verbatim: Self.title(for: option.key))
+                            Text(L(Self.title(for: option.key)))
                         }
                     }
                 } header: {

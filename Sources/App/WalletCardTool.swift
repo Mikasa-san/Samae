@@ -38,6 +38,22 @@ struct WalletCardTool: View {
                     Text(L("Cards"))
                 }
                 .themedCard()
+
+                Section {
+                    NavigationLink {
+                        CardGalleryView()
+                    } label: {
+                        Label(L("Design Gallery"), systemImage: "rectangle.stack.badge.plus")
+                    }
+                    NavigationLink {
+                        SkinPacksView()
+                    } label: {
+                        Label(L("Skin Packs"), systemImage: "archivebox")
+                    }
+                } header: {
+                    Text(L("Designs"))
+                }
+                .themedCard()
             } else if model.errorText == nil {
                 Section {
                     HStack { Spacer(); ProgressView(); Spacer() }
