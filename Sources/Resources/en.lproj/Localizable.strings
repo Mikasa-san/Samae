@@ -2391,3 +2391,15 @@
 "Could not decode or encode a passcode key image." = "Could not decode or encode a passcode key image.";
 "A saved passcode theme must contain ten valid key images." = "A saved passcode theme must contain ten valid key images.";
 "Enter a name for this passcode theme." = "Enter a name for this passcode theme.";
+
+// --- PR #39: SpringBoard glass domain mirroring + Contributors ---
+"On iOS 27, SpringBoard glass keys only work when written to the com.apple.springboard domain, so Apply mirrors them there and verifies the write. Disable Liquid Glass is iOS 26-only; Solarium Fallback still works on iOS 27. Force-restart your device after applying." = "On iOS 27, SpringBoard glass keys only work when written to the com.apple.springboard domain, so Apply mirrors them there and verifies the write. Disable Liquid Glass is iOS 26-only; Solarium Fallback still works on iOS 27. Force-restart your device after applying.";
+"Could not write com.apple.springboard.plist, so SpringBoard glass changes may not apply. Other settings were written; tap Apply to retry." = "Could not write com.apple.springboard.plist, so SpringBoard glass changes may not apply. Other settings were written; tap Apply to retry.";
+"Contributors" = "Contributors";
+
+// --- CarPlay crop & position ---
+"Position & Crop" = "Position & Crop";
+"Use Photo" = "Use Photo";
+"Pinch to zoom, drag to move" = "Pinch to zoom, drag to move";
+"Pick a photo for a wallpaper slot, crop and position it, then Apply. Reconnect CarPlay to see it." = "Pick a photo for a wallpaper slot, crop and position it, then Apply. Reconnect CarPlay to see it.";
+"Tap Pick next to the Dark and/or Light slot, choose a photo, then crop and position it to fit the slot." = "Tap Pick next to the Dark and/or Light slot, choose a photo, then crop and position it to fit the slot.";

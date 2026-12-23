@@ -2269,3 +2269,15 @@
 "Could not decode or encode a passcode key image." = "Impossible de décoder ou d'encoder une image de touche de code.";
 "A saved passcode theme must contain ten valid key images." = "Un thème de code enregistré doit contenir dix images de touches valides.";
 "Enter a name for this passcode theme." = "Saisissez un nom pour ce thème de code.";
+
+// --- PR #39: SpringBoard glass domain mirroring + Contributors ---
+"On iOS 27, SpringBoard glass keys only work when written to the com.apple.springboard domain, so Apply mirrors them there and verifies the write. Disable Liquid Glass is iOS 26-only; Solarium Fallback still works on iOS 27. Force-restart your device after applying." = "Sur iOS 27, les clés de verre SpringBoard ne fonctionnent que si elles sont écrites dans le domaine com.apple.springboard ; Apply les y réplique donc et vérifie l'écriture. Disable Liquid Glass est réservé à iOS 26 ; Solarium Fallback fonctionne toujours sur iOS 27. Redémarrez de force votre appareil après l'application.";
+"Could not write com.apple.springboard.plist, so SpringBoard glass changes may not apply. Other settings were written; tap Apply to retry." = "Impossible d'écrire com.apple.springboard.plist, les modifications du verre SpringBoard risquent donc de ne pas s'appliquer. Les autres réglages ont été écrits ; touchez Apply pour réessayer.";
+"Contributors" = "Contributeurs";
+
+// --- CarPlay crop & position ---
+"Position & Crop" = "Positionner et rogner";
+"Use Photo" = "Utiliser la photo";
+"Pinch to zoom, drag to move" = "Pincez pour zoomer, faites glisser pour déplacer";
+"Pick a photo for a wallpaper slot, crop and position it, then Apply. Reconnect CarPlay to see it." = "Choisissez une photo pour un emplacement de fond d'écran, rognez-la et positionnez-la, puis touchez Apply. Reconnectez CarPlay pour la voir.";
+"Tap Pick next to the Dark and/or Light slot, choose a photo, then crop and position it to fit the slot." = "Touchez Pick à côté de l'emplacement Dark et/ou Light, choisissez une photo, puis rognez-la et positionnez-la pour l'adapter à l'emplacement.";

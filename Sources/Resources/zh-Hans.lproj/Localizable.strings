@@ -2383,3 +2383,15 @@
 "Could not decode or encode a passcode key image." = "无法解码或编码密码按键图像。";
 "A saved passcode theme must contain ten valid key images." = "已保存的密码主题必须包含十个有效的按键图像。";
 "Enter a name for this passcode theme." = "为此密码主题输入名称。";
+
+// --- PR #39: SpringBoard glass domain mirroring + Contributors ---
+"On iOS 27, SpringBoard glass keys only work when written to the com.apple.springboard domain, so Apply mirrors them there and verifies the write. Disable Liquid Glass is iOS 26-only; Solarium Fallback still works on iOS 27. Force-restart your device after applying." = "iOS 27 上 SpringBoard 玻璃键只有写进 com.apple.springboard 域才有效，Apply 会镜像写入并验证。Disable Liquid Glass 仅适用于 iOS 26；Solarium Fallback 在 iOS 27 上仍可用。应用后请强制重启设备。";
+"Could not write com.apple.springboard.plist, so SpringBoard glass changes may not apply. Other settings were written; tap Apply to retry." = "无法写入 com.apple.springboard.plist，SpringBoard 玻璃改动可能不生效。其他设置已写入；点 Apply 可重试。";
+"Contributors" = "贡献者";
+
+// --- CarPlay crop & position ---
+"Position & Crop" = "定位与裁剪";
+"Use Photo" = "使用照片";
+"Pinch to zoom, drag to move" = "捏合缩放，拖动移动";
+"Pick a photo for a wallpaper slot, crop and position it, then Apply. Reconnect CarPlay to see it." = "为壁纸槽选择一张照片，裁剪并定位，然后点 Apply。重新连接 CarPlay 即可看到。";
+"Tap Pick next to the Dark and/or Light slot, choose a photo, then crop and position it to fit the slot." = "点按 Dark 和/或 Light 槽旁的 Pick，选择一张照片，然后裁剪并定位以适应该槽。";

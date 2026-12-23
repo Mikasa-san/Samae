@@ -2391,3 +2391,15 @@
 "Could not decode or encode a passcode key image." = "암호 키 이미지를 디코딩하거나 인코딩할 수 없습니다.";
 "A saved passcode theme must contain ten valid key images." = "저장된 암호 테마에는 유효한 키 이미지 10개가 있어야 합니다.";
 "Enter a name for this passcode theme." = "이 암호 테마의 이름을 입력하세요.";
+
+// --- PR #39: SpringBoard glass domain mirroring + Contributors ---
+"On iOS 27, SpringBoard glass keys only work when written to the com.apple.springboard domain, so Apply mirrors them there and verifies the write. Disable Liquid Glass is iOS 26-only; Solarium Fallback still works on iOS 27. Force-restart your device after applying." = "iOS 27에서는 SpringBoard 글래스 키가 com.apple.springboard 도메인에 기록될 때만 작동하므로, Apply가 그곳에 미러링하고 기록을 검증합니다. Disable Liquid Glass는 iOS 26 전용이며, Solarium Fallback은 iOS 27에서도 작동합니다. 적용 후 기기를 강제 재시동하세요.";
+"Could not write com.apple.springboard.plist, so SpringBoard glass changes may not apply. Other settings were written; tap Apply to retry." = "com.apple.springboard.plist에 기록할 수 없어 SpringBoard 글래스 변경 사항이 적용되지 않을 수 있습니다. 다른 설정은 기록되었습니다. 다시 시도하려면 Apply를 탭하세요.";
+"Contributors" = "기여자";
+
+// --- CarPlay crop & position ---
+"Position & Crop" = "위치 지정 및 자르기";
+"Use Photo" = "사진 사용";
+"Pinch to zoom, drag to move" = "손가락을 오므려 확대, 드래그하여 이동";
+"Pick a photo for a wallpaper slot, crop and position it, then Apply. Reconnect CarPlay to see it." = "배경화면 슬롯에 사용할 사진을 선택하고 자른 뒤 위치를 지정한 다음 Apply를 탭하세요. CarPlay를 다시 연결하면 보입니다.";
+"Tap Pick next to the Dark and/or Light slot, choose a photo, then crop and position it to fit the slot." = "Dark 및/또는 Light 슬롯 옆의 Pick을 탭하고 사진을 선택한 다음 슬롯에 맞게 자르고 위치를 지정하세요.";

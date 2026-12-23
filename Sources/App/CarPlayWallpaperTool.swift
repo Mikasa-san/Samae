@@ -6,6 +6,7 @@
 
 import SwiftUI
 import PhotosUI
+import UIKit
 
 struct CarPlayWallpaperTool: View {
     @AppStorage(AppThemeStore.key) private var themeID = "default"
@@ -23,6 +24,10 @@ struct CarPlayWallpaperTool: View {
     @State private var showPicker = false
     @State private var showGuide = false
     @State private var alert: AlertKind?
+    @State private var cropImage: UIImage?
+    @State private var cropTarget: CarPlayWallpaperItem?
+    @State private var cropTargetSize: CGSize = .zero
+    @State private var showCrop = false
 
     private enum AlertKind: Identifiable {
         case done(String), error(String)
@@ -39,7 +44,7 @@ struct CarPlayWallpaperTool: View {
                     Label(L("Quick Start"), systemImage: "sparkles")
                 }
             } footer: {
-                Text(L("Pick a photo for a wallpaper slot, then Apply. Your image is rendered into the slot's exact size. Reconnect CarPlay to see it."))
+                Text(L("Pick a photo for a wallpaper slot, crop and position it, then Apply. Reconnect CarPlay to see it."))
             }
             .themedCard()
 
@@ -92,10 +97,31 @@ struct CarPlayWallpaperTool: View {
         .onChange(of: pickerItem) { _, newItem in
             guard let newItem, let target = pickingFor else { return }
             Task {
-                if let data = try? await newItem.loadTransferable(type: Data.self) {
-                    await apply(data, to: target)
+                if let data = try? await newItem.loadTransferable(type: Data.self),
+                   let ui = UIImage(data: data) {
+                    let size = await Task.detached(priority: .utility) {
+                        (try? CarPlayWallpaperStore.pixelSize(of: target)) ?? .zero
+                    }.value
+                    if size.width >= 1, size.height >= 1 {
+                        cropImage = ui; cropTarget = target; cropTargetSize = size; showCrop = true
+                    } else {
+                        // Couldn't read the slot size: fall back to the automatic
+                        // center-crop so a pick never silently does nothing.
+                        await apply(data, to: target)
+                    }
                 }
                 pickerItem = nil; pickingFor = nil
+            }
+        }
+        .sheet(isPresented: $showCrop) {
+            if let img = cropImage, let target = cropTarget, cropTargetSize.width >= 1 {
+                CarPlayCropView(image: img, targetSize: cropTargetSize,
+                                onCancel: { cropImage = nil; cropTarget = nil },
+                                onConfirm: { data in
+                                    let t = target
+                                    cropImage = nil; cropTarget = nil
+                                    Task { await apply(data, to: t) }
+                                })
             }
         }
         .sheet(isPresented: $showGuide) { guideSheet }
@@ -137,7 +163,7 @@ struct CarPlayWallpaperTool: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     guideStep("car.fill", L("Connect to CarPlay once"), L("Plug into your car (or wireless CarPlay) so iOS generates the wallpaper cache. Then come back here."))
-                    guideStep("photo.on.rectangle", L("Pick your images"), L("Tap Pick next to the Dark and/or Light slot and choose a photo. It's cropped to fill the slot's exact size."))
+                    guideStep("photo.on.rectangle", L("Pick your images"), L("Tap Pick next to the Dark and/or Light slot, choose a photo, then crop and position it to fit the slot."))
                     guideStep("checkmark.seal", L("Apply"), L("Your photo overwrites that wallpaper's cache file. The original is backed up so you can restore it any time."))
                     guideStep("arrow.clockwise", L("Reconnect CarPlay"), L("Disconnect and reconnect CarPlay (or restart the head unit) to see the new wallpaper."))
                 }.padding(20)
@@ -213,5 +239,143 @@ struct CarPlayWallpaperTool: View {
             previews[item.fileName] = img
         }
         alert = .done(L("Restored. Reconnect CarPlay to see the original."))
+    }
+}
+
+
+// MARK: - Position & crop
+
+private struct CarPlayCropView: View {
+    let image: UIImage
+    let targetSize: CGSize
+    let onCancel: () -> Void
+    let onConfirm: (Data) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var scale: CGFloat = 1
+    @State private var lastScale: CGFloat = 1
+    @State private var offset: CGSize = .zero
+    @State private var lastOffset: CGSize = .zero
+    @State private var boxW: CGFloat = 0
+    @State private var boxH: CGFloat = 0
+
+    private var aspect: CGFloat { max(targetSize.width, 1) / max(targetSize.height, 1) }
+
+    var body: some View {
+        NavigationStack {
+            GeometryReader { geo in
+                let cropW = max(geo.size.width - 32, 1)
+                let cropH = cropW / aspect
+                let baseFill = max(cropW / image.size.width, cropH / image.size.height)
+                let dispW = image.size.width * baseFill * scale
+                let dispH = image.size.height * baseFill * scale
+                VStack {
+                    Spacer(minLength: 0)
+                    Image(uiImage: image)
+                        .resizable()
+                        .frame(width: dispW, height: dispH)
+                        .offset(offset)
+                        .frame(width: cropW, height: cropH)
+                        .clipped()
+                        .overlay(Rectangle().stroke(.white.opacity(0.9), lineWidth: 2))
+                        .contentShape(Rectangle())
+                        .gesture(
+                            DragGesture()
+                                .onChanged { v in
+                                    offset = clamp(CGSize(width: lastOffset.width + v.translation.width,
+                                                          height: lastOffset.height + v.translation.height),
+                                                   cropW: cropW, cropH: cropH)
+                                }
+                                .onEnded { _ in lastOffset = offset }
+                        )
+                        .simultaneousGesture(
+                            MagnificationGesture()
+                                .onChanged { v in
+                                    scale = min(max(lastScale * v, 1), 6)
+                                    offset = clamp(offset, cropW: cropW, cropH: cropH)
+                                }
+                                .onEnded { _ in lastScale = scale; lastOffset = offset }
+                        )
+                    Spacer(minLength: 0)
+                    Text(L("Pinch to zoom, drag to move"))
+                        .font(.footnote).foregroundStyle(.secondary)
+                        .padding(.bottom, 10)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .onAppear { boxW = cropW; boxH = cropH }
+                .onChange(of: geo.size.width) { _, _ in boxW = cropW; boxH = cropH }
+            }
+            .navigationTitle(L("Position & Crop"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button(L("Cancel")) { onCancel(); dismiss() }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(L("Use Photo")) { confirm() }.fontWeight(.semibold)
+                }
+                ToolbarItem(placement: .bottomBar) {
+                    Button(L("Reset")) {
+                        withAnimation { scale = 1; lastScale = 1; offset = .zero; lastOffset = .zero }
+                    }
+                }
+            }
+        }
+    }
+
+    private func clamp(_ o: CGSize, cropW: CGFloat, cropH: CGFloat) -> CGSize {
+        let baseFill = max(cropW / image.size.width, cropH / image.size.height)
+        let dispW = image.size.width * baseFill * scale
+        let dispH = image.size.height * baseFill * scale
+        let maxX = max((dispW - cropW) / 2, 0)
+        let maxY = max((dispH - cropH) / 2, 0)
+        return CGSize(width: min(max(o.width, -maxX), maxX),
+                      height: min(max(o.height, -maxY), maxY))
+    }
+
+    private func confirm() {
+        guard let data = renderCrop() else { onCancel(); dismiss(); return }
+        onConfirm(data); dismiss()
+    }
+
+    /// Reproduces the on-screen crop window as a source-image sub-rect and
+    /// renders it to the slot's exact pixel size. The result already matches the
+    /// slot aspect, so the store's aspect-fill becomes an identity scale.
+    private func renderCrop() -> Data? {
+        let n = image.normalizedUp()
+        guard let cg = n.cgImage, boxW > 0, boxH > 0 else { return nil }
+        let iw = n.size.width, ih = n.size.height
+        let baseFill = max(boxW / iw, boxH / ih)
+        let ppx = baseFill * scale
+        guard ppx > 0 else { return nil }
+        var w = boxW / ppx
+        var h = boxH / ppx
+        var x = iw / 2 - (boxW / 2 + offset.width) / ppx
+        var y = ih / 2 - (boxH / 2 + offset.height) / ppx
+        w = min(w, iw); h = min(h, ih)
+        x = min(max(x, 0), max(iw - w, 0))
+        y = min(max(y, 0), max(ih - h, 0))
+        guard let cropped = cg.cropping(to: CGRect(x: x, y: y, width: w, height: h)) else { return nil }
+        let tw = max(Int(targetSize.width.rounded()), 1)
+        let th = max(Int(targetSize.height.rounded()), 1)
+        let fmt = UIGraphicsImageRendererFormat.default()
+        fmt.scale = 1; fmt.opaque = true
+        let out = UIGraphicsImageRenderer(size: CGSize(width: tw, height: th), format: fmt).image { _ in
+            UIImage(cgImage: cropped).draw(in: CGRect(x: 0, y: 0, width: tw, height: th))
+        }
+        return out.pngData()
+    }
+}
+
+private extension UIImage {
+    /// Returns an orientation-normalized, scale-1 copy so cgImage pixel
+    /// coordinates line up with `size`.
+    func normalizedUp() -> UIImage {
+        if imageOrientation == .up && scale == 1 { return self }
+        let fmt = UIGraphicsImageRendererFormat.default()
+        fmt.scale = 1; fmt.opaque = false
+        return UIGraphicsImageRenderer(size: size, format: fmt).image { _ in
+            draw(in: CGRect(origin: .zero, size: size))
+        }
     }
 }

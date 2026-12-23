@@ -2339,3 +2339,15 @@
 "Could not decode or encode a passcode key image." = "تعذّر فك ترميز صورة مفتاح رمز الدخول أو ترميزها.";
 "A saved passcode theme must contain ten valid key images." = "يجب أن تحتوي سمة رمز الدخول المحفوظة على عشر صور مفاتيح صالحة.";
 "Enter a name for this passcode theme." = "أدخل اسمًا لسمة رمز الدخول هذه.";
+
+// --- PR #39: SpringBoard glass domain mirroring + Contributors ---
+"On iOS 27, SpringBoard glass keys only work when written to the com.apple.springboard domain, so Apply mirrors them there and verifies the write. Disable Liquid Glass is iOS 26-only; Solarium Fallback still works on iOS 27. Force-restart your device after applying." = "في iOS 27، لا تعمل مفاتيح زجاج SpringBoard إلا عند كتابتها في نطاق com.apple.springboard، لذا يقوم Apply بنسخها هناك والتحقق من الكتابة. تعطيل Liquid Glass خاص بـ iOS 26 فقط؛ ولا يزال Solarium Fallback يعمل على iOS 27. أعد تشغيل الجهاز قسرًا بعد التطبيق.";
+"Could not write com.apple.springboard.plist, so SpringBoard glass changes may not apply. Other settings were written; tap Apply to retry." = "تعذّرت كتابة com.apple.springboard.plist، لذا قد لا تُطبَّق تغييرات زجاج SpringBoard. تمت كتابة الإعدادات الأخرى؛ اضغط Apply للمحاولة مرة أخرى.";
+"Contributors" = "المساهمون";
+
+// --- CarPlay crop & position ---
+"Position & Crop" = "تحديد الموضع والقص";
+"Use Photo" = "استخدام الصورة";
+"Pinch to zoom, drag to move" = "اقرص للتكبير، واسحب للتحريك";
+"Pick a photo for a wallpaper slot, crop and position it, then Apply. Reconnect CarPlay to see it." = "اختر صورة لخانة خلفية، ثم قُصّها وحدّد موضعها، ثم اضغط Apply. أعد توصيل CarPlay لرؤيتها.";
+"Tap Pick next to the Dark and/or Light slot, choose a photo, then crop and position it to fit the slot." = "اضغط Pick بجانب خانة Dark و/أو Light، واختر صورة، ثم قُصّها وحدّد موضعها لتلائم الخانة.";

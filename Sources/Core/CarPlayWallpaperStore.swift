@@ -126,6 +126,18 @@ enum CarPlayWallpaperStore {
         log("overwrote \(item.fileName) (\(payload.count) bytes)")
     }
 
+    /// Pixel dimensions of a slot's current cache file. Used by the UI to crop
+    /// and position a photo to the slot's exact aspect before applying.
+    static func pixelSize(of item: CarPlayWallpaperItem, log: (String) -> Void = { _ in }) throws -> CGSize {
+        let dir = try locateCacheDir(log: log)
+        let url = URL(fileURLWithPath: dir + "/" + item.fileName)
+        guard let original = try? Data(contentsOf: url) else { throw CarPlayError.cacheNotFound }
+        guard let size = CPBitmapTemplate.pixelSize(original) ?? pixelSizeViaSystem(url) else {
+            throw CarPlayError.renderFailed
+        }
+        return size
+    }
+
     private static func encode(_ image: CGImage, original: Data, pixelSize: CGSize,
                                order: CPBitmapTemplate.ChannelOrder, log: (String) -> Void) throws -> Data {
         if CCBitmapWriterIsAvailable() {

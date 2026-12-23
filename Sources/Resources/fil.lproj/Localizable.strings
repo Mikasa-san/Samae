@@ -2391,3 +2391,15 @@
 "Could not decode or encode a passcode key image." = "Hindi ma-decode o ma-encode ang isang passcode key image.";
 "A saved passcode theme must contain ten valid key images." = "Ang na-save na tema ng passcode ay dapat maglaman ng sampung valid na key image.";
 "Enter a name for this passcode theme." = "Maglagay ng pangalan para sa temang passcode na ito.";
+
+// --- PR #39: SpringBoard glass domain mirroring + Contributors ---
+"On iOS 27, SpringBoard glass keys only work when written to the com.apple.springboard domain, so Apply mirrors them there and verifies the write. Disable Liquid Glass is iOS 26-only; Solarium Fallback still works on iOS 27. Force-restart your device after applying." = "Sa iOS 27, gumagana lang ang mga SpringBoard glass key kapag isinulat sa com.apple.springboard domain, kaya ini-mirror ng Apply ang mga ito doon at bine-verify ang pagsulat. Ang Disable Liquid Glass ay para sa iOS 26 lang; gumagana pa rin ang Solarium Fallback sa iOS 27. I-force-restart ang iyong device pagkatapos i-apply.";
+"Could not write com.apple.springboard.plist, so SpringBoard glass changes may not apply. Other settings were written; tap Apply to retry." = "Hindi maisulat ang com.apple.springboard.plist, kaya maaaring hindi ma-apply ang mga pagbabago sa SpringBoard glass. Naisulat ang ibang setting; i-tap ang Apply para subukang muli.";
+"Contributors" = "Mga Contributor";
+
+// --- CarPlay crop & position ---
+"Position & Crop" = "Iposisyon at i-crop";
+"Use Photo" = "Gamitin ang larawan";
+"Pinch to zoom, drag to move" = "Mag-pinch para mag-zoom, i-drag para ilipat";
+"Pick a photo for a wallpaper slot, crop and position it, then Apply. Reconnect CarPlay to see it." = "Pumili ng larawan para sa isang wallpaper slot, i-crop at iposisyon ito, pagkatapos ay Apply. Ikonekta muli ang CarPlay para makita ito.";
+"Tap Pick next to the Dark and/or Light slot, choose a photo, then crop and position it to fit the slot." = "I-tap ang Pick katabi ng Dark at/o Light slot, pumili ng larawan, pagkatapos ay i-crop at iposisyon ito para kasya sa slot.";

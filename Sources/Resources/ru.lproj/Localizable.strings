@@ -2269,3 +2269,15 @@
 "Could not decode or encode a passcode key image." = "Не удалось декодировать или закодировать изображение клавиши код-пароля.";
 "A saved passcode theme must contain ten valid key images." = "Сохранённая тема код-пароля должна содержать десять действительных изображений клавиш.";
 "Enter a name for this passcode theme." = "Введите имя для этой темы код-пароля.";
+
+// --- PR #39: SpringBoard glass domain mirroring + Contributors ---
+"On iOS 27, SpringBoard glass keys only work when written to the com.apple.springboard domain, so Apply mirrors them there and verifies the write. Disable Liquid Glass is iOS 26-only; Solarium Fallback still works on iOS 27. Force-restart your device after applying." = "В iOS 27 ключи стекла SpringBoard работают только при записи в домен com.apple.springboard, поэтому Apply зеркалит их туда и проверяет запись. Disable Liquid Glass — только для iOS 26; Solarium Fallback по-прежнему работает в iOS 27. После применения принудительно перезапустите устройство.";
+"Could not write com.apple.springboard.plist, so SpringBoard glass changes may not apply. Other settings were written; tap Apply to retry." = "Не удалось записать com.apple.springboard.plist, поэтому изменения стекла SpringBoard могут не примениться. Остальные настройки записаны; нажмите Apply, чтобы повторить.";
+"Contributors" = "Участники";
+
+// --- CarPlay crop & position ---
+"Position & Crop" = "Положение и обрезка";
+"Use Photo" = "Использовать фото";
+"Pinch to zoom, drag to move" = "Сведите пальцы для масштаба, перетащите для перемещения";
+"Pick a photo for a wallpaper slot, crop and position it, then Apply. Reconnect CarPlay to see it." = "Выберите фото для слота обоев, обрежьте и расположите его, затем нажмите Apply. Переподключите CarPlay, чтобы увидеть.";
+"Tap Pick next to the Dark and/or Light slot, choose a photo, then crop and position it to fit the slot." = "Нажмите Pick рядом со слотом Dark и/или Light, выберите фото, затем обрежьте и расположите его по размеру слота.";
