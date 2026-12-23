@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //
 //  MobileGestaltStore.swift
-//  Reads and writes the MobileGestalt capability cache through the MCM class-7
-//  token (MCMExploit). Keeps a persistent backup of CacheExtra on first write
+//  Reads and writes the MobileGestalt capability cache through splork's
+//  unified cache token in MCMExploit (with the original class-7 fallback).
+//  Keeps a persistent backup of CacheExtra on first write
 //  so the user can restore the original device-capability flags at any time.
 //  A full device restart (power off/on) is required for changes to take effect.
 //
@@ -75,7 +76,7 @@ enum MobileGestaltStore {
     /// Writes `set` and deletes `remove` in CacheExtra, then verifies by reading
     /// back. Always captures a backup before the first write. Returns true when
     /// the change persisted on disk, false when the system rejected it
-    /// (e.g. iOS 27.3 beta 2+). Throws on access/IO failure.
+    /// Throws on access/IO failure.
     static func apply(set: [String: Any], remove: Set<String>, log: (String) -> Void) throws -> Bool {
         _ = MCMExploit.acquireAutoToken()
         try captureBackupIfNeeded(log: log)

@@ -458,6 +458,27 @@ enum PosterStore {
         }
     }
 
+    /// The descriptor schema version the active Collections provider uses on
+    /// THIS device — the `versions/<N>` folder PosterBoard reads. Detected from
+    /// the existing (stock) descriptors so a generated wallpaper matches the
+    /// device instead of a hard-coded number. Falls back to 2 (iOS 26+).
+    static func activeCollectionsVersion(log: (String) -> Void = { _ in }) -> Int {
+        guard let container = try? findContainer(log: log) else { return 2 }
+        let target = collectionsTarget(container: container, log: log)
+        let dir = descriptorsURL(container: container, ext: target)
+        try? Hotd0g.grant(dir.path)
+        var best = 0
+        for d in (try? fm.contentsOfDirectory(atPath: dir.path)) ?? [] {
+            let vdir = dir.appendingPathComponent(d).appendingPathComponent("versions")
+            try? Hotd0g.grant(vdir.path)
+            for v in (try? fm.contentsOfDirectory(atPath: vdir.path)) ?? [] {
+                if let n = Int(v) { best = max(best, n) }
+            }
+        }
+        if best > 0 { log("active Collections descriptor version: \(best)") }
+        return best > 0 ? best : 2
+    }
+
     private static func writeDescriptor(at src: URL, container: URL, ext: String, name: String) throws {
         let destDir = descriptorsURL(container: container, ext: ext)
         let dest = destDir.appendingPathComponent(name)
@@ -538,16 +559,23 @@ enum PosterStore {
 
     /// Re-randomizes the descriptor identifier so re-imports don't collide.
     private static func randomizeID(in url: URL) {
-        // Descriptors that ship suggestion metadata have their identifiers
-        // cross-referenced across three files: suggestionMetadata ⇄
-        // descriptor.identifier ⇄ Wallpaper.plist. Rewriting one without the
-        // others desynchronizes PosterKit's suggestion lookup — and on iOS 26
-        // the modern Posters app (com.apple.Posters.CollectionsPosterApp)
-        // resolves wallpapers through that lookup, so a desynced descriptor
-        // makes it loop and PosterBoard never opens. Leave these untouched.
+        // Packs that ship suggestion metadata cross-reference ONE numeric
+        // identifier across suggestionMetadata ⇄ descriptor.identifier ⇄
+        // Wallpaper.plist. Two community packs built from the same source carry
+        // the SAME identifier (e.g. both "7400"); installed together they
+        // collide in PosterBoard — PosterBoard keys a wallpaper by that
+        // identifier, so only one renders, the other is shadowed, and their
+        // shared gallery snapshot shows black until tapped. We used to skip
+        // renumbering these (to avoid desyncing the suggestion lookup the
+        // modern Posters app loops on) — but that skip is exactly what leaves
+        // the identifier duplicated. A custom wallpaper does not need Apple's
+        // suggested-gallery entry, so drop it; the renumber below then makes
+        // every import a unique identity with its own snapshot.
         let suggestionMeta = url.appendingPathComponent(
             "com.apple.posterkit.provider.identifierURL.suggestionMetadata.plist")
-        if fm.fileExists(atPath: suggestionMeta.path) { return }
+        if fm.fileExists(atPath: suggestionMeta.path) {
+            try? fm.removeItem(at: suggestionMeta)
+        }
 
         let id = Int.random(in: 9999...99999)
         guard let enumerator = fm.enumerator(at: url, includingPropertiesForKeys: [.isRegularFileKey],

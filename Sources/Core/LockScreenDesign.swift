@@ -14,11 +14,11 @@ enum DesignError: LocalizedError {
     case theme, size, image, saved, name
     var errorDescription: String? {
         switch self {
-        case .theme: return "Choose a ZIP or .passthm with one image per digit, 0–9."
-        case .size: return "This theme is too large. Use up to 16 MB and 256 entries."
-        case .image: return "Could not decode or encode a passcode key image."
-        case .saved: return "A saved passcode theme must contain ten valid key images."
-        case .name: return "Enter a name for this passcode theme."
+        case .theme: return L("Choose a ZIP or .passthm with one image per digit, 0–9.")
+        case .size: return L("This theme is too large. Use up to 16 MB and 256 entries.")
+        case .image: return L("Could not decode or encode a passcode key image.")
+        case .saved: return L("A saved passcode theme must contain ten valid key images.")
+        case .name: return L("Enter a name for this passcode theme.")
         }
     }
 }

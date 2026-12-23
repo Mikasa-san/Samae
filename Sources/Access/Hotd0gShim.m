@@ -835,6 +835,12 @@ static NSDictionary *hd_blobswap_grant(NSString *target) {
               @"tokenClass": TokenClass(scope) };
 }
 
+NSDictionary<NSString *, id> *hd_photos_grant(NSString *path) {
+    NSDictionary<NSString *, id> *result = hd_blobswap_grant(path);
+    if ([result[@"ok"] boolValue]) return result;
+    return @{ @"ok": @NO, @"error": result[@"detail"] ?: @"grant failed" };
+}
+
 static NSData *BookmarkFor(NSString *path, NSString **outError) {
     NSError *error = nil;
     NSData *bookmark = [[NSURL fileURLWithPath:path]

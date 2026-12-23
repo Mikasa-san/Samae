@@ -9,7 +9,7 @@
 //         /var/mobile/Library/Preferences/com.apple.MobileSoftwareUpdate.plist
 //       The SUQueryCustomerBuilds key is set to NO when blocking and removed
 //       when restoring. iOS checks this before contacting the catalog.
-//    2) MobileGestalt internal flags (only on iOS 26.0 – 27.3 beta 1):
+//    2) MobileGestalt internal flags (iOS 26.0 – 27.3+):
 //         LBJfwOEzExRxzlAnSuI7eg, EqrsVvjcYDdxHBiQmGhAWw, Oji6HRoPi7rH7HPdWVakuw
 //       These mark the device as "internal", which makes iOS query internal
 //       Apple catalogs that don't ship signed OTAs — the strongest block

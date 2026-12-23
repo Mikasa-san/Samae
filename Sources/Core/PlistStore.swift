@@ -10,6 +10,9 @@ import Darwin
 enum PlistDomain: String, CaseIterable {
     case springboard = "com.apple.springboard"
     case globalPreferences = ".GlobalPreferences"
+    case preferences = "com.apple.Preferences"
+    case mobilePhone = "com.apple.mobilephone"
+    case coreTelephony = "com.apple.coretelephony"
     case camera = "com.apple.camera"
     case sharingd = "com.apple.sharingd"
     case coreAnimation = "com.apple.coreanimation"

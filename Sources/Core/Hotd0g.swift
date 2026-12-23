@@ -78,7 +78,7 @@ enum Hotd0g {
     private static let tokenLock = NSLock()
     /// Broad roots covered by imported blobswap tokens (persisted).
     private static var consumedRoots: Set<String> = []
-    /// Narrow, in-process roots minted by the MCM class-7 escape (not persisted).
+    /// In-process roots minted by the splork/MCM token (not persisted).
     private static var adoptedRoots: Set<String> = []
 
     /// Absolute roots currently covered by any consumed token.
@@ -88,7 +88,7 @@ enum Hotd0g {
     }
 
     /// True when a broad imported blobswap token covers system paths, as
-    /// opposed to the narrow MCM token that only covers its own target.
+    /// opposed to the narrow MobileGestalt token that only covers its own target.
     static var hasBroadToken: Bool {
         tokenLock.lock(); defer { tokenLock.unlock() }
         return !consumedRoots.isEmpty
@@ -175,7 +175,7 @@ enum Hotd0g {
         tokenLock.lock(); consumedRoots.removeAll(); tokenLock.unlock()
     }
 
-    /// Registers an in-process token (for example the MCM class-7 extension)
+    /// Registers an in-process token (for example the splork/MCM extension)
     /// so the direct-I/O fast path covers `path`. Not persisted: these tokens
     /// die with the process and are re-minted on the next launch.
     static func adoptTokenRoot(_ path: String) {

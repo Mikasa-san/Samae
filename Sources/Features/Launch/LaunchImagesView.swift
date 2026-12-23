@@ -125,31 +125,13 @@ struct LaunchImagesDetailView: View {
                     Button(role: .destructive) {
                         confirmDeleteAll = true
                     } label: {
-                        HStack(spacing: 10) {
-                            Image(systemName: "trash.fill")
-                                .font(.system(size: 16, weight: .semibold))
-                            Text(L("Delete all snapshots"))
-                                .font(.body.weight(.semibold))
-                        }
-                        .foregroundStyle(.red)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 15)
-                        .background(
-                            ZStack {
-                                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                    .fill(.ultraThinMaterial)
-                                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                    .fill(Color.red.opacity(0.14))
-                                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                    .strokeBorder(
-                                        LinearGradient(colors: [.white.opacity(0.35), .red.opacity(0.28)],
-                                                       startPoint: .top, endPoint: .bottom),
-                                        lineWidth: 1)
-                            }
-                        )
-                        .shadow(color: .red.opacity(0.18), radius: 10, y: 4)
+                        Label(L("Delete all snapshots"), systemImage: "trash")
+                            .fontWeight(.semibold)
+                            .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+                    .tint(.red)
                     .disabled(busySlot != nil)
                     .opacity(busySlot != nil ? 0.5 : 1)
                     .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
@@ -220,23 +202,11 @@ struct LaunchImagesDetailView: View {
                 } label: {
                     Label(L("Replace"), systemImage: "photo.on.rectangle")
                         .labelStyle(.iconOnly)
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(Color.accentColor)
-                        .frame(width: 46, height: 36)
-                        .background(
-                            ZStack {
-                                Capsule(style: .continuous).fill(.ultraThinMaterial)
-                                Capsule(style: .continuous).fill(Color.accentColor.opacity(0.18))
-                                Capsule(style: .continuous).strokeBorder(
-                                    LinearGradient(colors: [.white.opacity(0.28), .white.opacity(0.06)],
-                                                   startPoint: .top, endPoint: .bottom),
-                                    lineWidth: 0.8)
-                            }
-                        )
-                        .shadow(color: .black.opacity(0.18), radius: 5, y: 2)
+                        .font(.system(size: 17, weight: .semibold))
                 }
-                .buttonStyle(.plain)
-                .fixedSize(horizontal: true, vertical: false)
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .tint(.accentColor)
                 .accessibilityLabel(L("Replace"))
             }
         }

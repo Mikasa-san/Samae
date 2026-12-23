@@ -63,7 +63,7 @@ final class AppModel: ObservableObject {
         if Hotd0g.hasBroadToken { return L("Connected via sandbox token") }
         if let carrierPath { return carrierPath }
         if Hotd0g.carrierHasFpid { return L("Connected automatically") }
-        if MCMExploit.isActive { return L("MCM token active for MobileGestalt only") }
+        if MCMExploit.isActive { return L("MobileGestalt token active") }
         return L("Pick any folder under On My iPhone")
     }
 
@@ -72,16 +72,8 @@ final class AppModel: ObservableObject {
         Hotd0g.installLogger()
         SamaeLog.shared.append("[app] Samae \(Brand.version) (\(Brand.build)) · iOS \(UIDevice.current.systemVersion) · \(UIDevice.current.model)")
         SamaeLog.shared.append("[app] signing: " + Hotd0g.signingSummary())
-        // MCM class-7 escape: mint a process-wide token for the MobileGestalt
-        // cache before the blobswap carrier is needed. Tokens die with the
-        // process, so this runs on every launch.
-        let mcmToken = await Task.detached(priority: .userInitiated) {
-            MCMExploit.acquireAutoToken()
-        }.value
-        SamaeLog.shared.append("[access] MCM class-7: \(MCMExploit.statusDetail)")
-        if mcmToken {
-            SamaeLog.shared.append("[access] MCM token active for \(MCMExploit.defaultTarget)")
-        }
+        // The splork iOS 27.3+ MobileGestalt race needs the carrier's App Group
+        // parent grant, so restore/auto-discover the carrier first.
         carrierPath = Hotd0g.restoreCarrier()
         if carrierPath == nil {
             let found = await Task.detached { Hotd0g.autoDiscoverCarrier() }.value
@@ -89,20 +81,30 @@ final class AppModel: ObservableObject {
                 carrierPath = Hotd0g.restoreCarrier() ?? L("Automatic (On My iPhone)")
             }
         }
-        needsCarrier = carrierPath == nil && !Hotd0g.isUnsandboxed && !Hotd0g.hasBroadToken
         SamaeLog.shared.append("[access] carrier status: \(Hotd0g.carrierStatus())")
         if let carrierPath = carrierPath {
             SamaeLog.shared.append("[access] carrier folder: \(carrierPath)")
         } else {
             SamaeLog.shared.append("[access] no carrier folder yet; choose one under On My iPhone")
         }
+        // MobileGestalt token: splork's unified cache route first (legacy
+        // class-7 Caches symlink on <= 27.2, App Group race on 27.3+), then the
+        // original MCM class-7 escape as fallback. Tokens die with the process.
+        let mcmToken = await Task.detached(priority: .userInitiated) {
+            MCMExploit.acquireAutoToken()
+        }.value
+        SamaeLog.shared.append("[access] MobileGestalt: \(MCMExploit.statusDetail)")
+        if mcmToken {
+            SamaeLog.shared.append("[access] MobileGestalt token active for \(MCMExploit.defaultTarget)")
+        }
+        needsCarrier = carrierPath == nil && !Hotd0g.isUnsandboxed && !Hotd0g.hasBroadToken
         if Hotd0g.bundleMismatch() {
             let appID = Hotd0g.signingAppIdentifier
             let bundleID = Bundle.main.bundleIdentifier ?? "?"
             SamaeLog.shared.append("[app] the signature application-identifier \(appID) does not match bundle \(bundleID); siriactionsd will refuse XPC (4097)")
             alertMessage = L("This build's signature uses application-identifier ") + appID
                 + L(", but the bundle ID is ") + bundleID
-                + L(". The helper service refuses that mismatch (4097). Re-sign with a provisioning profile whose App ID matches the bundle ID (or a wildcard). The MCM token only covers MCM container paths such as the MobileGestalt cache; Library tools need the matching signature.")
+                + L(". The helper service refuses that mismatch (4097). Re-sign with a provisioning profile whose App ID matches the bundle ID (or a wildcard). The MobileGestalt token only covers the MobileGestalt cache; Library tools need the matching signature.")
         }
         await rescan(showSpinner: cards.isEmpty)
         await runSelfTestIfNeeded()
@@ -150,11 +152,11 @@ final class AppModel: ObservableObject {
             sections.append("   " + badge(carrierSet) + " " + L("Bookmark saved"))
             sections.append("   " + badge(hasFpid) + " " + L("FileProvider identifier present"))
 
-            // --- MCM (class-7 token) ---
+            // --- MobileGestalt token ---
             let mcmActive = MCMExploit.isActive
             let mcmDetail = MCMExploit.statusDetail
             sections.append("")
-            sections.append("\u{1F511} " + L("MCM class-7 token"))
+            sections.append("\u{1F511} " + L("MobileGestalt token (splork / class-7)"))
             sections.append("   " + badge(mcmActive) + " " + L("Token minted and consumed"))
             if !mcmDetail.isEmpty { sections.append("   " + mcmDetail) }
 

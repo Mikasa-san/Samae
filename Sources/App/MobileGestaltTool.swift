@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //
 //  MobileGestaltTool.swift
-//  Edit MobileGestalt capability flags (iOS 26.0 – 27.3 beta 1). A full
+//  Edit MobileGestalt capability flags (iOS 26.0 – 27.3+). A full
 //  power-off restart is required after Apply; a respring is not enough.
 //
 
@@ -192,7 +192,7 @@ final class MGModel: ObservableObject {
         case .success(true):
             alert = L("Applied. Power your device fully off and on to load the change — a respring is not enough.")
         case .success(false):
-            alert = L("The change didn't stick. This build (likely iOS 27.3 beta 2 or later) no longer allows MobileGestalt edits.")
+            alert = L("The change didn't stick. The MobileGestalt cache rejected the write.")
         case .failure(let e):
             alert = L("Couldn't apply: ") + "\(e.localizedDescription)"
         }
@@ -217,7 +217,7 @@ final class MGModel: ObservableObject {
         case .success(true):
             alert = L("Restored to the original values. Power your device fully off and on to load the change.")
         case .success(false):
-            alert = L("Restore didn't stick. This build no longer allows MobileGestalt edits.")
+            alert = L("Restore didn't stick. The MobileGestalt cache rejected the write.")
         case .failure(let e):
             alert = L("Couldn't restore: ") + "\(e.localizedDescription)"
         }

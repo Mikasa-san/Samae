@@ -5,8 +5,8 @@
 //
 //  Keys sourced from huami1314/GestaltX (public mappings cross-checked
 //  against MGKeys, Nugget and mond) and jailbreakdotparty/Erosion. Writing
-//  works on iOS 26.0 … 27.3 beta 1 (build 24C5037i); 27.3 beta 2 (24C5049d)
-//  removed it, so the tool hides itself there.
+//  works on iOS 26.0 … 27.3.x: splork's unified cache token uses the legacy
+//  class-7 Caches symlink through 27.2 and the App Group race on 27.3+.
 //
 
 import Foundation
@@ -414,36 +414,12 @@ enum MobileGestalt {
 
 /// iOS-version / build gate for the MobileGestalt tool.
 enum MGCompat {
-    static var osBuild: String {
-        var size = 0
-        guard sysctlbyname("kern.osversion", nil, &size, nil, 0) == 0, size > 0 else { return "" }
-        var buf = [CChar](repeating: 0, count: size)
-        guard sysctlbyname("kern.osversion", &buf, &size, nil, 0) == 0 else { return "" }
-        return String(cString: buf)
-    }
-
-    private static func coreNumber(_ b: String) -> Int {
-        guard let li = b.firstIndex(where: { $0.isLetter }) else { return 0 }
-        let after = b[b.index(after: li)...]
-        return Int(after.prefix(while: { $0.isNumber })) ?? 0
-    }
-
-    private static func train(_ b: String) -> String {
-        guard let li = b.firstIndex(where: { $0.isLetter }) else { return b }
-        return String(b[...li])
-    }
-
-    /// True on iOS 26.0 … 27.3 beta 1. 27.3 beta 2 (24C5049d) removed the write.
+    /// True on iOS 26.0 through 27.3.x. splork's App Group race restores the
+    /// MobileGestalt write on 27.3+.
     static var isSupported: Bool {
         let v = ProcessInfo.processInfo.operatingSystemVersion
         guard v.majorVersion >= 26, v.majorVersion <= 27 else { return false }
-        if v.majorVersion == 27, v.minorVersion > 3 { return false }
-        if v.majorVersion == 27, v.minorVersion == 3 {
-            let b = osBuild
-            if train(b) == "24C" { return coreNumber(b) <= 5037 }
-            return false
-        }
-        return true
+        return v.majorVersion < 27 || v.minorVersion <= 3
     }
 
     /// True on iOS 26.x specifically. The MobileGestalt override there doesn't

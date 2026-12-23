@@ -51,6 +51,7 @@
 		5BFDB7C56F841E60940812B3 /* OTAStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAEB398023CA0496A5AC2A06 /* OTAStore.swift */; };
 		5E2B8104688E8FD58C0A4D4C /* IconBatchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74CAAF419DF40AA0B88DAF8D /* IconBatchView.swift */; };
 		603D8517AB2CB22E265FB00E /* UIKitTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC29C64241108DF905A4FB57 /* UIKitTool.swift */; };
+		62B0297FEF756108C44FE667 /* CacheTokenAccess.m in Sources */ = {isa = PBXBuildFile; fileRef = CB73A27046C456AC344C7EE5 /* CacheTokenAccess.m */; };
 		63A3D510413734FB7F8452DF /* PortableSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DBB0DCEB1DBB6E9C50617F9 /* PortableSettings.swift */; };
 		64922B5B0A2539CED7B9D865 /* TwitterGlass.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC210267025059FA99ED05D5 /* TwitterGlass.swift */; };
 		67B85DF61B8C7EE8CB3FE72E /* Hotd0gShim.m in Sources */ = {isa = PBXBuildFile; fileRef = 8D054E72A8BA23F58B9C88E9 /* Hotd0gShim.m */; };
@@ -102,6 +103,7 @@
 		DA408AECD27A4D44C92B1B49 /* MobileGestaltTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEC8E57A33796357C286B3BD /* MobileGestaltTool.swift */; };
 		DAA9B6D401EF008CD434E5E3 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C159041E4C8AB69A6D7FF38 /* AppModel.swift */; };
 		DCAE054E75B29EA4A748A59D /* LockScreenDesign.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADDEB108DB584DB0674ACAF8 /* LockScreenDesign.swift */; };
+		DD08AAA64E0568AE9E057DED /* CardExtras.swift in Sources */ = {isa = PBXBuildFile; fileRef = 698A0BA5A30457BDB1E649C7 /* CardExtras.swift */; };
 		DFF939D26BB08934974D1976 /* CSStore.m in Sources */ = {isa = PBXBuildFile; fileRef = D77E700B160E4544F8E7820C /* CSStore.m */; };
 		E1BE3C60BDF3A986C72935B7 /* MGQuery.m in Sources */ = {isa = PBXBuildFile; fileRef = E6F2C177C369A010632AE351 /* MGQuery.m */; };
 		E43EEB7B52268E890F960367 /* BackupsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2E244F532513C452E019AC3 /* BackupsView.swift */; };
@@ -150,6 +152,7 @@
 		02090DC2FBA20D627DB144F4 /* SandboxTokenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SandboxTokenView.swift; sourceTree = "<group>"; };
 		0404C39E563FB695C458FA99 /* BadgeStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BadgeStore.swift; sourceTree = "<group>"; };
 		044187F09493645D15E36BA7 /* AppSoundsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSoundsStore.swift; sourceTree = "<group>"; };
+		0545EF4A724760163F35793B /* CacheTokenAccess.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CacheTokenAccess.h; sourceTree = "<group>"; };
 		06BCAEAE2F4A31389213DF1B /* ResolutionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResolutionStore.swift; sourceTree = "<group>"; };
 		06D1EB056C0B1124839B46C6 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		0950739FA58BB73A4E4FAAE3 /* GlassStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlassStore.swift; sourceTree = "<group>"; };
@@ -211,6 +214,7 @@
 		67A006D12156C8915A19A5A5 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/Localizable.strings; sourceTree = "<group>"; };
 		68245A619C7201EFBA7B6CE4 /* AnimatedImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnimatedImageView.swift; sourceTree = "<group>"; };
 		691B490806BE2EE71111B831 /* CSSandbox.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = CSSandbox.m; sourceTree = "<group>"; };
+		698A0BA5A30457BDB1E649C7 /* CardExtras.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardExtras.swift; sourceTree = "<group>"; };
 		6A94A297AECF9EB9FA851649 /* CarPlayWallpaperTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarPlayWallpaperTool.swift; sourceTree = "<group>"; };
 		6BD9140B24A45B08BC949381 /* IconLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconLayout.swift; sourceTree = "<group>"; };
 		6CBFF0D92EA257295ED73F1C /* ContainerLookup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContainerLookup.swift; sourceTree = "<group>"; };
@@ -262,6 +266,7 @@
 		C9EA74EF8800064AB002BC8B /* CSSandbox.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CSSandbox.h; sourceTree = "<group>"; };
 		CA2CD27FD49B21204D6038CD /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
 		CA4BB701D0C62860A0B32AB3 /* StorageMigration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageMigration.swift; sourceTree = "<group>"; };
+		CB73A27046C456AC344C7EE5 /* CacheTokenAccess.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = CacheTokenAccess.m; sourceTree = "<group>"; };
 		CD29CE94E8B2923F5CF2239A /* SamaeLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SamaeLog.swift; sourceTree = "<group>"; };
 		CF0217723C7D7B849B4E8F39 /* WhatsNewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhatsNewView.swift; sourceTree = "<group>"; };
 		D2E244F532513C452E019AC3 /* BackupsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupsView.swift; sourceTree = "<group>"; };
@@ -427,6 +432,8 @@
 			children = (
 				79FA7C216CFBA11229CAF2BC /* bookmark.h */,
 				6149D0061233104D02A3359C /* bookmark.m */,
+				0545EF4A724760163F35793B /* CacheTokenAccess.h */,
+				CB73A27046C456AC344C7EE5 /* CacheTokenAccess.m */,
 				BBE0CDD99625E909D4F3E035 /* CardFace-Bridging-Header.h */,
 				36D637B71B63D2722BD83800 /* CCBitmapWriter.h */,
 				13F592156964833B8E0F8054 /* CCBitmapWriter.m */,
@@ -468,6 +475,7 @@
 				83A8366182C2C40FA0CBC654 /* BadgeTool.swift */,
 				0DC974B4E07A11771F2ADF37 /* Brand.swift */,
 				59A1197B9DDFCE11AEC8498E /* CallToneTool.swift */,
+				698A0BA5A30457BDB1E649C7 /* CardExtras.swift */,
 				E4B3A6D9EA14ED0F34CF7089 /* CardFaceApp.swift */,
 				6A94A297AECF9EB9FA851649 /* CarPlayWallpaperTool.swift */,
 				24E9277D31C02F47AA4F472D /* CleanerView.swift */,
@@ -685,9 +693,11 @@
 				3BCDE0906906F0BD17480E1C /* CPBitmapTemplate.swift in Sources */,
 				E71F4141B9DAC14E4F865569 /* CSSandbox.m in Sources */,
 				DFF939D26BB08934974D1976 /* CSStore.m in Sources */,
+				62B0297FEF756108C44FE667 /* CacheTokenAccess.m in Sources */,
 				19E96BEB395170A8760447A5 /* CallToneTool.swift in Sources */,
 				A099D1FC5E3EACC61C00F347 /* CarPlayWallpaperStore.swift in Sources */,
 				ED17BF31F305B4CAF3D51757 /* CarPlayWallpaperTool.swift in Sources */,
+				DD08AAA64E0568AE9E057DED /* CardExtras.swift in Sources */,
 				01EC8D0AF2E6D9F26A567CE9 /* CardFaceApp.swift in Sources */,
 				DA115A9D9EF714364E4E7434 /* CardStore.swift in Sources */,
 				E7A0BF11F004AF15E129ACCE /* CleanerStore.swift in Sources */,
@@ -871,7 +881,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 2.6.2;
+				MARKETING_VERSION = 2.7.1;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -900,7 +910,9 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				OTHER_LDFLAGS = "-Wl,-no_compact_unwind";
+				OTHER_LDFLAGS = (
+					"-Wl,-no_compact_unwind",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.hitori.samae;
 				PRODUCT_NAME = Samae;
 				SDKROOT = iphoneos;
@@ -959,7 +971,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 2.6.2;
+				MARKETING_VERSION = 2.7.1;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1013,7 +1025,9 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				OTHER_LDFLAGS = "-Wl,-no_compact_unwind";
+				OTHER_LDFLAGS = (
+					"-Wl,-no_compact_unwind",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.hitori.samae;
 				PRODUCT_NAME = Samae;
 				SDKROOT = iphoneos;

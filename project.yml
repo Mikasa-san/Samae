@@ -8,7 +8,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "2.6.2"
+    MARKETING_VERSION: "2.7.1"
     CURRENT_PROJECT_VERSION: "1"
     TARGETED_DEVICE_FAMILY: "1"
     CODE_SIGN_STYLE: Automatic
@@ -50,7 +50,8 @@ targets:
         CODE_SIGNING_REQUIRED: NO
         CODE_SIGN_IDENTITY: ""
         GENERATE_INFOPLIST_FILE: NO
-        OTHER_LDFLAGS: "-Wl,-no_compact_unwind"
+        OTHER_LDFLAGS:
+          - -Wl,-no_compact_unwind
 
   SamaeWidgets:
     type: app-extension

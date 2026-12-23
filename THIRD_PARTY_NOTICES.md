@@ -4,6 +4,10 @@ Facet incorporates ideas, protocols, or code adapted from the following open-sou
 
 - **hotd0g** — Copyright (C) 2026 Simon Münch (`lostfnm`), licensed under **GPL-3.0**.
   - https://github.com/lostfnm/hotd0g
+- **Splork** — hotd0g fork; unified MobileGestalt cache token and App Group race, licensed under **GPL-3.0**.
+  - https://github.com/lostfnm/hotd0g
+- **GestaltX** — `huami1314`, unified MobileGestalt token route and capability key mappings, licensed under **GPL-3.0**.
+  - https://github.com/huami1314/GestaltX
 - **blobswap** — `roooot` / `ruter`, carrier-bookmark FileProvider identifier forging, licensed under **GPL-3.0**.
   - https://github.com/rooootdev/blobswap
 - **NeoSpring** — `rooootdev`, `neonmodder123`, `skadz108`, adapted via GestaltX, licensed under **GPL-3.0**.

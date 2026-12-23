@@ -73,7 +73,7 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Label(L("Signature mismatch"), systemImage: "exclamationmark.triangle.fill")
                             .foregroundStyle(.orange)
-                        Text(L("The signed application-identifier does not match this app's bundle ID, so siriactionsd refuses the helper connection (4097). Re-sign with a profile whose App ID matches the bundle ID. The MCM token only covers MCM container paths such as the MobileGestalt cache; Library tools need the matching signature."))
+                        Text(L("The signed application-identifier does not match this app's bundle ID, so siriactionsd refuses the helper connection (4097). Re-sign with a profile whose App ID matches the bundle ID. The MobileGestalt token only covers the MobileGestalt cache; Library tools need the matching signature."))
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                         Text(Hotd0g.signingSummary())

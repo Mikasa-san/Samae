@@ -13,7 +13,7 @@ struct LockScreenTool: View {
     })
     @State private var busy = false
     @State private var showPasscodeRepo = false
-    @State private var busyTitle = "Working…"
+    @State private var busyTitle = L("Working…")
     @State private var name = ""
     @State private var items: [LockScreenLibrary.Item] = []
     @State private var selected: (id: UUID, design: LockScreenDesign)?
@@ -75,7 +75,7 @@ struct LockScreenTool: View {
             restoreSection
         }
         .disabled(busy || themeImport.isWorking)
-        .navigationTitle(Text(verbatim: "Passcode Theme"))
+        .navigationTitle(Text(L("Passcode Theme")))
         .navigationBarTitleDisplayMode(.inline)
         .themedScreenBackground(themeID)
         .toolbar {
@@ -83,23 +83,23 @@ struct LockScreenTool: View {
                 Button {
                     confirmKeypadApply = true
                 } label: {
-                    Text(verbatim: "Apply")
+                    Text(L("Apply"))
                 }
                 .fontWeight(.semibold)
                 .disabled(busy || themeImport.isBusy || !canApply)
                 .accessibilityIdentifier("keypad-apply-button")
-                .confirmationDialog(String("Apply this passcode theme?"), isPresented: $confirmKeypadApply) {
+                .confirmationDialog(L("Apply this passcode theme?"), isPresented: $confirmKeypadApply) {
                     Button {
                         applySystemKeypad()
                     } label: {
-                        Text(verbatim: "Apply")
+                        Text(L("Apply"))
                     }
                     .accessibilityIdentifier("keypad-confirm-apply")
                     Button(role: .cancel) {} label: {
-                        Text(verbatim: "Cancel")
+                        Text(L("Cancel"))
                     }
                 } message: {
-                    Text(verbatim: "Samae will save the existing key artwork, replace it with the imported images, and read the files back to verify the write.")
+                    Text(L("Samae will save the existing key artwork, replace it with the imported images, and read the files back to verify the write."))
                 }
             }
         }
@@ -156,20 +156,20 @@ struct LockScreenTool: View {
                     feedback = nil
                     refreshSpringBoard()
                 } label: {
-                    Text(verbatim: "Refresh SpringBoard")
+                    Text(L("Refresh SpringBoard"))
                 }
                 .accessibilityIdentifier("keypad-refresh-springboard")
                 Button(role: .cancel) {
                     feedback = nil
                 } label: {
-                    Text(verbatim: "Later")
+                    Text(L("Later"))
                 }
                 .accessibilityIdentifier("keypad-refresh-later")
             } else {
                 Button(role: .cancel) {
                     feedback = nil
                 } label: {
-                    Text(verbatim: "OK")
+                    Text(L("OK"))
                 }
                 .accessibilityIdentifier("keypad-alert-ok")
             }
@@ -216,21 +216,27 @@ struct LockScreenTool: View {
                 feedback = nil
                 themeImport.present(diagnosticContext: "\(Brand.name) \(Brand.version) build=\(Brand.build)")
             } label: {
-                actionLabel("Import Theme", systemImage: "square.and.arrow.down")
+                actionLabel(L("Import Theme"), systemImage: "square.and.arrow.down")
+                    .frame(maxWidth: .infinity)
             }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
             .accessibilityIdentifier("keypad-import-button")
             Button {
                 feedback = nil
                 showPasscodeRepo = true
             } label: {
-                actionLabel("Browse Passcode Themes", systemImage: "square.grid.2x2")
+                actionLabel(L("Browse Passcode Themes"), systemImage: "square.grid.2x2")
+                    .frame(maxWidth: .infinity)
             }
+            .buttonStyle(.bordered)
+            .controlSize(.large)
             .disabled(themeImport.isBusy)
             importStatus
         } header: {
-            Text(verbatim: "Import")
+            Text(L("Import"))
         } footer: {
-            Text(verbatim: "Choose a .passthm or ZIP archive containing all 10 key images, 0–9.")
+            Text(L("Choose a .passthm or ZIP archive containing all 10 key images, 0–9."))
         }
         .themedCard()
     }
@@ -238,15 +244,15 @@ struct LockScreenTool: View {
     private var previewSection: some View {
         Section {
             VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: keyImages.isEmpty ? "No keys yet"
-                     : (artworkName.isEmpty ? "Custom theme" : artworkName))
+                Text(verbatim: keyImages.isEmpty ? L("No keys yet")
+                     : (artworkName.isEmpty ? L("Custom theme") : artworkName))
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("keypad-theme-title")
-                Text(verbatim: "\(keyImages.count) of 10 key images")
+                Text(verbatim: String(format: L("%d of 10 key images"), keyImages.count))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(Text(verbatim: "Key images"))
+                    .accessibilityLabel(Text(L("Key images")))
                     .accessibilityValue(Text(verbatim: String(keyImages.count)))
                     .accessibilityIdentifier("keypad-preview-count")
             }
@@ -270,12 +276,16 @@ struct LockScreenTool: View {
                     systemKeypadMessage = ""
                     themeImport.clearFeedback()
                 } label: {
-                    actionLabel("Remove all keys", systemImage: "xmark.circle")
+                    actionLabel(L("Remove all keys"), systemImage: "xmark.circle")
+                        .frame(maxWidth: .infinity)
                 }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+                .tint(.red)
                 .accessibilityIdentifier("keypad-remove-button")
             }
         } header: {
-            Text(verbatim: "Current Theme")
+            Text(L("Current Theme"))
         } footer: {
             Text(L("Tap a key to add or change its image. Fill all 10 to apply."))
         }
@@ -314,32 +324,32 @@ struct LockScreenTool: View {
         case .idle:
             EmptyView()
         case .choosing:
-            Text(verbatim: "Choose a .passthm or ZIP file in Files.")
+            Text(L("Choose a .passthm or ZIP file in Files."))
                 .font(.footnote).foregroundStyle(.secondary)
         case .reading:
             HStack {
                 ProgressView()
-                Text(verbatim: "Reading selected theme…")
+                Text(L("Reading selected theme…"))
             }
             .font(.footnote)
         case .decoding:
             HStack {
                 ProgressView()
-                Text(verbatim: "Checking 0–9 key images…")
+                Text(L("Checking 0–9 key images…"))
             }
             .font(.footnote)
         case .succeeded:
-            actionLabel("Imported 10 keys from \(themeImport.filename).", systemImage: "checkmark.circle.fill")
+            actionLabel(String(format: L("Imported 10 keys from %@."), themeImport.filename), systemImage: "checkmark.circle.fill")
                 .font(.footnote).foregroundStyle(.green)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(verbatim: "Imported 10 keys from \(themeImport.filename)."))
+                .accessibilityLabel(Text(verbatim: String(format: L("Imported 10 keys from %@."), themeImport.filename)))
                 .accessibilityIdentifier("keypad-import-success")
         case .cancelled:
-            Text(verbatim: "Theme import cancelled.")
+            Text(L("Theme import cancelled."))
                 .font(.footnote).foregroundStyle(.secondary)
         case .failed:
             VStack(alignment: .leading, spacing: 5) {
-                actionLabel("Theme import failed", systemImage: "exclamationmark.triangle")
+                actionLabel(L("Theme import failed"), systemImage: "exclamationmark.triangle")
                     .foregroundStyle(.red)
                 Text(verbatim: themeImport.failureMessage).textSelection(.enabled)
             }
@@ -353,13 +363,13 @@ struct LockScreenTool: View {
             if isCheckingSystemKeypad || startedSystemKeypadCheckID == nil {
                 HStack(spacing: 10) {
                     ProgressView()
-                    Text(verbatim: "Preparing system keypad…")
+                    Text(L("Preparing system keypad…"))
                 }
                 .font(.footnote)
                 .accessibilityIdentifier("keypad-check-progress")
             } else if let systemKeypadCheckError {
                 VStack(alignment: .leading, spacing: 5) {
-                    actionLabel("System keypad check failed", systemImage: "exclamationmark.triangle")
+                    actionLabel(L("System keypad check failed"), systemImage: "exclamationmark.triangle")
                         .foregroundStyle(.red)
                     Text(verbatim: systemKeypadCheckError).textSelection(.enabled)
                 }
@@ -369,12 +379,14 @@ struct LockScreenTool: View {
                     guard !busy, !isCheckingSystemKeypad, !themeImport.isBusy else { return }
                     systemKeypadCheckID = UUID()
                 } label: {
-                    actionLabel("Retry", systemImage: "arrow.clockwise")
+                    actionLabel(L("Retry"), systemImage: "arrow.clockwise")
                 }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
                 .disabled(busy || isCheckingSystemKeypad || themeImport.isBusy)
                 .accessibilityIdentifier("keypad-check-retry")
             } else if systemKeypad?.canApply == true {
-                actionLabel("System keypad ready", systemImage: "checkmark.circle.fill")
+                actionLabel(L("System keypad ready"), systemImage: "checkmark.circle.fill")
                     .font(.footnote)
                     .foregroundStyle(.green)
                     .accessibilityIdentifier("keypad-check-result")
@@ -382,7 +394,7 @@ struct LockScreenTool: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
         } header: {
-            Text(verbatim: "System Keypad")
+            Text(L("System Keypad"))
         } footer: {
             Text(verbatim: applyReadiness)
         }
@@ -392,15 +404,15 @@ struct LockScreenTool: View {
     private var backupSection: some View {
         Section {
             LabeledContent {
-                Text(verbatim: hasSavedArtwork ? "Available" : "Not created yet")
+                Text(verbatim: hasSavedArtwork ? L("Available") : L("Not created yet"))
                     .foregroundStyle(.secondary)
             } label: {
-                Text(verbatim: "Saved Key Artwork")
+                Text(L("Saved Key Artwork"))
             }
         } header: {
-            Text(verbatim: "Backup")
+            Text(L("Backup"))
         } footer: {
-            Text(verbatim: "The saved artwork is the state before the first Samae apply. It may include a theme applied by EnsWilde or another app. Later changes keep that saved copy.")
+            Text(L("The saved artwork is the state before the first Samae apply. It may include a theme applied by EnsWilde or another app. Later changes keep that saved copy."))
         }
         .themedCard()
     }
@@ -410,24 +422,28 @@ struct LockScreenTool: View {
             Button(role: .destructive) {
                 confirmKeypadRestore = true
             } label: {
-                actionLabel("Restore original passcode theme", systemImage: "arrow.uturn.backward")
+                actionLabel(L("Restore original passcode theme"), systemImage: "arrow.uturn.backward")
+                    .frame(maxWidth: .infinity)
             }
+            .buttonStyle(.bordered)
+            .controlSize(.large)
+            .tint(.red)
             // Backup availability is refreshed even when Apply fails. Restore
             // does not depend on a successful system check or an imported theme.
             .disabled(!hasSavedArtwork || isCheckingSystemKeypad || startedSystemKeypadCheckID == nil)
             .accessibilityIdentifier("keypad-restore-button")
-            .confirmationDialog(String("Restore original passcode theme?"), isPresented: $confirmKeypadRestore) {
+            .confirmationDialog(L("Restore original passcode theme?"), isPresented: $confirmKeypadRestore) {
                 Button(role: .destructive) {
                     restoreSystemKeypad()
                 } label: {
-                    Text(verbatim: "Restore original passcode theme")
+                    Text(L("Restore original passcode theme"))
                 }
                 .accessibilityIdentifier("keypad-confirm-restore")
                 Button(role: .cancel) {} label: {
-                    Text(verbatim: "Cancel")
+                    Text(L("Cancel"))
                 }
             } message: {
-                Text(verbatim: "This restores the artwork saved before the first Samae apply. It may include a theme applied by EnsWilde or another app.")
+                Text(L("This restores the artwork saved before the first Samae apply. It may include a theme applied by EnsWilde or another app."))
             }
         }
         .themedCard()
@@ -437,7 +453,7 @@ struct LockScreenTool: View {
         Section {
             if !operationSummary.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: "Last Result")
+                    Text(L("Last Result"))
                     Text(verbatim: operationSummary)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -467,7 +483,7 @@ struct LockScreenTool: View {
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
             } label: {
-                actionLabel("Diagnostics", systemImage: "doc.text.magnifyingglass")
+                actionLabel(L("Diagnostics"), systemImage: "doc.text.magnifyingglass")
             }
             .accessibilityIdentifier("keypad-diagnostics")
         }
@@ -502,7 +518,7 @@ struct LockScreenTool: View {
         guard attempt == systemKeypadCheckID, !Task.isCancelled, !isCheckingSystemKeypad else { return }
         startedSystemKeypadCheckID = attempt
         guard !busy else {
-            systemKeypadCheckError = "Another operation is in progress. Retry preparation when it finishes."
+            systemKeypadCheckError = L("Another operation is in progress. Retry preparation when it finishes.")
             return
         }
         isCheckingSystemKeypad = true
@@ -584,17 +600,17 @@ struct LockScreenTool: View {
     private func applySystemKeypad() {
         guard canApply, !isCheckingSystemKeypad else { return }
         let digits = design.digits, store = keypadStore, z = CGFloat(iconZoom)
-        perform(title: "Applying passcode theme…") {
+        perform(title: L("Applying passcode theme…")) {
             systemKeypadMessage = ""
             do {
                 let report = try await Task.detached { try store.apply(digits: digits, zoom: z) }.value
                 appliedZoom = iconZoom
-                systemKeypadMessage = "Applied and verified \(report.fileCount) key images."
+                systemKeypadMessage = String(format: L("Applied and verified %d key images."), report.fileCount)
                 await refreshSystemKeypadAfterOperation()
                 offerOptionalRefresh()
             } catch {
                 systemKeypad = nil
-                systemKeypadCheckError = "The previous operation failed. Retry preparation before applying again."
+                systemKeypadCheckError = L("The previous operation failed. Retry preparation before applying again.")
                 systemKeypadMessage = PasscodeThemeErrorText.message(error)
                 showKeypadDetails = true
                 throw error
@@ -605,20 +621,20 @@ struct LockScreenTool: View {
     private func restoreSystemKeypad() {
         guard !isCheckingSystemKeypad, startedSystemKeypadCheckID != nil else { return }
         let store = keypadStore
-        perform(title: "Restoring passcode theme…") {
+        perform(title: L("Restoring passcode theme…")) {
             systemKeypadMessage = ""
             do {
                 let report = try await Task.detached { try store.restore() }.value
-                systemKeypadMessage = "Restored and verified \(report.fileCount) saved key images."
+                systemKeypadMessage = String(format: L("Restored and verified %d saved key images."), report.fileCount)
                 if !report.skippedPaths.isEmpty {
-                    systemKeypadMessage += "\nSkipped \(report.skippedPaths.count) missing cache files. Their backups were kept."
+                    systemKeypadMessage += "\n" + String(format: L("Skipped %d missing cache files. Their backups were kept."), report.skippedPaths.count)
                     systemKeypadMessage += "\n" + report.skippedPaths.joined(separator: "\n")
                 }
                 await refreshSystemKeypadAfterOperation()
                 offerOptionalRefresh()
             } catch {
                 systemKeypad = nil
-                systemKeypadCheckError = "The previous operation failed. Retry preparation before applying again."
+                systemKeypadCheckError = L("The previous operation failed. Retry preparation before applying again.")
                 systemKeypadMessage = PasscodeThemeErrorText.message(error)
                 showKeypadDetails = true
                 throw error
@@ -630,7 +646,7 @@ struct LockScreenTool: View {
         Section {
             DisclosureGroup(isExpanded: $showSaveEditor) {
                 TextField(text: $name) {
-                    Text(verbatim: "Theme name")
+                    Text(L("Theme name"))
                 }
                 .onChange(of: name) { _, newValue in name = String(newValue.prefix(48)) }
                 .submitLabel(.done)
@@ -647,17 +663,17 @@ struct LockScreenTool: View {
                         showSaveEditor = false
                     }
                 } label: {
-                    actionLabel("Save as New Theme", systemImage: "square.and.arrow.down")
+                    actionLabel(L("Save as New Theme"), systemImage: "square.and.arrow.down")
                 }
                 .disabled(design.digits.count != 10 || name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 .accessibilityIdentifier("lockscreen-save-button")
             } label: {
-                actionLabel("Save Current Theme", systemImage: "plus.circle")
+                actionLabel(L("Save Current Theme"), systemImage: "plus.circle")
             }
             .disabled(design.digits.count != 10)
             .accessibilityIdentifier("lockscreen-save-editor")
             if items.isEmpty {
-                Text(verbatim: "No saved themes yet")
+                Text(L("No saved themes yet"))
                     .foregroundStyle(.secondary)
             }
             ForEach(items) { item in
@@ -688,20 +704,20 @@ struct LockScreenTool: View {
                     }
                 }
                 .accessibilityIdentifier("lockscreen-saved-\(item.id.uuidString)")
-                .accessibilityValue(Text(verbatim: selected?.id == item.id && selected?.design == design ? "Selected" : ""))
+                .accessibilityValue(Text(verbatim: selected?.id == item.id && selected?.design == design ? L("Selected") : ""))
                 .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                     Button(role: .destructive) {
                         deleteTheme(item)
                     } label: {
-                        Label { Text(verbatim: "Delete") } icon: { Image(systemName: "trash") }
+                        Label { Text(L("Delete")) } icon: { Image(systemName: "trash") }
                     }
                     .tint(.red)
                 }
             }
         } header: {
-            Text(verbatim: "Theme Library")
+            Text(L("Theme Library"))
         } footer: {
-            Text(verbatim: "Themes are saved on this device. Swipe left to delete.")
+            Text(L("Themes are saved on this device. Swipe left to delete."))
         }
         .themedCard()
     }
@@ -821,7 +837,7 @@ struct LockScreenTool: View {
         return try store.save(design, name: name)
     }
 
-    private func perform(title: String = "Working…", _ operation: @escaping @MainActor () async throws -> Void) {
+    private func perform(title: String = L("Working…"), _ operation: @escaping @MainActor () async throws -> Void) {
         guard !busy, !themeImport.isBusy else { return }
         feedback = nil
         busyTitle = title

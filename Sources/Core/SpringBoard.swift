@@ -85,10 +85,70 @@ enum SBCatalog {
     static let groups: [String] = [
         "Dynamic Island", "Lock Screen", "Power", "Date & Time", "Status Bar",
         "Control Center", "AirDrop", "Writing Direction", "Liquid Glass", "Animations", "Experimental", "Gestures", "Diagnostics", "Camera", "Demo Mode",
-        "Display", "Safari", "Clipboard", "Accessibility", "Wi-Fi", "Spotlight", "Alerts", "Hardware Buttons", "Notifications", "Home Screen", "Developer", "Hidden Apps",
+        "Display", "Safari", "Clipboard", "Accessibility", "Wi-Fi", "Spotlight", "Alerts", "Hardware Buttons", "Notifications", "Home Screen", "Developer", "Hidden Apps", "Settings", "Phone",
     ] + SBProfileCatalog.groups + SUCatalog.groups
 
     static let tweaks: [SBTweak] = [
+        // Settings (com.apple.Preferences) — keys the Settings app reads from its
+        // own preference domain. Toggling writes true; off removes the key. Most
+        // take effect the next time Settings is opened (or after a respring).
+        SBTweak(key: "kInternalPreferencesLoadsAllSettingsBundles", domain: .preferences, group: "Settings",
+                titleKey: "Load all settings bundles",
+                detailKey: "Shows Settings panels for apps that ship a settings bundle but are normally hidden."),
+        SBTweak(key: "PSShouldIndexInternalSettings", domain: .preferences, group: "Settings",
+                titleKey: "Index internal settings for search",
+                detailKey: "Lets Spotlight index internal and hidden Settings pages so they appear in search."),
+        SBTweak(key: "UseDesktopNavigationBar", domain: .preferences, group: "Settings",
+                titleKey: "Desktop-style navigation bar",
+                detailKey: "Uses the wide desktop-style navigation bar layout in Settings. On by default on some layouts — turn off to force the standard bar."),
+        SBTweak(key: "PSCoreSpolightIndexerAlwaysIndex", domain: .preferences, group: "Settings",
+                titleKey: "Always re-index settings search",
+                detailKey: "Forces the Settings Spotlight indexer to rebuild its index on every launch."),
+        SBTweak(key: "PSCoreSpolightIndexerNeverIndex", domain: .preferences, group: "Settings",
+                titleKey: "Disable settings search indexing",
+                detailKey: "Stops the Settings Spotlight indexer from running. Don't combine with the Always option."),
+        SBTweak(key: "kDontUseOldAction", domain: .preferences, group: "Settings",
+                titleKey: "Skip legacy specifier actions",
+                detailKey: "Advanced: makes Settings ignore legacy specifier actions. Some rows may stop responding — leave off unless you need it."),
+        SBTweak(key: "ClassNameForListControllersAndCellsOverlayEnabled", domain: .preferences, group: "Settings",
+                titleKey: "Show class-name overlay",
+                detailKey: "Overlays the private class name on each Settings list and cell. Only visible on internal (debug) builds."),
+        SBTweak(key: "PSTableCellVisualLabelDebugging", domain: .preferences, group: "Settings",
+                titleKey: "Highlight cell text labels",
+                detailKey: "Tints Settings cell title and detail labels to debug their layout."),
+        SBTweak(key: "PSCoreSpolightIndexerWriteFedStatsStrings", domain: .preferences, group: "Settings",
+                titleKey: "Write federated-stats strings",
+                detailKey: "Developer flag that makes the Settings indexer emit federated-statistics strings."),
+        SBTweak(key: "AlwaysShowWeibo", domain: .preferences, group: "Settings",
+                titleKey: "Always show Weibo settings",
+                detailKey: "Forces the Weibo sharing settings to appear regardless of region."),
+        SBTweak(key: "PSSearchShowSectionInDetailText", domain: .preferences, group: "Settings",
+                titleKey: "Section path in search results",
+                detailKey: "Shows the section breadcrumb under each Settings search result. On by default — turn off to hide it."),
+        SBTweak(key: "PSSearchIsEnabled", domain: .preferences, group: "Settings",
+                titleKey: "Settings search",
+                detailKey: "Search is on by default — turn off to disable it. Only read on internal (debug) builds; no effect on release iOS."),
+        SBTweak(key: "PSSearchShowToggles", domain: .preferences, group: "Settings",
+                titleKey: "Show toggles in search results",
+                detailKey: "Shows inline switches in Settings search results. Only read on internal (debug) builds."),
+        SBTweak(key: "PSTestIsPearlInterlocked", domain: .preferences, group: "Settings",
+                titleKey: "Force Face ID interlock (test)",
+                detailKey: "Makes Settings treat Face ID as bio-locked out (affects the passcode/Face ID flow). Only read on internal (debug) builds — no effect on release iOS.",
+                internalOnly: true),
+        // Phone (com.apple.mobilephone — keys the Phone app itself reads; most others live in Settings > Phone or in call daemons)
+        SBTweak(key: "suppressMultiwayRecentCalls", domain: .mobilePhone, group: "Phone",
+                titleKey: "Hide conference calls in Recents",
+                detailKey: "Leaves multiway (conference) calls out of the Recents list. Mainly affects the CarPlay Recents view."),
+        SBTweak(key: "StarkForceHardwareInterface", domain: .mobilePhone, group: "Phone",
+                titleKey: "Force CarPlay hardware interface",
+                detailKey: "CarPlay (Stark) debug flag that forces the hardware interface. No effect unless connected to CarPlay."),
+        SBTweak(key: "incomingCallRaiseToAnswerEnabledKey", domain: .coreTelephony, group: "Phone",
+                titleKey: "Raise to answer",
+                detailKey: "Answer an incoming call by raising the phone to your ear. Read by callservicesd from the telephony defaults — domain may vary by build."),
+        SBTweak(key: "ForceDisableCallProximity", domain: .coreTelephony, group: "Phone",
+                titleKey: "Disable call proximity sensor",
+                detailKey: "Keeps the screen on during a call instead of blanking it near your face. Only read on internal (debug) builds — no effect on release iOS.",
+                internalOnly: true),
         // Hidden Apps — reveal a preinstalled app icon by writing SBIconVisibility=1
         // to the app's OWN preference domain (what SpringBoard checks per app, e.g.
         // -[WAUtil isPreinstalledWiFiAppVisible] reads SBIconVisibility from
@@ -98,12 +158,12 @@ enum SBCatalog {
         SBTweak(key: "SBIconVisibilityTapToRadar", prefKey: "SBIconVisibility", domain: .tapToRadar,
                 group: "Hidden Apps",
                 titleKey: "TapToRadar",
-                detailKey: "Reveal Apple's internal bug-reporter app icon (com.apple.TapToRadar) on the Home Screen.",
+                detailKey: "Reveal Apple's internal bug-reporter app icon on the Home Screen.",
                 onValue: 1),
         SBTweak(key: "SBIconVisibilityWiFiApp", prefKey: "SBIconVisibility", domain: .wifiApp,
                 group: "Hidden Apps",
                 titleKey: "Wi-Fi Diagnostics app",
-                detailKey: "Reveal the hidden Wi-Fi diagnostics app icon (com.apple.wifi.app) on the Home Screen.",
+                detailKey: "Reveal the hidden Wi-Fi diagnostics app icon on the Home Screen.",
                 onValue: 1),
         // Dynamic Island
         SBTweak(key: "SBAlwaysRenderSystemApertureFillOnGPU", domain: .globalPreferences, group: "Dynamic Island",
@@ -123,6 +183,9 @@ enum SBCatalog {
                 titleKey: "Hide the Dynamic Island UI",
                 detailKey: "Suppresses the software Dynamic Island while using the device. The physical cutout stays.",
                 internalOnly: true),
+        SBTweak(key: "SBEnableSystemApertureStateCollection", domain: .globalPreferences, group: "Dynamic Island",
+                titleKey: "Dynamic Island state logging",
+                detailKey: "Diagnostics flag that adds the system aperture to state captures (sysdiagnose). On by default — turn off to stop collecting it."),
         // Lock Screen
         SBTweak(key: "SBShowAuthenticationEngineeringUI", domain: .globalPreferences, group: "Lock Screen",
                 titleKey: "Show authentication debug lines",
@@ -157,7 +220,7 @@ enum SBCatalog {
         // Date & Time
         SBTweak(key: "AppleICUTimeFormatStrings", domain: .globalPreferences, group: "Date & Time",
                 titleKey: "Show seconds in system time (HH:mm:ss)",
-                detailKey: "Sets AppleICUTimeFormatStrings so system time displays seconds. Force-restart after applying.",
+                detailKey: "Sets AppleICUTimeFormatStrings so system time displays seconds. Refresh SpringBoard after applying.",
                 onValue: ["1": "HH:mm:ss", "2": "HH:mm:ss"]),
         SBTweak(key: "SBShowRSSI", domain: .globalPreferences, group: "Status Bar",
                 titleKey: "Show signal RSSI",
@@ -339,10 +402,10 @@ enum SBCatalog {
         // Writing Direction
         SBTweak(key: "NSForceRightToLeftWritingDirection", domain: .globalPreferences, group: "Writing Direction",
                 titleKey: "Force right-to-left layout",
-                detailKey: "Forces the whole system UI into right-to-left writing direction, regardless of language. Force-restart after applying."),
+                detailKey: "Forces the whole system UI into right-to-left writing direction, regardless of language. Refresh SpringBoard after applying."),
         SBTweak(key: "NSForceLeftToRightWritingDirection", domain: .globalPreferences, group: "Writing Direction",
                 titleKey: "Force left-to-right layout",
-                detailKey: "Forces the whole system UI into left-to-right writing direction, regardless of language. Force-restart after applying."),
+                detailKey: "Forces the whole system UI into left-to-right writing direction, regardless of language. Refresh SpringBoard after applying."),
         // Liquid Glass
         SBTweak(key: "SBDisableGlassDock", domain: .globalPreferences, group: "Liquid Glass",
                 titleKey: "Disable the glass dock",
@@ -351,6 +414,9 @@ enum SBCatalog {
                 titleKey: "Disable glass specular highlights",
                 detailKey: "Removes the Liquid Glass specular/shine highlights across system surfaces.",
                 companionKeys: ["SBDisableSpecularEverywhereUsingLSSAssertion"]),
+        SBTweak(key: "SBExcludeAllClearGlassShadows", domain: .globalPreferences, group: "Liquid Glass",
+                titleKey: "Remove clear glass drop shadows",
+                detailKey: "Removes the dark drop shadows cast behind clear Liquid Glass elements."),
         SBTweak(key: "SBExcludeSearchShadow", domain: .globalPreferences, group: "Liquid Glass",
                 titleKey: "Remove search field shadow",
                 detailKey: "Removes the shadow behind the Home Screen search field."),
@@ -371,6 +437,10 @@ enum SBCatalog {
                 titleKey: "Enable Solarium Fallback",
                 detailKey: "Gives every Liquid Glass element a gray background instead of the glass material.",
                 maxOSMajor: 26),
+        SBTweak(key: "UISolariumForceFallback", domain: .globalPreferences, group: "Liquid Glass",
+                titleKey: "Frosted gray fallback material",
+                detailKey: "Replaces refractive Liquid Glass surfaces with a solid translucent gray fallback. iOS 27+ (UIKit) counterpart of Solarium Fallback.",
+                minOSMajor: 27),
         SBTweak(key: "SolariumAllowHDR", domain: .globalPreferences, group: "Liquid Glass",
                 titleKey: "Disable Solarium HDR",
                 detailKey: "Disables Liquid Glass HDR rendering.",
@@ -378,6 +448,15 @@ enum SBCatalog {
         SBTweak(key: "com.apple.SwiftUI.IgnoreSolariumLinkedOnCheck", domain: .globalPreferences, group: "Liquid Glass",
                 titleKey: "Ignore Liquid Glass app build check",
                 detailKey: "Applies Liquid Glass to apps that were not built against the iOS 26+ SDK."),
+        SBTweak(key: "com.apple.SwiftUI.IgnoreSolariumOptOut", domain: .globalPreferences, group: "Liquid Glass",
+                titleKey: "Override developer Liquid Glass opt-out",
+                detailKey: "Forces Liquid Glass even in apps whose developers explicitly opted out in Info.plist."),
+        SBTweak(key: "com.apple.SwiftUI.IgnoreSolariumHardwareCheck", domain: .globalPreferences, group: "Liquid Glass",
+                titleKey: "Ignore Liquid Glass hardware check",
+                detailKey: "Bypasses device-capability gating for SwiftUI Liquid Glass rendering."),
+        SBTweak(key: "SupportsAquaDuck", domain: .globalPreferences, group: "Liquid Glass",
+                titleKey: "Liquid Glass visual providers (AquaDuck)",
+                detailKey: "UIKit's internal gate for the iOS 26 Liquid Glass (\u{201C}AquaDuck\u{201D}) visual providers. Turn off to force the non-glass fallback. Refresh SpringBoard after applying."),
         // Demo Mode — Apple Store demo / display-unit flags. Dangerous: can
         // lock the Home Screen, block Control Center, delete web clips.
         SBTweak(key: "SBStoreDemoAppLock", domain: .globalPreferences, group: "Demo Mode",
@@ -444,8 +523,18 @@ enum SBCatalog {
                 detailKey: "Opens Control Center with a single tap on the status bar instead of a swipe."),
         SBTweak(key: "CornerPocket", domain: .globalPreferences, group: "Experimental",
                 titleKey: "Corner Pocket",
-                detailKey: "Writes the undocumented CornerPocket flag to SpringBoard as a dictionary ({ Enabled = true }). Experimental — test whether it has any effect on your build. Force-restart after applying.",
+                detailKey: "Writes the undocumented CornerPocket flag to SpringBoard as a dictionary ({ Enabled = true }). Experimental — test whether it has any effect on your build. Refresh SpringBoard after applying.",
                 onValue: ["Enabled": true]),
+        SBTweak(key: "SBSystemApertureEdgeInsets", domain: .globalPreferences, group: "Experimental",
+                titleKey: "System aperture edge insets",
+                detailKey: "Experimental — the Dynamic Island's edge insets. iOS normally computes this at runtime, so a typed value may be ignored. Format: {top, left, bottom, right}. Leave empty to remove. Refresh SpringBoard after applying.",
+                textField: true,
+                placeholderKey: "{top, left, bottom, right}"),
+        SBTweak(key: "SBSystemApertureFrames", domain: .globalPreferences, group: "Experimental",
+                titleKey: "System aperture frames",
+                detailKey: "Experimental — the Dynamic Island's frame. iOS normally derives this from the hardware cutout, so a typed value may be ignored. Format: {{x, y}, {w, h}}. Leave empty to remove. Refresh SpringBoard after applying.",
+                textField: true,
+                placeholderKey: "{{x, y}, {w, h}}"),
         // Developer
         SBTweak(key: "BKDigitizerVisualizeTouches", domain: .backboardd, group: "Developer",
                 titleKey: "Visualize touches",
@@ -532,7 +621,7 @@ enum SBCatalog {
         // launch, so that durable key is targeted directly.
         SBTweak(key: "showInternalWidgets", domain: .chronod, group: "Developer",
                 titleKey: "Show internal widgets",
-                detailKey: "Enables internal/debug widgets in the widget gallery (the durable com.apple.chronod key SpringBoard migrates SBShowInternalWidgets into)."),
+                detailKey: "Enables internal and debug widgets in the widget gallery."),
         SBTweak(key: "SBOnenessUnlockPrototyping", domain: .globalPreferences, group: "Developer",
                 titleKey: "Oneness unlock prototyping",
                 detailKey: "Internal unlock-flow prototyping flag from SpringBoardFoundation; effect is gated to internal builds.",
@@ -872,7 +961,6 @@ final class SpringBoardModel: ObservableObject {
         log = collector.snapshot
         switch result {
         case .success(let flags):
-            let requiresReboot = flags.reboot
             for tweak in SBCatalog.availableTweaks(for: domains) {
                 if tweak.textField {
                     baselineText[tweak.key] = textValues[tweak.key] ?? ""
@@ -885,14 +973,9 @@ final class SpringBoardModel: ObservableObject {
                 baseline[tweak.key] = desired[tweak.key]
                 if tweak.slider != nil { baselineSliders[tweak.key] = desiredSliders[tweak.key] }
             }
-            suggestRespring = !requiresReboot
+            suggestRespring = true
             if flags.reverted {
-                suggestRespring = false
-                alertMessage = L("iOS wrote the old values back right after saving \u{2014} the system reverted the change. Force-restart your device now; if it keeps reverting, apply once more.")
-            } else if requiresReboot && flags.globalOff {
-                alertMessage = L("Turned options off and verified on disk. Force-restart your device now \u{2014} don\u{2019}t respring and don\u{2019}t wait, or iOS may write the old values back.")
-            } else if requiresReboot {
-                alertMessage = L("Saved to GlobalPreferences and verified on disk. Wait 1–2 minutes for the change to settle, then force-restart your device (don\u{2019}t respring) to apply it.")
+                alertMessage = L("iOS wrote the old values back right after saving \u{2014} Refresh SpringBoard; if it keeps reverting, apply once more.")
             } else {
                 alertMessage = L("Changes written. Refresh SpringBoard to apply them.")
             }
@@ -926,15 +1009,11 @@ final class SpringBoardModel: ObservableObject {
         busy = false
         log = collector.snapshot
         switch result {
-        case .success(let requiresReboot):
+        case .success:
             loaded = false
             await load()
-            suggestRespring = !requiresReboot
-            if requiresReboot {
-                alertMessage = L("Original GlobalPreferences restored and verified on disk. Wait 1–2 minutes, then force-restart your device (don\u{2019}t respring) to apply it.")
-            } else {
-                alertMessage = L("Original preferences restored. Refresh SpringBoard to apply.")
-            }
+            suggestRespring = true
+            alertMessage = L("Original preferences restored. Refresh SpringBoard to apply.")
         case .failure(let error):
             suggestRespring = false
             alertMessage = L("Failed: ") + error.localizedDescription

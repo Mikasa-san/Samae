@@ -486,6 +486,16 @@ final class CardStore {
         "diffuse.png",
     ]
 
+    /// The card's current artwork as PNG data — the first art file in its
+    /// directory, decoded and re-encoded to PNG so it can be re-applied via
+    /// `apply(pngData:)`. Returns nil for cards whose art can't be decoded to
+    /// an image (e.g. PDF-only passes), which such a snapshot can't represent.
+    func currentArtworkPNG(for card: WalletCard) -> Data? {
+        guard let data = readFirstArt(card.directory),
+              let image = Skins.image(fromArt: data) else { return nil }
+        return image.pngData()
+    }
+
     private func readFirstArt(_ dir: String) -> Data? {
         for name in Self.artNames {
             if let data = fm.contents(atPath: dir + "/" + name), !data.isEmpty { return data }

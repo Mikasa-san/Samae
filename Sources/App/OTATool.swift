@@ -94,7 +94,7 @@ struct OTATool: View {
                 Toggle(L("Also use MobileGestalt"), isOn: $model.useGestalt)
                     .disabled(model.busy || !MGCompat.isSupported)
                 if !MGCompat.isSupported {
-                    Label(L("MobileGestalt layer: only supported on iOS 26.0 – 27.3 beta 1."),
+                    Label(L("MobileGestalt layer: only supported on iOS 26.0 – 27.3+."),
                           systemImage: "info.circle")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
@@ -130,6 +130,7 @@ struct OTATool: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button(L("Apply")) { Task { await model.apply() } }
+                    .buttonStyle(.borderedProminent)
                     .fontWeight(.semibold)
                     .disabled(model.busy)
             }

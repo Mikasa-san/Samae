@@ -15,6 +15,8 @@ struct SpringBoardTool: View {
     var hiddenGroups: Set<String> = []
     /// When set, only these groups are shown (used by the Experimental page).
     var onlyGroups: Set<String>? = nil
+    /// When true, groups render flat (no collapsible drop-down). Used by single-group tools like Camera.
+    var flatGroups: Bool = false
     @State private var expanded: Set<String> = []
 
     var body: some View {
@@ -26,7 +28,64 @@ struct SpringBoardTool: View {
             .themedCard()
             ForEach(SBCatalog.availableGroups(for: domains).filter { !hiddenGroups.contains($0) && (onlyGroups?.contains($0) ?? true) }, id: \.self) { group in
                 Section {
-                    DisclosureGroup(isExpanded: expandedBinding(for: group)) {
+                    if flatGroups {
+                        Label(L(group), systemImage: icon(for: group))
+                            .font(.headline)
+                        groupBody(group)
+                    } else {
+                        DisclosureGroup(isExpanded: expandedBinding(for: group)) {
+                            groupBody(group)
+                        } label: {
+                            Label(L(group), systemImage: icon(for: group))
+                                .font(.headline)
+                        }
+                    }
+                }
+                .themedCard()
+            }
+
+            Section {
+                if model.hasBackup(for: domains) {
+                    Button(role: .destructive) {
+                        Task { await model.restoreOriginal(domains: domains) }
+                    } label: {
+                        Label(L("Restore original preferences"), systemImage: "arrow.uturn.backward")
+                    }
+                    .disabled(model.busy)
+                }
+            }
+            .themedCard()
+        }
+        .navigationTitle(L(titleKey))
+        .navigationBarTitleDisplayMode(.inline)
+        .themedScreenBackground(themeID)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button(L("Apply")) { Task { await model.apply(domains: domains) } }
+                    .fontWeight(.semibold)
+                    .disabled(model.busy || !model.isDirty(for: domains))
+            }
+        }
+        .task { await model.load() }
+        .overlay { if model.busy { BusyOverlay(title: model.busyTitle, log: model.log) } }
+        .animation(.easeInOut(duration: 0.18), value: model.busy)
+        .alert(Brand.name, isPresented: Binding(
+            get: { model.alertMessage != nil },
+            set: { if !$0 { model.alertMessage = nil; model.suggestRespring = false } }
+        )) {
+            if model.suggestRespring {
+                Button(L("Refresh SpringBoard")) { model.alertMessage = nil; model.suggestRespring = false; app.respring() }
+                Button(L("Later"), role: .cancel) { model.alertMessage = nil; model.suggestRespring = false }
+            } else {
+                Button(L("OK")) { model.alertMessage = nil }
+            }
+        } message: {
+            Text(model.alertMessage ?? "")
+        }
+    }
+
+    @ViewBuilder
+    private func groupBody(_ group: String) -> some View {
                         ForEach(SBCatalog.tweaks(in: group, domains: domains)) { tweak in
                             VStack(alignment: .leading, spacing: 8) {
                                 if tweak.textField {
@@ -120,63 +179,10 @@ struct SpringBoardTool: View {
                             Text(L("Dangerous — Apple Store demo-mode flags. They can lock your Home Screen, block Control Center and delete web clips on reboot. Only enable if you know what you are doing. To undo, turn every demo key off, Apply, then Refresh SpringBoard."))
                                 .font(.caption).foregroundStyle(.red)
                         }
-                    } label: {
-                        Label(L(group), systemImage: icon(for: group))
-                            .font(.headline)
-                    }
-                }
-                .themedCard()
-            }
-
-            Section {
-                Button {
-                    openReduceMotionSettings()
-                } label: {
-                    Label(L("Open Reduce Motion settings"), systemImage: "arrow.up.forward.app")
-                }
-            } footer: {
-                Text(L("If a tweak doesn’t take effect after Apply: apply it, open Reduce Motion, turn it on then off, then Refresh SpringBoard."))
-            }
-            .themedCard()
-
-            Section {
-                if model.hasBackup(for: domains) {
-                    Button(role: .destructive) {
-                        Task { await model.restoreOriginal(domains: domains) }
-                    } label: {
-                        Label(L("Restore original preferences"), systemImage: "arrow.uturn.backward")
-                    }
-                    .disabled(model.busy)
-                }
-            }
-            .themedCard()
-        }
-        .navigationTitle(L(titleKey))
-        .navigationBarTitleDisplayMode(.inline)
-        .themedScreenBackground(themeID)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button(L("Apply")) { Task { await model.apply(domains: domains) } }
-                    .fontWeight(.semibold)
-                    .disabled(model.busy || !model.isDirty(for: domains))
-            }
-        }
-        .task { await model.load() }
-        .overlay { if model.busy { BusyOverlay(title: model.busyTitle, log: model.log) } }
-        .animation(.easeInOut(duration: 0.18), value: model.busy)
-        .alert(Brand.name, isPresented: Binding(
-            get: { model.alertMessage != nil },
-            set: { if !$0 { model.alertMessage = nil; model.suggestRespring = false } }
-        )) {
-            if model.suggestRespring {
-                Button(L("Refresh SpringBoard")) { model.alertMessage = nil; model.suggestRespring = false; app.respring() }
-                Button(L("Later"), role: .cancel) { model.alertMessage = nil; model.suggestRespring = false }
-            } else {
-                Button(L("OK")) { model.alertMessage = nil }
-            }
-        } message: {
-            Text(model.alertMessage ?? "")
-        }
+                        if group == "Phone" {
+                            Text(L("Hidden Phone options. Most Phone toggles already live in Settings › Phone, or are handled by background call services — only a few extra ones apply here. Relaunch Phone to apply."))
+                                .font(.caption).foregroundStyle(.orange)
+                        }
     }
 
     private func textBinding(for key: String) -> Binding<String> {
@@ -241,15 +247,6 @@ struct SpringBoardTool: View {
             get: { model.sliderValues[key] ?? spec.defaultValue },
             set: { model.sliderValues[key] = $0 }
         )
-    }
-
-    private func openReduceMotionSettings() {
-        guard let motion = URL(string: "prefs:root=ACCESSIBILITY&path=MOTION_TITLE") else { return }
-        UIApplication.shared.open(motion, options: [:]) { ok in
-            if !ok, let fallback = URL(string: UIApplication.openSettingsURLString) {
-                UIApplication.shared.open(fallback)
-            }
-        }
     }
 
     private func binding(for key: String) -> Binding<Bool> {

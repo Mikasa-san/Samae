@@ -20,6 +20,15 @@
       "screenshotURLs": [],
       "versions": [
         {
+          "version": "2.7",
+          "date": "2026-12-21",
+          "localizedDescription": "• New Phone tool: hidden call options — Raise to Answer, Disable Call Proximity, hide conference calls in Recents, and a CarPlay hardware-interface flag\n• New Settings tool: hidden Settings-app options with clear names (force search on/off, search indexing, desktop-style navigation bar, section paths in results)\n• Liquid Glass: AquaDuck visual-providers switch to force the glass or non-glass look\n• Dynamic Island state-logging toggle; experimental system-aperture edge-insets and frames fields\n• No more drop-downs in Camera, Phone and Settings — every option shows directly\n• No more reboot prompts — everything applies with a SpringBoard restart\n• Every experimental and diagnostic option renamed to a readable name (no raw key or domain strings)",
+          "downloadURL": "https://github.com/Mikasa-san/Samae/releases/download/2.7/Samae-v2.7.ipa",
+          "size": 6802289,
+          "minOSVersion": "26.0",
+          "maxOSVersion": "27.9"
+        },
+        {
           "version": "2.6.2",
           "date": "2026-12-20",
           "localizedDescription": "• PosterBoard: fixed wallpapers getting stuck on apply — descriptors that ship Apple suggestion metadata are no longer re-randomized, so the modern Posters provider (com.apple.Posters.CollectionsPosterApp) can resolve them on iOS 26\n• Reset now also clears PosterBoard's render staging, so a device that was already stuck opens normally again after a reset\n• MobileGestalt: toggles now stay on after a reboot — the app reads the live value, so flags that are already active no longer show as off\n• MobileGestalt: fixed several mis-mapped keys (parallax, Siri mode, generative models, model & hardware identifiers)\n• MobileGestalt is now greyed out on iOS 26, where the override isn't reliable across reboots (still available on iOS 27 – 27.3 b1)\n• Liquid Glass: removed keys that did nothing (Outer Refraction, non-assertion disable-all-specular, clear-glass & dock shadow removers); kept the specular-highlight and search-field shadow toggles\n• Disable Liquid Glass and Solarium Fallback are now limited to iOS 26 and hidden on iOS 27, where they cause visual glitches\n• System Tweaks: every remaining toggle now writes to the global preferences domain (no SpringBoard-domain writes) for better iOS 27 compatibility\n• Trimmed the experimental Control Center icon-layout sliders (kept icon font size)\n• Added Armenian — now 13 languages with full parity",
@@ -54,6 +63,16 @@
     }
   ],
   "news": [
+    {
+      "appID": "com.hitori.samae",
+      "title": "Samae 2.7 is out ✨",
+      "identifier": "samae-2.7",
+      "caption": "New Phone and Settings tools with hidden options, a Liquid Glass AquaDuck switch, no more drop-downs in Camera/Phone/Settings, no reboot needed (a SpringBoard restart applies everything), and every experimental option renamed to a plain, readable name.",
+      "date": "2026-12-21",
+      "tintColor": "C9A227",
+      "notify": true,
+      "url": "https://github.com/Mikasa-san/Samae/releases/tag/2.7"
+    },
     {
       "appID": "com.hitori.samae",
       "title": "Samae 2.6.2 is out ✨",

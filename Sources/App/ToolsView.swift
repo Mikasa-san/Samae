@@ -60,7 +60,7 @@ struct ToolsView: View {
                     destination: AnyView(StatusBarTool())),
             ToolDef(icon: "camera.aperture", tint: .teal,
                     title: L("Camera"), detail: L("Hidden camera switches"),
-                    destination: AnyView(SpringBoardTool(domains: [.camera], titleKey: "Camera"))),
+                    destination: AnyView(SpringBoardTool(domains: [.camera], titleKey: "Camera", flatGroups: true))),
             ToolDef(icon: "switch.2", tint: .indigo,
                     title: L("System Tweaks"), detail: L("Hidden preference toggles"),
                     destination: AnyView(SpringBoardTool(domains: [.springboard, .globalPreferences, .sharingd, .coreAnimation, .safari, .pasteboard, .accessibility, .coreMotion, .appStore, .backboardd, .wifiUI, .tapToRadar, .wifiApp, .chronod], titleKey: "System Tweaks", hiddenGroups: SBProfileCatalog.experimentalGroups.union(["Liquid Glass"])))),
@@ -71,8 +71,14 @@ struct ToolsView: View {
                     title: L("UIKit"), detail: L("Private UIKit keys, per-app or global"),
                     destination: AnyView(UIKitTool())),
             ToolDef(icon: "arrow.triangle.2.circlepath.circle", tint: .green,
-                    title: L("Software Updates"), detail: L("softwareupdateservicesd preference keys"),
+                    title: L("Software Updates"), detail: L("Software update and beta controls"),
                     destination: AnyView(SpringBoardTool(domains: [.softwareUpdateServices], titleKey: "Software Updates", onlyGroups: Set(SUCatalog.groups)))),
+            ToolDef(icon: "gearshape", tint: .gray,
+                    title: L("Settings"), detail: L("Hidden Settings app options"),
+                    destination: AnyView(SpringBoardTool(domains: [.preferences], titleKey: "Settings", onlyGroups: ["Settings"], flatGroups: true))),
+            ToolDef(icon: "phone.fill", tint: .green,
+                    title: L("Phone"), detail: L("Hidden Phone app options"),
+                    destination: AnyView(SpringBoardTool(domains: [.mobilePhone, .coreTelephony], titleKey: "Phone", onlyGroups: ["Phone"], flatGroups: true))),
             ToolDef(icon: "circle.hexagongrid.fill", tint: .pink,
                     title: L("Liquid Glass"), detail: L("Glass switches for the system and X"),
                     destination: AnyView(LiquidGlassTool())),
@@ -86,12 +92,9 @@ struct ToolsView: View {
                     title: L("App Sound Files"), detail: L("Replace per-app bundled sounds"),
                     destination: AnyView(AppSoundsView())),
         ]
-        if MGCompat.isSupported {
-            items.append(ToolDef(icon: "cpu", tint: .mint,
-                    title: L("MobileGestalt"), detail: L("Device capability flags (iOS 26 – 27.3 b1)"),
-                    destination: AnyView(MobileGestaltTool()),
-                    enabled: !MGCompat.isiOS26))
-        }
+        items.append(ToolDef(icon: "cpu", tint: .mint,
+                title: L("MobileGestalt"), detail: L("Device capability flags"),
+                destination: AnyView(MobileGestaltTool())))
         items.append(contentsOf: [
             ToolDef(icon: "wrench.and.screwdriver.fill", tint: .brown,
                     title: L("System Actions"), detail: L("Screen Time & watchOS compatibility"),

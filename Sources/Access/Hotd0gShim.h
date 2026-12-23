@@ -74,6 +74,11 @@ NSDictionary<NSString *, id> *hd_carrier_status(void);
 HD_SWIFT_NONISOLATED
 NSDictionary<NSString *, id> *hd_grant_path(NSString *path);
 
+/// PhotosFileProvider-only grant used by splork's iOS 27.3+ MobileGestalt
+/// App Group race. Consumes the returned scope and returns the grant result.
+HD_SWIFT_NONISOLATED
+NSDictionary<NSString *, id> *hd_photos_grant(NSString *path);
+
 /// Reads a whole file. Grants access to the parent directory first.
 ///
 /// Returns @{ @"ok": @YES/@NO, @"stage": NSString, @"detail": NSString,

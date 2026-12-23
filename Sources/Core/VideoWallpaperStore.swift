@@ -7,6 +7,13 @@
 //  uses the same container, dedupe, id randomization and manifest tracking as
 //  .tendies pack imports.
 //
+//  The descriptor is built to match the DEVICE it is installed on: its logical
+//  screen class (e.g. 402w-874h@3x~iphone) and the descriptor schema version
+//  PosterBoard currently uses (versions/<N>) are detected at run time rather
+//  than hard-coded, so the same wallpaper works across different iPhones and
+//  iOS versions. A minimal assetManifest.caml is written into each .ca layer,
+//  as the stock Collections descriptors carry.
+//
 
 import Foundation
 import AVFoundation
@@ -55,6 +62,23 @@ enum VideoWallpaperError: LocalizedError {
     }
 }
 
+/// Resolves the wallpaper "logical screen class" of the current device, the
+/// token PosterBoard uses to match a descriptor to the hardware (e.g.
+/// "402w-874h@3x~iphone"). Computed from the NATIVE resolution so Display Zoom
+/// does not change it.
+enum DeviceScreen {
+    static func logicalClass() -> String {
+        let scr = UIScreen.main
+        let ns = scr.nativeScale > 0 ? scr.nativeScale : scr.scale
+        let nb = scr.nativeBounds // pixels, reported in portrait
+        let w = Int((nb.width / ns).rounded())
+        let h = Int((nb.height / ns).rounded())
+        let scale = Int(ns.rounded())
+        let idiom = UIDevice.current.userInterfaceIdiom == .pad ? "ipad" : "iphone"
+        return "\(w)w-\(h)h@\(scale)x~\(idiom)"
+    }
+}
+
 enum VideoWallpaperStore {
     private static let fm = FileManager.default
     static let maxDurationSecs = 12.0
@@ -68,14 +92,18 @@ enum VideoWallpaperStore {
         return CMTimeGetSeconds(d) > maxDurationSecs
     }
 
-    /// Imports the video at `url`, builds the Core Animation wallpaper and
-    /// installs it into PosterBoard's Collections provider.
+    /// Imports the video at `url`, builds the Core Animation wallpaper matched
+    /// to this device and installs it into PosterBoard's Collections provider.
     @discardableResult
     static func importVideo(from url: URL, autoReverses: Bool,
                             label: String = "Video wallpaper",
                             log: (String) -> Void = { _ in }) async throws -> String {
         if await isVideoTooLong(at: url) { throw VideoWallpaperError.tooLong(maxDurationSecs) }
-        let descriptor = try await createCaml(from: url, autoReverses: autoReverses, log: log)
+        let version = PosterStore.activeCollectionsVersion(log: log)
+        let screenClass = await MainActor.run { DeviceScreen.logicalClass() }
+        log("target device class \(screenClass), descriptor version \(version)")
+        let descriptor = try await createCaml(from: url, autoReverses: autoReverses,
+                                              version: version, screenClass: screenClass, log: log)
         let temp = descriptor.deletingLastPathComponent()
         defer { try? fm.removeItem(at: temp) }
         return try PosterStore.installLocalDescriptor(at: descriptor,
@@ -83,25 +111,159 @@ enum VideoWallpaperStore {
                                                       label: label, log: log)
     }
 
-    /// Builds the video wallpaper descriptor on disk and returns the descriptor
-    /// folder (the copied `videoCAML` template, now filled with frames + CAML).
+    // A .ca layer carries an assetManifest.caml; the stock Collections
+    // descriptors ship a minimal empty one. Writing it is required for the
+    // Core Animation document to resolve.
+    private static let assetManifest = """
+    <?xml version="1.0" encoding="UTF-8"?>
+
+    <caml xmlns="http://www.apple.com/CoreAnimation/1.0">
+      <MicaAssetManifest>
+        <modules type="NSArray"/>
+      </MicaAssetManifest>
+    </caml>
+    """
+
+    private static func indexXML(width: Int, height: Int) -> String {
+        """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+        <plist version="1.0">
+        <dict>
+            <key>assetManifest</key>
+            <string>assetManifest.caml</string>
+            <key>documentHeight</key>
+            <real>\(height)</real>
+            <key>documentResizesToView</key>
+            <true/>
+            <key>documentWidth</key>
+            <real>\(width)</real>
+            <key>geometryFlipped</key>
+            <false/>
+            <key>loopEnd</key>
+            <real>0.0</real>
+            <key>loopStart</key>
+            <real>0.0</real>
+            <key>loopingEnabled</key>
+            <false/>
+            <key>rootDocument</key>
+            <string>main.caml</string>
+            <key>scalesToFitInPlayer</key>
+            <true/>
+            <key>unitsInPixelsInPlayer</key>
+            <true/>
+        </dict>
+        </plist>
+        """
+    }
+
+    private static let caStates = """
+      <states>
+        <LKState name="Locked">
+      <elements/>
+        </LKState>
+        <LKState name="Unlock">
+      <elements/>
+        </LKState>
+        <LKState name="Sleep">
+      <elements/>
+        </LKState>
+      </states>
+      <stateTransitions>
+        <LKStateTransition fromState="*" toState="Unlock">
+      <elements/>
+        </LKStateTransition>
+        <LKStateTransition fromState="Unlock" toState="*">
+      <elements/>
+        </LKStateTransition>
+        <LKStateTransition fromState="*" toState="Locked">
+      <elements/>
+        </LKStateTransition>
+        <LKStateTransition fromState="Locked" toState="*">
+      <elements/>
+        </LKStateTransition>
+        <LKStateTransition fromState="*" toState="Sleep">
+      <elements/>
+        </LKStateTransition>
+        <LKStateTransition fromState="Sleep" toState="*">
+      <elements/>
+        </LKStateTransition>
+      </stateTransitions>
+    """
+
+    /// Builds the video wallpaper descriptor tree on disk for `screenClass` and
+    /// schema `version`, and returns the descriptor root folder.
     static func createCaml(from url: URL, autoReverses: Bool,
+                           version: Int, screenClass: String,
                            log: (String) -> Void = { _ in }) async throws -> URL {
         let base = documents().appendingPathComponent(UUID().uuidString, conformingTo: .directory)
         try fm.createDirectory(at: base, withIntermediateDirectories: false)
+        let root = base.appendingPathComponent("videoDescriptor", conformingTo: .directory)
+        try fm.createDirectory(at: root, withIntermediateDirectories: true)
 
-        guard let rc = Bundle.main.url(forResource: "VideoCAML", withExtension: nil) else {
-            throw VideoWallpaperError.resourceMissing
+        // Generic descriptor-root files. providerInfo.plist is opaque (a
+        // last-use-date archive); copy it from the bundled template if present.
+        if let tpl = Bundle.main.url(forResource: "VideoCAML", withExtension: nil) {
+            let src = tpl.appendingPathComponent("providerInfo.plist")
+            if fm.fileExists(atPath: src.path) {
+                try? fm.copyItem(at: src, to: root.appendingPathComponent("providerInfo.plist"))
+            }
         }
-        let descriptor = base.appendingPathComponent("videoCAML")
-        try fm.copyItem(at: rc, to: descriptor)
+        let baseId = 9183
+        try "PRPosterRoleLockScreen".data(using: .utf8)?
+            .write(to: root.appendingPathComponent("com.apple.posterkit.role.identifier"))
+        try String(baseId).data(using: .utf8)?
+            .write(to: root.appendingPathComponent("com.apple.posterkit.provider.descriptor.identifier"))
 
-        let coreAnimDir = descriptor.appending(path: "versions/1/contents/9183.Custom-810w-1080h@2x~ipad.wallpaper/9183.Custom_Background-810w-1080h@2x~ipad.ca")
-        let assetsFolder = coreAnimDir.appendingPathComponent("assets", conformingTo: .directory)
-        if !fm.fileExists(atPath: assetsFolder.path()) {
-            try fm.createDirectory(at: assetsFolder, withIntermediateDirectories: true)
+        let contents = root
+            .appendingPathComponent("versions", isDirectory: true)
+            .appendingPathComponent(String(version), isDirectory: true)
+            .appendingPathComponent("contents", isDirectory: true)
+        try fm.createDirectory(at: contents, withIntermediateDirectories: true)
+
+        let wallName = "\(baseId).Custom-\(screenClass).wallpaper"
+        let bgName = "\(baseId).Custom_Background-\(screenClass).ca"
+        let flName = "\(baseId).Custom_Floating-\(screenClass).ca"
+        let wallDir = contents.appendingPathComponent(wallName, isDirectory: true)
+        let bgDir = wallDir.appendingPathComponent(bgName, isDirectory: true)
+        let flDir = wallDir.appendingPathComponent(flName, isDirectory: true)
+        let assetsFolder = bgDir.appendingPathComponent("assets", isDirectory: true)
+        try fm.createDirectory(at: assetsFolder, withIntermediateDirectories: true)
+        try fm.createDirectory(at: flDir, withIntermediateDirectories: true)
+
+        // contents/userInfo
+        let userInfo: [String: Any] = [
+            "wallpaperRepresentingFileName": wallName,
+            "wallpaperRepresentingIdentifier": "9999",
+            "posterEnvironmentOverrides": Data("{}".utf8)
+        ]
+        if let d = try? PropertyListSerialization.data(fromPropertyList: userInfo, format: .xml, options: 0) {
+            try d.write(to: contents.appendingPathComponent("com.apple.posterkit.provider.contents.userInfo"))
         }
 
+        // Wallpaper.plist — LayeredAnimation referencing the two .ca layers.
+        let wp: [String: Any] = [
+            "appearanceAware": true,
+            "assets": ["lockAndHome": ["default": [
+                "backgroundAnimationFileName": bgName,
+                "floatingAnimationFileNameKey": flName,
+                "identifier": baseId,
+                "name": "Video",
+                "type": "LayeredAnimation"
+            ]]],
+            "contentVersion": 2.01,
+            "family": "Video",
+            "identifier": baseId,
+            "logicalScreenClass": screenClass,
+            "name": "Video",
+            "preferredProminentColor": ["default": "#FFFFFF", "dark": "#000000"],
+            "version": version
+        ]
+        if let d = try? PropertyListSerialization.data(fromPropertyList: wp, format: .xml, options: 0) {
+            try d.write(to: wallDir.appendingPathComponent("Wallpaper.plist"))
+        }
+
+        // ---- read the video and extract frames into the background .ca ----
         let asset = AVURLAsset(url: url)
         guard let track = try await asset.loadTracks(withMediaType: .video).first else {
             throw VideoWallpaperError.noTrack
@@ -167,106 +329,34 @@ enum VideoWallpaperStore {
   </sublayers>
     </CATransformLayer>
   </sublayers>
-  <states>
-    <LKState name="Locked">
-  <elements/>
-    </LKState>
-    <LKState name="Unlock">
-  <elements/>
-    </LKState>
-    <LKState name="Sleep">
-  <elements/>
-    </LKState>
-  </states>
-  <stateTransitions>
-    <LKStateTransition fromState="*" toState="Unlock">
-  <elements/>
-    </LKStateTransition>
-    <LKStateTransition fromState="Unlock" toState="*">
-  <elements/>
-    </LKStateTransition>
-    <LKStateTransition fromState="*" toState="Locked">
-  <elements/>
-    </LKStateTransition>
-    <LKStateTransition fromState="Locked" toState="*">
-  <elements/>
-    </LKStateTransition>
-    <LKStateTransition fromState="*" toState="Sleep">
-  <elements/>
-    </LKStateTransition>
-    <LKStateTransition fromState="Sleep" toState="*">
-  <elements/>
-    </LKStateTransition>
-  </stateTransitions>
+\(caStates)
 </CALayer>
 </caml>
 """
-        guard let caData = camlData.data(using: .utf8) else { throw URLError(.unknown) }
-        try caData.write(to: coreAnimDir.appendingPathComponent("main.caml"))
+        try Data(camlData.utf8).write(to: bgDir.appendingPathComponent("main.caml"))
+        try Data(assetManifest.utf8).write(to: bgDir.appendingPathComponent("assetManifest.caml"))
+        try Data(indexXML(width: width, height: height).utf8)
+            .write(to: bgDir.appendingPathComponent("index.xml", conformingTo: .xml))
 
-        let indexXML = """
-        <?xml version="1.0" encoding="UTF-8"?>
-        <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-        <plist version="1.0">
-        <dict>
-            <key>assetManifest</key>
-            <string>assetManifest.caml</string>
-            <key>documentHeight</key>
-            <real>\(height)</real>
-            <key>documentResizesToView</key>
-            <true/>
-            <key>documentWidth</key>
-            <real>\(width)</real>
-            <key>dynamicGuidesEnabled</key>
-            <true/>
-            <key>geometryFlipped</key>
-            <false/>
-            <key>guidesEnabled</key>
-            <true/>
-            <key>interactiveMouseEventsEnabled</key>
-            <true/>
-            <key>interactiveShowsCursor</key>
-            <true/>
-            <key>interactiveTouchEventsEnabled</key>
-            <false/>
-            <key>loopEnd</key>
-            <real>0.0</real>
-            <key>loopStart</key>
-            <real>0.0</real>
-            <key>loopingEnabled</key>
-            <false/>
-            <key>multitouchDisablesMouse</key>
-            <false/>
-            <key>multitouchEnabled</key>
-            <false/>
-            <key>presentationMouseEventsEnabled</key>
-            <true/>
-            <key>presentationShowsCursor</key>
-            <true/>
-            <key>presentationTouchEventsEnabled</key>
-            <false/>
-            <key>rootDocument</key>
-            <string>main.caml</string>
-            <key>savesWindowFrame</key>
-            <false/>
-            <key>scalesToFitInPlayer</key>
-            <true/>
-            <key>showsTouches</key>
-            <true/>
-            <key>snappingEnabled</key>
-            <true/>
-            <key>timelineMarkers</key>
-            <string>[(null)]</string>
-            <key>touchesColor</key>
-            <string>1 1 0 0.8</string>
-            <key>unitsInPixelsInPlayer</key>
-            <true/>
-        </dict>
-        </plist>
-        """
-        guard let xmlData = indexXML.data(using: .utf8) else { throw URLError(.unknown) }
-        try xmlData.write(to: coreAnimDir.appendingPathComponent("index.xml", conformingTo: .xml))
+        // ---- floating .ca: empty placeholder layer (no assets) ----
+        let flCaml = """
+<?xml version="1.0" encoding="UTF-8"?>
 
-        return descriptor
+<caml xmlns="http://www.apple.com/CoreAnimation/1.0">
+<CALayer allowsEdgeAntialiasing="1" allowsGroupOpacity="1" bounds="0 0 \(width) \(height)" contentsFormat="RGBA8" cornerCurve="circular" hidden="0" name="_FLOATING" position="\(width / 2) \(height / 2)">
+<sublayers>
+<CALayer allowsEdgeAntialiasing="1" allowsGroupOpacity="1" anchorPoint="0 0" bounds="0 0 0 0" contentsFormat="RGBA8" cornerCurve="circular" name="_CENTER_FLOATING" position="\(width / 2) \(height / 2)"/>
+</sublayers>
+\(caStates)
+</CALayer>
+</caml>
+"""
+        try Data(flCaml.utf8).write(to: flDir.appendingPathComponent("main.caml"))
+        try Data(assetManifest.utf8).write(to: flDir.appendingPathComponent("assetManifest.caml"))
+        try Data(indexXML(width: width, height: height).utf8)
+            .write(to: flDir.appendingPathComponent("index.xml", conformingTo: .xml))
+
+        log("built video descriptor \(screenClass) v\(version) (\(width)x\(height))")
+        return root
     }
 }

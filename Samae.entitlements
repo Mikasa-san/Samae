@@ -6,5 +6,11 @@
 	<array>
 		<string>group.com.hitori.samae</string>
 	</array>
+	<key>com.apple.developer.siri</key>
+	<true/>
+	<key>com.apple.security.temporary-exception.mach-lookup.global-name</key>
+	<array>
+		<string>com.apple.siri.VoiceShortcuts.xpc</string>
+	</array>
 </dict>
 </plist>
