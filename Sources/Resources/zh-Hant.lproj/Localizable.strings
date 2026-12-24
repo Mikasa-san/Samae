@@ -2409,3 +2409,12 @@
 "Update backup" = "更新備份";
 "Backed up %d key images." = "已備份 %d 個按鍵圖像。";
 "Samae keeps a backup of your keypad artwork so you can restore it later. One is captured automatically before the first apply; you can also create or update it here." = "Samae 會保留鍵盤圖像的備份，方便你日後還原。首次套用前會自動擷取一份；你也可以在此建立或更新。";
+
+// --- v2.8: localization + Christmas ---
+"Customize system passcode key artwork" = "自訂系統密碼按鍵圖像";
+"You can import a theme while the system keypad is being prepared." = "系統鍵盤準備期間，你可以匯入主題。";
+"Retry preparation to enable Apply. Your imported theme is kept." = "重新準備以啟用「套用」。你匯入的主題會保留。";
+"Import all 10 key images before applying a theme." = "套用主題前請匯入全部 10 個按鍵圖像。";
+"Apply uses the existing system image sizes. Check your Lock Screen after applying to confirm the appearance." = "「套用」使用現有的系統圖像尺寸。套用後請在鎖定畫面上確認外觀。";
+"Found %1$d key images in %2$d folder(s)." = "在 %2$d 個資料夾中找到 %1$d 個按鍵圖像。";
+"Christmas" = "聖誕";

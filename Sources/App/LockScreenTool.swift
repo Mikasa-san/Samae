@@ -527,17 +527,17 @@ struct LockScreenTool: View {
 
     private var applyReadiness: String {
         if isCheckingSystemKeypad || startedSystemKeypadCheckID == nil {
-            return "You can import a theme while the system keypad is being prepared."
+            return L("You can import a theme while the system keypad is being prepared.")
         }
-        if systemKeypadCheckError != nil { return "Retry preparation to enable Apply. Your imported theme is kept." }
-        if design.digits.count != 10 { return "Import all 10 key images before applying a theme." }
-        return "Apply uses the existing system image sizes. Check your Lock Screen after applying to confirm the appearance."
+        if systemKeypadCheckError != nil { return L("Retry preparation to enable Apply. Your imported theme is kept.") }
+        if design.digits.count != 10 { return L("Import all 10 key images before applying a theme.") }
+        return L("Apply uses the existing system image sizes. Check your Lock Screen after applying to confirm the appearance.")
     }
 
     private var foundKeypadSummary: String {
         guard let systemKeypad else { return "" }
         let folders = systemKeypad.directories.count
-        return "Found \(systemKeypad.targetCount) key images in \(folders) \(folders == 1 ? "folder" : "folders")."
+        return String(format: L("Found %1$d key images in %2$d folder(s)."), systemKeypad.targetCount, folders)
     }
 
     private var operationSummary: String {

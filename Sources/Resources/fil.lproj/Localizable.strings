@@ -2417,3 +2417,12 @@
 "Update backup" = "I-update ang backup";
 "Backed up %d key images." = "Na-back up ang %d key image.";
 "Samae keeps a backup of your keypad artwork so you can restore it later. One is captured automatically before the first apply; you can also create or update it here." = "Nagtatago ang Samae ng backup ng iyong keypad artwork para maibalik mo ito mamaya. Awtomatikong kinukuha ang isa bago ang unang pag-apply; maaari mo ring gawin o i-update ito dito.";
+
+// --- v2.8: localization + Christmas ---
+"Customize system passcode key artwork" = "I-customize ang artwork ng system passcode keys";
+"You can import a theme while the system keypad is being prepared." = "Maaari kang mag-import ng tema habang inihahanda ang system keypad.";
+"Retry preparation to enable Apply. Your imported theme is kept." = "Ulitin ang paghahanda para ma-enable ang Apply. Nananatili ang na-import mong tema.";
+"Import all 10 key images before applying a theme." = "Mag-import ng lahat ng 10 key image bago mag-apply ng tema.";
+"Apply uses the existing system image sizes. Check your Lock Screen after applying to confirm the appearance." = "Ginagamit ng Apply ang kasalukuyang mga sukat ng system image. Tingnan ang iyong Lock Screen pagkatapos mag-apply para kumpirmahin ang hitsura.";
+"Found %1$d key images in %2$d folder(s)." = "May nakitang %1$d key image sa %2$d folder.";
+"Christmas" = "Pasko";

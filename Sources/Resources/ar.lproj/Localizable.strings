@@ -2365,3 +2365,12 @@
 "Update backup" = "تحديث النسخة الاحتياطية";
 "Backed up %d key images." = "تم عمل نسخة احتياطية لـ %d من صور المفاتيح.";
 "Samae keeps a backup of your keypad artwork so you can restore it later. One is captured automatically before the first apply; you can also create or update it here." = "يحتفظ Samae بنسخة احتياطية من صور لوحة المفاتيح لتتمكن من الاستعادة لاحقًا. تُلتقط نسخة تلقائيًا قبل أول تطبيق، ويمكنك أيضًا إنشاؤها أو تحديثها هنا.";
+
+// --- v2.8: localization + Christmas ---
+"Customize system passcode key artwork" = "تخصيص صور مفاتيح رمز دخول النظام";
+"You can import a theme while the system keypad is being prepared." = "يمكنك استيراد سمة أثناء تجهيز لوحة مفاتيح النظام.";
+"Retry preparation to enable Apply. Your imported theme is kept." = "أعد التجهيز لتفعيل التطبيق. تبقى السمة المستوردة محفوظة.";
+"Import all 10 key images before applying a theme." = "استورد جميع صور المفاتيح العشر قبل تطبيق سمة.";
+"Apply uses the existing system image sizes. Check your Lock Screen after applying to confirm the appearance." = "يستخدم التطبيق أحجام صور النظام الحالية. تحقق من شاشة القفل بعد التطبيق لتأكيد المظهر.";
+"Found %1$d key images in %2$d folder(s)." = "تم العثور على %1$d من صور المفاتيح في %2$d مجلد.";
+"Christmas" = "عيد الميلاد";

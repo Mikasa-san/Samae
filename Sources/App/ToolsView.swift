@@ -38,7 +38,7 @@ struct ToolsView: View {
     private var systemTools: [ToolDef] {
         var items: [ToolDef] = [
             ToolDef(icon: "circle.grid.3x3.fill", tint: .purple,
-                    title: "Passcode Theme", detail: "Customize system passcode key artwork",
+                    title: L("Passcode Theme"), detail: L("Customize system passcode key artwork"),
                     destination: AnyView(LockScreenTool(refreshSpringBoard: { model.respring() }))),
             ToolDef(icon: "circle.grid.cross.fill", tint: .green,
                     title: L("Dialer Theme"), detail: L("Replace the Phone dialpad key artwork"),

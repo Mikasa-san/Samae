@@ -2417,3 +2417,12 @@
 "Update backup" = "Update backup";
 "Backed up %d key images." = "Backed up %d key images.";
 "Samae keeps a backup of your keypad artwork so you can restore it later. One is captured automatically before the first apply; you can also create or update it here." = "Samae keeps a backup of your keypad artwork so you can restore it later. One is captured automatically before the first apply; you can also create or update it here.";
+
+// --- v2.8: localization + Christmas ---
+"Customize system passcode key artwork" = "Customize system passcode key artwork";
+"You can import a theme while the system keypad is being prepared." = "You can import a theme while the system keypad is being prepared.";
+"Retry preparation to enable Apply. Your imported theme is kept." = "Retry preparation to enable Apply. Your imported theme is kept.";
+"Import all 10 key images before applying a theme." = "Import all 10 key images before applying a theme.";
+"Apply uses the existing system image sizes. Check your Lock Screen after applying to confirm the appearance." = "Apply uses the existing system image sizes. Check your Lock Screen after applying to confirm the appearance.";
+"Found %1$d key images in %2$d folder(s)." = "Found %1$d key images in %2$d folder(s).";
+"Christmas" = "Christmas";

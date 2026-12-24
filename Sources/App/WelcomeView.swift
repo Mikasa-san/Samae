@@ -9,6 +9,7 @@ import SwiftUI
 struct WelcomeView: View {
     @AppStorage(AppThemeStore.key) private var themeID = "default"
     let onContinue: () -> Void
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         let theme = AppThemeStore.theme(for: themeID)
@@ -84,7 +85,7 @@ struct WelcomeView: View {
             .themedScreenBackground(themeID)
             .toolbarBackground(.visible, for: .navigationBar)
             .safeAreaInset(edge: .bottom) {
-                Button(action: onContinue) {
+                Button(action: { onContinue(); dismiss() }) {
                     Text(L("Continue"))
                         .font(.headline)
                         .foregroundStyle(.white)

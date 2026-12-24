@@ -2295,3 +2295,12 @@
 "Update backup" = "バックアップを更新";
 "Backed up %d key images." = "%d個のキー画像をバックアップしました。";
 "Samae keeps a backup of your keypad artwork so you can restore it later. One is captured automatically before the first apply; you can also create or update it here." = "Samae はキーパッド画像のバックアップを保持するので、後で復元できます。最初の適用前に自動で取得され、ここで作成や更新もできます。";
+
+// --- v2.8: localization + Christmas ---
+"Customize system passcode key artwork" = "システムのパスコードキー画像をカスタマイズ";
+"You can import a theme while the system keypad is being prepared." = "システムキーパッドの準備中にテーマをインポートできます。";
+"Retry preparation to enable Apply. Your imported theme is kept." = "「適用」を有効にするには準備をやり直してください。インポートしたテーマは保持されます。";
+"Import all 10 key images before applying a theme." = "テーマを適用する前に、10個すべてのキー画像をインポートしてください。";
+"Apply uses the existing system image sizes. Check your Lock Screen after applying to confirm the appearance." = "適用は既存のシステム画像サイズを使用します。適用後にロック画面で見た目を確認してください。";
+"Found %1$d key images in %2$d folder(s)." = "%2$d個のフォルダで%1$d個のキー画像を見つけました。";
+"Christmas" = "クリスマス";

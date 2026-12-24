@@ -31,10 +31,14 @@ struct RootView: View {
         .preferredColorScheme((AppAppearance(rawValue: appearance) ?? .system).colorScheme)
         .task { await model.bootstrap() }
         .task { await updates.checkIfDue() }
-        .sheet(isPresented: Binding(get: { !acceptedWelcome }, set: { _ in })) {
+        .sheet(isPresented: Binding(
+            get: { !acceptedWelcome },
+            set: { show in if !show { acceptedWelcome = true; lastSeenVersion = WhatsNew.currentVersion } })) {
             WelcomeView { acceptedWelcome = true; lastSeenVersion = WhatsNew.currentVersion }
         }
-        .sheet(isPresented: Binding(get: { acceptedWelcome && lastSeenVersion != WhatsNew.currentVersion }, set: { _ in })) {
+        .sheet(isPresented: Binding(
+            get: { acceptedWelcome && lastSeenVersion != WhatsNew.currentVersion },
+            set: { show in if !show { lastSeenVersion = WhatsNew.currentVersion } })) {
             WhatsNewView(version: WhatsNew.currentVersion) { lastSeenVersion = WhatsNew.currentVersion }
         }
         .fullScreenCover(isPresented: $model.isRespringing) {

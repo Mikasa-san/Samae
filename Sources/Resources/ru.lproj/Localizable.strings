@@ -2295,3 +2295,12 @@
 "Update backup" = "Обновить резервную копию";
 "Backed up %d key images." = "Создана резервная копия %d изображений клавиш.";
 "Samae keeps a backup of your keypad artwork so you can restore it later. One is captured automatically before the first apply; you can also create or update it here." = "Samae хранит резервную копию изображений клавиатуры, чтобы вы могли восстановить их позже. Одна создаётся автоматически перед первым применением; вы также можете создать или обновить её здесь.";
+
+// --- v2.8: localization + Christmas ---
+"Customize system passcode key artwork" = "Настройка изображений клавиш код-пароля системы";
+"You can import a theme while the system keypad is being prepared." = "Вы можете импортировать тему, пока готовится системная клавиатура.";
+"Retry preparation to enable Apply. Your imported theme is kept." = "Повторите подготовку, чтобы включить «Применить». Импортированная тема сохраняется.";
+"Import all 10 key images before applying a theme." = "Импортируйте все 10 изображений клавиш перед применением темы.";
+"Apply uses the existing system image sizes. Check your Lock Screen after applying to confirm the appearance." = "«Применить» использует существующие размеры системных изображений. После применения проверьте экран блокировки, чтобы подтвердить вид.";
+"Found %1$d key images in %2$d folder(s)." = "Найдено %1$d изображений клавиш в %2$d папке(ах).";
+"Christmas" = "Рождество";

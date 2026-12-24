@@ -161,6 +161,7 @@ enum PosterStore {
                     // duplicate wallpaper. Computed before the id is randomized.
                     let name = ext == mercuryExt ? folder.lastPathComponent : stableName(for: folder)
                     if ext != mercuryExt { randomizeID(in: folder) }
+                    if ext == collectionsExt { normalizeCollectionsDescriptor(in: folder) }
                     // Collections wallpapers go to EXACTLY ONE provider: the
                     // active one, identified by a ProviderInfo.plist in its
                     // extension folder. Writing the same UUID to both the legacy
@@ -599,6 +600,58 @@ enum PosterStore {
                 // just the bare "Wallpaper.plist", so the identifier stays in
                 // sync with descriptor.identifier.
                 setPlistValue(key: "identifier", value: id, at: file)
+            }
+        }
+    }
+
+    /// Prepares a CollectionsPoster descriptor so PosterBoard renders it
+    /// natively on this device — the difference between a flat wallpaper and one
+    /// that keeps its floating / depth layer in front of the clock.
+    ///
+    /// Tendies often ship a pre-baked gallery/runtime snapshot (`.atx`) from the
+    /// device they were captured on (e.g. an iPad frame inside an iPhone
+    /// descriptor). PosterBoard will display that stale flat snapshot instead of
+    /// compositing the live LayeredAnimation, so the floating/depth layer is
+    /// lost. Deleting the snapshots forces a fresh native render. We also drop
+    /// hardware `productTypes` locks and heal a wildcard `logicalScreenClass`,
+    /// which would otherwise make the poster fall back to a non-layered render.
+    private static func normalizeCollectionsDescriptor(in root: URL) {
+        guard let en = fm.enumerator(at: root, includingPropertiesForKeys: [.isRegularFileKey],
+                                     options: [.skipsHiddenFiles]) else { return }
+        var snapshots: [URL] = []
+        var wallpaperPlists: [URL] = []
+        for case let f as URL in en {
+            if f.pathExtension.lowercased() == "atx" {
+                snapshots.append(f)
+            } else {
+                let name = f.lastPathComponent
+                if name == "Wallpaper.plist" || name.hasSuffix(".Wallpaper.plist") {
+                    wallpaperPlists.append(f)
+                }
+            }
+        }
+        for f in snapshots { try? fm.removeItem(at: f) }
+        for f in wallpaperPlists {
+            var fmt = PropertyListSerialization.PropertyListFormat.binary
+            guard let data = fm.contents(atPath: f.path),
+                  var plist = (try? PropertyListSerialization.propertyList(
+                        from: data, options: [], format: &fmt)) as? [String: Any]
+            else { continue }
+            var changed = false
+            if plist["productTypes"] != nil { plist.removeValue(forKey: "productTypes"); changed = true }
+            if (plist["logicalScreenClass"] as? String) == "any" {
+                let isMotion = (plist["wantsDeviceMotion"] as? Bool) == true
+                let isMarble = (plist["family"] as? String) == "Marble"
+                if !isMotion && !isMarble {
+                    let parent = f.deletingLastPathComponent().lastPathComponent
+                    plist["logicalScreenClass"] = parent.localizedCaseInsensitiveContains("~ipad")
+                        ? "810w-1080h@2x~ipad" : "390w-844h@3x~iphone"
+                    changed = true
+                }
+            }
+            if changed, let out = try? PropertyListSerialization.data(
+                fromPropertyList: plist, format: fmt, options: 0) {
+                try? out.write(to: f)
             }
         }
     }

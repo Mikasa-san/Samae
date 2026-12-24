@@ -15,13 +15,37 @@ struct AppTheme: Identifiable, Hashable {
     let accent: Color
     /// Two colors for the round swatch preview.
     let swatch: [Color]
+
+    /// Card background tuned to this theme: the system grouped-background with a
+    /// restrained accent tint, resolved per light/dark so it stays readable and
+    /// sits harmoniously over the themed backdrop. Used when the user hasn't set
+    /// a custom card color.
+    var cardColor: Color {
+        let accent = self.accent
+        return Color(UIColor { tc in
+            let base = UIColor.secondarySystemGroupedBackground.resolvedColor(with: tc)
+            let tint = UIColor(accent)
+            let f: CGFloat = tc.userInterfaceStyle == .dark ? 0.16 : 0.10
+            var br: CGFloat = 0, bg: CGFloat = 0, bb: CGFloat = 0, ba: CGFloat = 0
+            var tr: CGFloat = 0, tg: CGFloat = 0, tb: CGFloat = 0, ta: CGFloat = 0
+            base.getRed(&br, green: &bg, blue: &bb, alpha: &ba)
+            tint.getRed(&tr, green: &tg, blue: &tb, alpha: &ta)
+            return UIColor(red: br + (tr - br) * f,
+                           green: bg + (tg - bg) * f,
+                           blue: bb + (tb - bb) * f,
+                           alpha: 1)
+        })
+    }
 }
 
 enum AppThemeStore {
     static let key = "Samae.appTheme"
 
     static let all: [AppTheme] = [
-        AppTheme(id: "default", name: "Default Blue",
+        AppTheme(id: "default", name: "Christmas",
+                 accent: Color(red: 0.78, green: 0.15, blue: 0.18),
+                 swatch: [Color(red: 0.78, green: 0.15, blue: 0.18), Color(red: 0.11, green: 0.47, blue: 0.24)]),
+        AppTheme(id: "systemBlue", name: "Default Blue",
                  accent: Color(red: 0.00, green: 0.48, blue: 1.00),
                  swatch: [Color(red: 0.00, green: 0.48, blue: 1.00), Color(red: 0.28, green: 0.64, blue: 1.00)]),
         AppTheme(id: "glassBlue", name: "Glass Blue",
@@ -147,10 +171,11 @@ struct ThemeBackground: View {
 
 /// Themed section card: user color (or system) at a chosen opacity.
 struct ThemedCard: ViewModifier {
+    @AppStorage(AppThemeStore.key) private var themeID = "default"
     @AppStorage(ThemeStyle.cardColorKey) private var cardHex = ""
     @AppStorage(ThemeStyle.cardOpacityKey) private var cardOpacity = 0.8
     func body(content: Content) -> some View {
-        let base = Color(samaeHex: cardHex) ?? Color(.secondarySystemGroupedBackground)
+        let base = Color(samaeHex: cardHex) ?? AppThemeStore.theme(for: themeID).cardColor
         return content.listRowBackground(base.opacity(cardOpacity))
     }
 }

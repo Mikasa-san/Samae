@@ -53,6 +53,7 @@ struct WhatsNewView: View {
     @AppStorage(AppThemeStore.key) private var themeID = "default"
     let version: String
     let onContinue: () -> Void
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
@@ -89,7 +90,7 @@ struct WhatsNewView: View {
             .navigationBarTitleDisplayMode(.inline)
         .themedScreenBackground(themeID)
             .safeAreaInset(edge: .bottom) {
-                Button(action: onContinue) {
+                Button(action: { onContinue(); dismiss() }) {
                     Text(L("Continue")).fontWeight(.semibold).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)

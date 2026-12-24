@@ -2295,3 +2295,12 @@
 "Update backup" = "Mettre à jour la sauvegarde";
 "Backed up %d key images." = "%d images de touches sauvegardées.";
 "Samae keeps a backup of your keypad artwork so you can restore it later. One is captured automatically before the first apply; you can also create or update it here." = "Samae conserve une sauvegarde des images de votre clavier pour que vous puissiez les restaurer plus tard. Une sauvegarde est créée automatiquement avant la première application ; vous pouvez aussi la créer ou la mettre à jour ici.";
+
+// --- v2.8: localization + Christmas ---
+"Customize system passcode key artwork" = "Personnaliser les images des touches du code système";
+"You can import a theme while the system keypad is being prepared." = "Vous pouvez importer un thème pendant la préparation du clavier système.";
+"Retry preparation to enable Apply. Your imported theme is kept." = "Refaites la préparation pour activer Appliquer. Votre thème importé est conservé.";
+"Import all 10 key images before applying a theme." = "Importez les 10 images de touches avant d'appliquer un thème.";
+"Apply uses the existing system image sizes. Check your Lock Screen after applying to confirm the appearance." = "Appliquer utilise les tailles d'image système existantes. Vérifiez votre écran verrouillé après l'application pour confirmer l'apparence.";
+"Found %1$d key images in %2$d folder(s)." = "%1$d images de touches trouvées dans %2$d dossier(s).";
+"Christmas" = "Noël";

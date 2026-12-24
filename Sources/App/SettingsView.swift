@@ -45,7 +45,7 @@ struct SettingsView: View {
 
     private var cardColorBinding: Binding<Color> {
         Binding(
-            get: { Color(samaeHex: cardHex) ?? Color(.secondarySystemGroupedBackground) },
+            get: { Color(samaeHex: cardHex) ?? AppThemeStore.theme(for: themeID).cardColor },
             set: { cardHex = $0.samaeHexRGB }
         )
     }

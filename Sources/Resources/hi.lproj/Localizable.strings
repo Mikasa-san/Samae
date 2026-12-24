@@ -2295,3 +2295,12 @@
 "Update backup" = "बैकअप अपडेट करें";
 "Backed up %d key images." = "%d की छवियों का बैकअप लिया गया।";
 "Samae keeps a backup of your keypad artwork so you can restore it later. One is captured automatically before the first apply; you can also create or update it here." = "Samae आपके कीपैड आर्टवर्क का बैकअप रखता है ताकि आप बाद में पुनर्स्थापित कर सकें। पहले अनुप्रयोग से पहले एक स्वतः ले लिया जाता है; आप इसे यहाँ भी बना या अपडेट कर सकते हैं।";
+
+// --- v2.8: localization + Christmas ---
+"Customize system passcode key artwork" = "सिस्टम पासकोड की छवियाँ अनुकूलित करें";
+"You can import a theme while the system keypad is being prepared." = "सिस्टम कीपैड तैयार होते समय आप एक थीम आयात कर सकते हैं।";
+"Retry preparation to enable Apply. Your imported theme is kept." = "Apply सक्षम करने के लिए तैयारी दोबारा करें। आपकी आयात की गई थीम सुरक्षित रहती है।";
+"Import all 10 key images before applying a theme." = "थीम लागू करने से पहले सभी 10 की छवियाँ आयात करें।";
+"Apply uses the existing system image sizes. Check your Lock Screen after applying to confirm the appearance." = "Apply मौजूदा सिस्टम छवि आकारों का उपयोग करता है। रूप की पुष्टि के लिए लागू करने के बाद अपनी लॉक स्क्रीन जाँचें।";
+"Found %1$d key images in %2$d folder(s)." = "%2$d फ़ोल्डर में %1$d की छवियाँ मिलीं।";
+"Christmas" = "क्रिसमस";

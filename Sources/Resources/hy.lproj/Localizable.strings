@@ -2417,3 +2417,12 @@
 "Update backup" = "Թարմացնել կրկնօրինակը";
 "Backed up %d key images." = "Պահուստավորվեց %d ստեղների պատկեր:";
 "Samae keeps a backup of your keypad artwork so you can restore it later. One is captured automatically before the first apply; you can also create or update it here." = "Samae-ն պահում է ձեր ստեղնաշարի պատկերների կրկնօրինակը, որպեսզի կարողանաք հետագայում վերականգնել: Մեկը ավտոմատ պահվում է առաջին կիրառումից առաջ; կարող եք նաև ստեղծել կամ թարմացնել այն այստեղ:";
+
+// --- v2.8: localization + Christmas ---
+"Customize system passcode key artwork" = "Հարմարեցրեք համակարգի անցակոդի ստեղների պատկերները";
+"You can import a theme while the system keypad is being prepared." = "Կարող եք ներմուծել ոճ, մինչ համակարգի ստեղնաշարը պատրաստվում է:";
+"Retry preparation to enable Apply. Your imported theme is kept." = "Կրկնեք նախապատրաստումը՝ Կիրառելը միացնելու համար: Ձեր ներմուծված ոճը պահպանվում է:";
+"Import all 10 key images before applying a theme." = "Ներմուծեք բոլոր 10 ստեղների պատկերները՝ նախքան ոճ կիրառելը:";
+"Apply uses the existing system image sizes. Check your Lock Screen after applying to confirm the appearance." = "Կիրառելը օգտագործում է համակարգի առկա պատկերների չափերը: Կիրառելուց հետո ստուգեք ձեր կողպէկրանը՝ տեսքը հաստատելու համար:";
+"Found %1$d key images in %2$d folder(s)." = "Գտնվեց %1$d ստեղների պատկեր %2$d թղթապանակում:";
+"Christmas" = "Սուրբ Ծնունդ";
