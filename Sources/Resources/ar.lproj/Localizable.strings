@@ -2374,3 +2374,5 @@
 "Apply uses the existing system image sizes. Check your Lock Screen after applying to confirm the appearance." = "يستخدم التطبيق أحجام صور النظام الحالية. تحقق من شاشة القفل بعد التطبيق لتأكيد المظهر.";
 "Found %1$d key images in %2$d folder(s)." = "تم العثور على %1$d من صور المفاتيح في %2$d مجلد.";
 "Christmas" = "عيد الميلاد";
+
+"The signed application-identifier does not match this app's bundle ID, so siriactionsd refuses the helper connection (4097). Re-sign with a profile whose App ID matches the bundle ID. The MobileGestalt token only covers the MobileGestalt cache; Library tools need the matching signature." = "لا يتطابق معرّف التطبيق الموقَّع (application-identifier) مع معرّف الحزمة (bundle ID) لهذا التطبيق، لذا يرفض siriactionsd اتصال المساعد (4097). أعد التوقيع باستخدام ملف تعريف يطابق App ID فيه معرّف الحزمة. رمز MobileGestalt يغطّي ذاكرة MobileGestalt فقط؛ وتحتاج أدوات Library إلى التوقيع المطابق.";

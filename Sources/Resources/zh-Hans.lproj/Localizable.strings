@@ -2418,3 +2418,5 @@
 "Apply uses the existing system image sizes. Check your Lock Screen after applying to confirm the appearance." = "“应用”使用现有的系统图像尺寸。应用后请在锁定屏幕上确认效果。";
 "Found %1$d key images in %2$d folder(s)." = "在 %2$d 个文件夹中找到 %1$d 个按键图像。";
 "Christmas" = "圣诞";
+
+"The signed application-identifier does not match this app's bundle ID, so siriactionsd refuses the helper connection (4097). Re-sign with a profile whose App ID matches the bundle ID. The MobileGestalt token only covers the MobileGestalt cache; Library tools need the matching signature." = "已签名的 application-identifier 与此 App 的 bundle ID 不匹配，因此 siriactionsd 拒绝了 helper 连接（4097）。请使用 App ID 与 bundle ID 匹配的描述文件重新签名。MobileGestalt 令牌仅覆盖 MobileGestalt 缓存；Library 工具需要匹配的签名。";

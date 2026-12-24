@@ -2304,3 +2304,5 @@
 "Apply uses the existing system image sizes. Check your Lock Screen after applying to confirm the appearance." = "適用は既存のシステム画像サイズを使用します。適用後にロック画面で見た目を確認してください。";
 "Found %1$d key images in %2$d folder(s)." = "%2$d個のフォルダで%1$d個のキー画像を見つけました。";
 "Christmas" = "クリスマス";
+
+"The signed application-identifier does not match this app's bundle ID, so siriactionsd refuses the helper connection (4097). Re-sign with a profile whose App ID matches the bundle ID. The MobileGestalt token only covers the MobileGestalt cache; Library tools need the matching signature." = "署名された application-identifier がこの App の bundle ID と一致しないため、siriactionsd はヘルパー接続を拒否します (4097)。App ID が bundle ID と一致するプロファイルで署名し直してください。MobileGestalt トークンは MobileGestalt キャッシュのみを対象とします。Library ツールには一致する署名が必要です。";

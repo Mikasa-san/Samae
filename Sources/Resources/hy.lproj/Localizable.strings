@@ -2426,3 +2426,5 @@
 "Apply uses the existing system image sizes. Check your Lock Screen after applying to confirm the appearance." = "Կիրառելը օգտագործում է համակարգի առկա պատկերների չափերը: Կիրառելուց հետո ստուգեք ձեր կողպէկրանը՝ տեսքը հաստատելու համար:";
 "Found %1$d key images in %2$d folder(s)." = "Գտնվեց %1$d ստեղների պատկեր %2$d թղթապանակում:";
 "Christmas" = "Սուրբ Ծնունդ";
+
+"The signed application-identifier does not match this app's bundle ID, so siriactionsd refuses the helper connection (4097). Re-sign with a profile whose App ID matches the bundle ID. The MobileGestalt token only covers the MobileGestalt cache; Library tools need the matching signature." = "Ստորագրված application-identifier-ը չի համընկնում այս հավելվածի bundle ID-ի հետ, ուստի siriactionsd-ը մերժում է օգնականի միացումը (4097): Վերստորագրեք պրոֆիլով, որի App ID-ն համընկնում է bundle ID-ի հետ: MobileGestalt նշանը ծածկում է միայն MobileGestalt-ի քեշը. Library գործիքներին անհրաժեշտ է համապատասխան ստորագրությունը:";

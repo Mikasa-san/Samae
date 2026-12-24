@@ -2304,3 +2304,5 @@
 "Apply uses the existing system image sizes. Check your Lock Screen after applying to confirm the appearance." = "Aplicar usa los tamaños de imagen del sistema existentes. Revisa tu pantalla de bloqueo después de aplicar para confirmar la apariencia.";
 "Found %1$d key images in %2$d folder(s)." = "Se encontraron %1$d imágenes de teclas en %2$d carpeta(s).";
 "Christmas" = "Navidad";
+
+"The signed application-identifier does not match this app's bundle ID, so siriactionsd refuses the helper connection (4097). Re-sign with a profile whose App ID matches the bundle ID. The MobileGestalt token only covers the MobileGestalt cache; Library tools need the matching signature." = "El application-identifier firmado no coincide con el bundle ID de esta app, por lo que siriactionsd rechaza la conexión del ayudante (4097). Vuelve a firmar con un perfil cuyo App ID coincida con el bundle ID. El token de MobileGestalt solo cubre la caché de MobileGestalt; las herramientas de Library necesitan la firma correcta.";

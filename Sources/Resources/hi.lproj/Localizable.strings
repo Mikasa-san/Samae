@@ -2304,3 +2304,5 @@
 "Apply uses the existing system image sizes. Check your Lock Screen after applying to confirm the appearance." = "Apply मौजूदा सिस्टम छवि आकारों का उपयोग करता है। रूप की पुष्टि के लिए लागू करने के बाद अपनी लॉक स्क्रीन जाँचें।";
 "Found %1$d key images in %2$d folder(s)." = "%2$d फ़ोल्डर में %1$d की छवियाँ मिलीं।";
 "Christmas" = "क्रिसमस";
+
+"The signed application-identifier does not match this app's bundle ID, so siriactionsd refuses the helper connection (4097). Re-sign with a profile whose App ID matches the bundle ID. The MobileGestalt token only covers the MobileGestalt cache; Library tools need the matching signature." = "साइन किया गया application-identifier इस ऐप के bundle ID से मेल नहीं खाता, इसलिए siriactionsd हेल्पर कनेक्शन (4097) अस्वीकार करता है। ऐसे प्रोफ़ाइल से दोबारा साइन करें जिसका App ID bundle ID से मेल खाए। MobileGestalt टोकन केवल MobileGestalt कैश को कवर करता है; Library टूल्स को मेल खाने वाला signature चाहिए।";

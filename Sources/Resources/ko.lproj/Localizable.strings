@@ -2426,3 +2426,5 @@
 "Apply uses the existing system image sizes. Check your Lock Screen after applying to confirm the appearance." = "적용은 기존 시스템 이미지 크기를 사용합니다. 적용 후 잠금 화면에서 모양을 확인하세요.";
 "Found %1$d key images in %2$d folder(s)." = "폴더 %2$d개에서 키 이미지 %1$d개를 찾았습니다.";
 "Christmas" = "크리스마스";
+
+"The signed application-identifier does not match this app's bundle ID, so siriactionsd refuses the helper connection (4097). Re-sign with a profile whose App ID matches the bundle ID. The MobileGestalt token only covers the MobileGestalt cache; Library tools need the matching signature." = "서명된 application-identifier가 이 앱의 bundle ID와 일치하지 않아 siriactionsd가 헬퍼 연결을 거부합니다(4097). App ID가 bundle ID와 일치하는 프로파일로 다시 서명하세요. MobileGestalt 토큰은 MobileGestalt 캐시만 포함하며, Library 도구에는 일치하는 서명이 필요합니다.";
