@@ -2306,3 +2306,14 @@
 "Christmas" = "Weihnachten";
 
 "The signed application-identifier does not match this app's bundle ID, so siriactionsd refuses the helper connection (4097). Re-sign with a profile whose App ID matches the bundle ID. The MobileGestalt token only covers the MobileGestalt cache; Library tools need the matching signature." = "Die signierte application-identifier stimmt nicht mit der bundle ID dieser App überein, daher verweigert siriactionsd die Helper-Verbindung (4097). Signiere mit einem Profil neu, dessen App ID zur bundle ID passt. Das MobileGestalt-Token deckt nur den MobileGestalt-Cache ab; Library-Tools benötigen die passende Signatur.";
+"Custom keys" = "Eigene Schlüssel";
+"Key name (e.g. DeviceSupportsXYZ)" = "Schlüsselname (z. B. DeviceSupportsXYZ)";
+"Value type" = "Werttyp";
+"Value (number)" = "Wert (Zahl)";
+"Value (text)" = "Wert (Text)";
+"Add custom key" = "Eigenen Schlüssel hinzufügen";
+"Text" = "Text";
+"On / Off" = "Ein / Aus";
+"On" = "Ein";
+"Add any MobileGestalt key by its exact name and set a value. Samae hashes the name to its cache key for you. For keys not covered above — spoofing capabilities your device doesn’t have can cause instability; keep the backup." = "Füge einen beliebigen MobileGestalt-Schlüssel über seinen genauen Namen hinzu und lege einen Wert fest. Samae wandelt den Namen für dich in seinen Cache-Schlüssel um. Für oben nicht aufgeführte Schlüssel — das Vortäuschen von Funktionen, die dein Gerät nicht hat, kann zu Instabilität führen; behalte das Backup.";
+"Liquid Glass keys are written to the global preferences domain. On iOS 26 they take effect after a restart; on iOS 27 the system may ignore them. Disable Liquid Glass is iOS 26-only; Solarium Fallback still works on iOS 27. Force-restart your device after applying." = "Liquid-Glass-Schlüssel werden in die Domäne der globalen Einstellungen geschrieben. Unter iOS 26 wirken sie nach einem Neustart; unter iOS 27 ignoriert das System sie möglicherweise. Disable Liquid Glass ist nur für iOS 26; Solarium Fallback funktioniert weiterhin unter iOS 27. Starten Sie Ihr Gerät nach dem Anwenden zwangsweise neu.";

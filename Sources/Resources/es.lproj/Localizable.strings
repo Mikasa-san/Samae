@@ -2306,3 +2306,14 @@
 "Christmas" = "Navidad";
 
 "The signed application-identifier does not match this app's bundle ID, so siriactionsd refuses the helper connection (4097). Re-sign with a profile whose App ID matches the bundle ID. The MobileGestalt token only covers the MobileGestalt cache; Library tools need the matching signature." = "El application-identifier firmado no coincide con el bundle ID de esta app, por lo que siriactionsd rechaza la conexión del ayudante (4097). Vuelve a firmar con un perfil cuyo App ID coincida con el bundle ID. El token de MobileGestalt solo cubre la caché de MobileGestalt; las herramientas de Library necesitan la firma correcta.";
+"Custom keys" = "Claves personalizadas";
+"Key name (e.g. DeviceSupportsXYZ)" = "Nombre de la clave (p. ej. DeviceSupportsXYZ)";
+"Value type" = "Tipo de valor";
+"Value (number)" = "Valor (número)";
+"Value (text)" = "Valor (texto)";
+"Add custom key" = "Añadir clave personalizada";
+"Text" = "Texto";
+"On / Off" = "Activado / Desactivado";
+"On" = "Activado";
+"Add any MobileGestalt key by its exact name and set a value. Samae hashes the name to its cache key for you. For keys not covered above — spoofing capabilities your device doesn’t have can cause instability; keep the backup." = "Añade cualquier clave de MobileGestalt por su nombre exacto y asígnale un valor. Samae convierte el nombre en su clave de caché por ti. Para claves no incluidas arriba — simular capacidades que tu dispositivo no tiene puede causar inestabilidad; conserva la copia de seguridad.";
+"Liquid Glass keys are written to the global preferences domain. On iOS 26 they take effect after a restart; on iOS 27 the system may ignore them. Disable Liquid Glass is iOS 26-only; Solarium Fallback still works on iOS 27. Force-restart your device after applying." = "Las claves de Liquid Glass se escriben en el dominio de preferencias globales. En iOS 26 surten efecto tras reiniciar; en iOS 27 el sistema puede ignorarlas. Disable Liquid Glass es solo para iOS 26; Solarium Fallback sigue funcionando en iOS 27. Reinicia tu dispositivo forzosamente después de aplicar.";

@@ -2306,3 +2306,14 @@
 "Christmas" = "クリスマス";
 
 "The signed application-identifier does not match this app's bundle ID, so siriactionsd refuses the helper connection (4097). Re-sign with a profile whose App ID matches the bundle ID. The MobileGestalt token only covers the MobileGestalt cache; Library tools need the matching signature." = "署名された application-identifier がこの App の bundle ID と一致しないため、siriactionsd はヘルパー接続を拒否します (4097)。App ID が bundle ID と一致するプロファイルで署名し直してください。MobileGestalt トークンは MobileGestalt キャッシュのみを対象とします。Library ツールには一致する署名が必要です。";
+"Custom keys" = "カスタムキー";
+"Key name (e.g. DeviceSupportsXYZ)" = "キー名（例: DeviceSupportsXYZ）";
+"Value type" = "値の種類";
+"Value (number)" = "値（数値）";
+"Value (text)" = "値（テキスト）";
+"Add custom key" = "カスタムキーを追加";
+"Text" = "テキスト";
+"On / Off" = "オン / オフ";
+"On" = "オン";
+"Add any MobileGestalt key by its exact name and set a value. Samae hashes the name to its cache key for you. For keys not covered above — spoofing capabilities your device doesn’t have can cause instability; keep the backup." = "MobileGestalt のキーを正確な名前で追加し、値を設定できます。Samae が名前をキャッシュキーに変換します。上に載っていないキーについて — デバイスにない機能を偽装すると不安定になることがあります。バックアップを残しておいてください。";
+"Liquid Glass keys are written to the global preferences domain. On iOS 26 they take effect after a restart; on iOS 27 the system may ignore them. Disable Liquid Glass is iOS 26-only; Solarium Fallback still works on iOS 27. Force-restart your device after applying." = "Liquid Glass のキーはグローバル環境設定ドメインに書き込まれます。iOS 26 では再起動後に反映されます。iOS 27 ではシステムが無視する場合があります。Disable Liquid Glass は iOS 26 専用です。Solarium Fallback は iOS 27 でも動作します。適用後にデバイスを強制再起動してください。";

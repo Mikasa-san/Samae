@@ -2428,3 +2428,14 @@
 "Christmas" = "Pasko";
 
 "The signed application-identifier does not match this app's bundle ID, so siriactionsd refuses the helper connection (4097). Re-sign with a profile whose App ID matches the bundle ID. The MobileGestalt token only covers the MobileGestalt cache; Library tools need the matching signature." = "Hindi tumutugma ang naka-sign na application-identifier sa bundle ID ng app na ito, kaya tinatanggihan ng siriactionsd ang helper connection (4097). Mag-re-sign gamit ang profile na tumutugma ang App ID sa bundle ID. Saklaw lang ng MobileGestalt token ang MobileGestalt cache; kailangan ng Library tools ang tugmang signature.";
+"Custom keys" = "Mga custom na key";
+"Key name (e.g. DeviceSupportsXYZ)" = "Pangalan ng key (hal. DeviceSupportsXYZ)";
+"Value type" = "Uri ng value";
+"Value (number)" = "Value (numero)";
+"Value (text)" = "Value (teksto)";
+"Add custom key" = "Magdagdag ng custom na key";
+"Text" = "Teksto";
+"On / Off" = "On / Off";
+"On" = "On";
+"Add any MobileGestalt key by its exact name and set a value. Samae hashes the name to its cache key for you. For keys not covered above — spoofing capabilities your device doesn’t have can cause instability; keep the backup." = "Magdagdag ng anumang MobileGestalt key sa pamamagitan ng eksaktong pangalan nito at magtakda ng value. Kino-convert ng Samae ang pangalan sa cache key nito para sa iyo. Para sa mga key na wala sa itaas — ang pagpapanggap ng mga kakayahang wala sa device mo ay maaaring magdulot ng instability; itago ang backup.";
+"Liquid Glass keys are written to the global preferences domain. On iOS 26 they take effect after a restart; on iOS 27 the system may ignore them. Disable Liquid Glass is iOS 26-only; Solarium Fallback still works on iOS 27. Force-restart your device after applying." = "Isinusulat ang mga Liquid Glass key sa global preferences domain. Sa iOS 26 ay gumagana ang mga ito pagkatapos mag-restart; sa iOS 27 maaaring balewalain ng system ang mga ito. Ang Disable Liquid Glass ay para sa iOS 26 lang; gumagana pa rin ang Solarium Fallback sa iOS 27. I-force-restart ang iyong device pagkatapos i-apply.";

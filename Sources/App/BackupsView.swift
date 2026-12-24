@@ -53,10 +53,10 @@ struct BackupsView: View {
                 .themedCard()
             }
 
-            if springboard.hasBackup(for: [.springboard, .globalPreferences]) {
+            if springboard.hasBackup(for: [.globalPreferences]) {
                 Section(L("System Tweaks")) {
                     Button {
-                        Task { await springboard.restoreOriginal(domains: [.springboard, .globalPreferences]) }
+                        Task { await springboard.restoreOriginal(domains: [.globalPreferences]) }
                     } label: {
                         Label(L("Restore original preferences"), systemImage: "arrow.uturn.backward")
                     }

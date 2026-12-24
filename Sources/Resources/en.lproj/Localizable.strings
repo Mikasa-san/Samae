@@ -2426,3 +2426,14 @@
 "Apply uses the existing system image sizes. Check your Lock Screen after applying to confirm the appearance." = "Apply uses the existing system image sizes. Check your Lock Screen after applying to confirm the appearance.";
 "Found %1$d key images in %2$d folder(s)." = "Found %1$d key images in %2$d folder(s).";
 "Christmas" = "Christmas";
+"Custom keys" = "Custom keys";
+"Key name (e.g. DeviceSupportsXYZ)" = "Key name (e.g. DeviceSupportsXYZ)";
+"Value type" = "Value type";
+"Value (number)" = "Value (number)";
+"Value (text)" = "Value (text)";
+"Add custom key" = "Add custom key";
+"Text" = "Text";
+"On / Off" = "On / Off";
+"On" = "On";
+"Add any MobileGestalt key by its exact name and set a value. Samae hashes the name to its cache key for you. For keys not covered above — spoofing capabilities your device doesn’t have can cause instability; keep the backup." = "Add any MobileGestalt key by its exact name and set a value. Samae hashes the name to its cache key for you. For keys not covered above — spoofing capabilities your device doesn’t have can cause instability; keep the backup.";
+"Liquid Glass keys are written to the global preferences domain. On iOS 26 they take effect after a restart; on iOS 27 the system may ignore them. Disable Liquid Glass is iOS 26-only; Solarium Fallback still works on iOS 27. Force-restart your device after applying." = "Liquid Glass keys are written to the global preferences domain. On iOS 26 they take effect after a restart; on iOS 27 the system may ignore them. Disable Liquid Glass is iOS 26-only; Solarium Fallback still works on iOS 27. Force-restart your device after applying.";

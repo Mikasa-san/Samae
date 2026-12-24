@@ -75,20 +75,6 @@ struct CreditsView: View {
             }
             .themedCard()
 
-            Section(L("Contributors")) {
-                Link(destination: URL(string: "https://github.com/ATP-01")!) {
-                    HStack(alignment: .firstTextBaseline) {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(verbatim: "ATP-01").foregroundStyle(.primary)
-                            Text(verbatim: "github.com/ATP-01").font(.caption).foregroundStyle(.secondary)
-                        }
-                        Spacer(minLength: 8)
-                        Image(systemName: "arrow.up.right.square").font(.caption).foregroundStyle(.secondary)
-                    }
-                }
-            }
-            .themedCard()
-
             Section {
                 Text(L("NeoSpring respring is a WebKit-based technique. It is not a jailbreak and does not modify system binaries."))
                     .font(.footnote)

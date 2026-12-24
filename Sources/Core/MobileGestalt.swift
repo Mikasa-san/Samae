@@ -10,6 +10,7 @@
 //
 
 import Foundation
+import CryptoKit
 
 struct MGTweak: Identifiable {
     let key: String
@@ -32,6 +33,39 @@ enum MGGroup: String, CaseIterable, Identifiable {
     case ipad = "iPadOS"
     case advanced = "Advanced"
     var id: String { rawValue }
+}
+
+
+/// A user-defined MobileGestalt key: any plaintext key name plus a typed
+/// value, written straight into CacheExtra. Covers keys that aren't in the
+/// curated groups or the Experimental catalog. Persisted in UserDefaults.
+struct MGCustomKey: Identifiable, Codable, Hashable {
+    enum Kind: String, Codable, CaseIterable, Identifiable {
+        case string, int, bool
+        var id: String { rawValue }
+        /// Localization key for the type label.
+        var label: String {
+            switch self {
+            case .string: return "Text"
+            case .int:    return "Number"
+            case .bool:   return "On / Off"
+            }
+        }
+    }
+    var id = UUID()
+    var name: String
+    var kind: Kind = .string
+    var text: String = ""   // used by .string and .int
+    var flag: Bool = false  // used by .bool
+
+    /// The value to write into CacheExtra, or nil when a number can't be parsed.
+    var plistValue: Any? {
+        switch kind {
+        case .string: return text
+        case .int:    return Int(text.trimmingCharacters(in: .whitespaces)).map { NSNumber(value: $0) }
+        case .bool:   return NSNumber(value: flag)
+        }
+    }
 }
 
 enum MobileGestalt {
@@ -384,6 +418,14 @@ enum MobileGestalt {
 
     /// Compare plist values numerically/recursively, the way MobileGestalt
     /// stores capability flags and arrays.
+    /// The 22-char obfuscated CacheExtra key for a plaintext MobileGestalt key
+    /// name: base64(md5("MGCopyAnswer" + name)) with the trailing "==" dropped.
+    /// Lets the user target any key by its real name without a lookup table.
+    static func cacheKey(forName name: String) -> String {
+        let digest = Insecure.MD5.hash(data: Data(("MGCopyAnswer" + name).utf8))
+        return String(Data(digest).base64EncodedString().prefix(22))
+    }
+
     static func valueMatches(_ a: Any, _ b: Any) -> Bool {
         if let na = a as? NSNumber, let nb = b as? NSNumber {
             return na.compare(nb) == .orderedSame

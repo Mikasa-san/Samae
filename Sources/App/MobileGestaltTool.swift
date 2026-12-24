@@ -30,6 +30,14 @@ final class MGModel: ObservableObject {
     @Published var alert: String?
     @Published var hasBackup = false
     @Published var confirmRestore = false
+    // User-defined custom keys + the inline add-form draft.
+    @Published var customKeys: [MGCustomKey] = []
+    @Published var draftName = ""
+    @Published var draftKind: MGCustomKey.Kind = .string
+    @Published var draftText = ""
+    @Published var draftFlag = false
+    static let customDefaultsKey = "samae.mg.customKeys"
+    static let customAppliedKey = "samae.mg.customApplied"
     /// Toggles as loaded from the device and the pre-Samae CacheExtra, so Apply
     /// only changes capabilities the user actually flipped.
     private var loadedEnabled: [String: Bool] = [:]
@@ -44,6 +52,32 @@ final class MGModel: ObservableObject {
     func expBinding(for key: String) -> Binding<Bool> {
         Binding(get: { self.expEnabled[key] ?? false },
                 set: { self.expEnabled[key] = $0 })
+    }
+
+    func loadCustom() {
+        if let data = UserDefaults.standard.data(forKey: Self.customDefaultsKey),
+           let arr = try? JSONDecoder().decode([MGCustomKey].self, from: data) {
+            customKeys = arr
+        }
+    }
+
+    private func saveCustom() {
+        if let data = try? JSONEncoder().encode(customKeys) {
+            UserDefaults.standard.set(data, forKey: Self.customDefaultsKey)
+        }
+    }
+
+    func addCustomKey() {
+        let name = draftName.trimmingCharacters(in: .whitespaces)
+        guard !name.isEmpty else { return }
+        customKeys.append(MGCustomKey(name: name, kind: draftKind, text: draftText, flag: draftFlag))
+        saveCustom()
+        draftName = ""; draftText = ""; draftFlag = false; draftKind = .string
+    }
+
+    func removeCustom(_ offsets: IndexSet) {
+        customKeys.remove(atOffsets: offsets)
+        saveCustom()
     }
 
     func load() async {
@@ -85,6 +119,7 @@ final class MGModel: ObservableObject {
         let hw = extra[MobileGestalt.hwModel] as? String ?? ""
         aiSpoofID = MobileGestalt.aiSpoofPresets.first(where: { !$0.hw.isEmpty && $0.hw == hw })?.id ?? ""
         hasBackup = MobileGestaltStore.hasBackup
+        loadCustom()
         loaded = true
     }
 
@@ -99,6 +134,12 @@ final class MGModel: ObservableObject {
         let enExp = expEnabled
         let loadedExpSnap = loadedExp
         let original = originalExtra
+        let customSnap = customKeys
+        let appliedCustom = Set(UserDefaults.standard.stringArray(forKey: Self.customAppliedKey) ?? [])
+        let currentCustom = Set(customKeys.compactMap { c -> String? in
+            let nm = c.name.trimmingCharacters(in: .whitespaces)
+            return (!nm.isEmpty && c.plistValue != nil) ? MobileGestalt.cacheKey(forName: nm) : nil
+        })
         let result: Result<Bool, Error> = await Task.detached(priority: .userInitiated) {
             do {
                 // Keys still required by any capability the user has enabled.
@@ -150,6 +191,16 @@ final class MGModel: ObservableObject {
                         else { remove.insert(k.key) }
                     }
                 }
+                // User-defined custom keys: write each typed value; remove ones
+                // the user deleted (restore the original value if it existed).
+                for c in customSnap {
+                    let nm = c.name.trimmingCharacters(in: .whitespaces)
+                    guard !nm.isEmpty, let v = c.plistValue else { continue }
+                    set[MobileGestalt.cacheKey(forName: nm)] = v
+                }
+                for ck in appliedCustom where !currentCustom.contains(ck) && set[ck] == nil {
+                    if let orig = original[ck] { set[ck] = orig } else { remove.insert(ck) }
+                }
                 remove.subtract(set.keys)
 
                 // Capabilities the user did not touch are left completely alone.
@@ -190,6 +241,7 @@ final class MGModel: ObservableObject {
         busy = false
         switch result {
         case .success(true):
+            UserDefaults.standard.set(Array(currentCustom), forKey: Self.customAppliedKey)
             alert = L("Applied. Power your device fully off and on to load the change — a respring is not enough.")
         case .success(false):
             alert = L("The change didn't stick. The MobileGestalt cache rejected the write.")
@@ -228,6 +280,7 @@ final class MGModel: ObservableObject {
 struct MobileGestaltTool: View {
     @AppStorage(AppThemeStore.key) private var themeID = "default"
     @StateObject private var model = MGModel()
+    @State private var expExpanded = false
 
     var body: some View {
         List {
@@ -281,27 +334,48 @@ struct MobileGestaltTool: View {
                 }
             }
 
-            let expKeys = filteredExpKeys()
-            if !expKeys.isEmpty {
-                Section {
-                    ForEach(expKeys) { k in
-                        Toggle(isOn: model.expBinding(for: k.key)) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(k.name).font(.callout)
-                                Text(verbatim: "iOS \(k.ios) \u{00B7} \(k.key)")
-                                    .font(.caption2).foregroundStyle(.secondary)
-                            }
-                        }
-                        .disabled(model.busy || !model.loaded)
+            Section {
+                ForEach(model.customKeys) { c in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(c.name).font(.callout)
+                        Text(verbatim: "\(L(c.kind.label)) \u{00B7} \(customValueLabel(c))")
+                            .font(.caption2).foregroundStyle(.secondary)
                     }
-                } header: {
-                    Text(verbatim: "\(L("Experimental")) \u{00B7} \(MGExperimental.keys.count)")
-                } footer: {
-                    Text(L("Every known MobileGestalt capability key from iOS 14 onward. Enabling writes the value 1; disabling restores the original value or removes the key. Most of these are not simple on/off flags \u{2014} spoofing capabilities your device doesn\u{2019}t have can cause instability. Keep the backup and use Restore if needed."))
-                        .font(.footnote)
                 }
-                .themedCard()
+                .onDelete { model.removeCustom($0) }
+
+                VStack(alignment: .leading, spacing: 8) {
+                    TextField(L("Key name (e.g. DeviceSupportsXYZ)"), text: $model.draftName)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
+                    Picker(L("Value type"), selection: $model.draftKind) {
+                        ForEach(MGCustomKey.Kind.allCases) { k in Text(L(k.label)).tag(k) }
+                    }
+                    .pickerStyle(.segmented)
+                    if model.draftKind == .bool {
+                        Toggle(L("Value"), isOn: $model.draftFlag)
+                    } else {
+                        TextField(model.draftKind == .int ? L("Value (number)") : L("Value (text)"),
+                                  text: $model.draftText)
+                            .keyboardType(model.draftKind == .int ? .numbersAndPunctuation : .default)
+                            .autocorrectionDisabled()
+                    }
+                    Button {
+                        model.addCustomKey()
+                    } label: {
+                        Label(L("Add custom key"), systemImage: "plus.circle.fill")
+                    }
+                    .disabled(model.draftName.trimmingCharacters(in: .whitespaces).isEmpty
+                              || model.busy || !model.loaded)
+                }
+                .padding(.vertical, 4)
+            } header: {
+                Text(L("Custom keys"))
+            } footer: {
+                Text(L("Add any MobileGestalt key by its exact name and set a value. Samae hashes the name to its cache key for you. For keys not covered above \u{2014} spoofing capabilities your device doesn\u{2019}t have can cause instability; keep the backup."))
+                    .font(.footnote)
             }
+            .themedCard()
 
             Section {
                 Picker(L("Region"), selection: $model.regionID) {
@@ -394,6 +468,34 @@ struct MobileGestaltTool: View {
             }
             .themedCard()
 
+            let expKeys = filteredExpKeys()
+            if !expKeys.isEmpty {
+                Section {
+                    DisclosureGroup(isExpanded: expDisclosure) {
+                        ForEach(expKeys) { k in
+                            Toggle(isOn: model.expBinding(for: k.key)) {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(k.name).font(.callout)
+                                    Text(verbatim: "iOS \(k.ios) \u{00B7} \(k.key)")
+                                        .font(.caption2).foregroundStyle(.secondary)
+                                }
+                            }
+                            .disabled(model.busy || !model.loaded)
+                        }
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "flask")
+                            Text(verbatim: "\(L("Experimental")) \u{00B7} \(MGExperimental.keys.count)")
+                        }
+                        .font(.headline)
+                    }
+                } footer: {
+                    Text(L("Every known MobileGestalt capability key from iOS 14 onward. Enabling writes the value 1; disabling restores the original value or removes the key. Most of these are not simple on/off flags \u{2014} spoofing capabilities your device doesn\u{2019}t have can cause instability. Keep the backup and use Restore if needed."))
+                        .font(.footnote)
+                }
+                .themedCard()
+            }
+
             Section {
                 if model.hasBackup {
                     Button(role: .destructive) {
@@ -451,6 +553,19 @@ struct MobileGestaltTool: View {
             || L($0.titleKey).localizedCaseInsensitiveContains(q)
             || $0.key.localizedCaseInsensitiveContains(q)
         }
+    }
+
+    private func customValueLabel(_ c: MGCustomKey) -> String {
+        switch c.kind {
+        case .bool: return c.flag ? L("On") : L("Off")
+        default:    return c.text
+        }
+    }
+
+    // Experimental list stays collapsed by default; a search auto-opens it.
+    private var expDisclosure: Binding<Bool> {
+        Binding(get: { !model.search.isEmpty || expExpanded },
+                set: { expExpanded = $0 })
     }
 
     private func filteredExpKeys() -> [MGExpKey] {

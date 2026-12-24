@@ -2428,3 +2428,14 @@
 "Christmas" = "Սուրբ Ծնունդ";
 
 "The signed application-identifier does not match this app's bundle ID, so siriactionsd refuses the helper connection (4097). Re-sign with a profile whose App ID matches the bundle ID. The MobileGestalt token only covers the MobileGestalt cache; Library tools need the matching signature." = "Ստորագրված application-identifier-ը չի համընկնում այս հավելվածի bundle ID-ի հետ, ուստի siriactionsd-ը մերժում է օգնականի միացումը (4097): Վերստորագրեք պրոֆիլով, որի App ID-ն համընկնում է bundle ID-ի հետ: MobileGestalt նշանը ծածկում է միայն MobileGestalt-ի քեշը. Library գործիքներին անհրաժեշտ է համապատասխան ստորագրությունը:";
+"Custom keys" = "Հատուկ բանալիներ";
+"Key name (e.g. DeviceSupportsXYZ)" = "Բանալու անունը (օր. DeviceSupportsXYZ)";
+"Value type" = "Արժեքի տեսակը";
+"Value (number)" = "Արժեք (թիվ)";
+"Value (text)" = "Արժեք (տեքստ)";
+"Add custom key" = "Ավելացնել հատուկ բանալի";
+"Text" = "Տեքստ";
+"On / Off" = "Միաց. / Անջ.";
+"On" = "Միացված";
+"Add any MobileGestalt key by its exact name and set a value. Samae hashes the name to its cache key for you. For keys not covered above — spoofing capabilities your device doesn’t have can cause instability; keep the backup." = "Ավելացրեք ցանկացած MobileGestalt բանալի՝ ըստ ճշգրիտ անվան, և սահմանեք արժեք: Samae-ն անունը ձեզ համար փոխարկում է իր քեշի բանալու: Վերևում չնշված բանալիների համար — ձեր սարքում բացակայող հնարավորությունների կեղծումը կարող է անկայունություն առաջացնել. պահեք կրկնօրինակը:";
+"Liquid Glass keys are written to the global preferences domain. On iOS 26 they take effect after a restart; on iOS 27 the system may ignore them. Disable Liquid Glass is iOS 26-only; Solarium Fallback still works on iOS 27. Force-restart your device after applying." = "Liquid Glass-ի բանալիները գրվում են գլոբալ նախապատվությունների դոմենում։ iOS 26-ում դրանք գործում են վերագործարկումից հետո; iOS 27-ում համակարգը կարող է անտեսել դրանք։ Disable Liquid Glass-ը միայն iOS 26-ի համար է. Solarium Fallback-ը դեռ աշխատում է iOS 27-ում։ Կիրառելուց հետո ստիպողաբար վերագործարկեք սարքը։";

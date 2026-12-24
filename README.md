@@ -102,10 +102,6 @@ An iOS customization toolbox: custom app icons and themes, animated wallpapers, 
 - [LinkPass888 — AirBeep](https://github.com/LinkPass888/AirBeep)
 - [leminlimez — Nugget](https://github.com/leminlimez/Nugget)
 
-## Contributors
-
-- [ATP-01](https://github.com/ATP-01) — SpringBoard Liquid Glass domain mirroring & write verification (PR #39)
-
 ## License
 
 Released under the **GNU GPL v3**. See [LICENSE](LICENSE).

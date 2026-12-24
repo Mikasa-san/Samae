@@ -10,7 +10,7 @@ struct SpringBoardTool: View {
     @AppStorage(AppThemeStore.key) private var themeID = "default"
     @EnvironmentObject private var model: SpringBoardModel
     @EnvironmentObject private var app: AppModel
-    var domains: Set<PlistDomain> = [.springboard, .globalPreferences]
+    var domains: Set<PlistDomain> = [.globalPreferences]
     var titleKey: String = "System Tweaks"
     var hiddenGroups: Set<String> = []
     /// When set, only these groups are shown (used by the Experimental page).
@@ -139,10 +139,6 @@ struct SpringBoardTool: View {
                                             .font(.caption).foregroundStyle(.secondary)
                                         if tweak.internalOnly {
                                             Text(L("iOS 27 gates this key to internal builds; customer builds may ignore it."))
-                                                .font(.caption2).foregroundStyle(.orange)
-                                        }
-                                        if tweak.domain == .springboard && !SBCatalog.springboardWritesExpectedToStick {
-                                            Text(L("iOS 27 may ignore SpringBoard writes from a sandboxed app — test and verify it sticks."))
                                                 .font(.caption2).foregroundStyle(.orange)
                                         }
                                     }
