@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //
 //  MobileGestaltStore.swift
-//  Reads and writes the MobileGestalt capability cache through splork's
-//  unified cache token in MCMExploit (with the original class-7 fallback).
+//  Reads and writes the MobileGestalt capability cache through Splork's
+//  unified cache token in MCMExploit.
 //  Keeps a persistent backup of CacheExtra on first write
 //  so the user can restore the original device-capability flags at any time.
 //  A full device restart (power off/on) is required for changes to take effect.

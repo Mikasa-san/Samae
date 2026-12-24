@@ -3,36 +3,23 @@
 //  CacheTokenAccess.h
 //  Splork
 //
-//  Unified MobileGestalt cache access built on top of the upstream hotd0g PoC.
-//  Works with a single ordinary App Group:
+//  Unified MobileGestalt cache token acquisition adapted for Samae.
 //
-//  iOS <= 27.2: symlink the App Group's Library/Caches to the MobileGestalt Caches
-//               directory, then issue class 7 / part 3 with type3 flags
-//               (0x8100000000) and consume the returned scope.
+//  iOS <= 27.2: legacy class-7 Caches-symlink route.
+//  iOS 27.3+: crash-recoverable, LiveContainer-protected App Group race.
 //
-//  iOS 27.3+:  hotd0g PhotosFileProvider grants write access to
-//               /private/var/mobile/Containers/Shared/AppGroup. During a single
-//               class 7 / part 3 query (0xA300000000), swap the App Group
-//               container root to a symlink pointing at the MobileGestalt container after
-//               verify and before token encoding. The resulting type3 token
-//               covers the MobileGestalt Caches directory. No private entitlements.
-//
-//  Both paths produce the same handle: com.apple.app-sandbox.read-write over
-//  .../systemgroup.com.apple.mobilegestaltcache/Library/Caches.
+//  Samae only needs the acquired, process-wide type3 token over
+//  .../systemgroup.com.apple.mobilegestaltcache/Library/Caches. The standalone
+//  Splork read/test/write/restore PoC helpers are not compiled into Samae.
 
 #ifndef CacheTokenAccess_h
 #define CacheTokenAccess_h
 
 #import <Foundation/Foundation.h>
 
-NSDictionary *hd_cache_read_info(void);
-NSDictionary *hd_cache_rw_test(void);
-NSDictionary *hd_cache_write_region(NSString *code);
-NSDictionary *hd_cache_restore_backup(void);
-
-/// Same unified acquisition, but leaves the MobileGestalt scope consumed and
-/// returns its handle to the caller. The returned dictionary contains `ok`,
-/// `handle`, `mode`, `os`, `group`, `lines`, and the splork diagnostics.
+/// Acquires and consumes the MobileGestalt Caches scope. Returns @{ @"ok",
+/// @"handle", @"mode", @"os", @"group", @"lines" }. The handle stays consumed
+/// for the process lifetime; the caller must not release it.
 NSDictionary<NSString *, id> *hd_cache_acquire(void);
 
 #endif /* CacheTokenAccess_h */

@@ -78,7 +78,7 @@ enum Hotd0g {
     private static let tokenLock = NSLock()
     /// Broad roots covered by imported blobswap tokens (persisted).
     private static var consumedRoots: Set<String> = []
-    /// In-process roots minted by the splork/MCM token (not persisted).
+    /// In-process roots minted by the splork token (not persisted).
     private static var adoptedRoots: Set<String> = []
 
     /// Absolute roots currently covered by any consumed token.
@@ -175,7 +175,7 @@ enum Hotd0g {
         tokenLock.lock(); consumedRoots.removeAll(); tokenLock.unlock()
     }
 
-    /// Registers an in-process token (for example the splork/MCM extension)
+    /// Registers an in-process token (for example the splork extension)
     /// so the direct-I/O fast path covers `path`. Not persisted: these tokens
     /// die with the process and are re-minted on the next launch.
     static func adoptTokenRoot(_ path: String) {
@@ -226,7 +226,7 @@ enum Hotd0g {
     /// group is entitled or none has a provisioned container). The container
     /// is a normal sandbox location — any file beneath it is readable and
     /// writable without any sandbox-extension token, so it's an always-safe
-    /// staging area for stores like MCMExploit, MobileGestaltStore and the
+    /// staging area for stores like MobileGestaltStore and the
     /// OTA/Screen Time helpers.
     static let appGroupRoot: String? = {
         let fm = FileManager.default
@@ -259,26 +259,6 @@ enum Hotd0g {
         if relative.isEmpty { return root }
         let trimmed = relative.hasPrefix("/") ? String(relative.dropFirst()) : relative
         return root + "/" + trimmed
-    }
-
-    /// True when `path` lies inside an MCM container (app data container, app
-    /// group, SystemGroup, ...). The class-7 part-path escape only mints a
-    /// sandbox token for container targets; a raw system path such as
-    /// `/private/var/mobile/Library` returns a query result but NO token.
-    static func isMCMContainerPath(_ path: String) -> Bool {
-        let p = normalizePath(path)
-        let containers = [
-            "/private/var/mobile/Containers/Data/Application",
-            "/private/var/mobile/Containers/Data/InternalDaemon",
-            "/private/var/mobile/Containers/Shared/AppGroup",
-            "/private/var/mobile/Containers/Shared/SystemGroup",
-            "/private/var/mobile/Containers/Bundle/Application",
-            "/private/var/containers/Data/System",
-            "/private/var/containers/Shared/AppGroup",
-            "/private/var/containers/Shared/SystemGroup",
-        ]
-        for root in containers where p.hasPrefix(root + "/") { return true }
-        return false
     }
 
     @discardableResult

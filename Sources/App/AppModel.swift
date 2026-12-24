@@ -72,8 +72,9 @@ final class AppModel: ObservableObject {
         Hotd0g.installLogger()
         SamaeLog.shared.append("[app] Samae \(Brand.version) (\(Brand.build)) · iOS \(UIDevice.current.systemVersion) · \(UIDevice.current.model)")
         SamaeLog.shared.append("[app] signing: " + Hotd0g.signingSummary())
-        // The splork iOS 27.3+ MobileGestalt race needs the carrier's App Group
-        // parent grant, so restore/auto-discover the carrier first.
+        // Restore/auto-discover the carrier before the MobileGestalt token:
+        // Splork's 27.3+ App Group race gets its parent grant through the
+        // carrier/Photos route.
         carrierPath = Hotd0g.restoreCarrier()
         if carrierPath == nil {
             let found = await Task.detached { Hotd0g.autoDiscoverCarrier() }.value
@@ -87,9 +88,9 @@ final class AppModel: ObservableObject {
         } else {
             SamaeLog.shared.append("[access] no carrier folder yet; choose one under On My iPhone")
         }
-        // MobileGestalt token: splork's unified cache route first (legacy
-        // class-7 Caches symlink on <= 27.2, App Group race on 27.3+), then the
-        // original MCM class-7 escape as fallback. Tokens die with the process.
+        // MobileGestalt token: latest Splork (legacy Caches symlink on <= 27.2,
+        // LiveContainer-protected App Group race on 27.3+). Tokens die with
+        // the process, so this runs on every launch.
         let mcmToken = await Task.detached(priority: .userInitiated) {
             MCMExploit.acquireAutoToken()
         }.value
@@ -156,7 +157,7 @@ final class AppModel: ObservableObject {
             let mcmActive = MCMExploit.isActive
             let mcmDetail = MCMExploit.statusDetail
             sections.append("")
-            sections.append("\u{1F511} " + L("MobileGestalt token (splork / class-7)"))
+            sections.append("\u{1F511} " + L("MobileGestalt token (splork)"))
             sections.append("   " + badge(mcmActive) + " " + L("Token minted and consumed"))
             if !mcmDetail.isEmpty { sections.append("   " + mcmDetail) }
 

@@ -52,7 +52,7 @@ struct WelcomeView: View {
                     featureRow("phone.badge.waveform", .orange, L("Call Recording Tones"),
                                L("Silence the disclosure beeps"))
                     featureRow("cpu", .mint, L("MobileGestalt"),
-                               L("Device capability flags (iOS 26 – 27.3+)"))
+                               L("Device capability flags (iOS 26 – 27.4 beta 1)"))
                     featureRow("arrow.down.circle.dotted", .orange, L("OTA Update"),
                                L("Block or restore iOS software updates"))
                     featureRow("sparkles", .mint, L("Cleaner"),

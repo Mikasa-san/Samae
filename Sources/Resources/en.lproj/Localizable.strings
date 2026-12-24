@@ -2403,3 +2403,17 @@
 "Pinch to zoom, drag to move" = "Pinch to zoom, drag to move";
 "Pick a photo for a wallpaper slot, crop and position it, then Apply. Reconnect CarPlay to see it." = "Pick a photo for a wallpaper slot, crop and position it, then Apply. Reconnect CarPlay to see it.";
 "Tap Pick next to the Dark and/or Light slot, choose a photo, then crop and position it to fit the slot." = "Tap Pick next to the Dark and/or Light slot, choose a photo, then crop and position it to fit the slot.";
+
+// --- v2.8: iOS 27.4 range + Telephony clear ---
+"MobileGestalt layer: only supported on iOS 26.0 – 27.4 beta 1." = "MobileGestalt layer: only supported on iOS 26.0 – 27.4 beta 1.";
+"Device capability flags (iOS 26 – 27.4 beta 1)" = "Device capability flags (iOS 26 – 27.4 beta 1)";
+"Clear Telephony folder" = "Clear Telephony folder";
+"Clear Telephony folder?" = "Clear Telephony folder?";
+"Deletes the TelephonyUI keypad cache so iOS rebuilds the stock keys. This works even if no theme is applied, and also removes Samae's saved backup." = "Deletes the TelephonyUI keypad cache so iOS rebuilds the stock keys. This works even if no theme is applied, and also removes Samae's saved backup.";
+"Cleared the Telephony keypad cache. Refresh SpringBoard to rebuild the stock keys." = "Cleared the Telephony keypad cache. Refresh SpringBoard to rebuild the stock keys.";
+
+// --- v2.8: user keypad backup ---
+"Create backup" = "Create backup";
+"Update backup" = "Update backup";
+"Backed up %d key images." = "Backed up %d key images.";
+"Samae keeps a backup of your keypad artwork so you can restore it later. One is captured automatically before the first apply; you can also create or update it here." = "Samae keeps a backup of your keypad artwork so you can restore it later. One is captured automatically before the first apply; you can also create or update it here.";

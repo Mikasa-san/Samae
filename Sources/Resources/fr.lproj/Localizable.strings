@@ -2281,3 +2281,17 @@
 "Pinch to zoom, drag to move" = "Pincez pour zoomer, faites glisser pour déplacer";
 "Pick a photo for a wallpaper slot, crop and position it, then Apply. Reconnect CarPlay to see it." = "Choisissez une photo pour un emplacement de fond d'écran, rognez-la et positionnez-la, puis touchez Apply. Reconnectez CarPlay pour la voir.";
 "Tap Pick next to the Dark and/or Light slot, choose a photo, then crop and position it to fit the slot." = "Touchez Pick à côté de l'emplacement Dark et/ou Light, choisissez une photo, puis rognez-la et positionnez-la pour l'adapter à l'emplacement.";
+
+// --- v2.8: iOS 27.4 range + Telephony clear ---
+"MobileGestalt layer: only supported on iOS 26.0 – 27.4 beta 1." = "Couche MobileGestalt : prise en charge uniquement sur iOS 26.0 – 27.4 beta 1.";
+"Device capability flags (iOS 26 – 27.4 beta 1)" = "Indicateurs de capacité de l'appareil (iOS 26 – 27.4 beta 1)";
+"Clear Telephony folder" = "Vider le dossier Telephony";
+"Clear Telephony folder?" = "Vider le dossier Telephony ?";
+"Deletes the TelephonyUI keypad cache so iOS rebuilds the stock keys. This works even if no theme is applied, and also removes Samae's saved backup." = "Supprime le cache du clavier TelephonyUI pour qu'iOS reconstruise les touches d'origine. Fonctionne même sans thème appliqué et supprime aussi la sauvegarde enregistrée de Samae.";
+"Cleared the Telephony keypad cache. Refresh SpringBoard to rebuild the stock keys." = "Cache du clavier Telephony vidé. Actualisez SpringBoard pour reconstruire les touches d'origine.";
+
+// --- v2.8: user keypad backup ---
+"Create backup" = "Créer une sauvegarde";
+"Update backup" = "Mettre à jour la sauvegarde";
+"Backed up %d key images." = "%d images de touches sauvegardées.";
+"Samae keeps a backup of your keypad artwork so you can restore it later. One is captured automatically before the first apply; you can also create or update it here." = "Samae conserve une sauvegarde des images de votre clavier pour que vous puissiez les restaurer plus tard. Une sauvegarde est créée automatiquement avant la première application ; vous pouvez aussi la créer ou la mettre à jour ici.";

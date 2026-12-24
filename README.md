@@ -5,7 +5,7 @@
 <h1 align="center">Samae</h1>
 
 <p align="center">
-  <a href="https://github.com/Mikasa-san/Samae/releases/latest"><img src="https://img.shields.io/badge/version-1.8-blue" alt="Version"></a>
+  <a href="https://github.com/Mikasa-san/Samae/releases/latest"><img src="https://img.shields.io/badge/version-2.8-blue" alt="Version"></a>
   <a href="#install"><img src="https://img.shields.io/badge/iOS-26.0%2B-black?logo=apple" alt="Platform"></a>
   <a href="https://github.com/Mikasa-san/Samae"><img src="https://img.shields.io/badge/Swift-SwiftUI-orange?logo=swift" alt="SwiftUI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPLv3-blue" alt="License"></a>
@@ -57,12 +57,14 @@ An iOS customization toolbox: custom app icons and themes, animated wallpapers, 
 ## Install
 
 1. Download the IPA from [Releases](https://github.com/Mikasa-san/Samae/releases/latest) and sideload it (SideStore, AltStore, LiveContainer, or your own signing). No pairing file needed.
-2. On launch Samae obtains the MobileGestalt cache token through splork's unified cache route (`CacheTokenAccess.m`): the legacy class-7 Caches symlink on iOS <= 27.2 and the App Group race on iOS 27.3+, with the original MCM class-7 escape (`MCMExploit.swift`, ported from `main.swift`) as fallback. That token is process-wide and lets the app read and write under `/private/var/containers/Shared/SystemGroup/systemgroup.com.apple.mobilegestaltcache/Library/Caches`.
+2. On launch Samae obtains the MobileGestalt cache token through the latest Splork unified cache route (`CacheTokenAccess.m`): the legacy class-7 Caches symlink on iOS <= 27.2 and the crash-recoverable, LiveContainer-protected App Group race on iOS 27.3+ (validated through 27.4 beta 1). That token is process-wide and lets the app read and write under `/private/var/containers/Shared/SystemGroup/systemgroup.com.apple.mobilegestaltcache/Library/Caches`.
 3. For the other tools, open **Tools → Access → Set Up Access** and pick any folder under **On My iPhone** (in Files). Only the folder's access token is used; its contents are never read.
 
-> The MobileGestalt token needs `com.apple.security.application-groups` in the signed entitlements (`group.com.hitori.samae` in `Samae.entitlements`); the provisioning profile must grant that group. On iOS 27.3+ the splork App Group race also needs the carrier's App Group parent grant, which requires `com.apple.developer.siri` or the VoiceShortcuts mach-lookup exception in the provisioning profile. Both are declared in `Samae.entitlements`; remove the one your profile does not allow. If no app group is available the app falls back to its own container, and then to the blobswap/hotd0g routes.
+> The MobileGestalt token needs `com.apple.security.application-groups` in the signed entitlements (`group.com.hitori.samae` in `Samae.entitlements`); the provisioning profile must grant that group. On iOS 27.3+ the Splork App Group race also needs the carrier's App Group parent grant, which requires `com.apple.developer.siri` or the VoiceShortcuts mach-lookup exception in the provisioning profile. Both are declared in `Samae.entitlements`; remove the one your profile does not allow. If no safe app group is available, MobileGestalt access is blocked rather than risking app data; the other tools still use the blobswap/hotd0g routes.
 >
-> The original MCM class-7 fallback is only issued for **MCM container paths** (the MobileGestalt SystemGroup cache, app data containers, app groups). The splork unified route covers the MobileGestalt cache; it does not replace the carrier route for raw paths such as `/private/var/mobile/Library`, which still require a signature whose `application-identifier` matches the bundle ID (or a wildcard profile).
+> **LiveContainer:** On iOS 27.2 and earlier Splork may use LiveContainer's active App Group only for the legacy `Library/Caches` swap. On iOS 27.3+ it requires an additional empty, non-active App Group; the active, non-empty, or certificate-holding LiveContainer container is refused. With a single App Group under LiveContainer, MobileGestalt access is blocked on 27.3+ by design. Add a second empty App Group to the entitlements and profile, import a MobileGestalt scope token via **Settings → Sandbox Token** (helper flow), or install Samae standalone.
+>
+> The old standalone MCM class-7 fallback was removed so Splork's LiveContainer and crash-recovery checks are authoritative. The Splork route covers the MobileGestalt cache; it does not replace the carrier route for raw paths such as `/private/var/mobile/Library`, which still require a signature whose `application-identifier` matches the bundle ID (or a wildcard profile).
 
 > When self-signing, make sure the app's Bundle ID matches your provisioning profile (or use a wildcard profile).
 
@@ -73,7 +75,7 @@ An iOS customization toolbox: custom app icons and themes, animated wallpapers, 
 | A System Tweak didn't take effect | Apply it, open **Settings → Accessibility → Motion**, turn **Reduce Motion** on then off, then **reboot** your device. |
 | "Set Up Access" / folder keeps getting rejected | Pick a folder under **On My iPhone** in the Files app — not iCloud Drive or a third-party provider. |
 | Helper service refuses the connection (4097) / "Could not obtain access" | The build's signed `application-identifier` belongs to a different app than the bundle ID (`Settings → Access` shows the mismatch). Re-sign with a provisioning profile whose App ID matches `com.hitori.samae`, or a wildcard profile. On iOS 27.3+ also make sure the profile allows `com.apple.developer.siri` or the VoiceShortcuts mach-lookup exception, which the MobileGestalt App Group race needs. |
-| MobileGestalt access fails on iOS 27.3+ | Set a carrier folder and check `Settings → Access`: the splork race first needs the App Group parent grant through VoiceShortcuts. The signing summary must show the Siri entitlement (or the VoiceShortcuts mach-lookup exception) and a matching application-identifier. The original class-7 fallback only covers MCM container paths. |
+| MobileGestalt access fails on iOS 27.3+ | Set a carrier folder and check `Settings → Access`: the Splork race first needs the App Group parent grant through VoiceShortcuts. The signing summary must show the Siri entitlement (or the VoiceShortcuts mach-lookup exception) and a matching application-identifier. Under LiveContainer with only one App Group the latest Splork blocks MG on 27.3+; add an empty extra App Group, import a MobileGestalt scope token, or install standalone. |
 | A custom icon shows up next to the original (duplicate) | Keep **Auto-hide original** on, then **Refresh SpringBoard** or reboot. Icons are only applied to apps you have installed. |
 | I want my original icons back | **Custom App Icons → Restore All & Original Layout**, or **Restore icon layout from backup**. |
 | The app is stuck in the wrong language | **Settings → Language**, choose a language, then quit and reopen the app. |
@@ -94,8 +96,8 @@ An iOS customization toolbox: custom app icons and themes, animated wallpapers, 
 - [lostfnm / Simon Münch — hotd0g](https://github.com/lostfnm/hotd0g)
 - Splork — hotd0g fork; unified MobileGestalt cache token/App Group race
 - [huami1314 — GestaltX](https://github.com/huami1314/GestaltX) — unified MobileGestalt token route and capability key mappings
+- [forcequitOS/worse_query](https://github.com/forcequitOS/worse_query) — App Group container query / legacy symlink technique
 - [rooootdev — blobswap](https://github.com/rooootdev/blobswap)
-- MCM class-7 part-path sandbox escape PoC (`main.swift`) — adapted into `MCMExploit.swift`
 - [rooootdev — NeoSpring](https://github.com/rooootdev/neospring)
 - [LinkPass888 — AirBeep](https://github.com/LinkPass888/AirBeep)
 - [leminlimez — Nugget](https://github.com/leminlimez/Nugget)

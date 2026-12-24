@@ -7,7 +7,7 @@
 //
 
 /*
-     hotd0g - A sandbox escape for iOS 15.0 - 27.3 (RC).
+     hotd0g - A sandbox escape for iOS 15.0 - 27.4 beta 1.
      Copyright (C) 2026 Simon Münch (lostfnm)
 
      This program is free software: you can redistribute it and/or modify

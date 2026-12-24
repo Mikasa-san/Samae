@@ -2395,3 +2395,17 @@
 "Pinch to zoom, drag to move" = "捏合縮放，拖曳移動";
 "Pick a photo for a wallpaper slot, crop and position it, then Apply. Reconnect CarPlay to see it." = "為桌布欄位選擇一張相片，裁剪並定位，然後點 Apply。重新連接 CarPlay 即可看到。";
 "Tap Pick next to the Dark and/or Light slot, choose a photo, then crop and position it to fit the slot." = "點按 Dark 和/或 Light 欄位旁的 Pick，選擇一張相片，然後裁剪並定位以符合該欄位。";
+
+// --- v2.8: iOS 27.4 range + Telephony clear ---
+"MobileGestalt layer: only supported on iOS 26.0 – 27.4 beta 1." = "MobileGestalt 層：僅支援 iOS 26.0 – 27.4 beta 1。";
+"Device capability flags (iOS 26 – 27.4 beta 1)" = "裝置功能旗標 (iOS 26 – 27.4 beta 1)";
+"Clear Telephony folder" = "清除 Telephony 資料夾";
+"Clear Telephony folder?" = "清除 Telephony 資料夾？";
+"Deletes the TelephonyUI keypad cache so iOS rebuilds the stock keys. This works even if no theme is applied, and also removes Samae's saved backup." = "刪除 TelephonyUI 鍵盤快取，讓 iOS 重新產生原始按鍵。即使未套用主題也有效，並會一併移除 Samae 儲存的備份。";
+"Cleared the Telephony keypad cache. Refresh SpringBoard to rebuild the stock keys." = "已清除 Telephony 鍵盤快取。重新整理 SpringBoard 以重新產生原始按鍵。";
+
+// --- v2.8: user keypad backup ---
+"Create backup" = "建立備份";
+"Update backup" = "更新備份";
+"Backed up %d key images." = "已備份 %d 個按鍵圖像。";
+"Samae keeps a backup of your keypad artwork so you can restore it later. One is captured automatically before the first apply; you can also create or update it here." = "Samae 會保留鍵盤圖像的備份，方便你日後還原。首次套用前會自動擷取一份；你也可以在此建立或更新。";

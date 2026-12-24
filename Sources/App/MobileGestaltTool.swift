@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //
 //  MobileGestaltTool.swift
-//  Edit MobileGestalt capability flags (iOS 26.0 – 27.3+). A full
+//  Edit MobileGestalt capability flags (iOS 26.0 – 27.4 beta 1). A full
 //  power-off restart is required after Apply; a respring is not enough.
 //
 

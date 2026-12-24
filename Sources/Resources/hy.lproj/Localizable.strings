@@ -2403,3 +2403,17 @@
 "Pinch to zoom, drag to move" = "Սեղմեք՝ խոշորացնելու, քաշեք՝ տեղափոխելու համար";
 "Pick a photo for a wallpaper slot, crop and position it, then Apply. Reconnect CarPlay to see it." = "Ընտրեք լուսանկար պաստառի համար, կտրեք և տեղադրեք այն, ապա սեղմեք Apply։ Վերամիացրեք CarPlay-ը՝ տեսնելու համար։";
 "Tap Pick next to the Dark and/or Light slot, choose a photo, then crop and position it to fit the slot." = "Հպեք Pick-ին Dark և/կամ Light բնիկի կողքին, ընտրեք լուսանկար, ապա կտրեք և տեղադրեք այն՝ բնիկին համապատասխանեցնելու համար։";
+
+// --- v2.8: iOS 27.4 range + Telephony clear ---
+"MobileGestalt layer: only supported on iOS 26.0 – 27.4 beta 1." = "MobileGestalt շերտ. աջակցվում է միայն iOS 26.0 – 27.4 beta 1-ում:";
+"Device capability flags (iOS 26 – 27.4 beta 1)" = "Սարքի հնարավորությունների դրոշակներ (iOS 26 – 27.4 beta 1)";
+"Clear Telephony folder" = "Մաքրել Telephony թղթապանակը";
+"Clear Telephony folder?" = "Մաքրե՞լ Telephony թղթապանակը:";
+"Deletes the TelephonyUI keypad cache so iOS rebuilds the stock keys. This works even if no theme is applied, and also removes Samae's saved backup." = "Ջնջում է TelephonyUI ստեղնաշարի քեշը, որպեսզի iOS-ը վերստեղծի ստանդարտ ստեղները: Աշխատում է նույնիսկ առանց կիրառված ոճի և նաև հեռացնում է Samae-ի պահված կրկնօրինակը:";
+"Cleared the Telephony keypad cache. Refresh SpringBoard to rebuild the stock keys." = "Telephony ստեղնաշարի քեշը մաքրվեց: Թարմացրեք SpringBoard-ը՝ ստանդարտ ստեղները վերստեղծելու համար:";
+
+// --- v2.8: user keypad backup ---
+"Create backup" = "Ստեղծել կրկնօրինակ";
+"Update backup" = "Թարմացնել կրկնօրինակը";
+"Backed up %d key images." = "Պահուստավորվեց %d ստեղների պատկեր:";
+"Samae keeps a backup of your keypad artwork so you can restore it later. One is captured automatically before the first apply; you can also create or update it here." = "Samae-ն պահում է ձեր ստեղնաշարի պատկերների կրկնօրինակը, որպեսզի կարողանաք հետագայում վերականգնել: Մեկը ավտոմատ պահվում է առաջին կիրառումից առաջ; կարող եք նաև ստեղծել կամ թարմացնել այն այստեղ:";

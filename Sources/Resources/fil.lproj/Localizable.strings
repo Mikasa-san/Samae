@@ -2403,3 +2403,17 @@
 "Pinch to zoom, drag to move" = "Mag-pinch para mag-zoom, i-drag para ilipat";
 "Pick a photo for a wallpaper slot, crop and position it, then Apply. Reconnect CarPlay to see it." = "Pumili ng larawan para sa isang wallpaper slot, i-crop at iposisyon ito, pagkatapos ay Apply. Ikonekta muli ang CarPlay para makita ito.";
 "Tap Pick next to the Dark and/or Light slot, choose a photo, then crop and position it to fit the slot." = "I-tap ang Pick katabi ng Dark at/o Light slot, pumili ng larawan, pagkatapos ay i-crop at iposisyon ito para kasya sa slot.";
+
+// --- v2.8: iOS 27.4 range + Telephony clear ---
+"MobileGestalt layer: only supported on iOS 26.0 – 27.4 beta 1." = "MobileGestalt layer: suportado lang sa iOS 26.0 – 27.4 beta 1.";
+"Device capability flags (iOS 26 – 27.4 beta 1)" = "Mga device capability flag (iOS 26 – 27.4 beta 1)";
+"Clear Telephony folder" = "I-clear ang Telephony folder";
+"Clear Telephony folder?" = "I-clear ang Telephony folder?";
+"Deletes the TelephonyUI keypad cache so iOS rebuilds the stock keys. This works even if no theme is applied, and also removes Samae's saved backup." = "Binubura ang TelephonyUI keypad cache para muling itayo ng iOS ang stock na mga key. Gumagana ito kahit walang na-apply na tema, at tinatanggal din ang naka-save na backup ng Samae.";
+"Cleared the Telephony keypad cache. Refresh SpringBoard to rebuild the stock keys." = "Na-clear ang Telephony keypad cache. I-refresh ang SpringBoard para muling itayo ang stock na mga key.";
+
+// --- v2.8: user keypad backup ---
+"Create backup" = "Gumawa ng backup";
+"Update backup" = "I-update ang backup";
+"Backed up %d key images." = "Na-back up ang %d key image.";
+"Samae keeps a backup of your keypad artwork so you can restore it later. One is captured automatically before the first apply; you can also create or update it here." = "Nagtatago ang Samae ng backup ng iyong keypad artwork para maibalik mo ito mamaya. Awtomatikong kinukuha ang isa bago ang unang pag-apply; maaari mo ring gawin o i-update ito dito.";

@@ -2281,3 +2281,17 @@
 "Pinch to zoom, drag to move" = "Zum Zoomen zusammenziehen, zum Bewegen ziehen";
 "Pick a photo for a wallpaper slot, crop and position it, then Apply. Reconnect CarPlay to see it." = "Wähle ein Foto für einen Hintergrund-Slot, schneide es zu und positioniere es, dann tippe auf Apply. Verbinde CarPlay erneut, um es zu sehen.";
 "Tap Pick next to the Dark and/or Light slot, choose a photo, then crop and position it to fit the slot." = "Tippe neben dem Dark- und/oder Light-Slot auf Pick, wähle ein Foto und schneide es dann passend zum Slot zu und positioniere es.";
+
+// --- v2.8: iOS 27.4 range + Telephony clear ---
+"MobileGestalt layer: only supported on iOS 26.0 – 27.4 beta 1." = "MobileGestalt-Ebene: nur unterstützt unter iOS 26.0 – 27.4 beta 1.";
+"Device capability flags (iOS 26 – 27.4 beta 1)" = "Geräte-Fähigkeitsflags (iOS 26 – 27.4 beta 1)";
+"Clear Telephony folder" = "Telephony-Ordner leeren";
+"Clear Telephony folder?" = "Telephony-Ordner leeren?";
+"Deletes the TelephonyUI keypad cache so iOS rebuilds the stock keys. This works even if no theme is applied, and also removes Samae's saved backup." = "Löscht den TelephonyUI-Tastaturcache, damit iOS die Standardtasten neu aufbaut. Das funktioniert auch ohne angewendetes Design und entfernt zudem Samaes gespeicherte Sicherung.";
+"Cleared the Telephony keypad cache. Refresh SpringBoard to rebuild the stock keys." = "Telephony-Tastaturcache geleert. Aktualisiere SpringBoard, um die Standardtasten neu aufzubauen.";
+
+// --- v2.8: user keypad backup ---
+"Create backup" = "Backup erstellen";
+"Update backup" = "Backup aktualisieren";
+"Backed up %d key images." = "%d Tastenbilder gesichert.";
+"Samae keeps a backup of your keypad artwork so you can restore it later. One is captured automatically before the first apply; you can also create or update it here." = "Samae behält eine Sicherung deiner Tastaturgrafik, damit du sie später wiederherstellen kannst. Eine wird automatisch vor dem ersten Anwenden erstellt; du kannst sie hier auch erstellen oder aktualisieren.";

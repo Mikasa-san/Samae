@@ -27,6 +27,8 @@ struct CreditsView: View {
               url: "https://github.com/lostfnm/hotd0g"),
         .init(name: "GestaltX", author: "huami1314", license: "GPL-3.0",
               url: "https://github.com/huami1314/GestaltX"),
+        .init(name: "worse_query", author: "Taj C (forcequitOS)", license: "GPL-3.0",
+              url: "https://github.com/forcequitOS/worse_query"),
         .init(name: "blobswap", author: "roooot (ruter)", license: "GPL-3.0",
               url: "https://github.com/rooootdev/blobswap"),
         .init(name: "WCLab", author: "huami1314", license: "GPL-3.0",

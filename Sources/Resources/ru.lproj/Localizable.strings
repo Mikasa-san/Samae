@@ -2281,3 +2281,17 @@
 "Pinch to zoom, drag to move" = "Сведите пальцы для масштаба, перетащите для перемещения";
 "Pick a photo for a wallpaper slot, crop and position it, then Apply. Reconnect CarPlay to see it." = "Выберите фото для слота обоев, обрежьте и расположите его, затем нажмите Apply. Переподключите CarPlay, чтобы увидеть.";
 "Tap Pick next to the Dark and/or Light slot, choose a photo, then crop and position it to fit the slot." = "Нажмите Pick рядом со слотом Dark и/или Light, выберите фото, затем обрежьте и расположите его по размеру слота.";
+
+// --- v2.8: iOS 27.4 range + Telephony clear ---
+"MobileGestalt layer: only supported on iOS 26.0 – 27.4 beta 1." = "Слой MobileGestalt: поддерживается только на iOS 26.0 – 27.4 beta 1.";
+"Device capability flags (iOS 26 – 27.4 beta 1)" = "Флаги возможностей устройства (iOS 26 – 27.4 beta 1)";
+"Clear Telephony folder" = "Очистить папку Telephony";
+"Clear Telephony folder?" = "Очистить папку Telephony?";
+"Deletes the TelephonyUI keypad cache so iOS rebuilds the stock keys. This works even if no theme is applied, and also removes Samae's saved backup." = "Удаляет кэш клавиатуры TelephonyUI, чтобы iOS заново создал стандартные клавиши. Работает даже без применённой темы и также удаляет сохранённую резервную копию Samae.";
+"Cleared the Telephony keypad cache. Refresh SpringBoard to rebuild the stock keys." = "Кэш клавиатуры Telephony очищен. Обновите SpringBoard, чтобы заново создать стандартные клавиши.";
+
+// --- v2.8: user keypad backup ---
+"Create backup" = "Создать резервную копию";
+"Update backup" = "Обновить резервную копию";
+"Backed up %d key images." = "Создана резервная копия %d изображений клавиш.";
+"Samae keeps a backup of your keypad artwork so you can restore it later. One is captured automatically before the first apply; you can also create or update it here." = "Samae хранит резервную копию изображений клавиатуры, чтобы вы могли восстановить их позже. Одна создаётся автоматически перед первым применением; вы также можете создать или обновить её здесь.";

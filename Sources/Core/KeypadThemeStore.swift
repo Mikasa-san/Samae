@@ -210,6 +210,59 @@ final class KeypadThemeStore {
         return Report(fileCount: report.fileCount, directories: report.directories, skippedPaths: skipped)
     }
 
+    /// Deletes the TelephonyUI digit-cache folders so iOS regenerates the
+    /// stock keypad artwork on the next render. Works with or without a theme
+    /// applied and needs no saved backup; also drops the local originals backup
+    /// since the cache it referenced is being reset. Returns the folder count.
+    @discardableResult
+    func clearCaches(log: (String) -> Void = { _ in }) throws -> Int {
+        operationLock.lock(); defer { operationLock.unlock() }
+        try io.prepareAccess()
+        var removed = 0
+        for dir in Self.cacheDirectories {
+            guard FileManager.default.fileExists(atPath: dir) else { continue }
+            try? Hotd0g.grant(dir)
+            Self.removeTree(dir)
+            if !FileManager.default.fileExists(atPath: dir) { removed += 1 }
+            log("cleared \(dir)")
+        }
+        try? FileManager.default.removeItem(at: backupURL)
+        return removed
+    }
+
+    /// Captures the current keypad artwork as a fresh restore point, even with
+    /// no theme applied. Replaces any earlier backup. Returns the image count.
+    @discardableResult
+    func createBackup(log: (String) -> Void = { _ in }) throws -> Int {
+        operationLock.lock(); defer { operationLock.unlock() }
+        let scan = try discover()
+        guard !scan.targets.isEmpty, scan.issues.isEmpty else {
+            throw KeypadThemeError.unavailable(scan.issues.joined(separator: "\n"))
+        }
+        // Drop any prior backup so preserveOriginals records every current
+        // target (it otherwise preserves the earliest saved original).
+        try? FileManager.default.removeItem(at: backupURL)
+        try preserveOriginals(scan.targets)
+        log("backed up \(scan.targets.count) key image(s)")
+        return scan.targets.count
+    }
+
+    /// Recursively removes a file or directory via direct unlink/rmdir, falling
+    /// back to hotd0g for sandbox-protected paths.
+    private static func removeTree(_ path: String) {
+        var st = stat()
+        guard lstat(path, &st) == 0 else { return }
+        if (st.st_mode & S_IFMT) == S_IFDIR {
+            try? Hotd0g.grant(path)
+            for k in (try? FileManager.default.contentsOfDirectory(atPath: path)) ?? [] {
+                removeTree(path + "/" + k)
+            }
+            if rmdir(path) != 0 { try? FileManager.default.removeItem(atPath: path) }
+        } else {
+            if unlink(path) != 0 { try? Hotd0g.remove(path) }
+        }
+    }
+
     private struct Name {
         let digit: Int
         let group: String

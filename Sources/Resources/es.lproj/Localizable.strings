@@ -2281,3 +2281,17 @@
 "Pinch to zoom, drag to move" = "Pellizca para ampliar, arrastra para mover";
 "Pick a photo for a wallpaper slot, crop and position it, then Apply. Reconnect CarPlay to see it." = "Elige una foto para una ranura de fondo, recórtala y colócala, luego toca Apply. Vuelve a conectar CarPlay para verla.";
 "Tap Pick next to the Dark and/or Light slot, choose a photo, then crop and position it to fit the slot." = "Toca Pick junto a la ranura Dark o Light, elige una foto y luego recórtala y colócala para que encaje en la ranura.";
+
+// --- v2.8: iOS 27.4 range + Telephony clear ---
+"MobileGestalt layer: only supported on iOS 26.0 – 27.4 beta 1." = "Capa MobileGestalt: solo compatible con iOS 26.0 – 27.4 beta 1.";
+"Device capability flags (iOS 26 – 27.4 beta 1)" = "Indicadores de capacidad del dispositivo (iOS 26 – 27.4 beta 1)";
+"Clear Telephony folder" = "Borrar carpeta Telephony";
+"Clear Telephony folder?" = "¿Borrar carpeta Telephony?";
+"Deletes the TelephonyUI keypad cache so iOS rebuilds the stock keys. This works even if no theme is applied, and also removes Samae's saved backup." = "Elimina la caché del teclado TelephonyUI para que iOS reconstruya las teclas originales. Funciona aunque no haya un tema aplicado y también elimina la copia de seguridad guardada de Samae.";
+"Cleared the Telephony keypad cache. Refresh SpringBoard to rebuild the stock keys." = "Se borró la caché del teclado Telephony. Actualiza SpringBoard para reconstruir las teclas originales.";
+
+// --- v2.8: user keypad backup ---
+"Create backup" = "Crear copia de seguridad";
+"Update backup" = "Actualizar copia de seguridad";
+"Backed up %d key images." = "Se hizo copia de seguridad de %d imágenes de teclas.";
+"Samae keeps a backup of your keypad artwork so you can restore it later. One is captured automatically before the first apply; you can also create or update it here." = "Samae guarda una copia de seguridad de las imágenes de tu teclado para que puedas restaurarlas luego. Se captura una automáticamente antes del primer aplicado; también puedes crearla o actualizarla aquí.";

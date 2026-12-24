@@ -5,8 +5,8 @@
 //
 //  Keys sourced from huami1314/GestaltX (public mappings cross-checked
 //  against MGKeys, Nugget and mond) and jailbreakdotparty/Erosion. Writing
-//  works on iOS 26.0 … 27.3.x: splork's unified cache token uses the legacy
-//  class-7 Caches symlink through 27.2 and the App Group race on 27.3+.
+//  works on iOS 26.0 … 27.4 beta 1: splork's unified cache token uses the legacy
+//  class-7 Caches symlink through 27.2 and the App Group race on 27.3+ (through 27.4 beta 1).
 //
 
 import Foundation
@@ -414,12 +414,12 @@ enum MobileGestalt {
 
 /// iOS-version / build gate for the MobileGestalt tool.
 enum MGCompat {
-    /// True on iOS 26.0 through 27.3.x. splork's App Group race restores the
-    /// MobileGestalt write on 27.3+.
+    /// True on iOS 26.0 through 27.4 beta 1. splork's updated App Group race
+    /// restores the MobileGestalt write on 27.3+ (verified through 27.4 beta 1).
     static var isSupported: Bool {
         let v = ProcessInfo.processInfo.operatingSystemVersion
         guard v.majorVersion >= 26, v.majorVersion <= 27 else { return false }
-        return v.majorVersion < 27 || v.minorVersion <= 3
+        return v.majorVersion < 27 || v.minorVersion <= 4
     }
 
     /// True on iOS 26.x specifically. The MobileGestalt override there doesn't

@@ -20,6 +20,7 @@ struct LockScreenTool: View {
     @State private var feedback: OperationFeedback?
     @State private var confirmKeypadApply = false
     @State private var confirmKeypadRestore = false
+    @State private var confirmClearTelephony = false
     @State private var systemKeypad: KeypadThemeStore.Snapshot?
     @State private var isCheckingSystemKeypad = false
     @State private var systemKeypadCheckID = UUID()
@@ -409,10 +410,20 @@ struct LockScreenTool: View {
             } label: {
                 Text(L("Saved Key Artwork"))
             }
+            Button {
+                createKeypadBackup()
+            } label: {
+                actionLabel(hasSavedArtwork ? L("Update backup") : L("Create backup"), systemImage: "externaldrive.badge.plus")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.large)
+            .disabled(busy || isCheckingSystemKeypad || systemKeypad == nil)
+            .accessibilityIdentifier("keypad-create-backup-button")
         } header: {
             Text(L("Backup"))
         } footer: {
-            Text(L("The saved artwork is the state before the first Samae apply. It may include a theme applied by EnsWilde or another app. Later changes keep that saved copy."))
+            Text(L("Samae keeps a backup of your keypad artwork so you can restore it later. One is captured automatically before the first apply; you can also create or update it here."))
         }
         .themedCard()
     }
@@ -444,6 +455,30 @@ struct LockScreenTool: View {
                 }
             } message: {
                 Text(L("This restores the artwork saved before the first Samae apply. It may include a theme applied by EnsWilde or another app."))
+            }
+
+            Button(role: .destructive) {
+                confirmClearTelephony = true
+            } label: {
+                actionLabel(L("Clear Telephony folder"), systemImage: "trash")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.large)
+            .tint(.red)
+            .disabled(busy || isCheckingSystemKeypad)
+            .accessibilityIdentifier("keypad-clear-telephony-button")
+            .confirmationDialog(L("Clear Telephony folder?"), isPresented: $confirmClearTelephony) {
+                Button(role: .destructive) {
+                    clearTelephonyCache()
+                } label: {
+                    Text(L("Clear Telephony folder"))
+                }
+                Button(role: .cancel) {} label: {
+                    Text(L("Cancel"))
+                }
+            } message: {
+                Text(L("Deletes the TelephonyUI keypad cache so iOS rebuilds the stock keys. This works even if no theme is applied, and also removes Samae's saved backup."))
             }
         }
         .themedCard()
@@ -835,6 +870,39 @@ struct LockScreenTool: View {
             if let existing = try? store.load(item), existing == design { return item }
         }
         return try store.save(design, name: name)
+    }
+
+    private func createKeypadBackup() {
+        let store = keypadStore
+        perform(title: L("Working…")) {
+            systemKeypadMessage = ""
+            do {
+                let count = try await Task.detached { try store.createBackup() }.value
+                systemKeypadMessage = String(format: L("Backed up %d key images."), count)
+                hasSavedArtwork = true
+                await refreshSystemKeypadAfterOperation()
+            } catch {
+                systemKeypadCheckError = PasscodeThemeErrorText.message(error)
+                throw error
+            }
+        }
+    }
+
+    private func clearTelephonyCache() {
+        let store = keypadStore
+        perform(title: L("Working…")) {
+            systemKeypadMessage = ""
+            do {
+                _ = try await Task.detached { try store.clearCaches() }.value
+                systemKeypadMessage = L("Cleared the Telephony keypad cache. Refresh SpringBoard to rebuild the stock keys.")
+                hasSavedArtwork = false
+                await refreshSystemKeypadAfterOperation()
+                offerOptionalRefresh()
+            } catch {
+                systemKeypadCheckError = PasscodeThemeErrorText.message(error)
+                throw error
+            }
+        }
     }
 
     private func perform(title: String = L("Working…"), _ operation: @escaping @MainActor () async throws -> Void) {
