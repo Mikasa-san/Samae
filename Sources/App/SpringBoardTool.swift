@@ -20,6 +20,8 @@ struct SpringBoardTool: View {
     @State private var expanded: Set<String> = []
     @State private var query = ""
 
+    private var softwareUpdatesLayout: Bool { domains == [.softwareUpdateServices] }
+
     private var term: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     private var results: [(group: String, tweaks: [SBTweak])] {
@@ -38,7 +40,13 @@ struct SpringBoardTool: View {
 
     var body: some View {
         List {
-            if term.isEmpty {
+            if term.isEmpty, softwareUpdatesLayout {
+                Section {
+                    SamaeTabHero(icon: "arrow.triangle.2.circlepath.circle", tint: .green,
+                                 title: L("Software Updates"), detail: L("Review options for iOS updates and installation."))
+                }
+                .samaeBannerRow()
+            } else if term.isEmpty {
                 Section {
                     Text(L("Not every key here is guaranteed to work \u{2014} many are included in case they take effect on your device or iOS version. Glass keys in particular mostly have no effect yet."))
                         .font(.caption).foregroundStyle(.secondary)
@@ -48,7 +56,14 @@ struct SpringBoardTool: View {
             let matches = results
             ForEach(matches, id: \.group) { entry in
                 Section {
-                    if flatGroups || !term.isEmpty {
+                    if softwareUpdatesLayout && term.isEmpty {
+                        DisclosureGroup(isExpanded: expandedBinding(for: entry.group)) {
+                            groupBody(entry.group, tweaks: entry.tweaks)
+                        } label: {
+                            ToolRow(icon: icon(for: entry.group), tint: .green, title: L(entry.group),
+                                    detail: String(format: L("%d options"), entry.tweaks.count))
+                        }
+                    } else if flatGroups || !term.isEmpty {
                         Label(L(entry.group), systemImage: icon(for: entry.group))
                             .font(.headline)
                         groupBody(entry.group, tweaks: entry.tweaks)
@@ -82,7 +97,7 @@ struct SpringBoardTool: View {
         }
         .samaeSearch(text: $query, prompt: "Search options")
         .navigationTitle(L(titleKey))
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarTitleDisplayMode(softwareUpdatesLayout ? .automatic : .inline)
         .themedScreenBackground(themeID)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -116,16 +131,28 @@ struct SpringBoardTool: View {
                                 if tweak.textField {
                                     VStack(alignment: .leading, spacing: 6) {
                                         Text(L(tweak.titleKey))
+                                            .font(softwareUpdatesLayout ? .headline : .body)
                                         Text(L(tweak.detailKey))
                                             .font(.caption).foregroundStyle(.secondary)
                                         if let options = tweak.stringOptions {
-                                            Picker(L(tweak.titleKey), selection: textBinding(for: tweak.key)) {
+                                            let picker = Picker(L(tweak.titleKey), selection: textBinding(for: tweak.key)) {
                                                 ForEach(options, id: \.self) { opt in
                                                     Text(L(opt.capitalized)).tag(opt)
                                                 }
                                             }
-                                            .pickerStyle(.segmented)
-                                            .labelsHidden()
+                                            if softwareUpdatesLayout {
+                                                picker.pickerStyle(.menu)
+                                            } else {
+                                                picker.pickerStyle(.segmented).labelsHidden()
+                                            }
+                                        } else if softwareUpdatesLayout {
+                                            TextField(L(tweak.placeholderKey ?? "Value"), text: textBinding(for: tweak.key))
+                                                .textFieldStyle(.plain)
+                                                .padding(12)
+                                                .background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
+                                                .autocorrectionDisabled()
+                                                .textInputAutocapitalization(.never)
+                                                .accessibilityLabel(L(tweak.titleKey))
                                         } else {
                                             TextField(L(tweak.placeholderKey ?? "Value"), text: textBinding(for: tweak.key))
                                                 .textFieldStyle(.roundedBorder)
@@ -141,25 +168,39 @@ struct SpringBoardTool: View {
                                                 .font(.caption).foregroundStyle(.secondary)
                                         }
                                         Spacer(minLength: 0)
-                                        let state = model.explicitState[tweak.key] ?? "unset"
-                                        Button {
-                                            // Cycle: unset → true → false → unset.
-                                            model.explicitState[tweak.key] =
-                                                state == "unset" ? "true" : (state == "true" ? "false" : "unset")
-                                        } label: {
-                                            Text(verbatim: state == "unset" ? "—" : state)
-                                                .font(.caption.monospaced().weight(.semibold))
-                                                .frame(minWidth: 52)
+                                        if softwareUpdatesLayout {
+                                            Picker(L(tweak.titleKey), selection: Binding(
+                                                get: { model.explicitState[tweak.key] ?? "unset" },
+                                                set: { model.explicitState[tweak.key] = $0 }
+                                            )) {
+                                                Text(L("Default")).tag("unset")
+                                                Text(L("On")).tag("true")
+                                                Text(L("Off")).tag("false")
+                                            }
+                                            .pickerStyle(.menu)
+                                            .labelsHidden()
+                                        } else {
+                                            let state = model.explicitState[tweak.key] ?? "unset"
+                                            Button {
+                                                // Cycle: unset → true → false → unset.
+                                                model.explicitState[tweak.key] =
+                                                    state == "unset" ? "true" : (state == "true" ? "false" : "unset")
+                                            } label: {
+                                                Text(verbatim: state == "unset" ? "—" : state)
+                                                    .font(.caption.monospaced().weight(.semibold))
+                                                    .frame(minWidth: 52)
+                                            }
+                                            .buttonStyle(SamaeActionStyle())
+                                            .buttonBorderShape(.capsule)
+                                            .tint(state == "true" ? .green : (state == "false" ? .red : .secondary))
+                                            .fixedSize()
                                         }
-                                        .buttonStyle(SamaeActionStyle())
-                                        .buttonBorderShape(.capsule)
-                                        .tint(state == "true" ? .green : (state == "false" ? .red : .secondary))
-                                        .fixedSize()
                                     }
                                 } else {
                                 Toggle(isOn: binding(for: tweak.key)) {
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(L(tweak.titleKey))
+                                            .font(softwareUpdatesLayout ? .headline : .body)
                                         Text(L(tweak.detailKey))
                                             .font(.caption).foregroundStyle(.secondary)
                                         if tweak.internalOnly {

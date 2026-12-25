@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //
 //  AppSoundsView.swift
-//  Lists every installed user app, then shows the audio files in its bundle
-//  and lets the user replace any of them with a file from the Files picker.
+//  Shows apps whose readable sound folders contain supported audio files.
 //
 
 import SwiftUI
@@ -10,63 +9,120 @@ import UniformTypeIdentifiers
 
 struct AppSoundsView: View {
     @AppStorage(AppThemeStore.key) private var themeID = "default"
-    @State private var apps: [AppSoundApp] = []
+    @State private var scanResult: AppSoundsStore.ScanResult?
     @State private var query = ""
-    @State private var loading = true
+    @State private var scanning = false
+    @State private var checked = 0
+    @State private var total = 0
+    @State private var scanID = UUID()
 
     private var term: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
 
-    private var filtered: [AppSoundApp] {
-        guard !term.isEmpty else { return apps }
-        return apps.filter { $0.name.localizedCaseInsensitiveContains(term)
-                          || $0.bundleID.localizedCaseInsensitiveContains(term) }
+    private var filtered: [AppSoundsStore.Match] {
+        let matches = scanResult?.matches ?? []
+        guard !term.isEmpty else { return matches }
+        return matches.filter {
+            $0.app.name.localizedCaseInsensitiveContains(term)
+                || $0.app.bundleID.localizedCaseInsensitiveContains(term)
+        }
     }
 
     var body: some View {
         List {
-            if loading {
-                HStack(spacing: 10) {
-                    ProgressView()
-                    Text(L("Reading installed apps…"))
+            if scanning || scanResult == nil {
+                Section {
+                    ToolRow(icon: "waveform", tint: .teal, title: L("Scanning apps for sounds"),
+                            detail: total == 0 ? L("Finding installed apps…")
+                                : String(format: L("Checked %d of %d apps"), checked, total))
+                    if total > 0 {
+                        ProgressView(value: Double(checked), total: Double(total))
+                            .accessibilityLabel(L("Sound scan progress"))
+                    } else {
+                        ProgressView()
+                    }
                 }
                 .themedCard()
-            } else if apps.isEmpty {
-                Text(L("No user apps found."))
-                    .foregroundStyle(.secondary)
-                    .themedCard()
+            } else if let result = scanResult, result.matches.isEmpty {
+                ContentUnavailableView(
+                    result.appCount == 0 ? L("No apps available to scan") : L("No supported sound files found"),
+                    systemImage: "speaker.wave.2",
+                    description: Text(result.unavailableCount > 0
+                                      ? L("Some app locations could not be checked with the current access.")
+                                      : L("Samae looks for audio files in apps’ sound folders."))
+                )
+                .listRowBackground(Color.clear)
             } else if filtered.isEmpty {
                 ContentUnavailableView.search(text: term)
                     .listRowBackground(Color.clear)
             } else {
                 Section {
-                    ForEach(filtered) { app in
+                    ForEach(filtered) { match in
                         NavigationLink {
-                            AppSoundsDetailView(app: app)
+                            AppSoundsDetailView(app: match.app, files: match.files)
                         } label: {
-                            SamaeAppRow(name: app.name, bundleID: app.bundleID)
+                            SamaeAppRow(name: match.app.name, bundleID: match.app.bundleID) {
+                                Text(String(format: L("%d sounds"), match.files.count))
+                                    .font(.caption.weight(.medium))
+                                    .foregroundStyle(.secondary)
+                                    .monospacedDigit()
+                                    .layoutPriority(1)
+                            }
                         }
-                        .themedCard()
                     }
                 } header: {
-                    Text(String(format: L("%d apps"), filtered.count))
+                    Text(L("Apps with sound files"))
                 } footer: {
-                    Text(L("Replace any audio file an app ships with your own sound. Samae keeps the original so you can restore it later."))
+                    if let result = scanResult, result.unavailableCount > 0 {
+                        Text(L("Some app locations could not be checked with the current access."))
+                    }
                 }
+                .themedCard()
             }
         }
         .navigationTitle(L("App Sound Files"))
         .themedScreenBackground(themeID)
         .samaeSearch(text: $query, prompt: "Search apps")
-        .task { await reload() }
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button(L("Scan Again"), systemImage: "arrow.clockwise") {
+                    Task { await reload() }
+                }
+                .disabled(scanning)
+            }
+        }
+        .task { if scanResult == nil { await reload() } }
         .refreshable { await reload() }
     }
 
+    @MainActor
     private func reload() async {
-        loading = true
-        defer { loading = false }
-        apps = await Task.detached(priority: .userInitiated) {
-            AppSoundsStore.applications()
-        }.value
+        guard !scanning else { return }
+        scanning = true
+        checked = 0
+        total = 0
+        let id = UUID()
+        scanID = id
+        defer { scanning = false }
+
+        let worker = Task.detached(priority: .userInitiated) {
+            try AppSoundsStore.scanInstalled { done, count in
+                let interval = max(1, count / 100)
+                guard done % interval == 0 || done == count else { return }
+                Task { @MainActor in
+                    guard scanning, scanID == id, done >= checked else { return }
+                    total = count
+                    checked = done
+                }
+            }
+        }
+        let result = await withTaskCancellationHandler {
+            await worker.result
+        } onCancel: {
+            worker.cancel()
+        }
+        if !Task.isCancelled, case .success(let value) = result {
+            scanResult = value
+        }
     }
 }
 
@@ -76,19 +132,24 @@ struct AppSoundsDetailView: View {
     let app: AppSoundApp
     @AppStorage(AppThemeStore.key) private var themeID = "default"
     @StateObject private var player = AppSoundPreviewPlayer()
-    @State private var files: [AppSoundFile] = []
-    @State private var loading = true
+    @State private var files: [AppSoundFile]
+    @State private var loading = false
     @State private var loadError: String?
     @State private var toast: String?
     @State private var busyPath: String?
     @State private var pickerTarget: AppSoundFile?
+
+    init(app: AppSoundApp, files: [AppSoundFile]) {
+        self.app = app
+        _files = State(initialValue: files)
+    }
 
     var body: some View {
         List {
             if loading {
                 HStack(spacing: 10) {
                     ProgressView()
-                    Text(L("Scanning bundle…"))
+                    Text(L("Checking sound folders…"))
                 }
                 .themedCard()
             } else if files.isEmpty {
@@ -114,7 +175,6 @@ struct AppSoundsDetailView: View {
         .navigationTitle(app.name)
         .navigationBarTitleDisplayMode(.inline)
         .themedScreenBackground(themeID)
-        .task { await reload() }
         .refreshable { await reload() }
         .sheet(item: $pickerTarget) { target in
             DocumentPicker(contentTypes: documentTypes) { url in

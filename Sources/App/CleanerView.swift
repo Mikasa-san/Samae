@@ -10,48 +10,29 @@ private func formatBytes(_ bytes: Int64) -> String {
     ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
 }
 
-struct CleanerView: View {
-    @AppStorage(AppThemeStore.key) private var themeID = "default"
+struct SystemLogControls: View {
     @StateObject private var model = CleanerModel()
+    @State private var confirmClean = false
 
     var body: some View {
-        List {
-            Section {
-                HStack {
-                    Label(L("Logs"), systemImage: "doc.text.magnifyingglass")
-                    Spacer()
-                    Text(model.logsSizeText)
-                        .foregroundStyle(.secondary).monospacedDigit()
-                }
-                Button {
-                    model.scanLogs()
-                } label: {
-                    Label(L("Scan Logs"), systemImage: "arrow.clockwise")
-                }
-                .disabled(model.busy)
-                Button(role: .destructive) {
-                    model.cleanLogs()
-                } label: {
-                    Label(L("Clean Logs"), systemImage: "trash")
-                }
-                .disabled(model.busy)
-            } header: {
-                Text(L("Logs"))
-            } footer: {
-                Text(L("Clears /var/mobile/Library/Logs (crash, diagnostic and system logs). Safe to remove."))
-            }
-            .themedCard()
-        }
-        .navigationTitle(L("Cleaner"))
-        .themedScreenBackground(themeID)
-        .overlay {
+        Section(L("System Logs")) {
+            LabeledContent(L("Space used"), value: model.logsSizeText)
+                .monospacedDigit()
             if model.busy {
-                ProgressView(model.busyText).padding(20)
-                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+                ProgressView(model.busyText)
+            } else {
+                Button(L("Scan Logs"), systemImage: "arrow.clockwise") { model.scanLogs() }
+                Button(L("Clean Logs"), systemImage: "trash", role: .destructive) { confirmClean = true }
             }
         }
-        .task { if model.logsSize < 0 { model.scanLogs() } }
-        .alert(Brand.name, isPresented: Binding(
+        .themedCard()
+        .alert(L("Clean System Logs?"), isPresented: $confirmClean) {
+            Button(L("Clean Logs"), role: .destructive) { model.cleanLogs() }
+            Button(L("Cancel"), role: .cancel) {}
+        } message: {
+            Text(L("This removes system diagnostic and crash logs from this device."))
+        }
+        .alert(L("System Logs"), isPresented: Binding(
             get: { model.message != nil }, set: { if !$0 { model.message = nil } }
         )) { Button(L("OK")) { model.message = nil } } message: { Text(model.message ?? "") }
     }

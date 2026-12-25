@@ -28,42 +28,49 @@ struct IconThemeTool: View {
     var body: some View {
         List {
             Section {
+                SamaeTabHero(icon: "paintpalette.fill", tint: .purple, title: L("Icon Themes"),
+                             detail: L("Browse themes, customize app icons, and save Home Screen presets."))
+            }
+            .samaeBannerRow()
+
+            Section(L("Themes")) {
                 Button {
                     showThemes = true
                 } label: {
-                    Label {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(L("Browse icon themes"))
-                            Text(L("Online themes and your saved ones, in one place"))
-                                .font(.caption).foregroundStyle(.secondary)
-                        }
-                    } icon: {
-                        Image(systemName: "square.grid.2x2.fill").foregroundStyle(.tint)
-                    }
+                    ToolRow(icon: "square.grid.2x2.fill", tint: .purple, title: L("Browse icon themes"),
+                            detail: L("Explore online themes and saved copies"))
                 }
+                .buttonStyle(.plain)
                 .disabled(model.busy)
+
                 Button {
                     showFolder = true
                 } label: {
-                    Label(L("Import theme from a folder"), systemImage: "folder")
+                    ToolRow(icon: "folder.fill", tint: .blue, title: L("Import theme from a folder"),
+                            detail: L("Use a folder of app icons from Files"))
                 }
+                .buttonStyle(.plain)
                 .disabled(model.busy)
+            }
+            .themedCard()
+
+            Section(L("Custom Icons")) {
                 Button {
                     showEditor = true
                 } label: {
-                    Label(L("Set one app\u{2019}s icon"), systemImage: "plus.app")
+                    ToolRow(icon: "plus.app", tint: .pink, title: L("Set one app’s icon"),
+                            detail: L("Choose an app and crop a photo for its icon"))
                 }
+                .buttonStyle(.plain)
                 .disabled(model.busy)
                 Button {
                     showBatch = true
                 } label: {
-                    Label(L("Advanced: pick PNG files"), systemImage: "doc.badge.gearshape")
+                    ToolRow(icon: "photo.stack", tint: .teal, title: L("Import PNG icons"),
+                            detail: L("Review and apply multiple icon files"))
                 }
+                .buttonStyle(.plain)
                 .disabled(model.busy)
-            } header: {
-                Label(L("Icon Themes"), systemImage: "paintpalette")
-            } footer: {
-                Text(L("Tap a theme to apply it. Only apps you have installed are themed, and your layout is backed up first."))
             }
             .themedCard()
 
@@ -163,7 +170,6 @@ struct IconThemeTool: View {
             .themedCard()
         }
         .navigationTitle(L("Icon Themes"))
-        .navigationBarTitleDisplayMode(.inline)
         .themedScreenBackground(themeID)
         .task { await model.refreshApps() }
         .sheet(isPresented: $showBatch) {

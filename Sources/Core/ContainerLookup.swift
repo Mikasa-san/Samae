@@ -61,6 +61,40 @@ enum ContainerLookup {
         return nil
     }
 
+    /// Indexes containers the process can already read without requesting access.
+    static func readableContainers(at root: String, knownApps: Set<String> = []) throws -> [String: [String]] {
+        let fm = FileManager.default
+        guard let names = try? fm.contentsOfDirectory(atPath: root) else { return [:] }
+        var index: [String: [String]] = [:]
+        for name in names.sorted() {
+            try Task.checkCancellation()
+            guard UUID(uuidString: name) != nil else { continue }
+            let path = root + "/" + name
+            var info = stat()
+            guard lstat(path, &info) == 0, (info.st_mode & S_IFMT) == S_IFDIR else { continue }
+            let metadataURL = URL(fileURLWithPath: path + "/.com.apple.mobile_container_manager.metadata.plist")
+            let metadata = (try? Data(contentsOf: metadataURL)).flatMap {
+                (try? PropertyListSerialization.propertyList(from: $0, options: [], format: nil)) as? [String: Any]
+            }
+            let id: String?
+            if let identifier = metadata?["MCMMetadataIdentifier"] as? String {
+                id = identifier
+            } else if !knownApps.isEmpty,
+                      let preferences = try? fm.contentsOfDirectory(atPath: path + "/Library/Preferences") {
+                let candidates = preferences.compactMap { file -> String? in
+                    guard file.hasSuffix(".plist") else { return nil }
+                    let bundleID = String(file.dropLast(6))
+                    return knownApps.contains(bundleID) ? bundleID : nil
+                }
+                id = candidates.count == 1 ? candidates[0] : nil
+            } else {
+                id = nil
+            }
+            if let id { index[id, default: []].append(path) }
+        }
+        return index
+    }
+
     // MARK: - Forward lookups
 
     /// Installed bundle ids, used to recognise a container from its Preferences

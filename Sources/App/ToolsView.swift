@@ -75,9 +75,6 @@ struct ToolsView: View {
                         destination: AnyView(OTATool())),
             ]),
             ToolGroup(title: "Maintenance", tools: [
-                ToolDef(icon: "sparkles", tint: .mint,
-                        title: L("Cleaner"), detail: L("Scan and clear system logs"),
-                        destination: AnyView(CleanerView())),
                 ToolDef(icon: "wrench.and.screwdriver.fill", tint: .brown,
                         title: L("System Actions"), detail: L("Screen Time & watchOS compatibility"),
                         destination: AnyView(SystemActionsView())),
@@ -88,14 +85,7 @@ struct ToolsView: View {
                         title: L("Call Recording Tones"), detail: L("Silence the disclosure beeps"),
                         destination: AnyView(CallToneTool())),
             ]),
-            ToolGroup(title: "Utilities", tools: [
-                ToolDef(icon: "arrow.left.arrow.right", tint: .teal,
-                        title: L("Transfer settings"), detail: L("Import or export settings and presets"),
-                        destination: AnyView(SettingsTransfer())),
-                ToolDef(icon: "text.alignleft", tint: .gray,
-                        title: L("Session Log"), detail: L("What each operation did"),
-                        destination: AnyView(LogView())),
-            ]),
+            ToolGroup(title: "Utilities", tools: []),
         ]
     }
 

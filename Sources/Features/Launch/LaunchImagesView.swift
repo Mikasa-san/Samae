@@ -10,69 +10,120 @@ import PhotosUI
 
 struct LaunchImagesView: View {
     @AppStorage(AppThemeStore.key) private var themeID = "default"
-    @State private var apps: [LaunchImageApp] = []
+    @State private var scanResult: LaunchImagesStore.ScanResult?
     @State private var query = ""
-    @State private var loading = true
-    @State private var errorMessage: String?
+    @State private var scanning = false
+    @State private var checked = 0
+    @State private var total = 0
+    @State private var scanID = UUID()
 
     private var term: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
 
-    private var filtered: [LaunchImageApp] {
-        guard !term.isEmpty else { return apps }
-        return apps.filter { $0.name.localizedCaseInsensitiveContains(term)
-                          || $0.bundleID.localizedCaseInsensitiveContains(term) }
+    private var filtered: [LaunchImagesStore.Match] {
+        let matches = scanResult?.matches ?? []
+        guard !term.isEmpty else { return matches }
+        return matches.filter {
+            $0.app.name.localizedCaseInsensitiveContains(term)
+                || $0.app.bundleID.localizedCaseInsensitiveContains(term)
+        }
     }
 
     var body: some View {
         List {
-            if loading {
-                HStack(spacing: 10) {
-                    ProgressView()
-                    Text(L("Reading installed apps…"))
+            if scanning || scanResult == nil {
+                Section {
+                    ToolRow(icon: "photo.stack", tint: .pink, title: L("Scanning launch snapshots"),
+                            detail: total == 0 ? L("Finding installed apps…")
+                                : String(format: L("Checked %d of %d apps"), checked, total))
+                    if total > 0 {
+                        ProgressView(value: Double(checked), total: Double(total))
+                            .accessibilityLabel(L("Snapshot scan progress"))
+                    } else {
+                        ProgressView()
+                    }
                 }
                 .themedCard()
-            } else if apps.isEmpty {
-                Text(L("No user apps found."))
-                    .foregroundStyle(.secondary)
-                    .themedCard()
+            } else if let result = scanResult, result.matches.isEmpty {
+                ContentUnavailableView(
+                    L("No launch snapshots found"),
+                    systemImage: "photo.on.rectangle",
+                    description: Text(result.unavailableCount > 0
+                                      ? L("Some app locations could not be checked with the current access.")
+                                      : L("Open an app to let iOS create a launch snapshot, then scan again."))
+                )
+                .listRowBackground(Color.clear)
             } else if filtered.isEmpty {
                 ContentUnavailableView.search(text: term)
                     .listRowBackground(Color.clear)
             } else {
                 Section {
-                    ForEach(filtered) { app in
+                    ForEach(filtered) { match in
                         NavigationLink {
-                            LaunchImagesDetailView(app: app)
+                            LaunchImagesDetailView(app: match.app, slots: match.slots)
                         } label: {
-                            SamaeAppRow(name: app.name, bundleID: app.bundleID)
+                            SamaeAppRow(name: match.app.name, bundleID: match.app.bundleID) {
+                                Text(String(format: L("%d snapshots"), match.slots.count))
+                                    .font(.caption.weight(.medium))
+                                    .foregroundStyle(.secondary)
+                                    .monospacedDigit()
+                                    .layoutPriority(1)
+                            }
                         }
-                        .themedCard()
                     }
                 } header: {
-                    Text(String(format: L("%d apps"), filtered.count))
+                    Text(L("Apps with snapshots"))
                 } footer: {
-                    Text(L("Replace an app's launch snapshot with any photo. Samae keeps the original so you can restore it later."))
+                    if let result = scanResult, result.unavailableCount > 0 {
+                        Text(L("Some app locations could not be checked with the current access."))
+                    }
                 }
-            }
-
-            if let errorMessage {
-                Section { Text(errorMessage).foregroundStyle(.red).themedCard() }
+                .themedCard()
             }
         }
         .navigationTitle(L("App Launch Images"))
         .themedScreenBackground(themeID)
         .samaeSearch(text: $query, prompt: "Search apps")
-        .task { await reload() }
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button(L("Scan Again"), systemImage: "arrow.clockwise") {
+                    Task { await reload() }
+                }
+                .disabled(scanning)
+            }
+        }
+        .task { if scanResult == nil { await reload() } }
         .refreshable { await reload() }
     }
 
+    @MainActor
     private func reload() async {
-        loading = true
-        defer { loading = false }
-        let list = await Task.detached(priority: .userInitiated) {
-            LaunchImagesStore.applications()
-        }.value
-        apps = list
+        guard !scanning else { return }
+        scanning = true
+        checked = 0
+        total = 0
+        let id = UUID()
+        scanID = id
+        defer { scanning = false }
+
+        let worker = Task.detached(priority: .userInitiated) {
+            try LaunchImagesStore.scanInstalled { done, count in
+                let interval = max(1, count / 100)
+                guard done % interval == 0 || done == count else { return }
+                Task { @MainActor in
+                    guard scanning, scanID == id, done >= checked else { return }
+                    total = count
+                    checked = done
+                }
+            }
+        }
+        let result = await withTaskCancellationHandler {
+            await worker.result
+        } onCancel: {
+            worker.cancel()
+        }
+        if !Task.isCancelled, case .success(let value) = result {
+            scanResult = value
+        }
     }
 }
 
@@ -81,8 +132,8 @@ struct LaunchImagesView: View {
 struct LaunchImagesDetailView: View {
     let app: LaunchImageApp
     @AppStorage(AppThemeStore.key) private var themeID = "default"
-    @State private var slots: [LaunchImageSlot] = []
-    @State private var loading = true
+    @State private var slots: [LaunchImageSlot]
+    @State private var loading = false
     @State private var loadError: String?
     @State private var pickerItem: PhotosPickerItem?
     @State private var busySlot: String?
@@ -90,6 +141,11 @@ struct LaunchImagesDetailView: View {
     @State private var selectedSlot: LaunchImageSlot?
     @State private var showPhotoPicker = false
     @State private var confirmDeleteAll = false
+
+    init(app: LaunchImageApp, slots: [LaunchImageSlot]) {
+        self.app = app
+        _slots = State(initialValue: slots)
+    }
 
     var body: some View {
         List {
@@ -144,7 +200,6 @@ struct LaunchImagesDetailView: View {
         .navigationTitle(app.name)
         .navigationBarTitleDisplayMode(.inline)
         .themedScreenBackground(themeID)
-        .task { await reload() }
         .refreshable { await reload() }
         .photosPicker(isPresented: $showPhotoPicker, selection: $pickerItem, matching: .images)
         .onChange(of: pickerItem) { _, item in

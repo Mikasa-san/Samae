@@ -62,30 +62,90 @@ enum LaunchImagesStore {
 
     // MARK: - App discovery
 
-    /// Every installed user app, sorted by display name.
-    static func applications() -> [LaunchImageApp] {
-        AppCatalog.entries()
-            .filter { !$0.bundleID.isEmpty && $0.bundleID.contains(".") && !$0.bundleID.hasPrefix("com.apple.") }
-            .map { LaunchImageApp(bundleID: $0.bundleID, name: $0.name.isEmpty ? $0.bundleID : $0.name) }
-            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    struct Match: Identifiable {
+        let app: LaunchImageApp
+        let slots: [LaunchImageSlot]
+        var id: String { app.id }
     }
 
-    // MARK: - Launch image discovery
+    struct ScanResult {
+        let matches: [Match]
+        let unavailableCount: Int
+    }
 
-    /// The launch image files for an app: the files inside
-    /// `Library/SplashBoard/Snapshots/<bundleID> - {DEFAULT GROUP}/`.
+    static func scanInstalled(progress: (Int, Int) -> Void) throws -> ScanResult {
+        var seen = Set<String>()
+        let apps = AppCatalog.entries().compactMap { entry -> LaunchImageApp? in
+            let id = entry.bundleID
+            guard id.contains("."), !id.hasPrefix("com.apple."), !id.contains("/"), seen.insert(id).inserted
+            else { return nil }
+            return LaunchImageApp(bundleID: id, name: entry.name.isEmpty ? id : entry.name)
+        }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+
+        progress(0, apps.count)
+        let index = try ContainerLookup.readableContainers(at: ContainerLookup.dataRoot,
+                                                           knownApps: Set(apps.map(\.bundleID)))
+        var matches: [Match] = []
+        var unavailable = 0
+        for (offset, app) in apps.enumerated() {
+            try Task.checkCancellation()
+            let containers = index[app.bundleID, default: []]
+            var found: [LaunchImageSlot] = []
+            var limited = containers.isEmpty
+            for container in containers {
+                let folder = snapshotPath(in: container, bundleID: app.bundleID)
+                let parent = URL(fileURLWithPath: container).resolvingSymlinksInPath().path
+                guard URL(fileURLWithPath: folder).resolvingSymlinksInPath().path.hasPrefix(parent + "/") else {
+                    limited = true
+                    continue
+                }
+                do {
+                    found += try readSlots(in: folder, requestAccess: false)
+                } catch {
+                    limited = true
+                }
+            }
+            if limited { unavailable += 1 }
+            if !found.isEmpty { matches.append(Match(app: app, slots: found)) }
+            progress(offset + 1, apps.count)
+        }
+        return ScanResult(matches: matches, unavailableCount: unavailable)
+    }
+
     static func slots(for app: LaunchImageApp) throws -> [LaunchImageSlot] {
         guard let dir = launchDirectory(for: app.bundleID) else { return [] }
+        return try readSlots(in: dir, requestAccess: true)
+    }
+
+    private static func snapshotPath(in container: String, bundleID: String) -> String {
+        container + "/Library/SplashBoard/Snapshots/\(bundleID) - {DEFAULT GROUP}"
+    }
+
+    private static func readSlots(in dir: String, requestAccess: Bool) throws -> [LaunchImageSlot] {
         let fm = FileManager.default
+        let names: [String]
+        do { names = try fm.contentsOfDirectory(atPath: dir) }
+        catch let error as CocoaError where error.code == .fileReadNoSuchFile || error.code == .fileNoSuchFile {
+            return []
+        }
+
         var out: [LaunchImageSlot] = []
-        for name in (try? fm.contentsOfDirectory(atPath: dir)) ?? [] {
-            let ext = (name as NSString).pathExtension.lowercased()
-            guard imageExtensions.contains(ext), !name.hasPrefix(".") else { continue }
+        for name in names where !name.hasPrefix(".") {
+            guard imageExtensions.contains((name as NSString).pathExtension.lowercased()) else { continue }
             let full = dir + "/" + name
-            var st = stat()
-            guard lstat(full, &st) == 0, (st.st_mode & S_IFMT) == S_IFREG, st.st_size > 0 else { continue }
-            let (w, h) = (try? dimensions(ofFileAt: full)) ?? (0, 0)
-            out.append(LaunchImageSlot(path: full, fileName: name, width: w, height: h, bytes: Int64(st.st_size)))
+            var info = stat()
+            guard lstat(full, &info) == 0, (info.st_mode & S_IFMT) == S_IFREG, info.st_size > 0 else { continue }
+            let bounds: (Int, Int)
+            if requestAccess {
+                bounds = (try? dimensions(ofFileAt: full)) ?? (0, 0)
+            } else {
+                guard let data = try? Data(contentsOf: URL(fileURLWithPath: full), options: .mappedIfSafe) else {
+                    continue
+                }
+                bounds = (try? dimensions(data)) ?? (0, 0)
+            }
+            out.append(LaunchImageSlot(path: full, fileName: name, width: bounds.0, height: bounds.1,
+                                       bytes: Int64(info.st_size)))
         }
         return out.sorted { $0.path < $1.path }
     }
@@ -96,7 +156,7 @@ enum LaunchImagesStore {
     /// locating its SplashBoard snapshots folder.
     private static func launchDirectory(for bundleID: String) -> String? {
         guard let container = ContainerLookup.dataContainer(forApp: bundleID) else { return nil }
-        let dir = container + "/Library/SplashBoard/Snapshots/\(bundleID) - {DEFAULT GROUP}"
+        let dir = snapshotPath(in: container, bundleID: bundleID)
         try? Hotd0g.grant(dir)
         var st = stat()
         if lstat(dir, &st) == 0, (st.st_mode & S_IFMT) == S_IFDIR { return dir }

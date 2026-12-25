@@ -49,7 +49,6 @@ struct PosterTool: View {
                 Menu {
                     Button(L("Browse Files"), systemImage: "folder") { showImporter = true }
                     Button(L("Choose Video from Photos"), systemImage: "film") { showVideoPicker = true }
-                    Toggle(L("Loop video back and forth"), isOn: $videoReverses)
                 } label: {
                     ToolRow(icon: "folder.fill", tint: .blue, title: L("Choose wallpaper files"),
                             detail: L("Import .tendies, ZIP archives, or short videos"))
@@ -67,6 +66,11 @@ struct PosterTool: View {
                 Text(destination == .vault
                      ? L("Packs are saved to Vault. Videos up to 12 seconds are applied directly.")
                      : L("Packs are queued for batch apply. Videos up to 12 seconds are applied directly."))
+            }
+            .themedCard()
+
+            Section(L("Video Options")) {
+                Toggle(L("Loop video back and forth"), isOn: $videoReverses)
             }
             .themedCard()
 

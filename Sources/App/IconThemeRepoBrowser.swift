@@ -203,6 +203,7 @@ struct ThemeRepoBrowser: View {
     var onPasscode: ((URL) -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @AppStorage("Samae.themeRepoGrid") private var gridMode = true
     @State private var repoURL: String
     @State private var themes: [IconTheme] = []
@@ -211,6 +212,24 @@ struct ThemeRepoBrowser: View {
     @State private var working: String?
     @State private var error: String?
     @State private var savedURLs: [URL] = []
+    @State private var query = ""
+    @State private var editSource = false
+
+    private var term: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private var filteredThemes: [IconTheme] {
+        guard !term.isEmpty else { return themes }
+        return themes.filter {
+            $0.name.localizedStandardContains(term)
+                || ($0.description ?? "").localizedStandardContains(term)
+                || ($0.authorHandle ?? "").localizedStandardContains(term)
+        }
+    }
+
+    private var filteredSaved: [URL] {
+        guard !term.isEmpty else { return savedURLs }
+        return savedURLs.filter { $0.deletingPathExtension().lastPathComponent.localizedStandardContains(term) }
+    }
 
     init(kind: ThemeKind, onIcons: (([IconImport]) -> Void)? = nil, onPasscode: ((URL) -> Void)? = nil) {
         self.kind = kind
@@ -223,130 +242,91 @@ struct ThemeRepoBrowser: View {
     var body: some View {
         NavigationStack {
             List {
-                Section {
-                    // URL card — link icon, monospaced text, clear button inside a pill.
-                    HStack(spacing: 10) {
-                        Image(systemName: "link")
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(.secondary)
-                            .frame(width: 20)
-                        TextField(L("Repository JSON URL"), text: $repoURL)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-                            .font(.system(size: 13, design: .monospaced))
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                        if !repoURL.isEmpty {
-                            Button { repoURL = "" } label: {
-                                Image(systemName: "xmark.circle.fill")
-                                    .foregroundStyle(.secondary)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                    .padding(.vertical, 2)
-
-                    // Primary action row — Load fills the row, Paste sits to its right.
-                    HStack(spacing: 10) {
-                        Button {
-                            Task { await load() }
-                        } label: {
-                            HStack(spacing: 6) {
-                                if loading {
-                                    ProgressView().controlSize(.mini).tint(.white)
-                                } else {
-                                    Image(systemName: "arrow.down.circle.fill")
-                                }
-                                Text(L("Load"))
-                                    .fontWeight(.semibold)
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 8)
-                        }
-                        .buttonStyle(SamaeActionStyle(prominent: true))
-                        .buttonBorderShape(.capsule)
-                        .controlSize(.regular)
-                        .disabled(loading || repoURL.trimmingCharacters(in: .whitespaces).isEmpty)
-
-                        Button {
-                            if let s = UIPasteboard.general.string {
-                                repoURL = s.trimmingCharacters(in: .whitespacesAndNewlines)
-                            }
-                        } label: {
-                            Image(systemName: "doc.on.clipboard")
-                                .font(.system(size: 15, weight: .semibold))
-                                .frame(width: 44, height: 34)
-                        }
-                        .buttonStyle(SamaeActionStyle())
-                        .buttonBorderShape(.capsule)
-                        .accessibilityLabel(L("Paste"))
-                    }
-                    .listRowSeparator(.hidden)
-
-                    // Secondary: reset to built-in source, as a quiet text link.
-                    Button {
-                        repoURL = kind.defaultRepoURL
-                        IconThemeRepo.setCustomURL("", kind)
-                        Task { await load() }
-                    } label: {
-                        HStack(spacing: 6) {
-                            Image(systemName: "arrow.uturn.backward")
-                            Text(L("Reset to default source"))
-                        }
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                    }
-                } header: {
-                    Label(L("Theme source"), systemImage: "shippingbox")
-                } footer: {
-                    Text(L("Paste any Cowabunga-format themes JSON URL, or use the built-in repo."))
-                        .font(.footnote)
-                }
-                .themedCard()
-
-                if let error { Text(error).foregroundStyle(.red) }
-
-                if !savedURLs.isEmpty {
+                if term.isEmpty {
                     Section {
-                        ForEach(savedURLs, id: \.self) { url in
-                            Button { Task { await useSaved(url) } } label: {
-                                Label(url.deletingPathExtension().lastPathComponent, systemImage: "arrow.down.doc")
+                        SamaeTabHero(icon: "paintpalette.fill", tint: .purple,
+                                     title: L(kind.title),
+                                     detail: L("Browse online themes and open saved copies."))
+                    }
+                    .samaeBannerRow()
+
+                    Section(L("Theme Source")) {
+                        DisclosureGroup(isExpanded: $editSource) {
+                            TextField(L("Repository JSON URL"), text: $repoURL)
+                                .keyboardType(.URL)
+                                .textContentType(.URL)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                                .onSubmit { if !loading && working == nil { Task { await load() } } }
+
+                            Button(L("Load Source"), systemImage: "arrow.down.circle") {
+                                Task { await load() }
                             }
-                            .disabled(working != nil)
+                            .disabled(loading || working != nil || repoURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+
+                            Button(L("Reset to default source"), systemImage: "arrow.uturn.backward") {
+                                repoURL = kind.defaultRepoURL
+                                IconThemeRepo.setCustomURL("", kind)
+                                Task { await load() }
+                            }
+                            .disabled(loading || working != nil)
+                        } label: {
+                            ToolRow(icon: "link", tint: .blue, title: L("Repository"),
+                                    detail: base?.host ?? URL(string: repoURL)?.host ?? L("Custom JSON source"))
                         }
-                        .onDelete { idx in
-                            for i in idx { ThemeStorage.delete(savedURLs[i]) }
-                            savedURLs = ThemeStorage.saved(kind)
-                        }
-                    } header: {
-                        Label(L("Saved"), systemImage: "tray.full")
                     }
                     .themedCard()
                 }
 
-                Section {
-                    if loading && themes.isEmpty {
-                        HStack { ProgressView(); Text(L("Loading themes…")) }
-                    } else if gridMode {
-                        gridContent
-                    } else {
-                        listContent
+                if let error { Text(error).foregroundStyle(.red) }
+
+                if !filteredSaved.isEmpty {
+                    Section(L("Saved")) {
+                        ForEach(filteredSaved, id: \.self) { url in
+                            Button { Task { await useSaved(url) } } label: {
+                                ToolRow(icon: "archivebox.fill", tint: .indigo,
+                                        title: url.deletingPathExtension().lastPathComponent,
+                                        detail: L("Saved theme"))
+                            }
+                            .buttonStyle(.plain)
+                            .disabled(working != nil)
+                        }
+                        .onDelete { offsets in
+                            let visible = filteredSaved
+                            for index in offsets { ThemeStorage.delete(visible[index]) }
+                            savedURLs = ThemeStorage.saved(kind)
+                        }
                     }
-                } header: {
-                    Text(L("Online"))
+                    .themedCard()
                 }
-                .themedCard()
+
+                if loading && themes.isEmpty {
+                    Section { ProgressView(L("Loading themes…")) }.themedCard()
+                } else if !filteredThemes.isEmpty {
+                    Section(L("Online")) {
+                        if gridMode { gridContent } else { listContent }
+                    }
+                    .themedCard()
+                } else if !term.isEmpty && filteredSaved.isEmpty {
+                    ContentUnavailableView.search(text: term)
+                        .listRowBackground(Color.clear)
+                } else if term.isEmpty {
+                    ContentUnavailableView(L("No online themes"), systemImage: "square.grid.2x2")
+                        .listRowBackground(Color.clear)
+                }
             }
-            .navigationTitle(Text(verbatim: kind.title))
-            .navigationBarTitleDisplayMode(.inline)
-        .themedScreenBackground(themeID)
+            .navigationTitle(L(kind.title))
+            .themedScreenBackground(themeID)
+            .samaeSearch(text: $query, prompt: "Search themes")
+            .refreshable { await load() }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(L("Done")) { dismiss() } }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        withAnimation { gridMode.toggle() }
+                        gridMode.toggle()
                     } label: {
-                        Image(systemName: gridMode ? "list.bullet" : "square.grid.2x2")
+                        Label(gridMode ? L("List View") : L("Grid View"),
+                              systemImage: gridMode ? "list.bullet" : "square.grid.2x2")
                     }
                 }
             }
@@ -363,44 +343,57 @@ struct ThemeRepoBrowser: View {
         }
     }
 
-    // Grid of preview tiles.
     private var gridContent: some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-            ForEach(themes) { theme in
-                VStack(alignment: .leading, spacing: 6) {
+        let columns = dynamicTypeSize.isAccessibilitySize
+            ? [GridItem(.flexible())]
+            : [GridItem(.adaptive(minimum: 132), spacing: 12)]
+        return LazyVGrid(columns: columns, spacing: 12) {
+            ForEach(filteredThemes) { theme in
+                VStack(alignment: .leading, spacing: 8) {
                     Button { Task { await pick(theme) } } label: {
-                        preview(theme).frame(height: 150).frame(maxWidth: .infinity)
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                        VStack(alignment: .leading, spacing: 10) {
+                            preview(theme)
+                                .frame(height: 128)
+                                .frame(maxWidth: .infinity)
+                                .clipShape(RoundedRectangle(cornerRadius: 12))
+                            Text(theme.name).font(.headline).foregroundStyle(.primary)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .disabled(working != nil)
-                    Text(theme.name).font(.subheadline).lineLimit(1).foregroundStyle(.primary)
+                    .disabled(working != nil || loading)
                     authorCredit(theme)
                 }
+                .padding(10)
+                .samaePanel(16)
             }
         }
         .padding(.vertical, 4)
     }
 
-    // Vertical list rows.
     private var listContent: some View {
-        ForEach(themes) { theme in
+        ForEach(filteredThemes) { theme in
             VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 12) {
-                    preview(theme).frame(width: 52, height: 52).clipShape(RoundedRectangle(cornerRadius: 10))
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(theme.name).font(.body.weight(.medium)).foregroundStyle(.primary)
-                        if let d = theme.description, !d.isEmpty {
-                            Text(d).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                Button { Task { await pick(theme) } } label: {
+                    HStack(spacing: 12) {
+                        preview(theme).frame(width: 54, height: 54).clipShape(RoundedRectangle(cornerRadius: 11))
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(theme.name).font(.headline).foregroundStyle(.primary)
+                            if let detail = theme.description, !detail.isEmpty {
+                                Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(3)
+                            }
                         }
+                        Spacer(minLength: 4)
+                        Image(systemName: "arrow.down.circle").foregroundStyle(.tint)
                     }
-                    Spacer(minLength: 0)
-                    Image(systemName: "arrow.down.circle.fill").foregroundStyle(.tint).imageScale(.large)
+                    .contentShape(Rectangle())
                 }
-                .contentShape(Rectangle())
-                .onTapGesture { if working == nil { Task { await pick(theme) } } }
+                .buttonStyle(.plain)
+                .disabled(working != nil || loading)
                 authorCredit(theme)
             }
+            .padding(.vertical, 4)
         }
     }
 
@@ -434,6 +427,7 @@ struct ThemeRepoBrowser: View {
     // MARK: Actions
 
     private func load() async {
+        guard !loading, working == nil else { return }
         loading = true; error = nil
         defer { loading = false }
         do {

@@ -31,19 +31,21 @@ struct InstalledWallpapersView: View {
         onlySamaeInjected ? slotItems.filter(\.isSamaeOrigin) : slotItems
     }
 
-    private var samaeCountInSlot: Int {
-        slotItems.filter(\.isSamaeOrigin).count
-    }
-
     var body: some View {
-        VStack(spacing: 0) {
-            filterHeader
-            contentBody
+        List {
+            if !isSelecting {
+                Section {
+                    SamaeTabHero(icon: "photo.stack.fill", tint: .indigo, title: L("PosterBoard Wallpapers"),
+                                 detail: L("Browse the gallery and active Lock Screen wallpapers."))
+                }
+                .samaeBannerRow()
+            }
+            filters
+            installedContent
         }
         .themedScreenBackground(themeID)
-        .navigationTitle(L("Installed Lock Screens"))
-        .navigationBarTitleDisplayMode(.inline)
-
+        .navigationTitle(L("PosterBoard Wallpapers"))
+        .refreshable { await store.refresh() }
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Button {
@@ -61,7 +63,7 @@ struct InstalledWallpapersView: View {
                         }
                     }
                 }
-                .disabled(filteredItems.isEmpty || store.isRemoving)
+                .disabled((!isSelecting && filteredItems.isEmpty) || store.isRemoving)
             }
         }
         .safeAreaInset(edge: .bottom) {
@@ -85,7 +87,7 @@ struct InstalledWallpapersView: View {
             }
         }
         .confirmationDialog(
-            L("Remove selected Lock Screens?"),
+            L("Remove selected PosterBoard wallpapers?"),
             isPresented: $showDeleteConfirm,
             titleVisibility: .visible
         ) {
@@ -101,7 +103,7 @@ struct InstalledWallpapersView: View {
                 pendingDeleteTargets = []
             }
         } message: {
-            Text(L("Deletes the selected descriptor/configuration folders from PosterBoard and prunes switcher/gallery indexes."))
+            Text(L("Removes the selected wallpapers from PosterBoard."))
         }
         .alert(L("Removed"), isPresented: $showRespringAlert) {
             Button(L("Respring Now")) {
@@ -129,165 +131,90 @@ struct InstalledWallpapersView: View {
         }
     }
 
-    private var filterHeader: some View {
-        VStack(spacing: 10) {
-            Picker(L("Source"), selection: $selectedSlot) {
+    private var filters: some View {
+        Section(L("Filter")) {
+            Picker(L("Collection"), selection: $selectedSlot) {
                 ForEach(SamaePosterSlot.allCases) { slot in
                     let count = store.records.filter { $0.slot == slot }.count
                     Text("\(slot.shortLabel) (\(count))").tag(slot)
                 }
             }
-            .pickerStyle(.segmented)
-
-            HStack(spacing: 8) {
-                originFilterChip(
-                    title: L("All (\(slotItems.count))"),
-                    selected: !onlySamaeInjected
-                ) {
-                    onlySamaeInjected = false
-                }
-
-                originFilterChip(
-                    title: L("Samae Only (\(samaeCountInSlot))"),
-                    selected: onlySamaeInjected
-                ) {
-                    onlySamaeInjected = true
-                }
-
-                Spacer()
-
-                if isSelecting && !filteredItems.isEmpty {
-                    let allFilteredIDs = Set(filteredItems.map(\.id))
-                    let allSelected = !allFilteredIDs.isEmpty && allFilteredIDs.isSubset(of: selectedIDs)
-                    Button(allSelected ? L("None") : L("Select All")) {
-                        SamaeHaptics.selection()
-                        if allSelected {
-                            selectedIDs.subtract(allFilteredIDs)
-                        } else {
-                            selectedIDs.formUnion(allFilteredIDs)
-                        }
+            Toggle(L("Samae wallpapers only"), isOn: $onlySamaeInjected)
+            if isSelecting && !filteredItems.isEmpty {
+                let visibleIDs = Set(filteredItems.map(\.id))
+                let allSelected = visibleIDs.isSubset(of: selectedIDs)
+                Button(allSelected ? L("Deselect Visible") : L("Select All Visible")) {
+                    if allSelected {
+                        selectedIDs.subtract(visibleIDs)
+                    } else {
+                        selectedIDs.formUnion(visibleIDs)
                     }
-                    .font(.caption.weight(.semibold))
+                    SamaeHaptics.selection()
                 }
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .samaePanel(18)
-        .padding(.horizontal, 12)
-    }
-
-    private func originFilterChip(title: String, selected: Bool, action: @escaping () -> Void) -> some View {
-        Button {
-            SamaeHaptics.selection()
-            action()
-        } label: {
-            Text(title)
-                .font(.caption.weight(.semibold))
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(
-                    selected ? Color.accentColor : Color(.tertiarySystemFill),
-                    in: Capsule()
-                )
-                .foregroundStyle(selected ? Color.white : Color.primary)
-        }
-        .buttonStyle(SamaeTapButtonStyle())
+        .themedCard()
     }
 
     @ViewBuilder
-    private var contentBody: some View {
+    private var installedContent: some View {
         if store.isScanning && store.records.isEmpty {
-            VStack(spacing: 14) {
-                ProgressView()
-                    .controlSize(.large)
-                Text(L("Scanning PosterBoard store and thumbnails…"))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+            Section {
+                ProgressView(L("Scanning PosterBoard wallpapers…"))
+                    .padding(.vertical, 8)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .padding()
+            .themedCard()
         } else if let err = store.lastError, filteredItems.isEmpty {
-            VStack(spacing: 14) {
-                Image(systemName: "exclamationmark.shield.fill")
-                    .font(.system(size: 38))
-                    .foregroundStyle(.orange)
-                Text(L("Unable to Read Installed Lock Screens"))
-                    .font(.headline)
+            ContentUnavailableView {
+                Label(L("Couldn’t Read PosterBoard Wallpapers"), systemImage: "exclamationmark.shield")
+            } description: {
                 Text(err)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                Button {
+            } actions: {
+                Button(L("Retry Scan"), systemImage: "arrow.clockwise") {
                     Task { await store.refresh() }
-                } label: {
-                    Label(L("Retry Scan"), systemImage: "arrow.clockwise")
-                        .font(.subheadline.weight(.semibold))
-                        .padding(.horizontal, 18)
-                        .padding(.vertical, 10)
-                        .samaeActionSurface(15, prominent: true)
                 }
-                .buttonStyle(SamaeTapButtonStyle())
+                .buttonStyle(SamaeActionStyle())
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .padding(24)
+            .listRowBackground(Color.clear)
         } else if filteredItems.isEmpty {
-            VStack(spacing: 12) {
-                Image(systemName: "iphone.slash")
-                    .font(.system(size: 36))
-                    .foregroundStyle(.secondary)
-                Text(L("No Wallpapers Match Filter"))
-                    .font(.headline)
-                Text(L("Switch between Gallery Template and Active Switcher, or clear filters."))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .padding(24)
+            ContentUnavailableView(L("No Wallpapers Match Filter"), systemImage: "photo.stack",
+                                   description: Text(L("Choose a different collection or turn off the Samae filter.")))
+                .listRowBackground(Color.clear)
         } else {
-            List {
-                if let err = store.lastError {
-                    Section {
-                        Text(err)
-                            .font(.caption)
-                            .foregroundStyle(.orange)
-                    }
-                }
-
-                Section {
-                    ForEach(filteredItems) { poster in
-                        posterRow(poster)
-                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+            if let error = store.lastError {
+                Section { Text(error).font(.footnote).foregroundStyle(.orange) }
+                    .themedCard()
+            }
+            Section(String(format: L("%d wallpapers"), filteredItems.count)) {
+                ForEach(filteredItems) { poster in
+                    posterRow(poster)
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            if !isSelecting {
                                 Button(role: .destructive) {
                                     requestDelete([poster])
                                 } label: {
                                     Label(L("Delete"), systemImage: "trash")
                                 }
                             }
-                            .contextMenu {
-                                Button {
-                                    UIPasteboard.general.string = poster.uuid
-                                    SamaeHaptics.notify(.success)
-                                } label: {
-                                    Label(L("Copy UUID"), systemImage: "doc.on.doc")
-                                }
-
+                        }
+                        .contextMenu {
+                            Button {
+                                UIPasteboard.general.string = poster.uuid
+                                SamaeHaptics.notify(.success)
+                            } label: {
+                                Label(L("Copy UUID"), systemImage: "doc.on.doc")
+                            }
+                            if !isSelecting {
                                 Button(role: .destructive) {
                                     requestDelete([poster])
                                 } label: {
                                     Label(L("Delete from System"), systemImage: "trash")
                                 }
                             }
-                    }
-                } footer: {
-                    Text(L("Thumbnails are sampled locally from poster layer assets via ImageIO."))
+                        }
                 }
             }
-            .listStyle(.insetGrouped)
-            .refreshable {
-                await store.refresh()
-            }
+            .themedCard()
         }
     }
 
@@ -303,55 +230,17 @@ struct InstalledWallpapersView: View {
 
             posterThumbnail(poster)
 
-            VStack(alignment: .leading, spacing: 5) {
-                HStack(spacing: 6) {
-                    Text(poster.title)
-                        .font(.subheadline.weight(.semibold))
-                        .lineLimit(1)
-
-                    if poster.isSamaeOrigin {
-                        Text(Brand.name)
-                            .font(.caption2.weight(.bold))
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(Color.accentColor.opacity(0.16), in: Capsule())
-                            .foregroundStyle(Color.accentColor)
-                    } else {
-                        Text(L("System"))
-                            .font(.caption2.weight(.medium))
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(Color(.tertiarySystemFill), in: Capsule())
-                            .foregroundStyle(.secondary)
-                    }
-                }
-
-                HStack(spacing: 5) {
-                    Image(systemName: poster.symbolName)
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                    Text(poster.sectionTitle)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
-
-                HStack(spacing: 8) {
-                    Text(String(poster.uuid.prefix(8)))
-                        .font(.caption2.monospaced())
-                        .foregroundStyle(.tertiary)
-
-                    if let descID = poster.numericTag, !descID.isEmpty {
-                        Text("ID: \(descID)")
-                            .font(.caption2.monospaced())
-                            .foregroundStyle(.tertiary)
-                            .lineLimit(1)
-                    }
-                }
-
+            VStack(alignment: .leading, spacing: 6) {
+                Text(poster.title).font(.headline)
+                Label(poster.sectionTitle, systemImage: poster.symbolName)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Text(poster.isSamaeOrigin ? Brand.name : L("System"))
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
                 Text(poster.updatedAt.formatted(date: .abbreviated, time: .shortened))
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
 
             Spacer(minLength: 4)

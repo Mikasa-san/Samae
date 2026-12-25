@@ -221,6 +221,18 @@ struct SettingsView: View {
             }
             .themedCard()
 
+            Section(L("Utilities")) {
+                NavigationLink { SettingsTransfer() } label: {
+                    ToolRow(icon: "arrow.left.arrow.right", tint: .teal, title: L("Transfer settings"),
+                            detail: L("Import or export settings and presets"))
+                }
+                NavigationLink { LogView() } label: {
+                    ToolRow(icon: "text.alignleft", tint: .gray, title: L("Session Log"),
+                            detail: L("View diagnostics and manage logs"))
+                }
+            }
+            .themedCard()
+
             Section(L("App Data")) {
                 Button(role: .destructive) {
                     showResetOptions = true
