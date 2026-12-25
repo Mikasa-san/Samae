@@ -85,6 +85,7 @@
 			<key>UTTypeDescription</key>
 			<string>Wallpaper Pack</string>
 			<key>UTTypeIdentifier</key>
+			<string>com.hitori.samae.tendies</string>
 			<key>UTTypeTagSpecification</key>
 			<dict>
 				<key>public.filename-extension</key>
