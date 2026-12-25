@@ -85,21 +85,26 @@ struct IconBatchView: View {
                 if let failure {
                     Text(failure).foregroundStyle(.red)
                 }
-                ForEach($icons) { $icon in
-                    HStack {
-                        IconThumb(data: icon.png)
-                        VStack(alignment: .leading) {
-                            TextField(L("Title"), text: $icon.title)
-                            Text(icon.id).font(.caption).foregroundStyle(.secondary)
+                if !icons.isEmpty {
+                    Section {
+                        ForEach($icons) { $icon in
+                            HStack(spacing: 12) {
+                                IconThumb(data: icon.png, size: 46).accessibilityHidden(true)
+                                VStack(alignment: .leading, spacing: 3) {
+                                    TextField(L("Title"), text: $icon.title)
+                                        .font(.headline)
+                                    Text(icon.id).font(.caption).foregroundStyle(.secondary)
+                                }
+                            }
+                            .frame(minHeight: 58, alignment: .leading)
+                            .padding(.vertical, 4)
                         }
+                        .onDelete { offsets in icons.remove(atOffsets: offsets) }
                     }
-                }
-                .onDelete { offsets in
-                    icons.remove(atOffsets: offsets)
+                    .themedCard()
                 }
             }
             .navigationTitle(L("Import icon theme"))
-            .navigationBarTitleDisplayMode(.inline)
         .themedScreenBackground(themeID)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

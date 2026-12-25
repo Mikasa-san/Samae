@@ -80,7 +80,7 @@ private struct ProfileEditor: View {
     }
 
     private var filtered: [ProfileOption] {
-        let q = query.trimmingCharacters(in: .whitespaces)
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty else { return options }
         return options.filter {
             $0.key.localizedCaseInsensitiveContains(q) || Self.title(for: $0.key).localizedCaseInsensitiveContains(q) || L(Self.title(for: $0.key)).localizedCaseInsensitiveContains(q)
@@ -103,6 +103,9 @@ private struct ProfileEditor: View {
             } else if options.isEmpty {
                 Section { Text(L("No editable switches were found.")).foregroundStyle(.secondary) }
                 .themedCard()
+            } else if filtered.isEmpty {
+                ContentUnavailableView.search(text: query.trimmingCharacters(in: .whitespacesAndNewlines))
+                    .listRowBackground(Color.clear)
             } else {
                 Section {
                     ForEach(filtered) { option in
@@ -111,7 +114,7 @@ private struct ProfileEditor: View {
                         }
                     }
                 } header: {
-                    Text(String(format: L("%d switches"), options.count))
+                    Text(String(format: L("%d switches"), filtered.count))
                 }
                 .themedCard()
             }
@@ -126,6 +129,7 @@ private struct ProfileEditor: View {
                 .themedCard()
             }
         }
+        .samaeSearch(text: $query, prompt: "Search switches")
         .navigationTitle(file.title)
         .navigationBarTitleDisplayMode(.inline)
         .themedScreenBackground(themeID)

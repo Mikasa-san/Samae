@@ -10,22 +10,24 @@ import UniformTypeIdentifiers
 import PhotosUI
 
 struct SettingsView: View {
-    @EnvironmentObject private var updates: UpdateModel
     @EnvironmentObject private var model: AppModel
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @AppStorage(IconStyleSetting.key) private var useGlassIcons = true
     @AppStorage("Samae.language") private var language = ""   // "" = follow system
     @AppStorage(AppThemeStore.key) private var themeID = "default"
     @AppStorage(AppAppearance.key) private var appearance = AppAppearance.system.rawValue
     @AppStorage(ThemeStyle.cardColorKey) private var cardHex = ""
-    @AppStorage(ThemeStyle.cardOpacityKey) private var cardOpacity = 0.8
+    @AppStorage(ThemeStyle.cardOpacityKey) private var cardOpacity = ThemeStyle.defaultCardOpacity
+    @AppStorage(ThemeStyle.bannerOpacityKey) private var bannerOpacity = ThemeStyle.defaultBannerOpacity
     @AppStorage(ThemeStyle.bgVersionKey) private var bgVersion = 0
     @AppStorage(ThemeStyle.buttonStyleKey) private var buttonStyle = "glass"
     @AppStorage(ThemeStyle.buttonOpacityKey) private var buttonOpacity = 0.18
     @AppStorage(ThemeStyle.buttonBorderKey) private var buttonBorder = true
     @State private var bgPick: PhotosPickerItem?
+    @State private var showResetOptions = false
+    @AppStorage(AppDataReset.requestKey) private var pendingReset = ""
+    @AppStorage(AppDataReset.failureKey) private var resetFailed = false
     @State private var showCarrierPicker = false
-    @State private var checkingUpdate = false
-    @State private var upToDate = false
 
     /// Code → native display name. "" means follow the system language.
     private let languages: [(code: String, name: String)] = [
@@ -47,7 +49,7 @@ struct SettingsView: View {
 
     private var cardColorBinding: Binding<Color> {
         Binding(
-            get: { Color(samaeHex: cardHex) ?? AppThemeStore.theme(for: themeID).cardColor },
+            get: { ThemeStyle.cardColor(themeID: themeID, override: cardHex) },
             set: { cardHex = $0.samaeHexRGB }
         )
     }
@@ -55,10 +57,9 @@ struct SettingsView: View {
     var body: some View {
         List {
             Section {
-                SamaeTabHero(icon: "gearshape.2.fill", tint: AppThemeStore.theme(for: themeID).accent, title: Brand.name, detail: L("A toolbox for your iPhone"))
+                SamaeTabHero(icon: "gearshape.2.fill", tint: AppThemeStore.theme(for: themeID).accent, title: Brand.name, detail: L("A toolbox for your iPhone"), showsBrandMark: true)
             }
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets())
+            .samaeBannerRow()
 
             Section {
                 NavigationLink { appearancePage } label: {
@@ -70,14 +71,8 @@ struct SettingsView: View {
 
             Section {
                 NavigationLink { BackupsView() } label: {
-                    Label {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(L("Backups"))
-                            Text(L("Snapshot and restore your settings")).font(.caption).foregroundStyle(.secondary)
-                        }
-                    } icon: {
-                        SamaeIconBadge(icon: "clock.arrow.circlepath", tint: .purple)
-                    }
+                    ToolRow(icon: "clock.arrow.circlepath", tint: .purple, title: L("Backups"),
+                            detail: L("Snapshot and restore your settings"))
                 }
             }
             .themedCard()
@@ -111,6 +106,7 @@ struct SettingsView: View {
                             title: model.accessReady ? L("Access Connected") : L("Set Up Access"),
                             detail: model.carrierDetail)
                 }
+                .buttonStyle(.plain)
                 .sheet(isPresented: $showCarrierPicker) {
                     CarrierFolderPicker { url in
                         model.setCarrier(url)
@@ -122,8 +118,12 @@ struct SettingsView: View {
                 } label: {
                     ToolRow(icon: "stethoscope", tint: .blue,
                             title: L("Test Access"),
-                            detail: L("Check the exploit against system folders"))
+                            detail: model.isTestingAccess
+                                ? L("Checking which locations Samae can read…")
+                                : L("See which system locations Samae can read"))
                 }
+                .buttonStyle(.plain)
+                .disabled(model.isTestingAccess)
                 NavigationLink {
                     SandboxTokenView()
                 } label: {
@@ -163,24 +163,19 @@ struct SettingsView: View {
 
             Section {
                 Link(destination: Brand.paypal) {
-                    HStack(spacing: 14) { SamaeIconBadge(icon: "heart.fill", tint: .pink); Text(L("Donate via PayPal")).foregroundStyle(.primary) }
+                    ToolRow(icon: "heart.fill", tint: .pink, title: L("Donate via PayPal"), detail: "")
                 }
                 Link(destination: Brand.github) {
-                    Label {
-                        Text(L("GitHub Repository"))
-                    } icon: {
-                        Image("GitHubMark")
-                            .renderingMode(.template).resizable().scaledToFit()
-                            .frame(width: 22, height: 22)
-                            .frame(width: 44, height: 44)
-                            .samaePanel(13)
-                    }
+                    ToolRow(icon: "chevron.left.forwardslash.chevron.right", tint: .indigo,
+                            title: L("GitHub Repository"), detail: "", asset: "GitHubMark")
                 }
                 Link(destination: Brand.issues) {
-                    HStack(spacing: 14) { SamaeIconBadge(icon: "exclamationmark.bubble", tint: .orange); Text(L("Report an issue on GitHub")).foregroundStyle(.primary) }
+                    ToolRow(icon: "exclamationmark.bubble", tint: .orange,
+                            title: L("Report an issue on GitHub"), detail: "")
                 }
                 Link(destination: Brand.discord) {
-                    HStack(spacing: 14) { SamaeIconBadge(icon: "bubble.left.and.bubble.right", tint: .indigo); Text(L("Join the Discord")).foregroundStyle(.primary) }
+                    ToolRow(icon: "bubble.left.and.bubble.right", tint: .indigo,
+                            title: L("Join the Discord"), detail: "")
                 }
             } header: {
                 Label(L("Support"), systemImage: "hands.sparkles")
@@ -189,44 +184,20 @@ struct SettingsView: View {
                     .font(.footnote)
             }
             .themedCard()
+            .buttonStyle(.plain)
 
             Section {
-                Button {
-                    Task {
-                        checkingUpdate = true
-                        await updates.checkIfDue(force: true)
-                        checkingUpdate = false
-                        upToDate = updates.available == nil
-                    }
-                } label: {
-                    HStack {
-                        HStack(spacing: 14) { SamaeIconBadge(icon: "arrow.triangle.2.circlepath", tint: .blue); Text(L("Check for updates")).foregroundStyle(.primary) }
-                        Spacer()
-                        if checkingUpdate { ProgressView() }
+                if let release = WhatsNew.currentRelease ?? WhatsNew.releases.first {
+                    NavigationLink { WhatsNewView(release: release) } label: {
+                        ToolRow(icon: "sparkles", tint: .purple, title: L("What’s New"), detail: release.title)
                     }
                 }
-                .disabled(checkingUpdate)
-                if let update = updates.available {
-                    Link(destination: update.url) {
-                        Label(String(format: L("Update available: %@"), update.version), systemImage: "arrow.down.circle")
-                    }
-                }
-            } footer: {
-                Text(String(format: L("Current version: %@"), Brand.version))
-            }
-            .themedCard()
-
-            Section {
                 NavigationLink { AppSourceView() } label: {
-                    Label {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(L("App Source & Updates"))
-                            Text(L("Subscribe in a signing tool for 1-tap updates")).font(.caption).foregroundStyle(.secondary)
-                        }
-                    } icon: {
-                        SamaeIconBadge(icon: "shippingbox.fill", tint: .blue)
-                    }
+                    ToolRow(icon: "shippingbox.fill", tint: .blue, title: L("App Source & Updates"),
+                            detail: L("Subscribe in a signing tool for 1-tap updates"))
                 }
+            } header: {
+                Text(L("Updates"))
             }
             .themedCard()
 
@@ -250,6 +221,28 @@ struct SettingsView: View {
             }
             .themedCard()
 
+            Section(L("App Data")) {
+                Button(role: .destructive) {
+                    showResetOptions = true
+                } label: {
+                    ToolRow(icon: "arrow.counterclockwise", tint: .red, title: L("Reset App Data"),
+                            detail: L("Clear local settings and saved content"))
+                }
+                .buttonStyle(.plain)
+
+                if !pendingReset.isEmpty {
+                    Label(resetStatus,
+                          systemImage: resetFailed ? "exclamationmark.triangle" : "clock")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    Button(L("Cancel scheduled reset")) {
+                        pendingReset = ""
+                        resetFailed = false
+                    }
+                }
+            }
+            .themedCard()
+
             Section {
                 Text(L("For learning and research. Rewriting system files is unofficial and may make Wallet, SpringBoard or call recording behave unexpectedly. Originals are backed up first, but use at your own risk."))
                     .font(.footnote).foregroundStyle(.secondary)
@@ -260,7 +253,14 @@ struct SettingsView: View {
         }
         .navigationTitle(L("Settings"))
         .themedScreenBackground(themeID)
-        .alert(L("Access"), isPresented: Binding(
+        .alert(L("Reset App Data"), isPresented: $showResetOptions) {
+            Button(L("Reset Everything Including Backups"), role: .destructive) { scheduleReset(.everything) }
+            Button(L("Reset App Data and Keep Backups"), role: .destructive) { scheduleReset(.keepBackups) }
+            Button(L("Cancel"), role: .cancel) {}
+        } message: {
+            Text(L("This clears Samae’s local settings, saved artwork, and imports when you reopen the app. Changes already applied to iOS remain in effect."))
+        }
+        .alert(model.accessTestResult != nil ? L("Access Check") : L("Access"), isPresented: Binding(
             get: { model.accessTestResult != nil || model.carrierError != nil },
             set: { if !$0 { model.accessTestResult = nil; model.carrierError = nil } }
         )) {
@@ -268,9 +268,18 @@ struct SettingsView: View {
         } message: {
             Text(model.accessTestResult ?? model.carrierError ?? "")
         }
-        .alert(L("You’re up to date."), isPresented: $upToDate) {
-            Button(L("OK"), role: .cancel) {}
-        }
+    }
+
+    private var resetStatus: String {
+        if resetFailed { return L("Some data could not be cleared. Samae will retry when reopened.") }
+        return pendingReset == AppDataReset.keepBackups.rawValue
+            ? L("Quit and reopen Samae to reset its local data and keep your backups.")
+            : L("Quit and reopen Samae to reset its local data and delete its backups.")
+    }
+
+    private func scheduleReset(_ mode: AppDataReset) {
+        pendingReset = mode.rawValue
+        resetFailed = false
     }
 
     private var appearancePage: some View {
@@ -315,19 +324,44 @@ struct SettingsView: View {
                 } label: {
                     Text(L("Appearance"))
                 }
-                .pickerStyle(.segmented)
+                .modifier(AdaptiveAppearancePickerStyle(useMenu: dynamicTypeSize.isAccessibilitySize))
+            } header: {
+                Label(L("Theme"), systemImage: "paintpalette")
+            }
+            .themedCard()
+
+            Section {
                 ColorPicker(L("Card color"), selection: cardColorBinding, supportsOpacity: false)
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack {
-                        Text(L("Card opacity"))
-                        Spacer()
-                        Text("\(Int(cardOpacity * 100))%").monospacedDigit().foregroundStyle(.secondary)
-                    }
-                    Slider(value: $cardOpacity, in: 0.2...1.0, step: 0.05)
+                if !cardHex.isEmpty {
+                    Button(L("Use theme color")) { cardHex = "" }
                 }
-                if !cardHex.isEmpty || cardOpacity != 0.8 {
-                    Button(L("Reset card style")) { cardHex = ""; cardOpacity = 0.8 }
+                opacityControl(L("Card opacity"), value: $cardOpacity)
+                if cardOpacity != ThemeStyle.defaultCardOpacity {
+                    Button(L("Reset card opacity")) { cardOpacity = ThemeStyle.defaultCardOpacity }
                 }
+            } header: {
+                Text(L("Cards"))
+            } footer: {
+                Text(L("Cards follow your theme until you choose a custom color."))
+            }
+            .themedCard()
+
+            Section {
+                SamaeTabHero(icon: "rectangle.topthird.inset.filled", tint: AppThemeStore.theme(for: themeID).accent,
+                             title: L("Banner preview"), detail: L(AppThemeStore.theme(for: themeID).name))
+                    .samaeBannerRow()
+            }
+            Section {
+                opacityControl(L("Banner opacity"), value: $bannerOpacity)
+                if bannerOpacity != ThemeStyle.defaultBannerOpacity {
+                    Button(L("Reset banner opacity")) { bannerOpacity = ThemeStyle.defaultBannerOpacity }
+                }
+            } header: {
+                Text(L("Banners"))
+            }
+            .themedCard()
+
+            Section {
                 PhotosPicker(selection: $bgPick, matching: .images) {
                     Label(ThemeStyle.hasBgPhoto ? L("Change background photo") : L("Choose background photo"),
                           systemImage: "photo")
@@ -350,10 +384,7 @@ struct SettingsView: View {
                     }
                 }
             } header: {
-                Label(L("Theme"), systemImage: "paintpalette")
-            } footer: {
-                Text(L("Accent color for Samae, with presets drawn from the app icon. Light/Dark applies to Samae only."))
-                    .font(.footnote)
+                Label(L("Background"), systemImage: "photo")
             }
             .themedCard()
 
@@ -363,7 +394,7 @@ struct SettingsView: View {
                     Text(L("Outline")).tag("outline")
                     Text(L("Solid")).tag("solid")
                 }
-                .pickerStyle(.segmented)
+                .modifier(AdaptiveAppearancePickerStyle(useMenu: dynamicTypeSize.isAccessibilitySize))
                 Toggle(L("Button borders"), isOn: $buttonBorder)
                 HStack {
                     Text(L("Button tint"))
@@ -399,6 +430,14 @@ struct SettingsView: View {
         }
         .navigationTitle(L("Appearance & Themes"))
         .themedScreenBackground(themeID)
+    }
+
+    private func opacityControl(_ title: String, value: Binding<Double>) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            LabeledContent(title, value: "\(Int(value.wrappedValue * 100))%")
+                .monospacedDigit()
+            Slider(value: value, in: 0.2...1, step: 0.05) { Text(title) }
+        }
     }
 
     private var aboutFooter: some View {
@@ -453,6 +492,18 @@ private struct CarrierFolderPicker: UIViewControllerRepresentable {
             guard !completed, let url = urls.first else { return }
             completed = true
             onPick(url)
+        }
+    }
+}
+
+private struct AdaptiveAppearancePickerStyle: ViewModifier {
+    let useMenu: Bool
+
+    func body(content: Content) -> some View {
+        if useMenu {
+            content.pickerStyle(.menu)
+        } else {
+            content.pickerStyle(.segmented)
         }
     }
 }

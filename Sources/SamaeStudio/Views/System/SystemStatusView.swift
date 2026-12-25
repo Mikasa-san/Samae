@@ -24,6 +24,12 @@ struct SystemStatusView: View {
     var body: some View {
         List {
             Section {
+                SamaeTabHero(icon: "cpu", tint: .gray, title: L("PosterBoard Status"),
+                             detail: L("Reload the wallpaper gallery and manage its cache."))
+            }
+            .samaeBannerRow()
+
+            Section {
                 Button {
                     SamaeShare.openPosterBoardApp()
                 } label: {
@@ -42,12 +48,6 @@ struct SystemStatusView: View {
             .themedCard()
 
             Section {
-                NavigationLink {
-                    InstalledWallpapersView()
-                } label: {
-                    HStack(spacing: 12) { SamaeIconBadge(icon: "iphone.badge.checkmark", tint: .indigo); Text(L("Installed Lock Screens Manager")).foregroundStyle(.primary) }
-                }
-
                 Button {
                     let res = bridge.refreshGalleryCacheNonDestructive()
                     SamaeHaptics.notify(res.0 ? .success : .error)
@@ -76,7 +76,7 @@ struct SystemStatusView: View {
             } header: {
                 Text(L("Gallery Maintenance & Cleanup"))
             } footer: {
-                Text(L("Installed Lock Screens Manager previews .atx snapshots & CAML layers for precise removal. Samae-only cleanup removes tracked Samae descriptors without touching stock wallpapers."))
+                Text(L("Samae-only cleanup removes tracked Samae wallpapers."))
             }
             .themedCard()
         }

@@ -184,11 +184,13 @@ struct SystemAppsTool: View {
     @StateObject private var model = SystemAppsModel()
     @State private var query = ""
 
+    private var term: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
+
     private var filteredGroups: [SystemAppGroup] {
-        guard !query.isEmpty else { return SystemAppCatalog.groups }
+        guard !term.isEmpty else { return SystemAppCatalog.groups }
         return SystemAppCatalog.groups.compactMap { g in
             let hits = g.apps.filter {
-                $0.name.localizedCaseInsensitiveContains(query) || $0.bundleID.localizedCaseInsensitiveContains(query)
+                $0.name.localizedCaseInsensitiveContains(term) || $0.bundleID.localizedCaseInsensitiveContains(term)
             }
             return hits.isEmpty ? nil : SystemAppGroup(title: g.title, apps: hits)
         }
@@ -196,7 +198,7 @@ struct SystemAppsTool: View {
 
     var body: some View {
         List {
-            if query.isEmpty {
+            if term.isEmpty {
                 Section {
                     Text(L("Built-in apps that are hidden from the Home Screen (SBAppTags = hidden). Open launches an app directly — hiding only affects the icon list, not launching. Add to Home Screen creates a WebClip launcher that opens the real app; a native icon isn't possible on a stock device because the hidden flag lives in the sealed system bundle. Refresh SpringBoard after adding."))
                         .font(.footnote).foregroundStyle(.secondary)
@@ -204,7 +206,12 @@ struct SystemAppsTool: View {
                 .themedCard()
             }
 
-            ForEach(filteredGroups) { group in
+            let groups = filteredGroups
+            if groups.isEmpty && !term.isEmpty {
+                ContentUnavailableView.search(text: term)
+                    .listRowBackground(Color.clear)
+            }
+            ForEach(groups) { group in
                 Section(L(group.title)) {
                     ForEach(group.apps) { item in
                         row(name: item.name, bundleID: item.bundleID, symbol: item.symbol, tintHex: item.tintHex)
@@ -248,9 +255,8 @@ struct SystemAppsTool: View {
             .themedCard()
         }
         .navigationTitle(L("System Apps"))
-        .navigationBarTitleDisplayMode(.inline)
         .themedScreenBackground(themeID)
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: L("Search system apps"))
+        .samaeSearch(text: $query, prompt: "Search system apps")
         .overlay { if model.busy { BusyOverlay(title: L("Adding…"), log: []) } }
         .alert(Brand.name, isPresented: Binding(
             get: { model.alert != nil },
@@ -269,26 +275,26 @@ struct SystemAppsTool: View {
 
     @ViewBuilder
     private func row(name: String, bundleID: String, symbol: String, tintHex: UInt32) -> some View {
-        HStack(spacing: 12) {
-            SystemAppIconView(bundleID: bundleID, symbol: symbol, tintHex: tintHex)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: name)
-                Text(verbatim: bundleID).font(.caption2).foregroundStyle(.secondary)
+        SamaeAppRow(name: name, detail: bundleID) {
+            SystemAppIconView(bundleID: bundleID, symbol: symbol, tintHex: tintHex, size: 46)
+        } accessory: {
+            HStack(spacing: 8) {
+                Button {
+                    model.open(bundleID)
+                } label: {
+                    Image(systemName: "arrow.up.forward.app").font(.title3)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(L("Open"))
+                Button {
+                    Task { await model.addToHomeScreen(bundleID: bundleID, name: name, symbol: symbol, tintHex: tintHex) }
+                } label: {
+                    Image(systemName: "plus.app").font(.title3)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(L("Add to Home Screen"))
+                .disabled(model.busy)
             }
-            Spacer(minLength: 8)
-            Button {
-                model.open(bundleID)
-            } label: {
-                Image(systemName: "arrow.up.forward.app").font(.title3)
-            }
-            .buttonStyle(.borderless)
-            Button {
-                Task { await model.addToHomeScreen(bundleID: bundleID, name: name, symbol: symbol, tintHex: tintHex) }
-            } label: {
-                Image(systemName: "plus.app").font(.title3)
-            }
-            .buttonStyle(.borderless)
-            .disabled(model.busy)
         }
     }
 }
@@ -299,6 +305,7 @@ private struct SystemAppIconView: View {
     let bundleID: String
     let symbol: String
     let tintHex: UInt32
+    var size: CGFloat = 46
     @State private var real: UIImage?
 
     var body: some View {
@@ -307,17 +314,17 @@ private struct SystemAppIconView: View {
                 Image(uiImage: real)
                     .resizable()
                     .scaledToFill()
-                    .frame(width: 34, height: 34)
-                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .frame(width: size, height: size)
+                    .clipShape(RoundedRectangle(cornerRadius: size * 0.225, style: .continuous))
             } else {
                 Image(systemName: symbol)
                     .font(.title3)
                     .foregroundStyle(.white)
-                    .frame(width: 34, height: 34)
+                    .frame(width: size, height: size)
                     .background(Color(red: Double((tintHex >> 16) & 0xFF) / 255,
                                       green: Double((tintHex >> 8) & 0xFF) / 255,
                                       blue: Double(tintHex & 0xFF) / 255))
-                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: size * 0.225, style: .continuous))
             }
         }
         .task(id: bundleID) { real = SamaeSystemAppIcon(bundleID) }

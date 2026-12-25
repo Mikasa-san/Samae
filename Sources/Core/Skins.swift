@@ -54,7 +54,8 @@ enum Skins {
     /// Renders the exact visible region from an interactive aspect-fill crop viewport.
     /// `image` should already be orientation-normalized (`.up`).
     static func cropAndRender(_ image: UIImage, zoom: CGFloat, offset: CGSize,
-                              viewportSize: CGSize, outputSize: CGSize = cardSize) -> Data? {
+                              viewportSize: CGSize, outputSize: CGSize = cardSize,
+                              drawOverlay: (() -> Void)? = nil) -> Data? {
         let imgSize = image.size
         guard imgSize.width > 0, imgSize.height > 0,
               viewportSize.width > 0, viewportSize.height > 0,
@@ -76,6 +77,7 @@ enum Skins {
         format.opaque = true
         return UIGraphicsImageRenderer(size: outputSize, format: format).image { _ in
             image.draw(in: CGRect(origin: drawOrigin, size: drawSize))
+            drawOverlay?()
         }.pngData()
     }
 

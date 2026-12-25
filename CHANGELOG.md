@@ -1,0 +1,34 @@
+# Samae changelog
+
+## 3.0 (unreleased)
+
+### Search
+
+- Search uses the native iOS navigation-bar field, with the system keyboard and clear controls.
+- Search is available in Tools, MobileGestalt, System Tweaks, UIKit, resolution presets, profile switches, and the custom wallpaper catalogue. Existing app pickers and per-app tools use the same field.
+- MobileGestalt search finds built-in options, experimental entries, and saved custom entries. Resolution presets can be searched by device name or pixel dimensions.
+
+### Appearance and Settings
+
+- Settings shows the Samae icon and uses consistent row sizes for Support and App Source. Manual update checks live in **Settings → App Source & Updates**.
+- Cards follow the selected theme by default and support a custom color override. Banners default to 20% opacity and have their own opacity control, and resolution preset rows follow the current theme.
+- **Settings → What’s New** opens the release highlights, full notes, and earlier releases.
+
+### App lists and local data
+
+- App Badges, App Launch Images, App Sound Files, App Caches, and app pickers share a consistent row layout. App Caches is available under Apps and shows progress inline during a scan.
+- Backups has a clearer overview and confirmation before deleting saved originals. Settings can schedule a local reset with or without keeping backups.
+- Test Access shows a plain-language result. Credits identify Facet as huami1314’s project.
+
+### Wallpapers and Studio
+
+- Studio has a new layout for Morph & Depth, Video Wallpaper, and landscape presets.
+- The wallpaper file picker accepts videos as well as local `.tendies` and ZIP files. Packs can be queued or saved to Vault. Custom feeds are available in Import, and built-in catalogues are available in Cloud.
+- Vault and Installed each have a dedicated place in the Wallpapers tab. Vault supports deleting selected saved packs together.
+
+### Wallet Card Face and UIKit
+
+- Use the Wallet artwork editor to crop a photo, add multiline text, adjust its size, color, and position, and export the result as a PNG.
+- UIKit shows readable option names and descriptions. The app chooser has search, a global option, and a field for a custom bundle ID.
+
+[Earlier release notes](Sources/Resources/changelog.json)

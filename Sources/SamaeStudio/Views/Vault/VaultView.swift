@@ -3,22 +3,22 @@
 //  Samae
 //
 //  Visual .tendies Wallpaper Vault with multi-select batch apply (safe descriptor cap),
-//  external .tendies import, X-Ray inspection, and 1-tap share export.
+//  X-Ray inspection and share export.
 //
 
 import SwiftUI
-import UniformTypeIdentifiers
 import UIKit
 
 struct VaultView: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @AppStorage(AppThemeStore.key) private var themeID = "default"
     @ObservedObject private var localization = SamaeLocalization.shared
     @ObservedObject private var vault = TendiesVaultStore.shared
     @ObservedObject private var bridge = PosterBoardBridge.shared
 
-    @State private var showFileImporter = false
     @State private var inspectingItem: TendiesVaultItem?
     @State private var showHighCountConfirm = false
+    @State private var pendingDeletion: [TendiesVaultItem] = []
 
     @State private var alertTitle = ""
     @State private var alertMessage = ""
@@ -34,162 +34,111 @@ struct VaultView: View {
     }
 
     var body: some View {
-        ZStack(alignment: .bottom) {
+        ScrollView {
+            VStack(spacing: 16) {
+                SamaeTabHero(icon: "sparkles.rectangle.stack.fill", tint: .purple,
+                             title: L("Vault"), detail: L("Preview, share, and apply your saved wallpaper packs."))
                 if vault.items.isEmpty {
                     emptyVaultState
                 } else {
-                    ScrollView {
-                        LazyVGrid(
-                            columns: [
-                                GridItem(.adaptive(minimum: 158, maximum: 220), spacing: 14)
-                            ],
-                            spacing: 14
-                        ) {
-                            ForEach(vault.items) { item in
-                                vaultCard(for: item)
-                            }
+                    LazyVGrid(columns: [
+                        GridItem(.adaptive(minimum: dynamicTypeSize.isAccessibilitySize ? 270 : 158), spacing: 14)
+                    ], spacing: 14) {
+                        ForEach(vault.items) { item in
+                            vaultCard(for: item)
                         }
-                        .padding(.horizontal, 16)
-                        .padding(.top, 10)
-                        .padding(.bottom, 104)
                     }
                 }
-
+            }
+            .padding(16)
+        }
+        .safeAreaInset(edge: .bottom) {
+            if !vault.items.isEmpty { batchApplyBar }
+        }
+        .themedScreenBackground(themeID)
+        .navigationTitle(L("Tendies Vault"))
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
                 if !vault.items.isEmpty {
-                    batchApplyBar
-                }
-            }
-            .themedScreenBackground(themeID)
-            .navigationTitle(L("Tendies Vault"))
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    if !vault.items.isEmpty {
-                        Button {
-                            let allSelected = vault.items.allSatisfy(\.isSelected)
-                            for idx in vault.items.indices {
-                                vault.items[idx].isSelected = !allSelected
-                            }
-                            vault.saveCatalog()
-                            SamaeHaptics.selection()
-                        } label: {
-                            Text(vault.items.allSatisfy(\.isSelected)
-                                 ? L("Deselect All")
-                                 : L("Select All"))
-                                .font(.subheadline.weight(.medium))
-                        }
-                    }
-                }
-
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    NavigationLink {
-                        InstalledWallpapersView()
-                    } label: {
-                        Image(systemName: "iphone.badge.checkmark")
-                    }
-                    .accessibilityLabel(L("Installed Lock Screens"))
-
-                    NavigationLink {
-                        CloudGalleryView()
-                    } label: {
-                        Image(systemName: "icloud.and.arrow.down")
-                    }
-                    .accessibilityLabel(L("Cloud Gallery"))
-
                     Button {
-                        showFileImporter = true
+                        let allSelected = vault.items.allSatisfy(\.isSelected)
+                        for idx in vault.items.indices {
+                            vault.items[idx].isSelected = !allSelected
+                        }
+                        vault.saveCatalog()
+                        SamaeHaptics.selection()
                     } label: {
-                        Label(L("Import"), systemImage: "plus.circle.fill")
+                        Text(vault.items.allSatisfy(\.isSelected)
+                             ? L("Deselect All")
+                             : L("Select All"))
+                            .font(.subheadline.weight(.medium))
                     }
                 }
             }
-            .fileImporter(
-                isPresented: $showFileImporter,
-                allowedContentTypes: [UTType(filenameExtension: "tendies") ?? .zip, .zip, .archive],
-                allowsMultipleSelection: true
-            ) { result in
-                handleImport(result)
-            }
-            .sheet(item: $inspectingItem) { item in
-                TendiesDetailSheet(item: item)
-            }
-            .alert(L("Many Wallpapers Selected"), isPresented: $showHighCountConfirm) {
-                Button(L("Cancel"), role: .cancel) {}
-                Button(L("Apply Anyway (\(selectedDescriptorCount))")) {
-                    executeBatchApply()
+        }
+        .sheet(item: $inspectingItem) { item in
+            TendiesDetailSheet(item: item)
+        }
+        .confirmationDialog(L("Delete selected wallpapers?"), isPresented: Binding(
+            get: { !pendingDeletion.isEmpty }, set: { if !$0 { pendingDeletion = [] } }
+        ), titleVisibility: .visible, presenting: pendingDeletion) { items in
+            Button(String(format: L("Delete %d wallpaper(s)"), items.count), role: .destructive) {
+                let failures = vault.delete(items)
+                pendingDeletion = []
+                if !failures.isEmpty {
+                    showOpenPB = false
+                    alertTitle = L("Some wallpapers couldn’t be deleted")
+                    alertMessage = failures.joined(separator: "\n")
+                    showAlert = true
                 }
-            } message: {
-                Text(L("Injecting more than 5 animated descriptors at once may slow down PosterBoard gallery loading. Proceed?"))
             }
-            .alert(alertTitle, isPresented: $showAlert) {
-                if showOpenPB {
-                    Button(L("Respring Now to Reload (Recommended)")) {
-                        bridge.triggerRespring()
-                    }
-                    Button(L("Open PosterBoard (Swipe Up to Close)")) {
-                        SamaeShare.openPosterBoardApp()
-                    }
+            Button(L("Cancel"), role: .cancel) { pendingDeletion = [] }
+        } message: { _ in
+            Text(L("This removes the saved packs from Vault. Installed wallpapers can be managed in Installed."))
+        }
+        .alert(L("Many Wallpapers Selected"), isPresented: $showHighCountConfirm) {
+            Button(L("Cancel"), role: .cancel) {}
+            Button(L("Apply Anyway (\(selectedDescriptorCount))")) {
+                executeBatchApply()
+            }
+        } message: {
+            Text(L("Injecting more than 5 animated descriptors at once may slow down PosterBoard gallery loading. Proceed?"))
+        }
+        .alert(alertTitle, isPresented: $showAlert) {
+            if showOpenPB {
+                Button(L("Respring Now to Reload (Recommended)")) {
+                    bridge.triggerRespring()
                 }
-                Button(L("Later"), role: .cancel) {}
-            } message: {
-                Text(alertMessage)
+                Button(L("Open PosterBoard (Swipe Up to Close)")) {
+                    SamaeShare.openPosterBoardApp()
+                }
             }
+            Button(L("Later"), role: .cancel) {}
+        } message: {
+            Text(alertMessage)
+        }
     }
 
     // MARK: - Subviews
 
     private var emptyVaultState: some View {
-        VStack(spacing: 16) {
-            Spacer()
-            SamaeIconBadge(icon: "sparkles.rectangle.stack", tint: .purple, size: 72)
-                .padding(.bottom, 4)
-
+        VStack(spacing: 12) {
             Text(L("Your Tendies Vault Is Empty"))
-                .font(.title3.weight(.bold))
-
-            Text(L("Wallpapers created in Studio or imported from .tendies files will appear here for inspection, sharing, and batch apply."))
+                .font(.headline)
+            Text(L("Create a wallpaper in Studio or send a pack here from Import to preview, share, or apply it."))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
-                .padding(.horizontal, 36)
-
-            VStack(spacing: 12) {
-                Button {
-                    showFileImporter = true
-                } label: {
-                    Label(L("Import .tendies"), systemImage: "square.and.arrow.down")
-                        .font(.system(size: 14, weight: .semibold))
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 12)
-                        .samaeActionSurface(15, prominent: true)
-                }
-                .buttonStyle(SamaeTapButtonStyle())
-
-                Button {
-                    seedSampleIntoVault()
-                } label: {
-                    Label(L("Load 6 Landscape Presets"), systemImage: "wand.and.stars")
-                        .font(.system(size: 14, weight: .semibold))
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 12)
-                        .samaeActionSurface(15)
-                }
-                .buttonStyle(SamaeTapButtonStyle())
-            }
-            .padding(.top, 6)
-
-            NavigationLink {
-                CloudGalleryView()
+            Button {
+                seedSampleIntoVault()
             } label: {
-                Label(L("Browse Cloud Gallery"), systemImage: "icloud.and.arrow.down.fill")
-                    .font(.system(size: 14, weight: .semibold))
-                    .padding(.horizontal, 18)
-                    .padding(.vertical, 12)
-                    .background(Color.accentColor.opacity(0.14), in: Capsule())
-                    .foregroundStyle(Color.accentColor)
+                Label(L("Load 6 Landscape Presets"), systemImage: "wand.and.stars")
             }
-            .buttonStyle(SamaeTapButtonStyle())
-            Spacer()
+            .buttonStyle(SamaeActionStyle())
         }
+        .padding(18)
+        .frame(maxWidth: .infinity)
+        .samaePanel()
     }
 
     private func vaultCard(for item: TendiesVaultItem) -> some View {
@@ -314,17 +263,29 @@ struct VaultView: View {
 
     private var batchApplyBar: some View {
         let tooMany = selectedDescriptorCount > 15
-        return HStack(spacing: 12) {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+            : AnyLayout(HStackLayout(spacing: 12))
+        return layout {
             VStack(alignment: .leading, spacing: 2) {
                 Text(L("\(selectedItems.count) selected (\(selectedDescriptorCount) descriptors)"))
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.subheadline.bold())
                 Text(tooMany
                      ? L("Exceeds 15-descriptor safety limit")
                      : L("Ready for 1-tap PosterBoard injection"))
-                    .font(.system(size: 11))
+                    .font(.caption)
                     .foregroundStyle(tooMany ? .red : .secondary)
             }
-            Spacer()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Button(role: .destructive) {
+                pendingDeletion = selectedItems
+            } label: {
+                Label(L("Delete Selected"), systemImage: "trash")
+                    .labelStyle(.iconOnly)
+            }
+            .buttonStyle(SamaeActionStyle())
+            .disabled(selectedItems.isEmpty)
+
             Button {
                 if selectedDescriptorCount > 5 {
                     showHighCountConfirm = true
@@ -333,25 +294,13 @@ struct VaultView: View {
                 }
             } label: {
                 Text(L("Apply Selected"))
-                    .font(.system(size: 14, weight: .bold))
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 11)
-                    .background(
-                        Capsule(style: .continuous)
-                            .fill((selectedItems.isEmpty || tooMany) ? Color.secondary.opacity(0.3) : Color.accentColor)
-                    )
-                    .foregroundStyle(.white)
             }
-            .buttonStyle(SamaeTapButtonStyle())
+            .buttonStyle(SamaeActionStyle(prominent: true))
             .disabled(selectedItems.isEmpty || tooMany)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.8)
-        )
+        .samaePanel(20)
         .padding(.horizontal, 14)
         .padding(.bottom, 10)
     }
@@ -379,39 +328,6 @@ struct VaultView: View {
             showOpenPB = false
             alertTitle = L("Apply Failed")
             alertMessage = res.1
-            showAlert = true
-        }
-    }
-
-    private func handleImport(_ result: Result<[URL], Error>) {
-        switch result {
-        case .success(let urls):
-            var ok = 0
-            var errText: String?
-            for u in urls {
-                let scoped = u.startAccessingSecurityScopedResource()
-                defer { if scoped { u.stopAccessingSecurityScopedResource() } }
-                do {
-                    _ = try vault.importExternalTendies(from: u)
-                    ok += 1
-                } catch {
-                    errText = error.localizedDescription
-                }
-            }
-            if ok > 0 {
-                SamaeHaptics.notify(.success)
-            } else if let errText {
-                SamaeHaptics.notify(.error)
-                showOpenPB = false
-                alertTitle = L("Import Failed")
-                alertMessage = errText
-                showAlert = true
-            }
-        case .failure(let error):
-            SamaeHaptics.notify(.error)
-            showOpenPB = false
-            alertTitle = L("Import Failed")
-            alertMessage = error.localizedDescription
             showAlert = true
         }
     }

@@ -14,10 +14,12 @@ struct AppSoundsView: View {
     @State private var query = ""
     @State private var loading = true
 
+    private var term: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
+
     private var filtered: [AppSoundApp] {
-        guard !query.isEmpty else { return apps }
-        return apps.filter { $0.name.localizedCaseInsensitiveContains(query)
-                          || $0.bundleID.localizedCaseInsensitiveContains(query) }
+        guard !term.isEmpty else { return apps }
+        return apps.filter { $0.name.localizedCaseInsensitiveContains(term)
+                          || $0.bundleID.localizedCaseInsensitiveContains(term) }
     }
 
     var body: some View {
@@ -32,20 +34,16 @@ struct AppSoundsView: View {
                 Text(L("No user apps found."))
                     .foregroundStyle(.secondary)
                     .themedCard()
+            } else if filtered.isEmpty {
+                ContentUnavailableView.search(text: term)
+                    .listRowBackground(Color.clear)
             } else {
                 Section {
                     ForEach(filtered) { app in
                         NavigationLink {
                             AppSoundsDetailView(app: app)
                         } label: {
-                            HStack(spacing: 12) {
-                                AppIconView(bundleID: app.bundleID, name: app.name)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(app.name).font(.body)
-                                    Text(app.bundleID).font(.caption).foregroundStyle(.secondary)
-                                }
-                            }
-                            .padding(.vertical, 4)
+                            SamaeAppRow(name: app.name, bundleID: app.bundleID)
                         }
                         .themedCard()
                     }
@@ -57,10 +55,8 @@ struct AppSoundsView: View {
             }
         }
         .navigationTitle(L("App Sound Files"))
-        .navigationBarTitleDisplayMode(.inline)
         .themedScreenBackground(themeID)
-        .toolbarBackground(.visible, for: .navigationBar)
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: L("Search apps"))
+        .samaeSearch(text: $query, prompt: "Search apps")
         .task { await reload() }
         .refreshable { await reload() }
     }

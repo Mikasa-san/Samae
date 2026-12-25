@@ -30,8 +30,7 @@ struct SamaeCategoryList: View {
                 Section {
                     SamaeTabHero(icon: heroIcon, tint: heroTint, title: L(titleKey), detail: L(heroSubtitleKey))
                 }
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
+                .samaeBannerRow()
             }
 
             Section {
@@ -45,6 +44,5 @@ struct SamaeCategoryList: View {
         }
         .navigationTitle(L(titleKey))
         .themedScreenBackground(themeID)
-        .toolbarBackground(.visible, for: .navigationBar)
     }
 }

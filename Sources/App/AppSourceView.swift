@@ -18,19 +18,9 @@ struct AppSourceView: View {
                 SamaeTabHero(icon: "shippingbox.fill", tint: accent,
                              title: L("App Source"), detail: L("Subscribe to Samae and receive updates"))
             }
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets())
+            .samaeBannerRow()
 
             Section {
-                HStack(spacing: 12) {
-                    BrandMark(size: 48)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(Brand.name).font(.headline)
-                        Text(String(format: L("Current version: %@"), SamaeDevice.appVersion))
-                            .font(.subheadline).foregroundStyle(.secondary)
-                    }
-                    Spacer(minLength: 0)
-                }
                 Button {
                     appSource.checkForUpdates()
                 } label: {
@@ -42,6 +32,7 @@ struct AppSourceView: View {
                         if appSource.isCheckingUpdate { ProgressView().controlSize(.small) }
                     }
                 }
+                .buttonStyle(.plain)
                 .disabled(appSource.isCheckingUpdate)
 
                 if let latest = appSource.latestRelease, appSource.hasNewerUpdate {
@@ -64,7 +55,9 @@ struct AppSourceView: View {
                     }
                     .padding(.vertical, 4)
                 }
-            } header: { Text(L("Updates")) }
+            } header: { Text(L("Updates")) } footer: {
+                Text(String(format: L("Current version: %@"), SamaeDevice.appVersion))
+            }
             .themedCard()
 
             Section {
@@ -85,6 +78,7 @@ struct AppSourceView: View {
                 }
             } header: { Text(L("1-Tap Add to Signing Tool")) }
             .themedCard()
+            .buttonStyle(.plain)
 
             Section {
                 sourceRow(title: L("Universal source"), icon: "link", url: appSource.activeAltStoreRepoURL, esign: false)

@@ -276,51 +276,17 @@ struct CloudGalleryView: View {
 
     private var headerBanner: some View {
         let ch = manager.selectedChannel
-        let currentCount: Int = {
-            if ch == .samaeOfficial {
-                return manager.packs.count
-            }
-            return manager.communityPacksByChannel[ch]?.count ?? 0
-        }()
-
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 12) {
-                SamaeIconBadge(icon: ch.iconName, tint: AppThemeStore.theme(for: themeID).accent, size: 48)
-
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(ch == .samaeOfficial
-                         ? L("Camlo Official")
-                         : L("\(ch.localizedTitle) · Open-Source Catalog"))
-                        .font(.subheadline.weight(.bold))
-                    Text(headerSubtitle(for: ch))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
-
-            HStack(spacing: 8) {
-                summaryChip(
-                    icon: "shippingbox.fill",
-                    text: currentCount > 0
-                        ? L("\(currentCount) Packs")
-                        : L("Pending Sync")
-                )
-                summaryChip(
-                    icon: ch == .samaeOfficial ? "checkmark.shield.fill" : "bolt.horizontal.fill",
-                    text: ch == .samaeOfficial
-                        ? L("SHA-256 Verified")
-                        : L("Multi-Mirror Race")
-                )
-                if let synced = activeLastSyncedAt {
-                    summaryChip(
-                        icon: "clock.arrow.circlepath",
-                        text: synced.formatted(date: .omitted, time: .shortened)
-                    )
-                }
+        return VStack(alignment: .leading, spacing: 8) {
+            SamaeTabHero(icon: ch.iconName, tint: .teal,
+                         title: ch == .samaeOfficial ? L("Camlo Official") : ch.localizedTitle,
+                         detail: headerSubtitle(for: ch))
+            if let synced = activeLastSyncedAt {
+                LabeledContent(L("Last synced"), value: synced.formatted(date: .omitted, time: .shortened))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 4)
             }
         }
-        .padding(14)
-        .samaePanel(18)
     }
 
     private func headerSubtitle(for channel: CloudCatalogChannel) -> String {
@@ -336,18 +302,6 @@ struct CloudGalleryView: View {
         }
     }
 
-    private func summaryChip(icon: String, text: String) -> some View {
-        HStack(spacing: 4) {
-            Image(systemName: icon)
-                .font(.system(size: 10, weight: .semibold))
-            Text(text)
-                .font(.system(size: 11, weight: .semibold))
-        }
-        .padding(.horizontal, 9)
-        .padding(.vertical, 5)
-        .background(Color(.tertiarySystemGroupedBackground), in: Capsule())
-        .foregroundStyle(.secondary)
-    }
 
     private var routeAndFilterBar: some View {
         VStack(spacing: 10) {

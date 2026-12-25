@@ -19,47 +19,69 @@ enum TextOverlayPosition: String, CaseIterable, Identifiable {
 }
 
 enum CardTextOverlay {
-    /// Draws `text` over a rendered 1536x969 card PNG and returns new PNG data.
-    static func applyingText(to pngData: Data, text: String, fontSize: CGFloat,
-                             color: UIColor, position: TextOverlayPosition) -> Data? {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, let base = UIImage(data: pngData) else { return pngData }
-        let size = Skins.cardSize
+    static func preview(text: String, fontSize: CGFloat, color: UIColor, position: TextOverlayPosition) -> UIImage {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
-        format.opaque = true
-        let image = UIGraphicsImageRenderer(size: size, format: format).image { _ in
-            base.draw(in: CGRect(origin: .zero, size: size))
-            let paragraph = NSMutableParagraphStyle()
-            paragraph.alignment = .center
-            paragraph.lineBreakMode = .byWordWrapping
-            let shadow = NSShadow()
-            shadow.shadowColor = UIColor.black.withAlphaComponent(0.45)
-            shadow.shadowOffset = CGSize(width: 0, height: 4)
-            shadow.shadowBlurRadius = 8
-            let attrs: [NSAttributedString.Key: Any] = [
-                .font: UIFont.systemFont(ofSize: fontSize, weight: .heavy),
+        let size = CGSize(width: Skins.cardSize.width / 2, height: Skins.cardSize.height / 2)
+        return UIGraphicsImageRenderer(size: size, format: format).image { context in
+            context.cgContext.scaleBy(x: 0.5, y: 0.5)
+            draw(text: text, fontSize: fontSize, color: color, position: position)
+        }
+    }
+
+    /// Draws in card coordinates so the editor and final image use the same layout.
+    static func draw(text: String, fontSize: CGFloat, color: UIColor, position: TextOverlayPosition) {
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.alignment = .center
+        paragraph.lineBreakMode = .byWordWrapping
+        let shadow = NSShadow()
+        shadow.shadowColor = UIColor.black.withAlphaComponent(0.55)
+        shadow.shadowOffset = CGSize(width: 0, height: 4)
+        shadow.shadowBlurRadius = 8
+
+        let available = CGRect(origin: .zero, size: Skins.cardSize).insetBy(dx: 90, dy: 70)
+        let options: NSStringDrawingOptions = [.usesLineFragmentOrigin, .usesFontLeading]
+        func layout(at size: CGFloat) -> (text: NSAttributedString, height: CGFloat) {
+            let styled = NSAttributedString(string: text, attributes: [
+                .font: UIFont.systemFont(ofSize: size, weight: .heavy),
                 .foregroundColor: color,
                 .paragraphStyle: paragraph,
                 .shadow: shadow,
-            ]
-            let inset: CGFloat = 90
-            let maxRect = CGRect(x: inset, y: 0, width: size.width - inset * 2, height: size.height)
-            let textHeight = (trimmed as NSString).boundingRect(
-                with: CGSize(width: maxRect.width, height: size.height),
-                options: [.usesLineFragmentOrigin, .usesFontLeading],
-                attributes: attrs, context: nil).height
-            let y: CGFloat
-            switch position {
-            case .top: y = 70
-            case .centre: y = (size.height - textHeight) / 2
-            case .bottom: y = size.height - textHeight - 70
-            }
-            (trimmed as NSString).draw(
-                in: CGRect(x: maxRect.minX, y: y, width: maxRect.width, height: textHeight + 8),
-                withAttributes: attrs)
+            ])
+            let bounds = styled.boundingRect(
+                with: CGSize(width: available.width, height: 1_000_000),
+                options: options, context: nil)
+            return (styled, ceil(bounds.height))
         }
-        return image.pngData()
+
+        var fitted = layout(at: fontSize)
+        if fitted.height > available.height {
+            var lower: CGFloat = 1
+            var upper = fontSize
+            fitted = layout(at: lower)
+            while upper - lower > 0.5 {
+                let size = (lower + upper) / 2
+                let candidate = layout(at: size)
+                if candidate.height <= available.height {
+                    lower = size
+                    fitted = candidate
+                } else {
+                    upper = size
+                }
+            }
+        }
+
+        let height = min(available.height, fitted.height)
+        let y: CGFloat
+        switch position {
+        case .top: y = available.minY
+        case .centre: y = available.midY - height / 2
+        case .bottom: y = available.maxY - height
+        }
+        fitted.text.draw(with: CGRect(x: available.minX, y: y, width: available.width, height: height),
+                         options: options, context: nil)
     }
 }
 

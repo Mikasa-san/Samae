@@ -5,7 +5,7 @@
 <h1 align="center">Samae</h1>
 
 <p align="center">
-  <a href="https://github.com/Mikasa-san/Samae/releases/latest"><img src="https://img.shields.io/badge/version-2.8-blue" alt="Version"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/source-3.0-blue" alt="Source version 3.0"></a>
   <a href="#install"><img src="https://img.shields.io/badge/iOS-26.0%2B-black?logo=apple" alt="Platform"></a>
   <a href="https://github.com/Mikasa-san/Samae"><img src="https://img.shields.io/badge/Swift-SwiftUI-orange?logo=swift" alt="SwiftUI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPLv3-blue" alt="License"></a>
@@ -20,6 +20,8 @@
 <p align="center"><b>💖 Love Samae? A little donation helps keep this project up! 💖</b></p>
 
 An iOS customization toolbox: custom app icons and themes, animated wallpapers, the Lock Screen passcode theme, Home Screen presets, badges, the status bar, hidden system tweaks, and the device restriction switches — all with automatic backups. **No jailbreak** — just pick a folder once to grant access. Requires **iOS 26.0 or later**.
+
+See [the changelog](CHANGELOG.md) for the latest source changes. In the app, open **Settings → What’s New** for highlights and release history.
 
 ## Screenshots
 
@@ -42,7 +44,7 @@ An iOS customization toolbox: custom app icons and themes, animated wallpapers, 
 | --- | --- |
 | **Custom App Icons** | Set your own icon for any app, or apply full icon themes from a modern grid/list browser — online theme repos (paste your own JSON), your saved themes, or a theme folder named by bundle ID. Only themes apps you actually have installed, and you can leave Clock and Calendar untouched so their live icons keep animating. |
 | **Home Screen Presets** | Save your whole Home Screen — layout **and** the applied theme — under a name, then switch back to any saved look anytime. |
-| **Wallpapers** | Browse an animated wallpaper catalogue with live GIF previews, category tabs (Community / Apple), and sorting (Featured, Name, Newest, Contest winners). Add the ones you like, then apply the PosterBoard `.tendies` packs. Paste your own JSON feed too. |
+| **Wallpapers** | Create morph, depth, or video wallpapers in Studio, browse built-in catalogues in Cloud, or import `.tendies` files and custom feeds. Save packs to Vault or queue local files to apply. |
 | **Passcode Theme** | Replace the Lock Screen passcode key artwork from a ZIP / `.passthm` set or an online passcode-theme repo. Remembers your selected theme, with automatic backup and one-tap restore. |
 | **Configuration Profiles** | Edit the device restriction and supervision switches (the `allow*` keys in `UserSettings.plist` and `CloudConfigurationDetails.plist`) with search. Originals are backed up; UserSettings changes apply after a reboot. |
 | **App Badges** | Set a custom number or text badge on any app, or clear all red badges at once. |
@@ -50,9 +52,9 @@ An iOS customization toolbox: custom app icons and themes, animated wallpapers, 
 | **Camera** | Turn on hidden native Camera features (histogram, zoom PIP, shutter speed / white balance, dual video). |
 | **System Tweaks** | A big set of hidden preference toggles, grouped: **Liquid Glass** (glass dock, specular highlights, buttons, Lock Screen), **Animations** (icon fly-in), **Display** (external high refresh rate & VRR), **Safari** (unlimited tabs, auto dark mode), **Clipboard**, **Accessibility** (Music Haptics, Back Tap, AssistiveTouch), **Writing Direction** (force RTL / LTR), **AirDrop** (keep on Everyone), Dynamic Island, Lock Screen, Power, Date & Time, plus an **Experimental** group of iOS 27.3 keys you can try on any version. |
 | **Call Recording Tones** | Silence the call-recording start/stop beeps, with backup and restore. |
-| **Wallet Card Face** | Replace the artwork on your Wallet passes, with backup history and restore. |
+| **Wallet Card Face** | Crop photos, add multiline text, and export card artwork as a PNG. Supported Wallet passes also have artwork replacement and backup history. |
 | **Shortcuts & Control Center** | Siri Shortcuts and Control Center buttons for clearing badges and refreshing SpringBoard. |
-| **Settings** | Switch between glass or colored tool icons, and change the app language — **English · العربية · 简体中文 · 繁體中文 · 日本語**. |
+| **Settings** | Choose a theme, customize card and banner opacity, change the app language, manage App Source, and read What’s New. |
 
 ## Install
 

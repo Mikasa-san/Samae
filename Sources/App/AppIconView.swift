@@ -78,7 +78,10 @@ enum IconStore {
             guard let imageURL = URL(string: artwork),
                   let (imageData, _) = try? await session.data(from: imageURL),
                   let image = UIImage(data: imageData) else { continue }
-            if let png = image.pngData() { try? png.write(to: file(id), options: .atomic) }
+            if let png = image.pngData() {
+                try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+                try? png.write(to: file(id), options: .atomic)
+            }
             return image
         }
         return nil
@@ -103,7 +106,7 @@ struct AppIconView: View {
         let palette: [Color] = [.blue, .teal, .indigo, .purple, .pink, .orange, .green, .cyan]
         var hash = 5381
         for b in bundleID.utf8 { hash = (hash &* 33) ^ Int(b) }
-        return palette[abs(hash) % palette.count]
+        return palette[Int(hash.magnitude % UInt(palette.count))]
     }
 
     private var corner: CGFloat { size * 0.225 }
@@ -135,5 +138,52 @@ struct AppIconView: View {
             if let fetched = await IconStore.fetch(bundleID) { image = fetched }
             else { IconStore.markMissed(bundleID) }
         }
+    }
+}
+
+struct SamaeAppRow<Icon: View, Accessory: View>: View {
+    static var iconSize: CGFloat { 46 }
+
+    let name: String
+    let detail: String
+    @ViewBuilder var icon: () -> Icon
+    @ViewBuilder var accessory: () -> Accessory
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 12))
+        layout {
+            HStack(spacing: 12) {
+                icon().accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(name).font(.headline).foregroundStyle(.primary)
+                    if !detail.isEmpty {
+                        Text(detail).font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            accessory()
+        }
+        .frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
+        .padding(.vertical, 4)
+        .contentShape(Rectangle())
+    }
+}
+
+extension SamaeAppRow where Icon == AppIconView {
+    init(name: String, bundleID: String, @ViewBuilder accessory: @escaping () -> Accessory) {
+        self.init(name: name, detail: bundleID, icon: {
+            AppIconView(bundleID: bundleID, name: name, size: Self.iconSize)
+        }, accessory: accessory)
+    }
+}
+
+extension SamaeAppRow where Icon == AppIconView, Accessory == EmptyView {
+    init(name: String, bundleID: String) {
+        self.init(name: name, bundleID: bundleID) { EmptyView() }
     }
 }

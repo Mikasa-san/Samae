@@ -18,11 +18,18 @@ struct PosterTool: View {
     @State private var showImporter = false
     @State private var showBrowser = false
     @State private var confirmClear = false
-    @State private var confirmResetInstalled = false
-    @State private var installed: [PosterStore.InstalledWallpaper] = []
+    @State private var destination: ImportDestination = .queue
     @State private var videoItem: PhotosPickerItem?
+    @State private var showVideoPicker = false
     @State private var videoReverses = false
     @State private var feedback: Feedback?
+
+    private enum ImportDestination: String, CaseIterable, Identifiable {
+        case queue = "Ready to Apply"
+        case vault = "Vault"
+
+        var id: Self { self }
+    }
 
     private struct Feedback: Identifiable {
         let id = UUID()
@@ -32,33 +39,50 @@ struct PosterTool: View {
 
     var body: some View {
         List {
-            // 1 · Get wallpapers
             Section {
-                Button { showBrowser = true } label: {
-                    Label {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(L("Browse Wallpapers")).foregroundStyle(.primary)
-                            Text(L("Animated previews, sorted by category and awards"))
-                                .font(.caption).foregroundStyle(.secondary)
-                        }
-                    } icon: {
-                        Image(systemName: "sparkles.rectangle.stack.fill").foregroundStyle(.tint)
+                SamaeTabHero(icon: "square.and.arrow.down.fill", tint: .blue,
+                             title: L("Import"), detail: L("Bring in wallpaper packs from Files or a custom catalogue."))
+            }
+            .samaeBannerRow()
+
+            Section {
+                Menu {
+                    Button(L("Browse Files"), systemImage: "folder") { showImporter = true }
+                    Button(L("Choose Video from Photos"), systemImage: "film") { showVideoPicker = true }
+                    Toggle(L("Loop video back and forth"), isOn: $videoReverses)
+                } label: {
+                    ToolRow(icon: "folder.fill", tint: .blue, title: L("Choose wallpaper files"),
+                            detail: L("Import .tendies, ZIP archives, or short videos"))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L("Choose wallpaper files"))
+                .accessibilityHint(L("Open the import options for files and videos."))
+                .accessibilityIdentifier("wallpaper-import-source")
+                Picker(L("Import to"), selection: $destination) {
+                    ForEach(ImportDestination.allCases) { target in
+                        Text(L(target.rawValue)).tag(target)
                     }
                 }
-                Button { showImporter = true } label: {
-                    Label(L("Import .tendies"), systemImage: "square.and.arrow.down")
-                }
-            } header: {
-                Label(L("Get Wallpapers"), systemImage: "photo.on.rectangle.angled")
+            } header: { Text(L("Files")) } footer: {
+                Text(destination == .vault
+                     ? L("Packs are saved to Vault. Videos up to 12 seconds are applied directly.")
+                     : L("Packs are queued for batch apply. Videos up to 12 seconds are applied directly."))
             }
             .themedCard()
 
-            // 2 · Review
+            Section {
+                Button { showBrowser = true } label: {
+                    ToolRow(icon: "sparkles.rectangle.stack.fill", tint: .teal, title: L("Custom Catalogue"),
+                            detail: L("Browse wallpapers from a JSON feed you choose"))
+                }
+                .buttonStyle(.plain)
+            } header: { Text(L("Online")) }
+            .themedCard()
+
             Section {
                 if imports.files.isEmpty {
-                    Text(L("Nothing added yet. Browse or import a wallpaper to get started."))
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                    ToolRow(icon: "tray", tint: .secondary, title: L("No packs queued"),
+                            detail: L("Choose files or add a wallpaper from your custom catalogue."))
                 } else {
                     ForEach(imports.files, id: \.self) { url in
                         Label {
@@ -73,37 +97,16 @@ struct PosterTool: View {
                     }
                 }
             } header: {
-                HStack {
-                    Label(L("Ready to Apply"), systemImage: "tray.full")
-                    Spacer()
-                    if !imports.files.isEmpty { Text(verbatim: "\(imports.files.count)") }
-                }
+                Text(L("Ready to Apply"))
             } footer: {
                 if imports.files.count > 5 {
-                    Label(L("More than 5 packs at once is not recommended \u{2014} apply in smaller batches."),
+                    Label(L("Apply in batches of five packs or fewer."),
                           systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange)
-                } else {
-                    Text(L("Import up to about 5 wallpaper packs at a time. Importing many at once is not recommended."))
                 }
             }
             .themedCard()
 
-            // 2b · Import video
-            Section {
-                Toggle(L("Loop back and forth"), isOn: $videoReverses)
-                PhotosPicker(selection: $videoItem, matching: .videos, photoLibrary: .shared()) {
-                    Label(L("Import a video"), systemImage: "film")
-                }
-                .disabled(busy)
-            } header: {
-                Text(L("Video wallpaper"))
-            } footer: {
-                Text(L("Turns a short video (up to 12 seconds) into a PosterBoard wallpaper. The template is iPad-oriented (810 × 1080); it still installs on iPhone but may be cropped."))
-            }
-            .themedCard()
-
-            // 3 · Apply
             Section {
                 Button { apply() } label: {
                     HStack(spacing: 8) {
@@ -116,69 +119,31 @@ struct PosterTool: View {
                 .buttonStyle(SamaeActionStyle(prominent: true))
                 .controlSize(.large)
                 .disabled(busy || imports.files.isEmpty)
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
             } footer: {
                 Text(L("Writes the imported wallpaper packs into PosterBoard. Open PosterBoard afterwards and close it from the App Switcher to apply."))
                     .padding(.top, 6)
             }
             .themedCard()
 
-            // 4 · Installed on device
-            if !installed.isEmpty {
-                Section {
-                    ForEach(installed) { item in
-                        HStack {
-                            Image(systemName: "photo.on.rectangle.angled").foregroundStyle(.secondary)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(item.name).lineLimit(1)
-                                Text(item.date, style: .date).font(.caption).foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                    .onDelete { removeInstalled(at: $0) }
 
-                    Button(role: .destructive) { confirmResetInstalled = true } label: {
-                        Label(L("Remove all wallpapers"), systemImage: "trash")
-                    }
-                    .disabled(busy)
-                } header: {
-                    Text(L("Installed wallpapers"))
-                } footer: {
-                    Text(L("Swipe a wallpaper to delete just that one, or remove all at once. Open PosterBoard and close it from the App Switcher afterwards."))
-                }
-                .themedCard()
-            }
         }
-        .navigationTitle(Text(verbatim: "PosterBoard"))
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationTitle(L("Import"))
         .themedScreenBackground(themeID)
         .disabled(busy)
         .overlay { if busy { busyOverlay } }
-        .onAppear { imports.reload(); installed = PosterStore.installedWallpapers() }
+        .onAppear { imports.reload() }
+        .photosPicker(isPresented: $showVideoPicker, selection: $videoItem, matching: .videos)
         .onChange(of: videoItem) { _, item in handleVideo(item) }
         .sheet(isPresented: $showBrowser, onDismiss: { imports.reload() }) {
             TendiesBrowser(imports: imports)
         }
         .fileImporter(isPresented: $showImporter,
-                      allowedContentTypes: [.data],
-                      allowsMultipleSelection: true) { result in
-            if case .success(let urls) = result {
-                urls.forEach { imports.append($0) }
-            }
-        }
+                      allowedContentTypes: [UTType(filenameExtension: "tendies") ?? .archive, .zip, .archive, .movie, .video],
+                      allowsMultipleSelection: true, onCompletion: importFiles)
         .background(
             Color.clear.alert(L("Remove all added wallpapers?"), isPresented: $confirmClear) {
                 Button(L("Remove All"), role: .destructive) { imports.clear() }
                 Button(L("Cancel"), role: .cancel) {}
-            }
-        )
-        .background(
-            Color.clear.alert(L("Remove installed wallpapers?"), isPresented: $confirmResetInstalled) {
-                Button(L("Remove"), role: .destructive) { resetInstalled() }
-                Button(L("Cancel"), role: .cancel) {}
-            } message: {
-                Text(L("This clears the wallpaper descriptors on the device. Open PosterBoard afterwards and close it from the App Switcher to finish."))
             }
         )
         .alert(Brand.name, isPresented: Binding(
@@ -202,37 +167,57 @@ struct PosterTool: View {
         }
     }
 
-    private func resetInstalled() {
+    private func importFiles(_ result: Result<[URL], Error>) {
         guard !busy else { return }
-        busy = true
-        Task.detached(priority: .userInitiated) {
-            let result: Result<Void, Error> = {
-                do { try PosterStore.reset { SamaeLog.shared.append("[poster] \($0)") }; return .success(()) }
-                catch { return .failure(error) }
-            }()
-            await MainActor.run {
-                busy = false
-                switch result {
-                case .success:
-                    installed = PosterStore.installedWallpapers()
-                    feedback = Feedback(message: L("Removed installed wallpapers. Open PosterBoard, then close it from the App Switcher to finish."), offersOpen: true)
-                case .failure(let error):
-                    feedback = Feedback(message: error.localizedDescription, offersOpen: false)
+        switch result {
+        case .failure(let error):
+            feedback = Feedback(message: error.localizedDescription, offersOpen: false)
+        case .success(let urls):
+            busy = true
+            let target = destination
+            let reverses = videoReverses
+            Task {
+                defer { busy = false }
+                var saved = 0
+                var videos = 0
+                var failures: [String] = []
+                for url in urls {
+                    let hasScope = url.startAccessingSecurityScopedResource()
+                    defer { if hasScope { url.stopAccessingSecurityScopedResource() } }
+                    do {
+                        let type = (try? url.resourceValues(forKeys: [.contentTypeKey]))?.contentType
+                        let extensionType = UTType(filenameExtension: url.pathExtension)
+                        if [type, extensionType].compactMap({ $0 }).contains(where: {
+                            $0.conforms(to: .movie) || $0.conforms(to: .video)
+                        }) {
+                            try await applyVideo(url, reverses: reverses)
+                            videos += 1
+                        } else {
+                            switch target {
+                            case .queue: try imports.append(url)
+                            case .vault: try TendiesVaultStore.shared.importExternalTendies(from: url)
+                            }
+                            saved += 1
+                        }
+                    } catch {
+                        failures.append("\(url.lastPathComponent): \(error.localizedDescription)")
+                    }
+                }
+                if target == .queue { imports.reload() }
+
+                var messages: [String] = []
+                if saved > 0, target == .vault || videos > 0 || !failures.isEmpty {
+                    let label = target == .vault ? L("Saved %d pack(s) to Vault.") : L("Queued %d pack(s).")
+                    messages.append(String(format: label, saved))
+                }
+                if videos > 0 {
+                    messages.append(String(format: L("Added %d video wallpaper(s). Open PosterBoard, then close it from the App Switcher to finish."), videos))
+                }
+                messages += failures
+                if !messages.isEmpty {
+                    feedback = Feedback(message: messages.joined(separator: "\n"), offersOpen: videos > 0)
                 }
             }
-        }
-    }
-
-    /// Deletes one installed wallpaper (swipe-to-delete in the list).
-    private func removeInstalled(at offsets: IndexSet) {
-        let items = offsets.map { installed[$0] }
-        installed.remove(atOffsets: offsets)   // optimistic UI update
-        Task.detached(priority: .userInitiated) {
-            for item in items {
-                try? PosterStore.remove(item) { SamaeLog.shared.append("[poster] \($0)") }
-            }
-            let fresh = PosterStore.installedWallpapers()
-            await MainActor.run { installed = fresh }
         }
     }
 
@@ -241,26 +226,27 @@ struct PosterTool: View {
         busy = true
         let reverses = videoReverses
         Task {
-            let movie: Movie? = try? await item.loadTransferable(type: Movie.self)
-            guard let movie else {
-                busy = false; videoItem = nil
-                feedback = Feedback(message: L("Could not load that video."), offersOpen: false)
-                return
-            }
-            let result: Result<String, Error> = await Task.detached(priority: .userInitiated) {
-                do { return .success(try await VideoWallpaperStore.importVideo(from: movie.url, autoReverses: reverses) { SamaeLog.shared.append("[video] \($0)") }) }
-                catch { return .failure(error) }
-            }.value
-            busy = false
-            videoItem = nil
-            switch result {
-            case .success:
-                installed = PosterStore.installedWallpapers()
+            defer { busy = false; videoItem = nil }
+            do {
+                guard let movie = try await item.loadTransferable(type: Movie.self) else {
+                    feedback = Feedback(message: L("Could not load that video."), offersOpen: false)
+                    return
+                }
+                defer { try? FileManager.default.removeItem(at: movie.url) }
+                try await applyVideo(movie.url, reverses: reverses)
                 feedback = Feedback(message: L("Video wallpaper added. Open PosterBoard, then close it from the App Switcher to finish."), offersOpen: true)
-            case .failure(let error):
+            } catch {
                 feedback = Feedback(message: error.localizedDescription, offersOpen: false)
             }
         }
+    }
+
+    private func applyVideo(_ url: URL, reverses: Bool) async throws {
+        _ = try await Task.detached(priority: .userInitiated) {
+            try await VideoWallpaperStore.importVideo(from: url, autoReverses: reverses) {
+                SamaeLog.shared.append("[video] \($0)")
+            }
+        }.value
     }
 
     private func apply() {
@@ -276,8 +262,7 @@ struct PosterTool: View {
                 busy = false
                 switch result {
                 case .success(let report):
-                    installed = PosterStore.installedWallpapers()
-                    feedback = Feedback(
+                        feedback = Feedback(
                         message: String(format: L("Applied %d descriptor(s). Open PosterBoard, then close it from the App Switcher to finish."), report.written),
                         offersOpen: true)
                 case .failure(let error):
@@ -316,8 +301,14 @@ struct TendiesBrowser: View {
 
     var body: some View {
         NavigationStack {
-            content
-                .navigationTitle(L("Wallpapers"))
+            Group {
+                if vm.hasSource {
+                    content.samaeSearch(text: $vm.query, prompt: "Search wallpapers")
+                } else {
+                    content
+                }
+            }
+                .navigationTitle(L("Custom Catalogue"))
                 .navigationBarTitleDisplayMode(.inline)
                 .themedScreenBackground(themeID)
                 .toolbar {
@@ -332,13 +323,13 @@ struct TendiesBrowser: View {
                             Button { Task { await vm.load() } } label: {
                                 Label(L("Reload"), systemImage: "arrow.clockwise")
                             }
-                            .disabled(vm.loading)
+                            .disabled(vm.loading || !vm.hasSource)
                             Button {
-                                sourceDraft = vm.repoURL
-                                showSource = true
+                                openSourceEditor()
                             } label: {
                                 Label(L("Wallpaper Source\u{2026}"), systemImage: "link")
                             }
+                            .disabled(vm.loading)
                         } label: {
                             Image(systemName: "ellipsis.circle")
                         }
@@ -360,16 +351,19 @@ struct TendiesBrowser: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                 Button(L("Load")) {
-                    vm.repoURL = sourceDraft
-                    Task { await vm.load() }
+                    if sourceDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        vm.clearSource()
+                    } else {
+                        vm.repoURL = sourceDraft
+                        Task { await vm.load() }
+                    }
                 }
-                Button(L("Use default repo")) {
-                    vm.useDefaultRepo()
-                    Task { await vm.load() }
+                if vm.hasSource {
+                    Button(L("Remove source"), role: .destructive) { vm.clearSource() }
                 }
                 Button(L("Cancel"), role: .cancel) {}
             } message: {
-                Text(L("Paste a JSON feed in the Nugget-Wallpapers format, or use the built-in repo."))
+                Text(L("Enter a URL for a JSON feed in the Nugget-Wallpapers format."))
             }
         )
     }
@@ -378,7 +372,16 @@ struct TendiesBrowser: View {
 
     @ViewBuilder
     private var content: some View {
-        if vm.loading && vm.wallpapers.isEmpty {
+        if !vm.hasSource {
+            ContentUnavailableView {
+                Label(L("Add a wallpaper source"), systemImage: "link")
+            } description: {
+                Text(L("Use a custom feed here. Built-in catalogues are available in Cloud."))
+            } actions: {
+                Button(L("Add source")) { openSourceEditor() }
+                    .buttonStyle(SamaeActionStyle(prominent: true))
+            }
+        } else if vm.loading && vm.wallpapers.isEmpty {
             ProgressView(L("Loading wallpapers…"))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if let error = vm.errorMessage, vm.wallpapers.isEmpty {
@@ -579,13 +582,8 @@ struct TendiesBrowser: View {
             HStack {
                 Button(L("Try Again")) { Task { await vm.load() } }
                     .buttonStyle(SamaeActionStyle(prominent: true))
-                if !vm.usingDefaultRepo {
-                    Button(L("Use default repo")) {
-                        vm.useDefaultRepo()
-                        Task { await vm.load() }
-                    }
+                Button(L("Edit source")) { openSourceEditor() }
                     .buttonStyle(SamaeActionStyle())
-                }
             }
         }
         .padding(32)
@@ -593,6 +591,11 @@ struct TendiesBrowser: View {
     }
 
     // MARK: Actions
+
+    private func openSourceEditor() {
+        sourceDraft = vm.repoURL
+        showSource = true
+    }
 
     private func toggle(_ wallpaper: Tendies, added: Bool) async {
         if added {

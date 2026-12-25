@@ -28,7 +28,7 @@ struct CreditsView: View {
 
     private let contributors: [Contributor] = [
         .init(login: "huami1314", name: "huami1314", projects: [
-            .init(name: "Samae", license: "GPL-3.0", url: "https://github.com/huami1314/Samae"),
+            .init(name: "Facet", license: "GPL-3.0", url: "https://github.com/huami1314/Facet"),
             .init(name: "GestaltX", license: "GPL-3.0", url: "https://github.com/huami1314/GestaltX"),
             .init(name: "Camlo", license: "GPL-3.0", url: "https://github.com/huami1314/Camlo"),
             .init(name: "WCLab", license: "GPL-3.0", url: "https://github.com/huami1314/WCLab")

@@ -370,94 +370,110 @@ struct UIKitTool: View {
     @AppStorage(AppThemeStore.key) private var themeID = "default"
     @StateObject private var model = UIKitDefaultsModel()
     @State private var showPicker = false
+    @State private var query = ""
+
+    private var term: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private var options: [UIKitKey] {
+        guard !term.isEmpty else { return UIKitCatalog.keys }
+        return UIKitCatalog.keys.filter {
+            L($0.title).localizedCaseInsensitiveContains(term)
+                || L($0.detail).localizedCaseInsensitiveContains(term)
+                || $0.key.localizedCaseInsensitiveContains(term)
+        }
+    }
 
     var body: some View {
         List {
-            Section {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(L("Target preference domain")).font(.headline)
-                    TextField(L(".GlobalPreferences (all apps)"), text: $model.bundleID)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .onSubmit { Task { await model.reload() } }
-                    HStack {
-                        Button {
-                            model.bundleID = ""
-                            Task { await model.reload() }
-                        } label: {
-                            Label(L("All apps (global)"), systemImage: "globe")
-                        }
-                        Spacer()
-                        Button { showPicker = true } label: {
-                            Label(L("Choose app"), systemImage: "square.grid.2x2")
-                        }
-                    }
-                    .font(.footnote)
-                    Text(model.bundleID.isEmpty
-                         ? L("Writing to .GlobalPreferences affects every app.")
-                         : String(format: L("Target: %@"), model.bundleID))
-                        .font(.caption).foregroundStyle(.secondary)
+            if term.isEmpty {
+                Section {
+                    SamaeTabHero(icon: "square.on.square.dashed", tint: .blue,
+                                 title: L("UIKit"), detail: L("Customize interface options for all apps or one app."))
                 }
-                .padding(.vertical, 4)
-            } footer: {
-                Text(L("Pick a system app (e.g. com.apple.Preferences) or a user app, or leave empty for all apps. Enabling a key writes it to that domain; disabling removes it. Experimental."))
-                    .font(.footnote)
+                .samaeBannerRow()
             }
-            .themedCard()
 
-            Section(L("UIKit keys")) {
-                ForEach(UIKitCatalog.keys) { k in
-                    VStack(alignment: .leading, spacing: 6) {
-                        Toggle(isOn: Binding(
-                            get: { model.enabled[k.key] ?? false },
-                            set: { model.enabled[k.key] = $0 }
-                        )) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(L(k.title))
-                                Text(L(k.detail)).font(.caption).foregroundStyle(.secondary)
-                                Text(verbatim: k.key).font(.caption2).foregroundStyle(.tertiary)
-                            }
+            Section {
+                Button { showPicker = true } label: {
+                    SamaeAppRow(name: targetName, detail: L("Choose app")) {
+                        if model.bundleID.isEmpty {
+                            SamaeIconBadge(icon: "globe", tint: .blue, size: 46)
+                        } else {
+                            AppIconView(bundleID: model.bundleID, name: targetName, size: 46)
                         }
-                        if case .integer(let range, let def) = k.kind, model.enabled[k.key] == true {
-                            Stepper(value: Binding(
-                                get: { model.ints[k.key] ?? def },
-                                set: { model.ints[k.key] = $0 }
-                            ), in: range) {
-                                Text(String(format: L("Value: %d"), Int32(model.ints[k.key] ?? def)))
-                                    .font(.caption).foregroundStyle(.secondary)
-                            }
-                        }
-                        if case .double(let range, let def) = k.kind, model.enabled[k.key] == true {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(String(format: L("Value: %.2f"), model.doubles[k.key] ?? def))
-                                    .font(.caption).foregroundStyle(.secondary)
-                                Slider(value: Binding(
-                                    get: { model.doubles[k.key] ?? def },
-                                    set: { model.doubles[k.key] = $0 }
-                                ), in: range)
-                            }
-                        }
-                        if case .doubleField(let def) = k.kind, model.enabled[k.key] == true {
-                            HStack {
-                                Text(L("Value")).font(.caption).foregroundStyle(.secondary)
-                                Spacer()
-                                TextField(L("Number"), value: Binding(
-                                    get: { model.doubles[k.key] ?? def },
-                                    set: { model.doubles[k.key] = $0 }
-                                ), format: .number)
-                                .keyboardType(.decimalPad)
-                                .multilineTextAlignment(.trailing)
-                                .frame(maxWidth: 160)
-                            }
-                        }
+                    } accessory: {
+                        Image(systemName: "chevron.up.chevron.down")
+                            .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                            .accessibilityHidden(true)
                     }
-                    .disabled(model.busy)
                 }
+                .buttonStyle(.plain)
+                .accessibilityHint(L("Choose app"))
+            } header: {
+                Text(L("Target"))
             }
             .themedCard()
+            .disabled(model.busy)
+
+            let hits = options
+            if hits.isEmpty {
+                ContentUnavailableView.search(text: term)
+                    .listRowBackground(Color.clear)
+            } else {
+                Section(L("Interface options")) {
+                    ForEach(hits) { k in
+                        VStack(alignment: .leading, spacing: 6) {
+                            Toggle(isOn: Binding(
+                                get: { model.enabled[k.key] ?? false },
+                                set: { model.enabled[k.key] = $0 }
+                            )) {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(L(k.title)).font(.headline)
+                                    Text(L(k.detail)).font(.subheadline).foregroundStyle(.secondary)
+                                }
+                            }
+                            if case .integer(let range, let def) = k.kind, model.enabled[k.key] == true {
+                                Stepper(value: Binding(
+                                    get: { model.ints[k.key] ?? def },
+                                    set: { model.ints[k.key] = $0 }
+                                ), in: range) {
+                                    Text(String(format: L("Value: %d"), Int32(model.ints[k.key] ?? def)))
+                                        .font(.caption).foregroundStyle(.secondary)
+                                }
+                            }
+                            if case .double(let range, let def) = k.kind, model.enabled[k.key] == true {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(String(format: L("Value: %.2f"), model.doubles[k.key] ?? def))
+                                        .font(.caption).foregroundStyle(.secondary)
+                                    Slider(value: Binding(
+                                        get: { model.doubles[k.key] ?? def },
+                                        set: { model.doubles[k.key] = $0 }
+                                    ), in: range)
+                                }
+                            }
+                            if case .doubleField(let def) = k.kind, model.enabled[k.key] == true {
+                                HStack {
+                                    Text(L("Value")).font(.caption).foregroundStyle(.secondary)
+                                    Spacer()
+                                    TextField(L("Number"), value: Binding(
+                                        get: { model.doubles[k.key] ?? def },
+                                        set: { model.doubles[k.key] = $0 }
+                                    ), format: .number)
+                                    .keyboardType(.decimalPad)
+                                    .multilineTextAlignment(.trailing)
+                                    .frame(maxWidth: 160)
+                                }
+                            }
+                        }
+                        .padding(.vertical, 5)
+                        .disabled(model.busy)
+                    }
+                }
+                .themedCard()
+            }
         }
+        .samaeSearch(text: $query, prompt: "Search UIKit options")
         .navigationTitle(L("UIKit"))
-        .navigationBarTitleDisplayMode(.inline)
         .themedScreenBackground(themeID)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -469,7 +485,7 @@ struct UIKitTool: View {
         .task { model.loadApps(); await model.reload() }
         .overlay { if model.busy { BusyOverlay(title: L("Applying\u{2026}"), log: []) } }
         .sheet(isPresented: $showPicker) {
-            UIKitAppPicker(apps: model.apps) { bid in
+            UIKitAppPicker(apps: model.apps, selectedID: model.bundleID) { bid in
                 model.bundleID = bid
                 showPicker = false
                 Task { await model.reload() }
@@ -482,6 +498,13 @@ struct UIKitTool: View {
         } message: {
             Text(model.alert ?? "")
         }
+    }
+
+    private var targetName: String {
+        if model.bundleID.isEmpty { return L("All apps (global)") }
+        return model.apps.first { $0.bundleID == model.bundleID && !$0.name.isEmpty }?.name
+            ?? AppleSystemApps.all.first { $0.id == model.bundleID }.map { L($0.name) }
+            ?? model.bundleID
     }
 }
 
@@ -541,66 +564,104 @@ enum AppleSystemApps {
 
 struct UIKitAppPicker: View {
     let apps: [AppCatalog.Entry]
+    let selectedID: String
     let onPick: (String) -> Void
+
     @State private var query = ""
+    @State private var customID = ""
+    @State private var showCustomID = false
     @Environment(\.dismiss) private var dismiss
 
-    private var filtered: [AppCatalog.Entry] {
-        guard !query.isEmpty else { return apps }
-        return apps.filter {
-            $0.bundleID.localizedCaseInsensitiveContains(query)
-            || $0.name.localizedCaseInsensitiveContains(query)
-        }
+    private var searchTerm: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var trimmedID: String { customID.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private var systemApps: [(id: String, name: String)] {
+        AppleSystemApps.all.filter { matches(id: $0.id, name: L($0.name)) }
     }
 
-    private var filteredSystem: [(id: String, name: String)] {
-        guard !query.isEmpty else { return AppleSystemApps.all }
-        return AppleSystemApps.all.filter {
-            $0.id.localizedCaseInsensitiveContains(query)
-            || $0.name.localizedCaseInsensitiveContains(query)
-        }
+    private var installedApps: [AppCatalog.Entry] {
+        let systemIDs = Set(AppleSystemApps.all.map(\.id))
+        return apps.filter { !systemIDs.contains($0.bundleID) && matches(id: $0.bundleID, name: $0.name) }
     }
 
     var body: some View {
         NavigationStack {
             List {
-                Section(L("System")) {
-                    ForEach(filteredSystem, id: \.id) { a in
-                        Button { onPick(a.id) } label: {
-                            HStack(spacing: 12) {
-                                AppIconView(bundleID: a.id, name: a.name, size: 36)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(verbatim: a.name)
-                                    Text(verbatim: a.id).font(.caption).foregroundStyle(.secondary)
-                                }
-                            }
+                if searchTerm.isEmpty {
+                    Section {
+                        appRow(id: "", name: L("All apps (global)"), detail: nil)
+                        DisclosureGroup(L("Enter a bundle ID"), isExpanded: $showCustomID) {
+                            TextField("com.example.app", text: $customID)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                                .onSubmit { chooseCustomID() }
+                            Button(L("Use this app")) { chooseCustomID() }
+                                .disabled(trimmedID.isEmpty)
                         }
                     }
+                    .themedCard()
                 }
-                Section(L("Installed apps")) {
-                    ForEach(filtered, id: \.bundleID) { a in
-                        Button { onPick(a.bundleID) } label: {
-                            HStack(spacing: 12) {
-                                AppIconView(bundleID: a.bundleID, name: a.name, size: 36)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(a.name.isEmpty ? a.bundleID : a.name)
-                                    Text(verbatim: a.bundleID).font(.caption).foregroundStyle(.secondary)
-                                }
-                            }
+
+                if !systemApps.isEmpty {
+                    Section(L("System")) {
+                        ForEach(systemApps, id: \.id) { app in
+                            appRow(id: app.id, name: L(app.name), detail: app.id)
                         }
                     }
+                    .themedCard()
+                }
+                if !installedApps.isEmpty {
+                    Section(L("Installed apps")) {
+                        ForEach(installedApps, id: \.bundleID) { app in
+                            appRow(id: app.bundleID, name: app.name.isEmpty ? app.bundleID : app.name,
+                                   detail: app.name.isEmpty ? nil : app.bundleID)
+                        }
+                    }
+                    .themedCard()
+                }
+                if !searchTerm.isEmpty && systemApps.isEmpty && installedApps.isEmpty {
+                    ContentUnavailableView.search(text: searchTerm)
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
                 }
             }
-            .themedCard()
-            .searchable(text: $query, prompt: L("Search apps"))
+            .samaeSearch(text: $query, prompt: "Search apps")
             .samaeScreen()
             .navigationTitle(L("Choose app"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
+                .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(L("Cancel")) { dismiss() }
                 }
             }
         }
+        .onAppear { customID = selectedID }
+    }
+
+    private func matches(id: String, name: String) -> Bool {
+        searchTerm.isEmpty || id.localizedCaseInsensitiveContains(searchTerm)
+            || name.localizedCaseInsensitiveContains(searchTerm)
+    }
+
+    private func chooseCustomID() {
+        if !trimmedID.isEmpty { onPick(trimmedID) }
+    }
+
+    private func appRow(id: String, name: String, detail: String?) -> some View {
+        Button { onPick(id) } label: {
+            SamaeAppRow(name: name, detail: detail ?? "") {
+                if id.isEmpty {
+                    SamaeIconBadge(icon: "globe", tint: .blue, size: 46)
+                } else {
+                    AppIconView(bundleID: id, name: name, size: 46)
+                }
+            } accessory: {
+                if id == selectedID {
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.tint)
+                        .accessibilityHidden(true)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(id == selectedID ? .isSelected : [])
     }
 }

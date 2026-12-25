@@ -16,8 +16,7 @@ struct WallpapersHome: View {
             Section {
                 SamaeTabHero(icon: "photo.stack.fill", tint: .cyan, title: L("Wallpapers"), detail: L("Create, download & manage depth wallpapers"))
             }
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets())
+            .samaeBannerRow()
 
             Section {
                 NavigationLink { StudioHomeView() } label: {
@@ -27,17 +26,17 @@ struct WallpapersHome: View {
                     row("cloud.fill", .teal, L("Cloud"), L("Download wallpapers from the online gallery"))
                 }
                 NavigationLink { PosterTool() } label: {
-                    row("square.and.arrow.down.fill", .blue, L("Import"), L("Browse the catalogue or import .tendies packs"))
+                    row("square.and.arrow.down.fill", .blue, L("Import"), L("Add wallpaper packs from Files or the catalogue"))
                 }
             } header: { Text(L("Create & Discover")) }
             .themedCard()
 
             Section {
                 NavigationLink { VaultView() } label: {
-                    row("sparkles.rectangle.stack.fill", .purple, L("Vault"), L("Your created wallpaper packs"))
+                    row("sparkles.rectangle.stack.fill", .purple, L("Vault"), L("Preview and share saved wallpaper packs"))
                 }
                 NavigationLink { InstalledWallpapersView() } label: {
-                    row("square.stack.3d.up.fill", .indigo, L("Installed"), L("Every wallpaper on your device, with delete"))
+                    row("square.stack.3d.up.fill", .indigo, L("Installed"), L("View and manage wallpapers on this device"))
                 }
                 NavigationLink { CarPlayWallpaperTool() } label: {
                     row("car.fill", .blue, L("CarPlay"), L("Replace the CarPlay wallpapers"))

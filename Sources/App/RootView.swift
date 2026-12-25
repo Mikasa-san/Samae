@@ -62,13 +62,18 @@ struct RootView: View {
 
     @ViewBuilder private var startupOverlay: some View {
         if !acceptedWelcome {
-            WelcomeView { acceptedWelcome = true; lastSeenVersion = WhatsNew.currentVersion }
-                .transition(.opacity)
-                .zIndex(1)
-        } else if lastSeenVersion != WhatsNew.currentVersion {
-            WhatsNewView(version: WhatsNew.currentVersion) { lastSeenVersion = WhatsNew.currentVersion }
-                .transition(.opacity)
-                .zIndex(1)
+            WelcomeView {
+                acceptedWelcome = true
+                lastSeenVersion = WhatsNew.currentSeenID
+            }
+            .transition(.opacity)
+            .zIndex(1)
+        } else if let release = WhatsNew.currentRelease, lastSeenVersion != release.seenID {
+            NavigationStack {
+                WhatsNewView(release: release) { lastSeenVersion = release.seenID }
+            }
+            .transition(.opacity)
+            .zIndex(1)
         }
     }
 }

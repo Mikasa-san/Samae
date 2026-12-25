@@ -15,10 +15,12 @@ struct LaunchImagesView: View {
     @State private var loading = true
     @State private var errorMessage: String?
 
+    private var term: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
+
     private var filtered: [LaunchImageApp] {
-        guard !query.isEmpty else { return apps }
-        return apps.filter { $0.name.localizedCaseInsensitiveContains(query)
-                          || $0.bundleID.localizedCaseInsensitiveContains(query) }
+        guard !term.isEmpty else { return apps }
+        return apps.filter { $0.name.localizedCaseInsensitiveContains(term)
+                          || $0.bundleID.localizedCaseInsensitiveContains(term) }
     }
 
     var body: some View {
@@ -33,20 +35,16 @@ struct LaunchImagesView: View {
                 Text(L("No user apps found."))
                     .foregroundStyle(.secondary)
                     .themedCard()
+            } else if filtered.isEmpty {
+                ContentUnavailableView.search(text: term)
+                    .listRowBackground(Color.clear)
             } else {
                 Section {
                     ForEach(filtered) { app in
                         NavigationLink {
                             LaunchImagesDetailView(app: app)
                         } label: {
-                            HStack(spacing: 12) {
-                                AppIconView(bundleID: app.bundleID, name: app.name)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(app.name).font(.body)
-                                    Text(app.bundleID).font(.caption).foregroundStyle(.secondary)
-                                }
-                            }
-                            .padding(.vertical, 4)
+                            SamaeAppRow(name: app.name, bundleID: app.bundleID)
                         }
                         .themedCard()
                     }
@@ -62,10 +60,8 @@ struct LaunchImagesView: View {
             }
         }
         .navigationTitle(L("App Launch Images"))
-        .navigationBarTitleDisplayMode(.inline)
         .themedScreenBackground(themeID)
-        .toolbarBackground(.visible, for: .navigationBar)
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: L("Search apps"))
+        .samaeSearch(text: $query, prompt: "Search apps")
         .task { await reload() }
         .refreshable { await reload() }
     }

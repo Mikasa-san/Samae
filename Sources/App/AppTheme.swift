@@ -25,7 +25,7 @@ struct AppTheme: Identifiable, Hashable {
         return Color(UIColor { tc in
             let base = UIColor.secondarySystemGroupedBackground.resolvedColor(with: tc)
             let tint = UIColor(accent)
-            let f: CGFloat = tc.userInterfaceStyle == .dark ? 0.16 : 0.10
+            let f: CGFloat = tc.userInterfaceStyle == .dark ? 0.29 : 0.21
             var br: CGFloat = 0, bg: CGFloat = 0, bb: CGFloat = 0, ba: CGFloat = 0
             var tr: CGFloat = 0, tg: CGFloat = 0, tb: CGFloat = 0, ta: CGFloat = 0
             base.getRed(&br, green: &bg, blue: &bb, alpha: &ba)
@@ -97,8 +97,20 @@ enum ThemeStyle {
     static let buttonStyleKey = "Samae.buttonStyle"
     static let buttonOpacityKey = "Samae.buttonOpacity"
     static let buttonBorderKey = "Samae.buttonBorder"
-    static let cardColorKey = "Samae.cardColorHex"      // "" = system default
+    static let cardColorKey = "Samae.cardColorHex"      // "" = selected theme
     static let cardOpacityKey = "Samae.cardOpacity"     // 0.2…1.0
+    static let bannerOpacityKey = "Samae.bannerOpacity"
+    static let defaultCardOpacity = 0.8
+    static let defaultBannerOpacity = 0.2
+
+    static func cardColor(themeID: String, override: String) -> Color {
+        Color(samaeHex: override) ?? AppThemeStore.theme(for: themeID).cardColor
+    }
+
+    static func surfaceOpacity(_ value: Double, reduceTransparency: Bool) -> Double {
+        reduceTransparency ? 1 : min(1, max(0.2, value))
+    }
+
     static let bgVersionKey = "Samae.bgPhotoVersion"    // bumped when the photo changes
 
     static var bgPhotoURL: URL {
@@ -184,11 +196,11 @@ struct ThemeBackground: View {
 struct ThemedCard: ViewModifier {
     @AppStorage(AppThemeStore.key) private var themeID = "default"
     @AppStorage(ThemeStyle.cardColorKey) private var cardHex = ""
-    @AppStorage(ThemeStyle.cardOpacityKey) private var cardOpacity = 0.8
+    @AppStorage(ThemeStyle.cardOpacityKey) private var cardOpacity = ThemeStyle.defaultCardOpacity
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     func body(content: Content) -> some View {
-        let base = Color(samaeHex: cardHex) ?? AppThemeStore.theme(for: themeID).cardColor
-        return content.listRowBackground(base.opacity(reduceTransparency ? 1 : min(1, max(0.2, cardOpacity))))
+        let base = ThemeStyle.cardColor(themeID: themeID, override: cardHex)
+        return content.listRowBackground(base.opacity(ThemeStyle.surfaceOpacity(cardOpacity, reduceTransparency: reduceTransparency)))
     }
 }
 
@@ -229,22 +241,23 @@ struct SamaePanelBackground: View {
     var radius: CGFloat = 18
     @AppStorage(AppThemeStore.key) private var themeID = "default"
     @AppStorage(ThemeStyle.cardColorKey) private var cardHex = ""
-    @AppStorage(ThemeStyle.cardOpacityKey) private var opacity = 0.8
+    @AppStorage(ThemeStyle.cardOpacityKey) private var opacity = ThemeStyle.defaultCardOpacity
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let theme = AppThemeStore.theme(for: themeID)
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        let color = Color(samaeHex: cardHex) ?? theme.cardColor
+        let color = ThemeStyle.cardColor(themeID: themeID, override: cardHex)
         ZStack {
-            if !reduceTransparency { shape.fill(.thinMaterial) }
-            shape.fill(color.opacity(reduceTransparency ? 1 : min(1, max(0.2, opacity))))
+            shape.fill(color)
             if !reduceTransparency {
                 shape.fill(LinearGradient(colors: [.white.opacity(scheme == .dark ? 0.04 : 0.25), theme.accent.opacity(0.06)], startPoint: .topLeading, endPoint: .bottomTrailing))
             }
             shape.strokeBorder(theme.accent.opacity(scheme == .dark ? 0.30 : 0.20), lineWidth: 1)
         }
+        .compositingGroup()
+        .opacity(ThemeStyle.surfaceOpacity(opacity, reduceTransparency: reduceTransparency))
     }
 }
 
@@ -300,5 +313,14 @@ struct SamaeActionStyle: ButtonStyle {
             .opacity(enabled ? (configuration.isPressed ? 0.72 : 1) : 0.45)
             .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
             .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: configuration.isPressed)
+    }
+}
+
+extension View {
+    func samaeSearch(text: Binding<String>, prompt: String) -> some View {
+        searchable(text: text, placement: .navigationBarDrawer(displayMode: .always),
+                   prompt: Text(verbatim: L(prompt)))
+            .searchToolbarBehavior(.automatic)
+            .scrollDismissesKeyboard(.interactively)
     }
 }

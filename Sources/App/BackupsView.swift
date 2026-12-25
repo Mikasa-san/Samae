@@ -12,17 +12,32 @@ struct BackupsView: View {
     @EnvironmentObject private var statusBar: StatusBarModel
     @EnvironmentObject private var tones: ToneModel
     @State private var confirmRestore: BackupEntry?
+    @State private var confirmDelete: BackupEntry?
     @AppStorage(AppThemeStore.key) private var themeID = "default"
+
+    private var systemBackupCount: Int {
+        [statusBar.hasBackup, springboard.hasBackup(for: [.camera]),
+         springboard.hasBackup(for: [.globalPreferences]), tones.hasBackup].filter { $0 }.count
+    }
 
     var body: some View {
         List {
+            if !model.backups.isEmpty || systemBackupCount > 0 {
+                Section {
+                    LabeledContent(L("Available backups"), value: "\(model.backups.count + systemBackupCount)")
+                        .monospacedDigit()
+                } footer: {
+                    Text(L("Choose a saved original to restore it. Additional backups can be managed in the tools that created them."))
+                }
+                .themedCard()
+            }
             if !model.backups.isEmpty {
                 Section(L("Wallet Card Face")) {
                     ForEach(model.backups) { entry in
                         BackupRow(entry: entry) {
                             confirmRestore = entry
                         } onDelete: {
-                            model.deleteBackup(entry)
+                            confirmDelete = entry
                         }
                     }
                 }
@@ -34,8 +49,9 @@ struct BackupsView: View {
                     Button {
                         Task { await statusBar.restoreOriginal() }
                     } label: {
-                        Label(L("Restore original status bar"), systemImage: "arrow.uturn.backward")
+                        ToolRow(icon: "cellularbars", tint: .blue, title: L("Restore original status bar"), detail: "")
                     }
+                    .buttonStyle(.plain)
                     .disabled(statusBar.busy)
                 }
                 .themedCard()
@@ -46,8 +62,9 @@ struct BackupsView: View {
                     Button {
                         Task { await springboard.restoreOriginal(domains: [.camera]) }
                     } label: {
-                        Label(L("Restore original preferences"), systemImage: "arrow.uturn.backward")
+                        ToolRow(icon: "camera.fill", tint: .teal, title: L("Restore original preferences"), detail: "")
                     }
+                    .buttonStyle(.plain)
                     .disabled(springboard.busy)
                 }
                 .themedCard()
@@ -58,8 +75,9 @@ struct BackupsView: View {
                     Button {
                         Task { await springboard.restoreOriginal(domains: [.globalPreferences]) }
                     } label: {
-                        Label(L("Restore original preferences"), systemImage: "arrow.uturn.backward")
+                        ToolRow(icon: "switch.2", tint: .indigo, title: L("Restore original preferences"), detail: "")
                     }
+                    .buttonStyle(.plain)
                     .disabled(springboard.busy)
                 }
                 .themedCard()
@@ -70,33 +88,34 @@ struct BackupsView: View {
                     Button {
                         Task { await tones.restore() }
                     } label: {
-                        Label(L("Restore original tones"), systemImage: "arrow.uturn.backward")
+                        ToolRow(icon: "speaker.wave.2.fill", tint: .orange, title: L("Restore original tones"), detail: "")
                     }
+                    .buttonStyle(.plain)
                     .disabled(tones.busy || tones.locked == true)
                 }
                 .themedCard()
             }
 
-            if model.backups.isEmpty && !statusBar.hasBackup && !springboard.hasBackup && !tones.hasBackup {
-                Section {
-                    VStack(spacing: 8) {
-                        Image(systemName: "clock.arrow.circlepath")
-                            .font(.system(size: 32, weight: .light))
-                            .foregroundStyle(.secondary)
-                        Text(L("No backups yet")).font(.headline)
-                        Text(L("Every change backs up the original file here first."))
-                            .font(.footnote).foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 24)
+            if model.backups.isEmpty && systemBackupCount == 0 {
+                ContentUnavailableView(L("No backups yet"), systemImage: "clock.arrow.circlepath",
+                                       description: Text(L("Originals saved by supported tools will appear here.")))
                     .listRowBackground(Color.clear)
-                }
-                .themedCard()
             }
         }
         .navigationTitle(L("Backups"))
         .themedScreenBackground(themeID)
+        .confirmationDialog(L("Delete this backup?"), isPresented: Binding(
+            get: { confirmDelete != nil },
+            set: { if !$0 { confirmDelete = nil } }
+        ), titleVisibility: .visible, presenting: confirmDelete) { entry in
+            Button(L("Delete Backup"), role: .destructive) {
+                model.deleteBackup(entry)
+                confirmDelete = nil
+            }
+            Button(L("Cancel"), role: .cancel) { confirmDelete = nil }
+        } message: { entry in
+            Text(entry.cardName)
+        }
         .confirmationDialog(L("Restore this card?"), isPresented: Binding(
             get: { confirmRestore != nil },
             set: { if !$0 { confirmRestore = nil } }
@@ -119,34 +138,45 @@ struct BackupRow: View {
     @State private var artwork: UIImage?
     @State private var showingPreview = false
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
-        HStack(spacing: 12) {
-            Button {
-                showingPreview = true
-            } label: {
-                if let artwork {
-                    Image(uiImage: artwork)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 62, height: 42)
-                        .clipShape(RoundedRectangle(cornerRadius: 5))
-                } else {
-                    Image(systemName: "photo")
-                        .frame(width: 62, height: 42)
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 12))
+        layout {
+            HStack(spacing: 12) {
+                Button {
+                    showingPreview = true
+                } label: {
+                    if let artwork {
+                        Image(uiImage: artwork)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: 58, height: 40)
+                            .clipShape(RoundedRectangle(cornerRadius: 9))
+                    } else {
+                        SamaeIconBadge(icon: "creditcard", tint: .indigo, size: 42)
+                            .frame(width: 58, height: 42)
+                    }
                 }
-            }
-            .buttonStyle(.borderless)
-            .accessibilityLabel(L("Preview"))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(entry.cardName).lineLimit(1)
-                Text("\(dateString(entry.createdAt)) · " + String(format: L("%d files"), entry.fileCount))
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-            Spacer()
-            Button(L("Restore"), action: onRestore)
-                .font(.footnote.weight(.medium))
                 .buttonStyle(.borderless)
+                .accessibilityLabel(L("Preview"))
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(entry.cardName).font(.headline)
+                    Text(entry.createdAt.formatted(date: .abbreviated, time: .shortened))
+                    Text(String(format: L("%d files"), entry.fileCount))
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            Button(action: onRestore) {
+                Label(L("Restore"), systemImage: "arrow.uturn.backward")
+            }
+            .buttonStyle(SamaeActionStyle())
         }
+        .padding(.vertical, 5)
         .task(id: entry.id) {
             let selected = entry
             let preview = await Task.detached(priority: .utility) { () -> UIImage? in
@@ -190,9 +220,4 @@ struct BackupRow: View {
         }
     }
 
-    private func dateString(_ date: Date) -> String {
-        let f = DateFormatter()
-        f.dateFormat = "MM-dd HH:mm"
-        return f.string(from: date)
-    }
 }

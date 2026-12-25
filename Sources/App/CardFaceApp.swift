@@ -24,9 +24,11 @@ struct SamaeApp: App {
         // only used for keys with no stored value).
         UserDefaults.standard.register(defaults: [
             AppThemeStore.key: "default",
-            ThemeStyle.cardOpacityKey: 0.8,
+            ThemeStyle.cardOpacityKey: ThemeStyle.defaultCardOpacity,
+            ThemeStyle.bannerOpacityKey: ThemeStyle.defaultBannerOpacity,
         ])
         StorageMigration.run()
+        AppDataReset.applyPending()
         Hotd0g.consumeSavedTokens()
         UIDocumentPickerViewController.samaeInstallFolderPickerFix()
     }

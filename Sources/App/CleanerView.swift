@@ -17,17 +17,6 @@ struct CleanerView: View {
     var body: some View {
         List {
             Section {
-                NavigationLink {
-                    AppCachesView(model: model)
-                } label: {
-                    ToolRow(icon: "app.badge", tint: .teal,
-                            title: L("App Caches"),
-                            detail: L("Free cached data per app"))
-                }
-            }
-            .themedCard()
-
-            Section {
                 HStack {
                     Label(L("Logs"), systemImage: "doc.text.magnifyingglass")
                     Spacer()
@@ -54,21 +43,11 @@ struct CleanerView: View {
             .themedCard()
         }
         .navigationTitle(L("Cleaner"))
-        .navigationBarTitleDisplayMode(.inline)
         .themedScreenBackground(themeID)
         .overlay {
             if model.busy {
-                Group {
-                    if model.hasProgress {
-                        VStack(spacing: 10) {
-                            ProgressView(value: model.progress).progressViewStyle(.linear).frame(width: 200)
-                            Text(model.busyText).font(.footnote).monospacedDigit()
-                        }
-                    } else {
-                        ProgressView(model.busyText)
-                    }
-                }
-                .padding(20).background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+                ProgressView(model.busyText).padding(20)
+                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
             }
         }
         .task { if model.logsSize < 0 { model.scanLogs() } }
@@ -78,13 +57,14 @@ struct CleanerView: View {
     }
 }
 
-private struct AppCachesView: View {
-    @AppStorage(AppThemeStore.key) private var themeID = "default"
-    @ObservedObject var model: CleanerModel
+struct AppCachesView: View {
+    @StateObject private var model = CleanerModel()
     @State private var query = ""
+    @State private var confirmCleanAll = false
+
+    private var term: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     private var visibleCaches: [AppCacheItem] {
-        let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !term.isEmpty else { return model.caches }
         return model.caches.filter {
             $0.displayName.localizedCaseInsensitiveContains(term) || $0.bundleID.localizedCaseInsensitiveContains(term)
@@ -93,82 +73,106 @@ private struct AppCachesView: View {
 
     var body: some View {
         List {
-            if model.caches.isEmpty && !model.busy {
-                Section { Text(L("No app caches found. Tap Scan.")).foregroundStyle(.secondary) }
+            if model.scanningCaches {
+                Section(L("Scan progress")) {
+                    scanProgress
+                }
                 .themedCard()
-            }
-            if !query.isEmpty && visibleCaches.isEmpty && !model.caches.isEmpty {
-                Section { Text(L("No apps match your search.")).foregroundStyle(.secondary) }
-                    .themedCard()
-            }
-            if !model.caches.isEmpty {
+            } else if model.busy {
                 Section {
-                    Button(role: .destructive) {
-                        model.cleanAllCaches()
-                    } label: {
-                        Label(String(format: L("Clean all apps (%@)"), formatBytes(model.totalCacheBytes)),
-                              systemImage: "trash")
+                    ProgressView(L("Clearing cached files…"))
+                        .padding(.vertical, 8)
+                }
+                .themedCard()
+            } else if model.caches.isEmpty {
+                ContentUnavailableView(L("No app caches found"), systemImage: "tray",
+                                       description: Text(L("Tap Scan to check installed apps. If apps are missing, try Test Access in Settings.")))
+                    .listRowBackground(Color.clear)
+            } else {
+                Section {
+                    LabeledContent(L("Total cached data"), value: formatBytes(model.totalCacheBytes))
+                        .monospacedDigit()
+                    Button(L("Clean all apps"), systemImage: "trash", role: .destructive) {
+                        confirmCleanAll = true
                     }
                     .disabled(model.busy)
                 }
                 .themedCard()
-                ForEach(CacheKind.allCases, id: \.self) { kind in
-                    let kindItems = visibleCaches.filter { $0.kind == kind }
-                    if !kindItems.isEmpty {
-                        Section {
-                            ForEach(kindItems) { item in
-                                HStack {
-                                    AppIconView(bundleID: item.bundleID, name: item.displayName)
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(item.displayName)
-                                        Text(verbatim: item.bundleID)
-                                            .font(.caption2.monospaced()).foregroundStyle(.secondary)
-                                    }
-                                    Spacer()
+            }
+
+            if !model.scanningCaches && !term.isEmpty && visibleCaches.isEmpty && !model.caches.isEmpty {
+                ContentUnavailableView.search(text: term)
+                    .listRowBackground(Color.clear)
+            }
+            let visible = visibleCaches
+            ForEach(CacheKind.allCases, id: \.self) { kind in
+                let items = visible.filter { $0.kind == kind }
+                if !items.isEmpty {
+                    Section(kind.title) {
+                        ForEach(items) { item in
+                            SamaeAppRow(name: item.displayName, bundleID: item.bundleID) {
+                                HStack(spacing: 8) {
                                     Text(formatBytes(item.bytes))
-                                        .foregroundStyle(.secondary).monospacedDigit()
-                                    Button {
+                                        .font(.caption.weight(.medium))
+                                        .foregroundStyle(.secondary)
+                                        .monospacedDigit()
+                                    Button(role: .destructive) {
                                         model.cleanCache(item)
                                     } label: {
                                         Image(systemName: "trash")
+                                            .frame(minWidth: 44, minHeight: 44)
                                     }
-                                    .buttonStyle(.borderless).tint(.red)
+                                    .buttonStyle(.borderless)
+                                    .accessibilityLabel(String(format: L("Clean cache for %@"), item.displayName))
                                     .disabled(model.busy)
                                 }
                             }
-                        } header: {
-                            Text("\(kind.title) · \(kindItems.count)")
                         }
-                        .themedCard()
                     }
+                    .themedCard()
                 }
             }
         }
-        .searchable(text: $query, prompt: L("Search apps or Bundle ID"))
         .navigationTitle(L("App Caches"))
-        .navigationBarTitleDisplayMode(.inline)
-        .themedScreenBackground(themeID)
+        .samaeSearch(text: $query, prompt: "Search apps or Bundle ID")
+        .samaeScreen()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button(L("Scan")) { model.scanCaches() }.disabled(model.busy)
+                Button(L("Scan"), systemImage: "arrow.clockwise") { model.scanCaches() }
+                    .disabled(model.busy)
             }
         }
-        .overlay {
-            if model.busy {
-                Group {
-                    if model.hasProgress {
-                        VStack(spacing: 10) {
-                            ProgressView(value: model.progress).progressViewStyle(.linear).frame(width: 200)
-                            Text(model.busyText).font(.footnote).monospacedDigit()
-                        }
-                    } else {
-                        ProgressView(model.busyText)
-                    }
-                }
-                .padding(20).background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+        .task { if !model.didScanCaches { model.scanCaches() } }
+        .confirmationDialog(L("Clean all app caches?"), isPresented: $confirmCleanAll, titleVisibility: .visible) {
+            Button(L("Clean All"), role: .destructive) { model.cleanAllCaches() }
+            Button(L("Cancel"), role: .cancel) {}
+        } message: {
+            Text(L("This clears cached files for every app in the scan results."))
+        }
+        .alert(Brand.name, isPresented: Binding(
+            get: { model.message != nil }, set: { if !$0 { model.message = nil } }
+        )) {
+            Button(L("OK")) { model.message = nil }
+        } message: {
+            Text(model.message ?? "")
+        }
+    }
+
+    private var scanProgress: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ToolRow(icon: "magnifyingglass", tint: .teal, title: L("Scanning app caches"),
+                    detail: model.scanTotal > 0
+                        ? String(format: L("Checked %d of %d locations"), model.scanCompleted, model.scanTotal)
+                        : L("Finding apps and cache locations"))
+            if model.scanTotal > 0 {
+                ProgressView(value: Double(model.scanCompleted), total: Double(model.scanTotal))
+                    .accessibilityLabel(L("Cache scan progress"))
+            } else {
+                ProgressView()
+                    .accessibilityLabel(L("Finding cache locations"))
             }
         }
-        .task { if model.caches.isEmpty { model.scanCaches() } }
+        .padding(.vertical, 8)
     }
 }
 
@@ -178,9 +182,12 @@ final class CleanerModel: ObservableObject {
     @Published var logsSize: Int64 = -1
     @Published var busy = false
     @Published var busyText = ""
-    @Published var progress: Double = 0
-    @Published var hasProgress = false
+    @Published private(set) var scanningCaches = false
+    @Published private(set) var didScanCaches = false
+    @Published private(set) var scanCompleted = 0
+    @Published private(set) var scanTotal = 0
     @Published var message: String?
+    private var scanGeneration = 0
 
     var totalCacheBytes: Int64 { caches.reduce(0) { $0 + $1.bytes } }
     var logsSizeText: String {
@@ -189,21 +196,31 @@ final class CleanerModel: ObservableObject {
 
     func scanCaches() {
         guard !busy else { return }
-        busy = true; busyText = L("Scanning…"); progress = 0; hasProgress = true
+        busy = true
+        scanningCaches = true
+        scanCompleted = 0
+        scanTotal = 0
+        scanGeneration += 1
+        let generation = scanGeneration
+        let onProgress: @Sendable (Int, Int) -> Void = { [weak self] done, total in
+            guard total > 0 else { return }
+            let step = max(1, total / 100)
+            guard done == total || done % step == 0 else { return }
+            Task { @MainActor in
+                guard let self, self.scanningCaches, self.scanGeneration == generation,
+                      done >= self.scanCompleted else { return }
+                self.scanCompleted = done
+                self.scanTotal = total
+            }
+        }
         Task {
-            let items = await Task.detached(priority: .userInitiated) { [weak self] in
-                CleanerStore.scanAppCaches(progress: { done, total in
-                    guard total > 0 else { return }
-                    let step = max(1, total / 100)
-                    guard done == total || done % step == 0 else { return }
-                    let frac = Double(done) / Double(total)
-                    Task { @MainActor in
-                        self?.progress = frac
-                        self?.busyText = String(format: L("Scanning… %d of %d"), done, total)
-                    }
-                })
+            let items = await Task.detached(priority: .userInitiated) {
+                CleanerStore.scanAppCaches(progress: onProgress)
             }.value
-            caches = items; busy = false; hasProgress = false
+            caches = items
+            didScanCaches = true
+            scanningCaches = false
+            busy = false
         }
     }
 

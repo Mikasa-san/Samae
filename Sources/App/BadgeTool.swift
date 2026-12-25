@@ -44,19 +44,17 @@ struct BadgeTool: View {
                 .themedCard()
             }
 
+            if filtered.isEmpty && !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                ContentUnavailableView.search(text: query)
+                    .listRowBackground(Color.clear)
+            }
             Section(L("Apps")) {
                 ForEach(filtered) { item in
                     Button {
                         editingApp = item
                         badgeDraft = item.badge
                     } label: {
-                        HStack {
-                            AppIconView(bundleID: item.bundleID, name: item.displayName)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(item.displayName).foregroundStyle(.primary)
-                                Text(item.bundleID).font(.caption).foregroundStyle(.secondary)
-                            }
-                            Spacer()
+                        SamaeAppRow(name: item.displayName, bundleID: item.bundleID) {
                             if !item.badge.isEmpty {
                                 Text(item.badge)
                                     .font(.caption.bold().monospacedDigit())
@@ -75,9 +73,8 @@ struct BadgeTool: View {
             }
             .themedCard()
         }
-        .searchable(text: $query, prompt: L("Search apps or Bundle ID"))
+        .samaeSearch(text: $query, prompt: "Search apps or Bundle ID")
         .navigationTitle(L("App Badges"))
-        .navigationBarTitleDisplayMode(.inline)
         .themedScreenBackground(themeID)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

@@ -73,29 +73,14 @@ enum WallpaperSource {
 // MARK: - Catalogue service
 
 struct TendiesService {
-    static let defaultURLs = [
-        "https://raw.githubusercontent.com/SerStars/Nugget-Wallpapers/main/wallpapers-custom.json",
-        "https://raw.githubusercontent.com/SerStars/Nugget-Wallpapers/main/wallpapers-apple.json",
-    ]
-
-    let urls: [URL]
-
-    /// Empty string → the built-in repo (both feeds). Otherwise that single feed.
-    init(urlString: String = "") {
-        let trimmed = urlString.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !trimmed.isEmpty, let custom = URL(string: trimmed) {
-            urls = [custom]
-        } else {
-            urls = TendiesService.defaultURLs.compactMap { URL(string: $0) }
-        }
-    }
+    let url: URL
 
     private static func source(for url: URL) -> String {
         url.deletingPathExtension().lastPathComponent.lowercased().contains("apple")
             ? WallpaperSource.apple : WallpaperSource.custom
     }
 
-    private func fetch(from url: URL) async throws -> [Tendies] {
+    func fetch() async throws -> [Tendies] {
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30)
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         let (data, response) = try await URLSession.shared.data(for: request)
@@ -111,33 +96,7 @@ struct TendiesService {
             t.source = source
             t.order = index
             return t
-        }
-    }
-
-    func fetchAll() async throws -> [Tendies] {
-        if urls.count == 1 { return try await fetch(from: urls[0]).uniquedByID() }
-        // Fetch feeds concurrently but keep their order (Custom first, then Apple).
-        let results: [(Int, Result<[Tendies], Error>)] = await withTaskGroup(of: (Int, Result<[Tendies], Error>).self) { group in
-            for (index, url) in urls.enumerated() {
-                group.addTask {
-                    do { return (index, .success(try await fetch(from: url))) }
-                    catch { return (index, .failure(error)) }
-                }
-            }
-            var out: [(Int, Result<[Tendies], Error>)] = []
-            for await r in group { out.append(r) }
-            return out.sorted { $0.0 < $1.0 }
-        }
-        var all: [Tendies] = []
-        var firstError: Error?
-        for (_, result) in results {
-            switch result {
-            case .success(let items): all += items
-            case .failure(let error): if firstError == nil { firstError = error }
-            }
-        }
-        if all.isEmpty { throw firstError ?? URLError(.badServerResponse) }
-        return all.uniquedByID()
+        }.uniquedByID()
     }
 }
 
@@ -188,15 +147,21 @@ final class PosterImports: ObservableObject {
     }
 
     /// Copies a user-picked file into the imports folder (security-scoped safe).
-    func append(_ url: URL) {
+    func append(_ url: URL) throws {
         let needsStop = url.startAccessingSecurityScopedResource()
         defer { if needsStop { url.stopAccessingSecurityScopedResource() } }
-        let dest = PosterPaths.importsDir.appendingPathComponent(url.lastPathComponent)
-        if url.standardizedFileURL != dest.standardizedFileURL {
-            try? FileManager.default.removeItem(at: dest)
-            try? FileManager.default.copyItem(at: url, to: dest)
+        let destination = PosterPaths.importsDir.appendingPathComponent(url.lastPathComponent)
+        guard url.standardizedFileURL != destination.standardizedFileURL else { return }
+
+        let fm = FileManager.default
+        let staged = PosterPaths.importsDir.appendingPathComponent(".incoming-\(UUID().uuidString)")
+        defer { try? fm.removeItem(at: staged) }
+        try fm.copyItem(at: url, to: staged)
+        if fm.fileExists(atPath: destination.path) {
+            _ = try fm.replaceItemAt(destination, withItemAt: staged)
+        } else {
+            try fm.moveItem(at: staged, to: destination)
         }
-        reload()
     }
 
     func remove(at offsets: IndexSet) {
@@ -268,7 +233,7 @@ final class TendiesVM: ObservableObject {
     @Published var downloading: Set<String> = []
     @Published var repoURL: String = UserDefaults.standard.string(forKey: TendiesVM.repoKey) ?? ""
 
-    var usingDefaultRepo: Bool { repoURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    var hasSource: Bool { !repoURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     func count(_ category: WallpaperCategory) -> Int {
         switch category {
@@ -335,19 +300,29 @@ final class TendiesVM: ObservableObject {
     }
 
     func load() async {
-        guard !loading else { return }
-        loading = true
+        guard !loading, hasSource else { return }
         errorMessage = nil
         let trimmed = repoURL.trimmingCharacters(in: .whitespacesAndNewlines)
-        if trimmed.isEmpty { UserDefaults.standard.removeObject(forKey: TendiesVM.repoKey) }
-        else { UserDefaults.standard.set(trimmed, forKey: TendiesVM.repoKey) }
-        do { wallpapers = try await TendiesService(urlString: trimmed).fetchAll() }
-        catch { errorMessage = error.localizedDescription }
-        loading = false
+        UserDefaults.standard.set(trimmed, forKey: TendiesVM.repoKey)
+        guard let url = URL(string: trimmed), let scheme = url.scheme?.lowercased(),
+              ["http", "https"].contains(scheme), url.host != nil else {
+            wallpapers = []
+            errorMessage = L("Enter a valid wallpaper feed URL.")
+            return
+        }
+        loading = true
+        defer { loading = false }
+        do { wallpapers = try await TendiesService(url: url).fetch() }
+        catch {
+            wallpapers = []
+            errorMessage = error.localizedDescription
+        }
     }
 
-    func useDefaultRepo() {
+    func clearSource() {
         repoURL = ""
+        wallpapers = []
+        errorMessage = nil
         UserDefaults.standard.removeObject(forKey: TendiesVM.repoKey)
     }
 }

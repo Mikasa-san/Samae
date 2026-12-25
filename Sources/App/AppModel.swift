@@ -41,6 +41,7 @@ final class AppModel: ObservableObject {
     @Published var needsCarrier = false
     @Published var carrierPath: String?
     @Published var accessTestResult: String?
+    @Published private(set) var isTestingAccess = false
     @Published var carrierError: String?
 
     /// Present the WebKit-based NeoSpring respring (ported from GestaltX).
@@ -135,6 +136,8 @@ final class AppModel: ObservableObject {
     /// Grants a few representative paths and reports each stage. Runs off the
     /// main thread because the shim blocks on XPC replies.
     func testAccess() {
+        guard !isTestingAccess else { return }
+        isTestingAccess = true
         Task.detached(priority: .userInitiated) {
             func badge(_ ok: Bool) -> String { ok ? "\u{2705}" : "\u{274C}" }
             var sections: [String] = []
@@ -177,13 +180,17 @@ final class AppModel: ObservableObject {
             // --- Representative path grants ---
             sections.append("")
             sections.append("\u{1F4C2} " + L("Representative paths"))
+            var checkedPaths = 0
+            var readablePaths = 0
             for path in ["/private/var/mobile/Library",
                          "/private/var/mobile/Library/FrontBoard",
                          "/private/var/mobile/Containers/Data/Application"] {
+                checkedPaths += 1
                 let short = (path as NSString).lastPathComponent
                 do {
                     try Hotd0g.grant(path)
                     let readable = FileManager.default.isReadableFile(atPath: path)
+                    if readable { readablePaths += 1 }
                     sections.append("   " + badge(readable) + " " + short + "  (" + path + ")")
                 } catch {
                     sections.append("   \u{274C} " + short + "  \u{2014}  " + error.localizedDescription)
@@ -193,7 +200,8 @@ final class AppModel: ObservableObject {
             // --- MobileGestalt cache read ---
             sections.append("")
             sections.append("\u{1F4BE} " + L("MobileGestalt cache"))
-            if let data = MCMExploit.readMobileGestalt() {
+            let cache = MCMExploit.readMobileGestalt()
+            if let data = cache {
                 let kb = String(format: "%.1f KB", Double(data.count) / 1024.0)
                 sections.append("   \u{2705} " + String(format: L("Readable (%@)"), kb))
             } else {
@@ -202,7 +210,22 @@ final class AppModel: ObservableObject {
 
             let text = sections.joined(separator: "\n")
             NSLog("[Samae] access-test\n%@", text)
-            await MainActor.run { self.accessTestResult = text }
+            SamaeLog.shared.append("[access] " + text)
+            let accessSummary: String
+            if readablePaths == checkedPaths {
+                accessSummary = L("Samae could read all the system locations it checked.")
+            } else if readablePaths > 0 {
+                accessSummary = String(format: L("Samae could read %d of %d system locations. Some tools may be limited."), readablePaths, checkedPaths)
+            } else {
+                accessSummary = L("Samae couldn’t read the system locations it checked. Check Set Up Access and try again.")
+            }
+            let capabilitySummary = cache == nil
+                ? L("MobileGestalt couldn’t be read during this check.")
+                : L("MobileGestalt is readable.")
+            await MainActor.run {
+                self.accessTestResult = [accessSummary, capabilitySummary, L("Details are available in Session Log.")].joined(separator: "\n\n")
+                self.isTestingAccess = false
+            }
         }
     }
 

@@ -87,18 +87,9 @@ struct IconThemeTool: View {
             if !model.records.isEmpty {
                 Section(L("Themed Icons")) {
                     ForEach(model.records) { rec in
-                        HStack(spacing: 12) {
-                            IconThumb(data: IconThemeStore.shared.thumbnailData(for: rec))
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(rec.title)
-                                    .font(.body.weight(.medium))
-                                    .lineLimit(1)
-                                Text(rec.bundleID)
-                                    .font(.caption.monospaced())
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(1)
-                            }
-                            Spacer(minLength: 8)
+                        SamaeAppRow(name: rec.title, detail: rec.bundleID) {
+                            IconThumb(data: IconThemeStore.shared.thumbnailData(for: rec), size: 46)
+                        } accessory: {
                             Button(L("Restore"), role: .destructive) {
                                 Task { await model.restore(rec) }
                             }
@@ -106,7 +97,6 @@ struct IconThemeTool: View {
                             .controlSize(.small)
                             .disabled(model.busy)
                         }
-                        .padding(.vertical, 3)
                     }
                 }
                 .themedCard()
@@ -269,6 +259,7 @@ struct IconThemeTool: View {
 struct IconThumb: View {
     @AppStorage(AppThemeStore.key) private var themeID = "default"
     let data: Data?
+    var size: CGFloat = 44
 
     var body: some View {
         ZStack {
@@ -280,7 +271,7 @@ struct IconThumb: View {
                 Image(systemName: "app").foregroundStyle(.secondary)
             }
         }
-        .frame(width: 44, height: 44)
+        .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 11, style: .continuous)
@@ -548,20 +539,27 @@ private struct HomeScreenAppPickerSheet: View {
 
     var body: some View {
         NavigationStack {
-            List(filtered) { app in
-                Button {
-                    onSelect(app)
-                    dismiss()
-                } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(app.displayName).foregroundStyle(.primary)
-                        Text(app.bundleID).font(.caption.monospaced()).foregroundStyle(.secondary)
+            List {
+                if filtered.isEmpty && !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    ContentUnavailableView.search(text: query)
+                        .listRowBackground(Color.clear)
+                } else {
+                    Section {
+                        ForEach(filtered) { app in
+                            Button {
+                                onSelect(app)
+                                dismiss()
+                            } label: {
+                                SamaeAppRow(name: app.displayName, bundleID: app.bundleID)
+                            }
+                            .buttonStyle(.plain)
+                        }
                     }
+                    .themedCard()
                 }
             }
-            .searchable(text: $query, prompt: L("Search apps or Bundle ID"))
+            .samaeSearch(text: $query, prompt: "Search apps or Bundle ID")
             .navigationTitle(L("Home Screen Apps"))
-            .navigationBarTitleDisplayMode(.inline)
             .themedScreenBackground(themeID)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

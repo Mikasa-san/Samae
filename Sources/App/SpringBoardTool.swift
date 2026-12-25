@@ -18,30 +18,54 @@ struct SpringBoardTool: View {
     /// When true, groups render flat (no collapsible drop-down). Used by single-group tools like Camera.
     var flatGroups: Bool = false
     @State private var expanded: Set<String> = []
+    @State private var query = ""
+
+    private var term: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private var results: [(group: String, tweaks: [SBTweak])] {
+        SBCatalog.availableGroups(for: domains)
+            .filter { !hiddenGroups.contains($0) && (onlyGroups?.contains($0) ?? true) }
+            .compactMap { group in
+                let tweaks = SBCatalog.tweaks(in: group, domains: domains)
+                let hits = term.isEmpty || L(group).localizedCaseInsensitiveContains(term) ? tweaks : tweaks.filter {
+                    L($0.titleKey).localizedCaseInsensitiveContains(term)
+                        || L($0.detailKey).localizedCaseInsensitiveContains(term)
+                        || $0.key.localizedCaseInsensitiveContains(term)
+                }
+                return hits.isEmpty ? nil : (group, hits)
+            }
+    }
 
     var body: some View {
         List {
-            Section {
-                Text(L("Not every key here is guaranteed to work \u{2014} many are included in case they take effect on your device or iOS version. Glass keys in particular mostly have no effect yet."))
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-            .themedCard()
-            ForEach(SBCatalog.availableGroups(for: domains).filter { !hiddenGroups.contains($0) && (onlyGroups?.contains($0) ?? true) }, id: \.self) { group in
+            if term.isEmpty {
                 Section {
-                    if flatGroups {
-                        Label(L(group), systemImage: icon(for: group))
+                    Text(L("Not every key here is guaranteed to work \u{2014} many are included in case they take effect on your device or iOS version. Glass keys in particular mostly have no effect yet."))
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                .themedCard()
+            }
+            let matches = results
+            ForEach(matches, id: \.group) { entry in
+                Section {
+                    if flatGroups || !term.isEmpty {
+                        Label(L(entry.group), systemImage: icon(for: entry.group))
                             .font(.headline)
-                        groupBody(group)
+                        groupBody(entry.group, tweaks: entry.tweaks)
                     } else {
-                        DisclosureGroup(isExpanded: expandedBinding(for: group)) {
-                            groupBody(group)
+                        DisclosureGroup(isExpanded: expandedBinding(for: entry.group)) {
+                            groupBody(entry.group, tweaks: entry.tweaks)
                         } label: {
-                            Label(L(group), systemImage: icon(for: group))
+                            Label(L(entry.group), systemImage: icon(for: entry.group))
                                 .font(.headline)
                         }
                     }
                 }
                 .themedCard()
+            }
+            if !term.isEmpty && matches.isEmpty {
+                ContentUnavailableView.search(text: term)
+                    .listRowBackground(Color.clear)
             }
 
             Section {
@@ -56,6 +80,7 @@ struct SpringBoardTool: View {
             }
             .themedCard()
         }
+        .samaeSearch(text: $query, prompt: "Search options")
         .navigationTitle(L(titleKey))
         .navigationBarTitleDisplayMode(.inline)
         .themedScreenBackground(themeID)
@@ -85,8 +110,8 @@ struct SpringBoardTool: View {
     }
 
     @ViewBuilder
-    private func groupBody(_ group: String) -> some View {
-                        ForEach(SBCatalog.tweaks(in: group, domains: domains)) { tweak in
+    private func groupBody(_ group: String, tweaks: [SBTweak]) -> some View {
+                        ForEach(tweaks) { tweak in
                             VStack(alignment: .leading, spacing: 8) {
                                 if tweak.textField {
                                     VStack(alignment: .leading, spacing: 6) {

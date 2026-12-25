@@ -1,6 +1,43 @@
 {
   "versions": [
     {
+      "version": "3.0",
+      "revision": 1,
+      "notes": "# Samae 3.0\n\n## Search\n\n- Search uses the native iOS navigation-bar field, with the system keyboard and clear controls.\n- Search is available in Tools, MobileGestalt, System Tweaks, UIKit, resolution presets, profile switches, and the custom wallpaper catalogue. Existing app pickers and per-app tools use the same field.\n- MobileGestalt search finds built-in options, experimental entries, and saved custom entries. Resolution presets can be searched by device name or pixel dimensions.\n\n## Appearance and Settings\n\n- Settings shows the Samae icon and uses consistent row sizes for Support and App Source. Manual update checks live in **Settings → App Source & Updates**.\n- Cards follow the selected theme by default and support a custom color override. Banners default to 20% opacity and have their own opacity control, and resolution preset rows follow the current theme.\n- **Settings → What’s New** opens the release highlights, full notes, and earlier releases.\n\n## App lists and local data\n\n- App Badges, App Launch Images, App Sound Files, App Caches, and app pickers share a consistent row layout. App Caches is available under Apps and shows progress inline during a scan.\n- Backups has a clearer overview and confirmation before deleting saved originals. Settings can schedule a local reset with or without keeping backups.\n- Test Access shows a plain-language result. Credits identify Facet as huami1314’s project.\n\n## Wallpapers and Studio\n\n- Studio has a new layout for Morph & Depth, Video Wallpaper, and landscape presets.\n- The wallpaper file picker accepts videos as well as local `.tendies` and ZIP files. Packs can be queued or saved to Vault. Custom feeds are available in Import, and built-in catalogues are available in Cloud.\n- Vault and Installed each have a dedicated place in the Wallpapers tab. Vault supports deleting selected saved packs together.\n\n## Wallet Card Face and UIKit\n\n- Use the Wallet artwork editor to crop a photo, add multiline text, adjust its size, color, and position, and export the result as a PNG.\n- UIKit shows readable option names and descriptions. The app chooser has search, a global option, and a field for a custom bundle ID.",
+      "items": [
+        {
+          "icon": "magnifyingglass",
+          "title": "Native search",
+          "detail": "Use the native iOS search field to find options in Tools, MobileGestalt, UIKit, and more."
+        },
+        {
+          "icon": "paintpalette.fill",
+          "title": "Cards and banners follow your theme",
+          "detail": "Cards use the selected theme until you choose a custom color. Adjust banner opacity in Appearance & Themes."
+        },
+        {
+          "icon": "photo.stack.fill",
+          "title": "Studio and wallpaper import",
+          "detail": "Start a morph, depth, or video wallpaper in Studio. Import packs into the apply queue or save them to Vault."
+        },
+        {
+          "icon": "creditcard.fill",
+          "title": "Wallet artwork editor",
+          "detail": "Crop a photo, add multiline text, and preview your design before exporting it as a PNG."
+        },
+        {
+          "icon": "square.on.square.dashed",
+          "title": "Easier UIKit options and app selection",
+          "detail": "Search readable options and choose a system app, an installed app, all apps, or a custom bundle ID."
+        },
+        {
+          "icon": "gearshape.fill",
+          "title": "App lists, backups, and settings",
+          "detail": "App lists share a layout, cache scans show their progress, and Settings can reset local data while keeping backups."
+        }
+      ]
+    },
+    {
       "version": "2.7",
       "date": "2026-12-21",
       "notes": "# ✨ Samae 2.7\n\n## 📞 New tool — Phone\n- Hidden call options: Raise to Answer, Disable Call Proximity (keep the screen on during a call), hide conference calls in Recents, and a CarPlay hardware-interface flag.\n\n## ⚙️ New tool — Settings\n- Hidden Settings-app options with clear names: force search on or off, search indexing, the desktop-style navigation bar, section paths in results and more.\n\n## 🫧 Liquid Glass\n- Added the AquaDuck visual-providers switch to force the glass or non-glass look.\n\n## 🏝️ Dynamic Island & Experimental\n- New Dynamic Island state-logging toggle.\n- Experimental system-aperture edge-insets and frames fields to try.\n\n## ✨ Cleaner interface\n- No more drop-downs in Camera, Phone and Settings — every option shows directly.\n- No more reboot prompts: everything now applies with a SpringBoard restart.\n\n## 🏷️ Plain-language names\n- Every experimental and diagnostic option was renamed to a readable name — no raw key or domain strings anywhere."

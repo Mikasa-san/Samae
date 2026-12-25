@@ -233,6 +233,8 @@ private struct DisplayPresetPicker: View {
     let selectedID: String?
     let choose: (DisplayPreset?) -> Void
 
+    private var term: String { search.trimmingCharacters(in: .whitespacesAndNewlines) }
+
     var body: some View {
         NavigationStack {
             List {
@@ -248,16 +250,27 @@ private struct DisplayPresetPicker: View {
                 group(L("Similar aspect ratio"), similar)
                 group(L("Other iPhones"), rest.filter { $0.names.hasPrefix("iPhone") })
                 if !pads.isEmpty {
-                    if search.isEmpty {
-                        DisclosureGroup(L("iPads"), isExpanded: $padsExpanded) { rows(pads) }
+                    if term.isEmpty {
+                        Section {
+                            DisclosureGroup(L("iPads"), isExpanded: $padsExpanded) { rows(pads) }
+                        }
+                        .themedCard()
                     } else {
                         group(L("iPads"), pads)
                     }
                 }
-                if search.isEmpty {
-                    Button(L("Custom dimensions")) { choose(nil); dismiss() }
+                if !term.isEmpty && !matches(current) && others.isEmpty {
+                    ContentUnavailableView.search(text: term)
+                        .listRowBackground(Color.clear)
+                }
+                if term.isEmpty {
+                    Section {
+                        Button(L("Custom dimensions")) { choose(nil); dismiss() }
+                    }
+                    .themedCard()
                 }
             }
+            .samaeSearch(text: $search, prompt: "Search devices or dimensions")
             .navigationTitle(L("Presets"))
             .navigationBarTitleDisplayMode(.inline)
             .themedScreenBackground(themeID)
@@ -267,13 +280,13 @@ private struct DisplayPresetPicker: View {
 
     private func matches(_ row: DisplayPreset) -> Bool {
         func normalize(_ s: String) -> String {
-            s.lowercased().replacingOccurrences(of: "×", with: "x").replacingOccurrences(of: " ", with: "")
+            s.lowercased().replacingOccurrences(of: "×", with: "x").filter { !$0.isWhitespace }
         }
-        return search.isEmpty || normalize(row.names + " " + row.id).contains(normalize(search))
+        return term.isEmpty || normalize(row.names).contains(normalize(term)) || normalize(row.id).contains(normalize(term))
     }
 
     @ViewBuilder private func group(_ title: String, _ items: [DisplayPreset]) -> some View {
-        if !items.isEmpty { Section(title) { rows(items) } }
+        if !items.isEmpty { Section(title) { rows(items) }.themedCard() }
     }
 
     private func rows(_ items: [DisplayPreset]) -> some View {

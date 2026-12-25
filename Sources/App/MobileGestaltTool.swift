@@ -23,7 +23,6 @@ final class MGModel: ObservableObject {
     @Published var isiPhone = false
     private var loadedArtwork: [String: Any] = [:]
     @Published var expEnabled: [String: Bool] = [:]
-    @Published var search = ""
     @Published var busy = false
     @Published var loaded = false
     @Published var log: [String] = []
@@ -281,9 +280,23 @@ struct MobileGestaltTool: View {
     @AppStorage(AppThemeStore.key) private var themeID = "default"
     @StateObject private var model = MGModel()
     @State private var expExpanded = false
+    @State private var search = ""
+
+    private var term: String { search.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
-        List {
+        let groups = MGGroup.allCases.map { (group: $0, tweaks: filteredTweaks($0)) }
+        let expKeys = filteredExpKeys()
+        let customKeys = model.customKeys.filter { matches(L("Custom keys"), $0.name) }
+        let showCustom = matches(L("Custom keys")) || !customKeys.isEmpty
+        let showRegion = matches(L("Region"))
+        let showModel = matches(L("Spoof ProductType"), L("Model identifier"), L("Model number"))
+        let showArtwork = model.isiPhone && model.hasArtwork && matches(L("Device artwork"), "subtype")
+        let showAI = matches(L("AI device spoof"))
+        let showVersion = matches(L("Spoof iOS version"), L("Build"), "ProductVersion", "BuildVersion")
+        let showBackup = matches(L("Backup"), L("Restore original values"))
+
+        return List {
             // Prominent warning banner — always visible so the user knows a
             // backup is taken and what the risks of editing MobileGestalt are.
             Section {
@@ -309,111 +322,120 @@ struct MobileGestaltTool: View {
             }
             .themedCard()
 
-            ForEach(MGGroup.allCases) { group in
-                let groupTweaks = filteredTweaks(group)
-                if !groupTweaks.isEmpty {
-                Section(L(group.rawValue)) {
-                    ForEach(groupTweaks) { tweak in
-                        Toggle(isOn: model.binding(for: tweak.key)) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                HStack(spacing: 6) {
-                                    Text(L(tweak.titleKey))
-                                    if tweak.caution {
-                                        Image(systemName: "exclamationmark.triangle.fill")
-                                            .font(.caption2).foregroundStyle(.orange)
+            ForEach(groups, id: \.group) { entry in
+                if !entry.tweaks.isEmpty {
+                    Section(L(entry.group.rawValue)) {
+                        ForEach(entry.tweaks) { tweak in
+                            Toggle(isOn: model.binding(for: tweak.key)) {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    HStack(spacing: 6) {
+                                        Text(L(tweak.titleKey))
+                                        if tweak.caution {
+                                            Image(systemName: "exclamationmark.triangle.fill")
+                                                .font(.caption2).foregroundStyle(.orange)
+                                        }
                                     }
+                                    Text(L(tweak.detailKey))
+                                        .font(.caption).foregroundStyle(.secondary)
                                 }
-                                Text(L(tweak.detailKey))
-                                    .font(.caption).foregroundStyle(.secondary)
                             }
+                            .disabled(model.busy || !model.loaded)
                         }
-                        .disabled(model.busy || !model.loaded)
                     }
+                    .themedCard()
+                }
+            }
+
+            if showCustom {
+                Section {
+                    ForEach(customKeys) { c in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(c.name).font(.callout)
+                            Text(verbatim: "\(L(c.kind.label)) \u{00B7} \(customValueLabel(c))")
+                                .font(.caption2).foregroundStyle(.secondary)
+                        }
+                    }
+                    .onDelete { offsets in
+                        let ids = Set(offsets.map { customKeys[$0].id })
+                        let original = model.customKeys.indices.filter { ids.contains(model.customKeys[$0].id) }
+                        model.removeCustom(IndexSet(original))
+                    }
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        TextField(L("Key name (e.g. DeviceSupportsXYZ)"), text: $model.draftName)
+                            .autocorrectionDisabled()
+                            .textInputAutocapitalization(.never)
+                        Picker(L("Value type"), selection: $model.draftKind) {
+                            ForEach(MGCustomKey.Kind.allCases) { k in Text(L(k.label)).tag(k) }
+                        }
+                        .pickerStyle(.segmented)
+                        if model.draftKind == .bool {
+                            Toggle(L("Value"), isOn: $model.draftFlag)
+                        } else {
+                            TextField(model.draftKind == .int ? L("Value (number)") : L("Value (text)"),
+                                      text: $model.draftText)
+                                .keyboardType(model.draftKind == .int ? .numbersAndPunctuation : .default)
+                                .autocorrectionDisabled()
+                        }
+                        Button {
+                            model.addCustomKey()
+                        } label: {
+                            Label(L("Add custom key"), systemImage: "plus.circle.fill")
+                        }
+                        .disabled(model.draftName.trimmingCharacters(in: .whitespaces).isEmpty
+                                  || model.busy || !model.loaded)
+                    }
+                    .padding(.vertical, 4)
+                } header: {
+                    Text(L("Custom keys"))
+                } footer: {
+                    Text(L("Add any MobileGestalt key by its exact name and set a value. Samae hashes the name to its cache key for you. For keys not covered above \u{2014} spoofing capabilities your device doesn\u{2019}t have can cause instability; keep the backup."))
+                        .font(.footnote)
                 }
                 .themedCard()
-                }
             }
 
-            Section {
-                ForEach(model.customKeys) { c in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(c.name).font(.callout)
-                        Text(verbatim: "\(L(c.kind.label)) \u{00B7} \(customValueLabel(c))")
-                            .font(.caption2).foregroundStyle(.secondary)
+            if showRegion {
+                Section {
+                    Picker(L("Region"), selection: $model.regionID) {
+                        ForEach(MobileGestalt.regionPresets) { r in
+                            Text(L(r.titleKey)).tag(r.id)
+                        }
                     }
+                    .disabled(model.busy || !model.loaded)
+                } header: {
+                    Text(L("Region"))
+                } footer: {
+                    Text(L("Switches RegionCode and RegionInfo. Keep Current leaves it alone.")).font(.footnote)
                 }
-                .onDelete { model.removeCustom($0) }
-
-                VStack(alignment: .leading, spacing: 8) {
-                    TextField(L("Key name (e.g. DeviceSupportsXYZ)"), text: $model.draftName)
-                        .autocorrectionDisabled()
-                        .textInputAutocapitalization(.never)
-                    Picker(L("Value type"), selection: $model.draftKind) {
-                        ForEach(MGCustomKey.Kind.allCases) { k in Text(L(k.label)).tag(k) }
-                    }
-                    .pickerStyle(.segmented)
-                    if model.draftKind == .bool {
-                        Toggle(L("Value"), isOn: $model.draftFlag)
-                    } else {
-                        TextField(model.draftKind == .int ? L("Value (number)") : L("Value (text)"),
-                                  text: $model.draftText)
-                            .keyboardType(model.draftKind == .int ? .numbersAndPunctuation : .default)
-                            .autocorrectionDisabled()
-                    }
-                    Button {
-                        model.addCustomKey()
-                    } label: {
-                        Label(L("Add custom key"), systemImage: "plus.circle.fill")
-                    }
-                    .disabled(model.draftName.trimmingCharacters(in: .whitespaces).isEmpty
-                              || model.busy || !model.loaded)
-                }
-                .padding(.vertical, 4)
-            } header: {
-                Text(L("Custom keys"))
-            } footer: {
-                Text(L("Add any MobileGestalt key by its exact name and set a value. Samae hashes the name to its cache key for you. For keys not covered above \u{2014} spoofing capabilities your device doesn\u{2019}t have can cause instability; keep the backup."))
-                    .font(.footnote)
+                .themedCard()
             }
-            .themedCard()
 
-            Section {
-                Picker(L("Region"), selection: $model.regionID) {
-                    ForEach(MobileGestalt.regionPresets) { r in
-                        Text(L(r.titleKey)).tag(r.id)
+            if showModel {
+                Section {
+                    Picker(L("Model identifier"), selection: $model.prodType) {
+                        Text(L("Off")).tag("")
+                        ForEach(MobileGestalt.productTypes, id: \.self) { id in
+                            Text(id).tag(id)
+                        }
                     }
+                    .disabled(model.busy || !model.loaded)
+                    Picker(L("Model number"), selection: $model.modelNumber) {
+                        ForEach(MobileGestalt.modelNumbers) { m in
+                            Text(m.id.isEmpty ? L(m.label) : m.label).tag(m.id)
+                        }
+                    }
+                    .disabled(model.busy || !model.loaded)
+                } header: {
+                    Text(L("Spoof ProductType"))
+                } footer: {
+                    Text(L("Reports a different device model identifier and model A-number. Use with care."))
+                        .font(.footnote)
                 }
-                .disabled(model.busy || !model.loaded)
-            } header: {
-                Text(L("Region"))
-            } footer: {
-                Text(L("Switches RegionCode and RegionInfo. Keep Current leaves it alone.")).font(.footnote)
+                .themedCard()
             }
-            .themedCard()
 
-            Section {
-                Picker(L("Model identifier"), selection: $model.prodType) {
-                    Text(L("Off")).tag("")
-                    ForEach(MobileGestalt.productTypes, id: \.self) { id in
-                        Text(id).tag(id)
-                    }
-                }
-                .disabled(model.busy || !model.loaded)
-                Picker(L("Model number"), selection: $model.modelNumber) {
-                    ForEach(MobileGestalt.modelNumbers) { m in
-                        Text(m.id.isEmpty ? L(m.label) : m.label).tag(m.id)
-                    }
-                }
-                .disabled(model.busy || !model.loaded)
-            } header: {
-                Text(L("Spoof ProductType"))
-            } footer: {
-                Text(L("Reports a different device model identifier and model A-number. Use with care."))
-                    .font(.footnote)
-            }
-            .themedCard()
-
-            if model.isiPhone, model.hasArtwork {
+            if showArtwork {
                 Section {
                     Picker(L("Device artwork (subtype)"), selection: $model.artworkSubtype) {
                         Text("\(L("Original")) (\(model.originalSubtype))").tag(model.originalSubtype)
@@ -438,37 +460,40 @@ struct MobileGestaltTool: View {
                 .themedCard()
             }
 
-            Section {
-                Picker(L("AI device spoof"), selection: $model.aiSpoofID) {
-                    ForEach(MobileGestalt.aiSpoofPresets) { p in
-                        Text(p.id.isEmpty ? L("Off") : p.label).tag(p.id)
+            if showAI {
+                Section {
+                    Picker(L("AI device spoof"), selection: $model.aiSpoofID) {
+                        ForEach(MobileGestalt.aiSpoofPresets) { p in
+                            Text(p.id.isEmpty ? L("Off") : p.label).tag(p.id)
+                        }
                     }
+                    .disabled(model.busy || !model.loaded)
+                } header: {
+                    Text(L("AI device spoof"))
+                } footer: {
+                    Text(L("Spoofs ProductType, HardwareModel and CPUModel together so Apple Intelligence and Siri checks see a supported device. Can temporarily break Face ID and stability — keep the backup."))
+                        .font(.footnote)
                 }
-                .disabled(model.busy || !model.loaded)
-            } header: {
-                Text(L("AI device spoof"))
-            } footer: {
-                Text(L("Spoofs ProductType, HardwareModel and CPUModel together so Apple Intelligence and Siri checks see a supported device. Can temporarily break Face ID and stability — keep the backup."))
-                    .font(.footnote)
+                .themedCard()
             }
-            .themedCard()
 
-            Section {
-                TextField(L("Marketing version (e.g. 27.2)"), text: $model.productVersion)
-                    .disabled(model.busy || !model.loaded)
-                TextField(L("Build (e.g. 24B115)"), text: $model.buildVersion)
-                    .textInputAutocapitalization(.characters)
-                    .autocorrectionDisabled()
-                    .disabled(model.busy || !model.loaded)
-            } header: {
-                Text(L("Spoof iOS version"))
-            } footer: {
-                Text(L("Writes ProductVersion and BuildVersion into MobileGestalt. Apps and system components will see these values; OTA/update behavior may break. Leave empty to keep current."))
-                    .font(.footnote)
+            if showVersion {
+                Section {
+                    TextField(L("Marketing version (e.g. 27.2)"), text: $model.productVersion)
+                        .disabled(model.busy || !model.loaded)
+                    TextField(L("Build (e.g. 24B115)"), text: $model.buildVersion)
+                        .textInputAutocapitalization(.characters)
+                        .autocorrectionDisabled()
+                        .disabled(model.busy || !model.loaded)
+                } header: {
+                    Text(L("Spoof iOS version"))
+                } footer: {
+                    Text(L("Writes ProductVersion and BuildVersion into MobileGestalt. Apps and system components will see these values; OTA/update behavior may break. Leave empty to keep current."))
+                        .font(.footnote)
+                }
+                .themedCard()
             }
-            .themedCard()
 
-            let expKeys = filteredExpKeys()
             if !expKeys.isEmpty {
                 Section {
                     DisclosureGroup(isExpanded: expDisclosure) {
@@ -485,7 +510,7 @@ struct MobileGestaltTool: View {
                     } label: {
                         HStack(spacing: 6) {
                             Image(systemName: "flask")
-                            Text(verbatim: "\(L("Experimental")) \u{00B7} \(MGExperimental.keys.count)")
+                            Text(verbatim: "\(L("Experimental")) \u{00B7} \(expKeys.count)")
                         }
                         .font(.headline)
                     }
@@ -496,26 +521,35 @@ struct MobileGestaltTool: View {
                 .themedCard()
             }
 
-            Section {
-                if model.hasBackup {
-                    Button(role: .destructive) {
-                        model.confirmRestore = true
-                    } label: {
-                        Label(L("Restore original values"), systemImage: "arrow.uturn.backward")
+            if showBackup {
+                Section {
+                    if model.hasBackup {
+                        Button(role: .destructive) {
+                            model.confirmRestore = true
+                        } label: {
+                            Label(L("Restore original values"), systemImage: "arrow.uturn.backward")
+                        }
+                        .disabled(model.busy || !model.loaded)
+                    } else {
+                        Label(L("No backup yet"), systemImage: "externaldrive.badge.xmark")
+                            .foregroundStyle(.secondary)
                     }
-                    .disabled(model.busy || !model.loaded)
-                } else {
-                    Label(L("No backup yet"), systemImage: "externaldrive.badge.xmark")
-                        .foregroundStyle(.secondary)
+                } header: {
+                    Text(L("Backup"))
+                } footer: {
+                    Text(L("A backup of your original MobileGestalt values is saved automatically before the first change. Restore brings them back."))
+                        .font(.footnote)
                 }
-            } header: {
-                Text(L("Backup"))
-            } footer: {
-                Text(L("A backup of your original MobileGestalt values is saved automatically before the first change. Restore brings them back."))
-                    .font(.footnote)
+                .themedCard()
             }
-            .themedCard()
+
+            if !term.isEmpty, groups.allSatisfy({ $0.tweaks.isEmpty }), expKeys.isEmpty,
+               !showCustom, !showRegion, !showModel, !showArtwork, !showAI, !showVersion, !showBackup {
+                ContentUnavailableView.search(text: term)
+                    .listRowBackground(Color.clear)
+            }
         }
+        .samaeSearch(text: $search, prompt: "Search MobileGestalt")
         .navigationTitle(L("MobileGestalt"))
         .navigationBarTitleDisplayMode(.inline)
         .themedScreenBackground(themeID)
@@ -544,11 +578,8 @@ struct MobileGestaltTool: View {
     }
 
     private func filteredTweaks(_ group: MGGroup) -> [MGTweak] {
-        let q = model.search
-        return MobileGestalt.tweaks(in: group).filter {
-            q.isEmpty
-            || L($0.titleKey).localizedCaseInsensitiveContains(q)
-            || $0.key.localizedCaseInsensitiveContains(q)
+        MobileGestalt.tweaks(in: group).filter {
+            matches(L(group.rawValue), L($0.titleKey), L($0.detailKey), $0.key)
         }
     }
 
@@ -561,17 +592,15 @@ struct MobileGestaltTool: View {
 
     // Experimental list stays collapsed by default; a search auto-opens it.
     private var expDisclosure: Binding<Bool> {
-        Binding(get: { !model.search.isEmpty || expExpanded },
+        Binding(get: { !term.isEmpty || expExpanded },
                 set: { expExpanded = $0 })
     }
 
     private func filteredExpKeys() -> [MGExpKey] {
-        let q = model.search
-        guard !q.isEmpty else { return MGExperimental.keys }
-        return MGExperimental.keys.filter {
-            $0.name.localizedCaseInsensitiveContains(q)
-            || $0.key.localizedCaseInsensitiveContains(q)
-            || $0.ios.localizedCaseInsensitiveContains(q)
-        }
+        MGExperimental.keys.filter { matches(L("Experimental"), $0.name, $0.key, "iOS " + $0.ios) }
+    }
+
+    private func matches(_ fields: String...) -> Bool {
+        term.isEmpty || fields.contains { $0.localizedCaseInsensitiveContains(term) }
     }
 }

@@ -107,13 +107,32 @@ final class TendiesVaultStore: ObservableObject {
     }
 
     func delete(_ item: TendiesVaultItem) {
-        let pkgDir = SamaePaths.packagesDir.appendingPathComponent(item.storageFolderName)
-        try? fm.removeItem(at: pkgDir)
-        if let thumb = item.thumbnailFilename {
-            try? fm.removeItem(at: SamaePaths.thumbnailsDir.appendingPathComponent(thumb))
+        _ = delete([item])
+    }
+
+    @discardableResult
+    func delete(_ selection: [TendiesVaultItem]) -> [String] {
+        let ids = Set(selection.map(\.id))
+        var deleted: Set<UUID> = []
+        var failures: [String] = []
+        for item in items where ids.contains(item.id) {
+            let pkgDir = SamaePaths.packagesDir.appendingPathComponent(item.storageFolderName)
+            do {
+                try fm.removeItem(at: pkgDir)
+            } catch let error as CocoaError where error.code == .fileNoSuchFile {
+                // A missing pack can still be removed from the catalogue.
+            } catch {
+                failures.append("\(item.title): \(error.localizedDescription)")
+                continue
+            }
+            if let thumb = item.thumbnailFilename {
+                try? fm.removeItem(at: SamaePaths.thumbnailsDir.appendingPathComponent(thumb))
+            }
+            deleted.insert(item.id)
         }
-        items.removeAll { $0.id == item.id }
-        saveCatalog()
+        items.removeAll { deleted.contains($0.id) }
+        if !deleted.isEmpty { saveCatalog() }
+        return failures
     }
 
     func thumbnailImage(for item: TendiesVaultItem) -> UIImage? {

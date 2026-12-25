@@ -11,9 +11,33 @@ import UIKit
 struct WalletCardTool: View {
     @AppStorage(AppThemeStore.key) private var themeID = "default"
     @EnvironmentObject private var model: AppModel
+    @State private var artworkPhoto: PhotosPickerItem?
+    @State private var artwork: UIImage?
+    @State private var showArtworkEditor = false
+    @State private var loadingArtwork = false
+    @State private var artworkError = false
 
     var body: some View {
         List {
+            Section {
+                SamaeTabHero(icon: "creditcard.fill", tint: .indigo,
+                             title: L("Wallet Card Face"), detail: L("Design card artwork with your photos and text."))
+            }
+            .samaeBannerRow()
+
+            Section {
+                PhotosPicker(selection: $artworkPhoto, matching: .images) {
+                    HStack {
+                        ToolRow(icon: "photo.badge.plus", tint: .pink, title: L("Create Card Artwork"),
+                                detail: L("Add text to a photo and export a PNG"))
+                        if loadingArtwork { ProgressView().controlSize(.small) }
+                    }
+                }
+                .buttonStyle(.plain)
+                .disabled(loadingArtwork)
+            }
+            .themedCard()
+
             if let error = model.errorText {
                 Section {
                     Text(error).font(.callout).foregroundStyle(.secondary)
@@ -43,12 +67,14 @@ struct WalletCardTool: View {
                     NavigationLink {
                         CardGalleryView()
                     } label: {
-                        Label(L("Design Gallery"), systemImage: "rectangle.stack.badge.plus")
+                        ToolRow(icon: "rectangle.stack.badge.plus", tint: .purple, title: L("Design Gallery"),
+                                detail: L("Browse built-in card designs"))
                     }
                     NavigationLink {
                         SkinPacksView()
                     } label: {
-                        Label(L("Skin Packs"), systemImage: "archivebox")
+                        ToolRow(icon: "archivebox", tint: .teal, title: L("Skin Packs"),
+                                detail: L("Manage your saved card designs"))
                     }
                 } header: {
                     Text(L("Designs"))
@@ -56,10 +82,30 @@ struct WalletCardTool: View {
                 .themedCard()
             } else if model.errorText == nil {
                 Section {
-                    HStack { Spacer(); ProgressView(); Spacer() }
+                    ToolRow(icon: "creditcard", tint: .secondary, title: L("No Wallet cards found"),
+                            detail: L("Use Create Card Artwork to design an image from your photos."))
                 }
                 .themedCard()
             }
+        }
+        .onChange(of: artworkPhoto) { _, item in
+            guard let item else { return }
+            loadingArtwork = true
+            Task {
+                defer { artworkPhoto = nil; loadingArtwork = false }
+                guard let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) else {
+                    artworkError = true
+                    return
+                }
+                artwork = image
+                showArtworkEditor = true
+            }
+        }
+        .sheet(isPresented: $showArtworkEditor, onDismiss: { artwork = nil }) {
+            if let artwork { SkinPreviewSheet(image: artwork) }
+        }
+        .alert(L("Could not open that photo."), isPresented: $artworkError) {
+            Button(L("OK"), role: .cancel) {}
         }
         .navigationTitle(L("Wallet Card Face"))
         .navigationBarTitleDisplayMode(.inline)
@@ -119,23 +165,21 @@ struct CardDetailView: View {
         List {
             if let card {
                 Section {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(Color(uiColor: .secondarySystemFill))
-                        if let data = card.thumbnailPNG, let image = UIImage(data: data) {
-                            Image(uiImage: image)
-                                .resizable()
-                                .scaledToFill()
-                        } else {
-                            Image(systemName: "creditcard")
-                                .font(.system(size: 40, weight: .light))
-                                .foregroundStyle(.secondary)
+                    Color.clear
+                        .aspectRatio(Skins.cardSize.width / Skins.cardSize.height, contentMode: .fit)
+                        .samaePanel(18)
+                        .overlay {
+                            if let data = card.thumbnailPNG, let image = UIImage(data: data) {
+                                Image(uiImage: image).resizable().scaledToFill()
+                            } else {
+                                Image(systemName: "creditcard")
+                                    .font(.system(size: 40, weight: .light))
+                                    .foregroundStyle(.secondary)
+                            }
                         }
-                    }
-                    .aspectRatio(1536.0 / 969.0, contentMode: .fit)
-                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: 18))
                     .overlay(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        RoundedRectangle(cornerRadius: 18, style: .continuous)
                             .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
                     )
                     .listRowInsets(EdgeInsets())
@@ -147,8 +191,10 @@ struct CardDetailView: View {
                     Button {
                         showPicker = true
                     } label: {
-                        Label(L("Change Card Face"), systemImage: "photo.on.rectangle")
+                        ToolRow(icon: "photo.on.rectangle", tint: .pink, title: L("Change Card Face"),
+                                detail: L("Pick a photo, crop it, and add your own text"))
                     }
+                    .buttonStyle(.plain)
                     .disabled(model.busy)
 
                     if let original = originalBackup {
@@ -226,7 +272,7 @@ struct CardDetailView: View {
         }
         .sheet(item: $pickedImage) { payload in
             if let card {
-                SkinPreviewSheet(card: card, image: payload.image) { png in
+                SkinPreviewSheet(image: payload.image, card: card) { png in
                     Task { await model.apply(pngData: png, to: card) }
                 }
             }
@@ -263,7 +309,6 @@ struct CardDetailView: View {
 }
 
 struct CardRowContent: View {
-    @AppStorage(AppThemeStore.key) private var themeID = "default"
     let card: WalletCard
 
     var body: some View {
@@ -286,7 +331,6 @@ struct CardRowContent: View {
 }
 
 struct CardThumbnail: View {
-    @AppStorage(AppThemeStore.key) private var themeID = "default"
     let data: Data?
 
     var body: some View {
@@ -314,9 +358,9 @@ struct CardThumbnail: View {
 
 struct SkinPreviewSheet: View {
     @AppStorage(AppThemeStore.key) private var themeID = "default"
-    let card: WalletCard
     let image: UIImage
-    let onApply: (Data) -> Void
+    var card: WalletCard? = nil
+    var onApply: ((Data) -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
     @State private var normalized: UIImage?
@@ -327,11 +371,24 @@ struct SkinPreviewSheet: View {
     @State private var viewportSize: CGSize = .zero
     @State private var isInteracting = false
     @State private var rendering = false
-    @State private var overlayEnabled = false
+    @State private var export: TemporaryExport?
+    @State private var renderError = false
     @State private var overlayText = ""
     @State private var overlaySize: CGFloat = 110
     @State private var overlayColor: Color = .white
     @State private var overlayPosition: TextOverlayPosition = .bottom
+    @State private var overlayPreview: UIImage?
+
+    private struct Caption: Equatable {
+        let text: String
+        let size: CGFloat
+        let color: Color
+        let position: TextOverlayPosition
+    }
+
+    private var caption: Caption {
+        Caption(text: overlayText, size: overlaySize, color: overlayColor, position: overlayPosition)
+    }
 
     private let minZoom: CGFloat = 1.0
     private let maxZoom: CGFloat = 5.0
@@ -357,17 +414,11 @@ struct SkinPreviewSheet: View {
                                 ProgressView()
                             }
 
-                            if overlayEnabled, !overlayText.isEmpty {
-                                Text(overlayText)
-                                    .font(.system(size: max(10, overlaySize * vp.width / 1536), weight: .heavy))
-                                    .foregroundStyle(overlayColor)
-                                    .shadow(color: .black.opacity(0.45), radius: 4, y: 2)
-                                    .multilineTextAlignment(.center)
-                                    .padding(.horizontal, 24)
-                                    .frame(maxWidth: .infinity, maxHeight: .infinity,
-                                           alignment: overlayPosition == .top ? .top
-                                               : overlayPosition == .centre ? .center : .bottom)
-                                    .padding(.vertical, 14)
+                            if let overlayPreview {
+                                Image(uiImage: overlayPreview)
+                                    .resizable()
+                                    .frame(width: vp.width, height: vp.height)
+                                    .accessibilityHidden(true)
                                     .allowsHitTesting(false)
                             }
 
@@ -423,8 +474,9 @@ struct SkinPreviewSheet: View {
                 .themedCard()
 
                 Section {
-                    HStack {
-                        Text(L("Zoom"))
+                    VStack(alignment: .leading, spacing: 4) {
+                        LabeledContent(L("Zoom"), value: String(format: "%.1f×", zoom))
+                            .monospacedDigit()
                         Slider(value: Binding(
                             get: { zoom },
                             set: { next in
@@ -433,11 +485,7 @@ struct SkinPreviewSheet: View {
                                 offset = clampedOffset(offset, zoom: next, viewport: viewportSize)
                                 lastOffset = offset
                             }
-                        ), in: minZoom...maxZoom)
-                        Text(String(format: "%.1f×", zoom))
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                            .frame(width: 36, alignment: .trailing)
+                        ), in: minZoom...maxZoom) { Text(L("Zoom")) }
                     }
 
                     if zoom > 1.001 || offset != .zero {
@@ -451,38 +499,35 @@ struct SkinPreviewSheet: View {
                         }
                     }
 
-                    LabeledContent(L("Card"), value: card.displayName)
-                    LabeledContent(L("Output"), value: "1536×969 · PNG / PDF")
+                } header: {
+                    Text(L("Crop"))
                 }
                 .themedCard()
 
                 Section {
-                    Toggle(L("Add text"), isOn: $overlayEnabled)
-                    if overlayEnabled {
-                        TextField(L("Your text"), text: $overlayText, axis: .vertical)
-                            .lineLimit(1...3)
-                        HStack {
-                            Text(L("Size"))
-                            Slider(value: $overlaySize, in: 48...220)
-                            Text("\(Int(overlaySize))")
-                                .font(.caption.monospacedDigit())
-                                .foregroundStyle(.secondary)
-                                .frame(width: 32, alignment: .trailing)
+                    TextField(L("Type anything"), text: $overlayText, axis: .vertical)
+                        .lineLimit(2...5)
+                        .textInputAutocapitalization(.sentences)
+
+                    if !overlayText.isEmpty {
+                        VStack(alignment: .leading, spacing: 4) {
+                            LabeledContent(L("Text size"), value: "\(Int(overlaySize))")
+                                .monospacedDigit()
+                            Slider(value: $overlaySize, in: 48...220) { Text(L("Text size")) }
                         }
-                        ColorPicker(L("Colour"), selection: $overlayColor, supportsOpacity: false)
-                        Picker(L("Position"), selection: $overlayPosition) {
+                        ColorPicker(L("Text color"), selection: $overlayColor, supportsOpacity: false)
+                        Picker(L("Text position"), selection: $overlayPosition) {
                             ForEach(TextOverlayPosition.allCases) { position in
                                 Text(L(position.rawValue)).tag(position)
                             }
                         }
-                        .pickerStyle(.segmented)
                     }
                 } header: {
                     Text(L("Text Overlay"))
                 }
                 .themedCard()
 
-                if card.organization.contains("Apple") {
+                if let card, card.organization.contains("Apple") {
                     Section {
                         Label(L("Apple Card and Apple Cash render in real time with Metal and have no static artwork, so a replacement will not show."), systemImage: "exclamationmark.circle")
                             .font(.footnote).foregroundStyle(.secondary)
@@ -490,50 +535,66 @@ struct SkinPreviewSheet: View {
                     .themedCard()
                 }
             }
-            .navigationTitle(L("Crop & Preview"))
+            .navigationTitle(L("Artwork"))
             .navigationBarTitleDisplayMode(.inline)
             .themedScreenBackground(themeID)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button(L("Cancel")) { dismiss() }
+                    Button(L("Cancel")) { dismiss() }.disabled(rendering)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(L("Write")) {
-                        guard let img = normalized, !rendering else { return }
-                        rendering = true
-                        let z = zoom, off = offset, vp = viewportSize
-                        let useOverlay = overlayEnabled
-                        let text = overlayText
-                        let textSize = overlaySize
-                        let textColor = UIColor(overlayColor)
-                        let textPosition = overlayPosition
-                        Task {
-                            let png = await Task.detached(priority: .userInitiated) { () -> Data? in
-                                guard let cropped = Skins.cropAndRender(img, zoom: z, offset: off, viewportSize: vp, outputSize: Skins.cardSize) else {
-                                    return nil
-                                }
-                                guard useOverlay else { return cropped }
-                                return CardTextOverlay.applyingText(to: cropped, text: text,
-                                                                    fontSize: textSize, color: textColor,
-                                                                    position: textPosition) ?? cropped
-                            }.value
-                            rendering = false
-                            if let png {
-                                onApply(png)
-                                dismiss()
-                            }
-                        }
-                    }
-                    .fontWeight(.semibold)
-                    .disabled(normalized == nil || rendering)
+                    Button(onApply == nil ? L("Export PNG") : L("Apply Artwork")) { renderArtwork() }
+                        .fontWeight(.semibold)
+                        .disabled(normalized == nil || rendering || viewportSize == .zero)
                 }
             }
+        }
+        .sheet(item: $export) { ShareSheet(export: $0) }
+        .alert(L("Could not render the artwork."), isPresented: $renderError) {
+            Button(L("OK"), role: .cancel) {}
+        }
+        .task(id: caption) { [caption] in
+            guard !caption.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                overlayPreview = nil
+                return
+            }
+            let color = UIColor(caption.color)
+            let preview = await Task.detached(priority: .userInitiated) {
+                CardTextOverlay.preview(text: caption.text, fontSize: caption.size,
+                                        color: color, position: caption.position)
+            }.value
+            if !Task.isCancelled { overlayPreview = preview }
         }
         .task {
             let prep = await Task.detached(priority: .userInitiated) {
                 Skins.normalize(image)
             }.value
             normalized = prep
+        }
+    }
+
+    private func renderArtwork() {
+        guard let normalized, !rendering, viewportSize != .zero else { return }
+        rendering = true
+        let zoom = zoom, offset = offset, viewport = viewportSize
+        let text = overlayText, size = overlaySize, position = overlayPosition
+        let color = UIColor(overlayColor)
+        Task {
+            defer { rendering = false }
+            let png = await Task.detached(priority: .userInitiated) {
+                Skins.cropAndRender(normalized, zoom: zoom, offset: offset, viewportSize: viewport,
+                                    outputSize: Skins.cardSize) {
+                    CardTextOverlay.draw(text: text, fontSize: size, color: color, position: position)
+                }
+            }.value
+            guard let png else { renderError = true; return }
+            if let onApply {
+                onApply(png)
+                dismiss()
+            } else {
+                export = try? TemporaryExport(data: png, name: "Samae-Card-Artwork.png")
+                renderError = export == nil
+            }
         }
     }
 
@@ -566,7 +627,6 @@ struct SkinPreviewSheet: View {
 }
 
 private struct CropGridOverlay: View {
-    @AppStorage(AppThemeStore.key) private var themeID = "default"
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width

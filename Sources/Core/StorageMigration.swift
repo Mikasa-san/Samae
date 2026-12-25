@@ -55,3 +55,114 @@ enum StorageMigration {
         }
     }
 }
+
+/// Clears Samae-owned storage before the app's stores open on the next launch.
+enum AppDataReset: String {
+    case everything
+    case keepBackups
+
+    static let requestKey = "Samae.reset.pending"
+    static let failureKey = "Samae.reset.failed"
+
+    static func applyPending(defaults: UserDefaults = .standard, fm: FileManager = .default) {
+        guard let request = defaults.string(forKey: requestKey),
+              let mode = Self(rawValue: request) else { return }
+        do {
+            try mode.clearFiles(
+                documents: fm.url(for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: false),
+                support: fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first,
+                caches: fm.urls(for: .cachesDirectory, in: .userDomainMask).first,
+                temporary: fm.temporaryDirectory,
+                fm: fm
+            )
+            mode.clearPreferences(defaults)
+            defaults.removeObject(forKey: requestKey)
+            defaults.removeObject(forKey: failureKey)
+        } catch {
+            // Keep the request so a later launch can retry after a filesystem error.
+            defaults.set(true, forKey: failureKey)
+        }
+    }
+
+    func clearFiles(documents: URL, support: URL?, caches: URL?, temporary: URL, fm: FileManager) throws {
+        let documents = documents.resolvingSymlinksInPath()
+        let ownedFolder = documents.appendingPathComponent("Samae", isDirectory: true)
+        let backupPaths = [
+            "StatusBarBackup", "PreferenceBackups", "ToneBackups", "ResolutionBackup",
+            "ProfileBackups", "SystemActionsBackup", "DialerBackups", "CarPlayWallpaperBackups",
+            "Badges/Backups", "IconTheme/Backups", "IconTheme/records.json"
+        ]
+        try remove(ownedFolder, keeping: self == .keepBackups ? backupPaths : [], fm: fm)
+        try remove(documents.appendingPathComponent("CardFace"),
+                   keeping: self == .keepBackups ? ["Backups", "applied.json"] : [], fm: fm)
+        try remove(documents.appendingPathComponent("SamaeVault"), keeping: [], fm: fm)
+        try remove(documents.appendingPathComponent("theme-bg.jpg"), keeping: [], fm: fm)
+
+        let videos = documents.appendingPathComponent("Videos", isDirectory: true)
+        if try isRealDirectory(videos) {
+            for file in try fm.contentsOfDirectory(at: videos, includingPropertiesForKeys: nil)
+            where file.pathExtension.lowercased() == "mp4" && UUID(uuidString: file.deletingPathExtension().lastPathComponent) != nil {
+                try remove(file, keeping: [], fm: fm)
+            }
+        }
+        if self == .everything {
+            try remove(documents.appendingPathComponent("mobilegestalt-backup.plist"), keeping: [], fm: fm)
+        }
+
+        if let support = support?.resolvingSymlinksInPath() {
+            try remove(support.appendingPathComponent("Samae"),
+                       keeping: self == .keepBackups ? ["AppSounds", "LaunchImages"] : [], fm: fm)
+            try remove(support.appendingPathComponent("LockScreenThemes"), keeping: [], fm: fm)
+            if self == .everything {
+                try remove(support.appendingPathComponent("KeypadArtworkOriginals"), keeping: [], fm: fm)
+            }
+        }
+        if let caches = caches?.resolvingSymlinksInPath() {
+            for directory in ["AppIcons", "SamaeRuntime"] {
+                try remove(caches.appendingPathComponent(directory), keeping: [], fm: fm)
+            }
+        }
+        try remove(temporary.resolvingSymlinksInPath().appendingPathComponent("SamaeExports"), keeping: [], fm: fm)
+    }
+
+    func clearPreferences(_ defaults: UserDefaults) {
+        let preserved = ["Samae.prefs.written.v1", "samae.mg.customApplied"]
+        if defaults.string(forKey: "Samae.language")?.isEmpty == false {
+            defaults.removeObject(forKey: "AppleLanguages")
+        }
+        for key in defaults.dictionaryRepresentation().keys {
+            let normalized = key.lowercased()
+            let owned = normalized.hasPrefix("samae.") || normalized.hasPrefix("samae_")
+                || key == "samaeIconMisses" || key == "wallpaperRepoURL"
+            guard owned, ![Self.requestKey, Self.failureKey, "Samae.migration.facetToSamae"].contains(key),
+                  self == .everything || !preserved.contains(key) else { continue }
+            defaults.removeObject(forKey: key)
+        }
+    }
+
+    /// Keeps exact relative paths and never descends into symbolic links.
+    private func remove(_ url: URL, keeping paths: [String], fm: FileManager) throws {
+        if paths.isEmpty {
+            do { try fm.removeItem(at: url) }
+            catch let error as CocoaError where error.code == .fileNoSuchFile || error.code == .fileReadNoSuchFile { }
+            return
+        }
+        guard try isRealDirectory(url) else { return }
+        for child in try fm.contentsOfDirectory(at: url, includingPropertiesForKeys: [.isSymbolicLinkKey]) {
+            let name = child.lastPathComponent
+            guard !paths.contains(name) else { continue }
+            let prefix = name + "/"
+            let descendants = paths.filter { $0.hasPrefix(prefix) }.map { String($0.dropFirst(prefix.count)) }
+            try remove(child, keeping: descendants, fm: fm)
+        }
+    }
+
+    private func isRealDirectory(_ url: URL) throws -> Bool {
+        do {
+            let values = try url.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+            return values.isDirectory == true && values.isSymbolicLink != true
+        } catch let error as CocoaError where error.code == .fileNoSuchFile || error.code == .fileReadNoSuchFile {
+            return false
+        }
+    }
+}
