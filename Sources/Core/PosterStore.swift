@@ -13,6 +13,8 @@ import Foundation
 import ZIPFoundation
 import CryptoKit
 import Darwin
+import UIKit
+import ImageIO
 
 // MARK: - Errors
 
@@ -257,6 +259,185 @@ enum PosterStore {
         }
     }
 
+    // MARK: - Installed scan (whole PosterBoard, Samae-compatible)
+    //
+    // Reads every poster the live PosterBoard container holds — not just
+    // Samae's manifest. isSamaeOrigin is true when Samae installed it: a
+    // .samae_origin marker inside the bundle, or a matching manifest id.
+
+    struct SystemPoster: Identifiable, Equatable {
+        let id: String
+        let uuid: String
+        let title: String
+        let providerID: String
+        let section: String
+        let symbol: String
+        let numericTag: String?
+        let bundlePath: String
+        let slot: String
+        let isSamaeOrigin: Bool
+        let date: Date
+        let previewJPEG: Data?
+    }
+
+    static let originMarkerFilename = ".samae_origin"
+
+    private static func providerSection(_ provider: String) -> String {
+        let map: [(String, String)] = [
+            ("CollectionsPoster", "Collections"), ("CollectionsPosterApp", "Collections"),
+            ("PhotosPosterProvider", "Photos"), ("PhotosAmbientPosterProvider", "Photos (Ambient)"),
+            ("MercuryPoster", "Astronomy"), ("KaleidoscopePoster", "Kaleidoscope"),
+            ("WeatherPoster", "Weather"), ("EmojiPoster", "Emoji"), ("GradientPoster", "Gradient"),
+            ("ColorPoster", "Color"), ("PridePoster", "Pride"), ("Unity", "Unity"),
+            ("ClockPoster", "Clock"), ("ImagePlaygroundPoster", "Image Playground"),
+        ]
+        for (token, title) in map where provider.localizedCaseInsensitiveContains(token) { return title }
+        let cleaned = provider
+            .replacingOccurrences(of: "com.apple.Posters.", with: "")
+            .replacingOccurrences(of: "com.apple.WallpaperKit.", with: "")
+            .replacingOccurrences(of: "com.apple.", with: "")
+        return cleaned.components(separatedBy: ".").last ?? provider
+    }
+
+    private static func providerSymbol(_ provider: String) -> String {
+        let map: [(String, String)] = [
+            ("CollectionsPoster", "rectangle.stack.fill"), ("PhotosPoster", "photo.stack.fill"),
+            ("MercuryPoster", "moon.stars.fill"), ("KaleidoscopePoster", "sparkles.rectangle.stack"),
+            ("WeatherPoster", "cloud.sun.fill"), ("EmojiPoster", "face.smiling.fill"),
+            ("GradientPoster", "paintpalette.fill"), ("ColorPoster", "circle.hexagongrid.fill"),
+            ("PridePoster", "rainbow"), ("ClockPoster", "clock.fill"),
+        ]
+        for (token, sym) in map where provider.localizedCaseInsensitiveContains(token) { return sym }
+        return "photo.artframe"
+    }
+
+    /// Scan every provider's descriptors/configurations for installed posters.
+    static func scanInstalled(log: (String) -> Void = { _ in }) -> [SystemPoster] {
+        guard let container = try? findContainer(log: log) else { return [] }
+        let root = extensionsRoot(container: container)
+        try? Hotd0g.grant(root.path)
+        guard let providers = try? fm.contentsOfDirectory(
+            at: root, includingPropertiesForKeys: [.isDirectoryKey], options: [.skipsHiddenFiles]
+        ) else { return [] }
+        let trackedIDs = Set(installedWallpapers().map { $0.id.uppercased() })
+        var out: [SystemPoster] = []
+        for provider in providers {
+            guard (try? provider.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true else { continue }
+            let providerID = provider.lastPathComponent
+            for slot in ["descriptors", "configurations"] {
+                let slotDir = provider.appendingPathComponent(slot, isDirectory: true)
+                guard fm.fileExists(atPath: slotDir.path) else { continue }
+                try? Hotd0g.grant(slotDir.path)
+                guard let bundles = try? fm.contentsOfDirectory(
+                    at: slotDir, includingPropertiesForKeys: [.isDirectoryKey, .contentModificationDateKey],
+                    options: [.skipsHiddenFiles]
+                ) else { continue }
+                for bundle in bundles {
+                    let vals = try? bundle.resourceValues(forKeys: [.isDirectoryKey, .contentModificationDateKey])
+                    guard vals?.isDirectory == true else { continue }
+                    let uuid = bundle.lastPathComponent
+                    guard !uuid.isEmpty, uuid != "__MACOSX" else { continue }
+                    let marker = fm.fileExists(atPath: bundle.appendingPathComponent(originMarkerFilename).path)
+                    let isSamae = marker || trackedIDs.contains(uuid.uppercased())
+                    let date = vals?.contentModificationDate ?? .distantPast
+                    out.append(SystemPoster(
+                        id: "\(slot)::\(providerID)::\(uuid)",
+                        uuid: uuid,
+                        title: readPosterTitle(in: bundle) ?? providerSection(providerID),
+                        providerID: providerID,
+                        section: providerSection(providerID),
+                        symbol: providerSymbol(providerID),
+                        numericTag: readNumericTag(in: bundle),
+                        bundlePath: bundle.path,
+                        slot: slot,
+                        isSamaeOrigin: isSamae,
+                        date: date,
+                        previewJPEG: posterThumbnail(in: bundle)
+                    ))
+                }
+            }
+        }
+        out.sort { a, b in a.isSamaeOrigin != b.isSamaeOrigin ? a.isSamaeOrigin : a.date > b.date }
+        return out
+    }
+
+    /// Delete installed posters' descriptor folders from the container.
+    @discardableResult
+    static func removeInstalled(_ posters: [SystemPoster], log: (String) -> Void = { _ in }) -> Int {
+        var removed = 0
+        var uuids = Set<String>()
+        // Safety: never delete a wallpaper Samae did not install (system or
+        // user-made posters are protected — removing them can break the Lock
+        // Screen). Callers also gate this in the UI; this is the hard backstop.
+        for p in posters where p.isSamaeOrigin {
+            let url = URL(fileURLWithPath: p.bundlePath, isDirectory: true)
+            try? Hotd0g.grant(url.deletingLastPathComponent().path)
+            try? Hotd0g.grant(p.bundlePath)
+            guard fm.fileExists(atPath: p.bundlePath) else { continue }
+            do { try removeTree(at: url); removed += 1; uuids.insert(p.uuid) }
+            catch { log("remove failed \(p.uuid): \(error.localizedDescription)") }
+        }
+        if !uuids.isEmpty {
+            let kept = installedWallpapers().filter { !uuids.contains($0.id) }
+            saveManifest(kept)
+        }
+        return removed
+    }
+
+    private static func readNumericTag(in bundle: URL) -> String? {
+        let idFile = bundle.appendingPathComponent("com.apple.posterkit.provider.descriptor.identifier")
+        if let raw = try? String(contentsOf: idFile, encoding: .utf8) {
+            let t = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !t.isEmpty, t.count <= 24 { return t }
+        }
+        return nil
+    }
+
+    private static func readPosterTitle(in bundle: URL) -> String? {
+        guard let en = fm.enumerator(at: bundle, includingPropertiesForKeys: [.isRegularFileKey], options: []) else { return nil }
+        for case let f as URL in en where f.lastPathComponent == "Wallpaper.plist" {
+            if let data = fm.contents(atPath: f.path),
+               let dict = (try? PropertyListSerialization.propertyList(from: data, options: [], format: nil)) as? [String: Any] {
+                for key in ["displayName", "localizedTitle", "title", "name", "family"] {
+                    if let v = (dict[key] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !v.isEmpty { return v }
+                }
+            }
+        }
+        return nil
+    }
+
+    private static func posterThumbnail(in bundle: URL) -> Data? {
+        let allowed: Set<String> = ["png", "jpg", "jpeg", "heic", "heif", "webp"]
+        guard let en = fm.enumerator(at: bundle, includingPropertiesForKeys: [.isRegularFileKey, .fileSizeKey], options: []) else { return nil }
+        var bestScore = Int.min, bestSize = -1
+        var bestURL: URL?
+        for case let f as URL in en {
+            guard allowed.contains(f.pathExtension.lowercased()),
+                  let v = try? f.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]), v.isRegularFile == true else { continue }
+            let size = v.fileSize ?? 0
+            guard size >= 4096 else { continue }
+            let p = f.path.lowercased()
+            var score = 10
+            if p.contains("background") || p.contains("lock") { score += 40 }
+            if p.contains("hero") || p.contains("poster") || p.contains("frame_0") { score += 25 }
+            if p.contains("floating") || p.contains("emitter") || p.contains("particle") { score -= 30 }
+            if p.contains("thumbnail") { score += 15 }
+            if score > bestScore || (score == bestScore && size > bestSize) {
+                bestScore = score; bestSize = size; bestURL = f
+            }
+        }
+        guard let src = bestURL,
+              let source = CGImageSourceCreateWithURL(src as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary) else { return nil }
+        let opts: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: false,
+            kCGImageSourceThumbnailMaxPixelSize: 520,
+        ]
+        guard let cg = CGImageSourceCreateThumbnailAtIndex(source, 0, opts as CFDictionary) else { return nil }
+        return UIImage(cgImage: cg).jpegData(compressionQuality: 0.78)
+    }
+
     // MARK: - Archive handling (app-sandbox temp dir — no Hotd0g needed)
 
     private static func unzip(_ url: URL, log: (String) -> Void) throws -> URL {
@@ -487,6 +668,7 @@ enum PosterStore {
         // Replace any existing descriptor of the same name (the dedupe step).
         try? Hotd0g.grant(dest.path)
         if fm.fileExists(atPath: dest.path) { try removeTree(at: dest) }
+        try? Data("samae".utf8).write(to: src.appendingPathComponent(originMarkerFilename))
         try copyTree(from: src, to: dest)
     }
 
@@ -652,6 +834,175 @@ enum PosterStore {
             if changed, let out = try? PropertyListSerialization.data(
                 fromPropertyList: plist, format: fmt, options: 0) {
                 try? out.write(to: f)
+            }
+        }
+        applyClockDepthWhitelist(in: root)
+    }
+
+    // MARK: - Clock-Depth Whitelist (Samae-compatible)
+    //
+    // PosterBoard only turns on Lock Screen Clock depth occlusion (the subject
+    // floating in front of the clock) for wallpapers whose floating .ca bundle
+    // and .wallpaper directory names carry a recognized token from Apple's WWDC
+    // 2022 "Clownfish" depth demo. Renaming the floating bundles to include that
+    // token is what makes depth render instead of a flat snapshot — this mirrors
+    // how Samae installs depth wallpapers. Runs on the writable staging copy.
+
+    private static func insertClownfishToken(into bundleName: String) -> String {
+        if bundleName.localizedStandardContains("Clownfish") { return bundleName }
+        if let dash = bundleName.firstIndex(of: "-") {
+            var c = bundleName; c.insert(contentsOf: "_Clownfish", at: dash); return c
+        }
+        if let dot = bundleName.lastIndex(of: ".") {
+            var c = bundleName; c.insert(contentsOf: "_Clownfish", at: dot); return c
+        }
+        return "\(bundleName)_Clownfish"
+    }
+
+    private static func caBundleHasFloatingCutout(at caURL: URL) -> Bool {
+        let camlURL = caURL.appendingPathComponent("main.caml")
+        if let xml = try? String(contentsOf: camlURL, encoding: .utf8) {
+            if xml.contains("id=\"float_lock\"")
+                || xml.contains("id=\"float_unlock\"")
+                || xml.contains("cutout_")
+                || xml.range(of: "<view\\s+type=\"string\"\\s+value=\"Floating\"\\s*/>",
+                             options: [.regularExpression, .caseInsensitive]) != nil {
+                return true
+            }
+            if let regex = try? NSRegularExpression(pattern: "<CA[A-Za-z]*Layer\\b"),
+               regex.numberOfMatches(in: xml, range: NSRange(location: 0, length: (xml as NSString).length)) > 2,
+               caURL.lastPathComponent.lowercased().contains("floating") {
+                return true
+            }
+        }
+        let assetsDir = caURL.appendingPathComponent("assets", isDirectory: true)
+        if let files = try? fm.contentsOfDirectory(atPath: assetsDir.path),
+           files.contains(where: { $0.localizedCaseInsensitiveContains("cutout") }) {
+            return true
+        }
+        return false
+    }
+
+    private static func updatePlistDict(at url: URL, mutate: (inout [String: Any]) -> Void) {
+        var fmt = PropertyListSerialization.PropertyListFormat.binary
+        guard let data = fm.contents(atPath: url.path),
+              var dict = (try? PropertyListSerialization.propertyList(
+                    from: data, options: [], format: &fmt)) as? [String: Any]
+        else { return }
+        mutate(&dict)
+        if let out = try? PropertyListSerialization.data(fromPropertyList: dict, format: fmt, options: 0) {
+            try? out.write(to: url)
+        }
+    }
+
+    /// Every contents dir (a parent of one or more *.wallpaper bundles) in the
+    /// descriptor tree gets its floating bundles whitelisted for clock-depth.
+    private static func applyClockDepthWhitelist(in root: URL) {
+        guard let en = fm.enumerator(at: root, includingPropertiesForKeys: [.isDirectoryKey],
+                                     options: [.skipsHiddenFiles]) else { return }
+        var contentsDirs = Set<URL>()
+        for case let d as URL in en where d.pathExtension.lowercased() == "wallpaper" {
+            if (try? d.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true {
+                contentsDirs.insert(d.deletingLastPathComponent())
+            }
+        }
+        for dir in contentsDirs { migrateClockDepthBundleNames(in: dir) }
+    }
+
+    private static func migrateClockDepthBundleNames(in contentsDir: URL) {
+        guard let children = try? fm.contentsOfDirectory(
+            at: contentsDir, includingPropertiesForKeys: [.isDirectoryKey],
+            options: [.skipsHiddenFiles]) else { return }
+        let wpDirs = children.filter { url in
+            url.pathExtension.lowercased() == "wallpaper"
+                && (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true
+        }
+        for wpDir in wpDirs {
+            var hasParameterizedFloating = false
+            let plistURL = wpDir.appendingPathComponent("Wallpaper.plist")
+            if fm.fileExists(atPath: plistURL.path) {
+                updatePlistDict(at: plistURL) { dict in
+                    guard var assets = dict["assets"] as? [String: Any],
+                          var lockAndHome = assets["lockAndHome"] as? [String: Any] else { return }
+                    var mutated = false
+                    for key in ["default", "dark"] {
+                        guard var entry = lockAndHome[key] as? [String: Any] else { continue }
+                        let type = (entry["type"] as? String) ?? ""
+                        if type == "ParameterizedCA" || entry["assetFileName"] != nil {
+                            if let assetName = entry["assetFileName"] as? String {
+                                let caURL = wpDir.appendingPathComponent(assetName, isDirectory: true)
+                                if caBundleHasFloatingCutout(at: caURL) { hasParameterizedFloating = true }
+                            }
+                            continue
+                        }
+                        if key == "default",
+                           let bgFile = entry["backgroundAnimationFileName"] as? String,
+                           bgFile.hasPrefix("7400.") {
+                            if (entry["identifier"] as? Int) != 7400 { entry["identifier"] = 7400; mutated = true }
+                        } else if key == "dark",
+                                  let darkBG = entry["backgroundAnimationFileName"] as? String,
+                                  darkBG.hasPrefix("7401.") {
+                            if (entry["identifier"] as? Int) != 7401 { entry["identifier"] = 7401; mutated = true }
+                        }
+                        let rawFloating = (entry["floatingAnimationFileNameKey"] as? String)
+                            ?? (entry["floatingAnimationFileName"] as? String)
+                        if let flName = rawFloating, !flName.localizedStandardContains("Clownfish") {
+                            let oldFLURL = wpDir.appendingPathComponent(flName, isDirectory: true)
+                            let isLegacySamaeName = flName.hasPrefix("7400.WWDC_2022_Floating")
+                                || flName.hasPrefix("7401.WWDC_2022_Dark_Floating")
+                            if fm.fileExists(atPath: oldFLURL.path),
+                               isLegacySamaeName || caBundleHasFloatingCutout(at: oldFLURL) {
+                                let newFlName: String
+                                if flName.hasPrefix("7400.WWDC_2022_Floating") {
+                                    newFlName = flName.replacingOccurrences(of: "7400.WWDC_2022_Floating", with: "7400.WWDC_2022_Clownfish_Floating")
+                                } else if flName.hasPrefix("7401.WWDC_2022_Dark_Floating") {
+                                    newFlName = flName.replacingOccurrences(of: "7401.WWDC_2022_Dark_Floating", with: "7401.WWDC_2022_Dark_Clownfish_Floating")
+                                } else {
+                                    newFlName = insertClownfishToken(into: flName)
+                                }
+                                let newFLURL = wpDir.appendingPathComponent(newFlName, isDirectory: true)
+                                if newFLURL.path != oldFLURL.path {
+                                    if fm.fileExists(atPath: newFLURL.path) { try? fm.removeItem(at: newFLURL) }
+                                    try? fm.moveItem(at: oldFLURL, to: newFLURL)
+                                }
+                                entry["floatingAnimationFileNameKey"] = newFlName
+                                if entry["floatingAnimationFileName"] != nil { entry["floatingAnimationFileName"] = newFlName }
+                                mutated = true
+                            }
+                        }
+                        lockAndHome[key] = entry
+                    }
+                    if mutated {
+                        assets["lockAndHome"] = lockAndHome
+                        dict["assets"] = assets
+                    }
+                }
+            }
+            let wpName = wpDir.lastPathComponent
+            let newWPName: String?
+            if wpName == "7920.Samae_3D-390w-844h@3x~iphone.wallpaper" {
+                newWPName = "7920.Samae_Clownfish_3D-390w-844h@3x~iphone.wallpaper"
+            } else if wpName == "7400.WWDC_2022-390w-844h@3x~iphone.wallpaper" {
+                newWPName = "7400.Clownfish_WWDC_2022-390w-844h@3x~iphone.wallpaper"
+            } else if hasParameterizedFloating && !wpName.localizedStandardContains("Clownfish") {
+                newWPName = insertClownfishToken(into: wpName)
+            } else {
+                newWPName = nil
+            }
+            if let targetName = newWPName, targetName != wpName {
+                let targetDir = contentsDir.appendingPathComponent(targetName, isDirectory: true)
+                if fm.fileExists(atPath: targetDir.path) { try? fm.removeItem(at: targetDir) }
+                if (try? fm.moveItem(at: wpDir, to: targetDir)) != nil {
+                    let userInfoURL = contentsDir.appendingPathComponent("com.apple.posterkit.provider.contents.userInfo")
+                    if fm.fileExists(atPath: userInfoURL.path) {
+                        updatePlistDict(at: userInfoURL) { dict in
+                            let current = (dict["wallpaperRepresentingFileName"] as? String) ?? ""
+                            if current == wpName || current.isEmpty || wpDirs.count == 1 {
+                                dict["wallpaperRepresentingFileName"] = targetName
+                            }
+                        }
+                    }
+                }
             }
         }
     }

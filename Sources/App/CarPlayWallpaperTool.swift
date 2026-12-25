@@ -342,7 +342,7 @@ private struct CarPlayCropView: View {
     /// renders it to the slot's exact pixel size. The result already matches the
     /// slot aspect, so the store's aspect-fill becomes an identity scale.
     private func renderCrop() -> Data? {
-        let n = image.normalizedUp()
+        let n = image.normalizedUpScale1()
         guard let cg = n.cgImage, boxW > 0, boxH > 0 else { return nil }
         let iw = n.size.width, ih = n.size.height
         let baseFill = max(boxW / iw, boxH / ih)
@@ -370,7 +370,7 @@ private struct CarPlayCropView: View {
 private extension UIImage {
     /// Returns an orientation-normalized, scale-1 copy so cgImage pixel
     /// coordinates line up with `size`.
-    func normalizedUp() -> UIImage {
+    func normalizedUpScale1() -> UIImage {
         if imageOrientation == .up && scale == 1 { return self }
         let fmt = UIGraphicsImageRendererFormat.default()
         fmt.scale = 1; fmt.opaque = false

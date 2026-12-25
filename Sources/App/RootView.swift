@@ -19,14 +19,20 @@ struct RootView: View {
         ZStack {
             TabView(selection: $tab) {
                 NavigationStack { ToolsView() }
-                    .tabItem { Label(L("Tools"), systemImage: "square.grid.2x2") }
+                    .tabItem { Label(L("Tools"), systemImage: "wrench.and.screwdriver") }
                     .tag(0)
-                NavigationStack { BackupsView() }
-                    .tabItem { Label(L("Backups"), systemImage: "clock.arrow.circlepath") }
+                NavigationStack { AppsView() }
+                    .tabItem { Label(L("Apps"), systemImage: "app.badge") }
                     .tag(1)
+                NavigationStack { WallpapersHome() }
+                    .tabItem { Label(L("Wallpapers"), systemImage: "photo.stack") }
+                    .tag(2)
+                NavigationStack { ThemesView() }
+                    .tabItem { Label(L("Themes"), systemImage: "paintpalette") }
+                    .tag(3)
                 NavigationStack { SettingsView() }
                     .tabItem { Label(L("Settings"), systemImage: "gearshape") }
-                    .tag(2)
+                    .tag(4)
             }
             .tint(AppThemeStore.theme(for: themeID).accent)
 

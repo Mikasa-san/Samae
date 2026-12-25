@@ -68,6 +68,22 @@ struct SettingsView: View {
             }
             .themedCard()
 
+            Section {
+                NavigationLink { BackupsView() } label: {
+                    Label {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L("Backups"))
+                            Text(L("Snapshot and restore your settings")).font(.caption).foregroundStyle(.secondary)
+                        }
+                    } icon: {
+                        Image(systemName: "clock.arrow.circlepath").foregroundStyle(.white)
+                            .frame(width: 30, height: 30).background(Color.purple)
+                            .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                    }
+                }
+            }
+            .themedCard()
+
             if Hotd0g.bundleMismatch() {
                 Section {
                     VStack(alignment: .leading, spacing: 6) {
@@ -310,6 +326,22 @@ struct SettingsView: View {
                 }
             } footer: {
                 Text(String(format: L("Current version: %@"), Brand.version))
+            }
+            .themedCard()
+
+            Section {
+                NavigationLink { AppSourceView() } label: {
+                    Label {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L("App Source & Updates"))
+                            Text(L("Subscribe in a signing tool for 1-tap updates")).font(.caption).foregroundStyle(.secondary)
+                        }
+                    } icon: {
+                        Image(systemName: "shippingbox.fill").foregroundStyle(.white)
+                            .frame(width: 30, height: 30).background(Color.blue)
+                            .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                    }
+                }
             }
             .themedCard()
 

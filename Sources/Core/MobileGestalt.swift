@@ -463,10 +463,4 @@ enum MGCompat {
         guard v.majorVersion >= 26, v.majorVersion <= 27 else { return false }
         return v.majorVersion < 27 || v.minorVersion <= 4
     }
-
-    /// True on iOS 26.x specifically. The MobileGestalt override there doesn't
-    /// survive a reboot reliably, so the tool is shown but disabled on 26.
-    static var isiOS26: Bool {
-        ProcessInfo.processInfo.operatingSystemVersion.majorVersion == 26
-    }
 }
