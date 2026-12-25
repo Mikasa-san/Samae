@@ -173,6 +173,7 @@ struct BackupRow: View {
                     }
                 }
                 .padding()
+                .samaeScreen()
                 .navigationTitle(L("Preview"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {

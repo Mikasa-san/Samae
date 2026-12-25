@@ -13,7 +13,6 @@ struct SettingsView: View {
     @EnvironmentObject private var updates: UpdateModel
     @EnvironmentObject private var model: AppModel
     @AppStorage(IconStyleSetting.key) private var useGlassIcons = true
-    @AppStorage(PlistStore.reassertDefaultsKey) private var reassertWrites = false
     @AppStorage("Samae.language") private var language = ""   // "" = follow system
     @AppStorage(AppThemeStore.key) private var themeID = "default"
     @AppStorage(AppAppearance.key) private var appearance = AppAppearance.system.rawValue
@@ -56,22 +55,10 @@ struct SettingsView: View {
     var body: some View {
         List {
             Section {
-                HStack(spacing: 16) {
-                    BrandMark(size: 64)
-                        .shadow(color: .black.opacity(0.15), radius: 10, y: 5)
-                    VStack(alignment: .leading, spacing: 5) {
-                    Text(Brand.name)
-                        .font(.title.weight(.bold))
-                    Text(L("A toolbox for your iPhone"))
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                    }
-                    Spacer(minLength: 0)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 14)
+                SamaeTabHero(icon: "gearshape.2.fill", tint: AppThemeStore.theme(for: themeID).accent, title: Brand.name, detail: L("A toolbox for your iPhone"))
             }
-            .themedCard()
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
 
             Section {
                 NavigationLink { appearancePage } label: {
@@ -89,9 +76,7 @@ struct SettingsView: View {
                             Text(L("Snapshot and restore your settings")).font(.caption).foregroundStyle(.secondary)
                         }
                     } icon: {
-                        Image(systemName: "clock.arrow.circlepath").foregroundStyle(.white)
-                            .frame(width: 30, height: 30).background(Color.purple)
-                            .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                        SamaeIconBadge(icon: "clock.arrow.circlepath", tint: .purple)
                     }
                 }
             }
@@ -157,19 +142,6 @@ struct SettingsView: View {
             .themedCard()
 
             Section {
-                Toggle(isOn: $reassertWrites) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(L("Re-assert tweak changes"))
-                        Text(L("Writes GlobalPreferences tweaks several times so iOS can't revert them, and warns you if the system writes them back. Slower \u{2014} turn on only if changes don't stick."))
-                            .font(.caption).foregroundStyle(.secondary)
-                    }
-                }
-            } header: {
-                Label(L("System Tweaks"), systemImage: "switch.2")
-            }
-            .themedCard()
-
-            Section {
                 Picker(selection: $language) {
                     ForEach(languages, id: \.code) { lang in
                         Text(lang.name).tag(lang.code)
@@ -191,25 +163,24 @@ struct SettingsView: View {
 
             Section {
                 Link(destination: Brand.paypal) {
-                    Label(L("Donate via PayPal"), systemImage: "heart.fill")
+                    HStack(spacing: 14) { SamaeIconBadge(icon: "heart.fill", tint: .pink); Text(L("Donate via PayPal")).foregroundStyle(.primary) }
                 }
                 Link(destination: Brand.github) {
                     Label {
                         Text(L("GitHub Repository"))
                     } icon: {
                         Image("GitHubMark")
-                            .renderingMode(.template)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 20, height: 20)
-                            .foregroundStyle(Color(uiColor: .label))
+                            .renderingMode(.template).resizable().scaledToFit()
+                            .frame(width: 22, height: 22)
+                            .frame(width: 44, height: 44)
+                            .samaePanel(13)
                     }
                 }
                 Link(destination: Brand.issues) {
-                    Label(L("Report an issue on GitHub"), systemImage: "exclamationmark.bubble")
+                    HStack(spacing: 14) { SamaeIconBadge(icon: "exclamationmark.bubble", tint: .orange); Text(L("Report an issue on GitHub")).foregroundStyle(.primary) }
                 }
                 Link(destination: Brand.discord) {
-                    Label(L("Join the Discord"), systemImage: "bubble.left.and.bubble.right")
+                    HStack(spacing: 14) { SamaeIconBadge(icon: "bubble.left.and.bubble.right", tint: .indigo); Text(L("Join the Discord")).foregroundStyle(.primary) }
                 }
             } header: {
                 Label(L("Support"), systemImage: "hands.sparkles")
@@ -229,7 +200,7 @@ struct SettingsView: View {
                     }
                 } label: {
                     HStack {
-                        Label(L("Check for updates"), systemImage: "arrow.triangle.2.circlepath")
+                        HStack(spacing: 14) { SamaeIconBadge(icon: "arrow.triangle.2.circlepath", tint: .blue); Text(L("Check for updates")).foregroundStyle(.primary) }
                         Spacer()
                         if checkingUpdate { ProgressView() }
                     }
@@ -253,9 +224,7 @@ struct SettingsView: View {
                             Text(L("Subscribe in a signing tool for 1-tap updates")).font(.caption).foregroundStyle(.secondary)
                         }
                     } icon: {
-                        Image(systemName: "shippingbox.fill").foregroundStyle(.white)
-                            .frame(width: 30, height: 30).background(Color.blue)
-                            .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                        SamaeIconBadge(icon: "shippingbox.fill", tint: .blue)
                     }
                 }
             }
@@ -271,12 +240,12 @@ struct SettingsView: View {
                 NavigationLink {
                     DiagnosticsView()
                 } label: {
-                    Label(L("Diagnostics"), systemImage: "stethoscope")
+                    HStack(spacing: 14) { SamaeIconBadge(icon: "stethoscope", tint: .teal); Text(L("Diagnostics")).foregroundStyle(.primary) }
                 }
                 NavigationLink {
                     CreditsView()
                 } label: {
-                    Label(L("Credits & Licenses"), systemImage: "text.book.closed")
+                    HStack(spacing: 14) { SamaeIconBadge(icon: "text.book.closed", tint: .purple); Text(L("Credits & Licenses")).foregroundStyle(.primary) }
                 }
             }
             .themedCard()
@@ -415,14 +384,14 @@ struct SettingsView: View {
                 Toggle(isOn: $useGlassIcons) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(L("Glass tool icons"))
-                        Text(L("Use Liquid Glass icon badges instead of the colored ones."))
+                        Text(L("Use translucent, bordered glass icon badges instead of solid colored icons."))
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }
             } header: {
                 Label(L("Appearance"), systemImage: "paintbrush")
             } footer: {
-                Text(L("Glass badges use native Liquid Glass on iOS 26+, with a translucent fallback on earlier versions."))
+                Text(L("Glass icons follow your selected theme throughout Samae."))
                     .font(.footnote)
             }
             .themedCard()

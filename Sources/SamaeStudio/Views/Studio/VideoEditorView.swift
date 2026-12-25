@@ -166,7 +166,7 @@ struct VideoEditorView: View {
                         .textInputAutocapitalization(.words)
                 }
                 .padding(13)
-                .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .samaePanel(14)
 
                 // 6. Action Buttons
                 outputActionButtons
@@ -174,7 +174,7 @@ struct VideoEditorView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 32)
         }
-        .background(Color(.systemGroupedBackground))
+        .samaeScreen()
         .navigationTitle(L("Video & Live Lock"))
         .navigationBarTitleDisplayMode(.inline)
         .fileImporter(
@@ -285,7 +285,7 @@ struct VideoEditorView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 16)
-                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+                    .samaeActionSurface(15)
                 }
                 .buttonStyle(SamaeTapButtonStyle())
 
@@ -302,7 +302,7 @@ struct VideoEditorView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 16)
-                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+                    .samaeActionSurface(15)
                 }
                 .buttonStyle(SamaeTapButtonStyle())
             }
@@ -324,7 +324,7 @@ struct VideoEditorView: View {
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 10)
-                .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .samaeActionSurface(12)
             }
             .buttonStyle(SamaeTapButtonStyle())
 
@@ -342,7 +342,7 @@ struct VideoEditorView: View {
                     ProgressView(value: extractionProgress)
                 }
                 .padding(12)
-                .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .samaePanel(12)
             } else if let seq = extractedSequence {
                 HStack(spacing: 10) {
                     Image(systemName: "checkmark.seal.fill")
@@ -362,7 +362,7 @@ struct VideoEditorView: View {
                     }
                 }
                 .padding(11)
-                .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .samaePanel(12)
             }
         }
     }
@@ -431,7 +431,7 @@ struct VideoEditorView: View {
                 }
             }
             .padding(14)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .samaePanel(16)
         }
     }
 
@@ -467,7 +467,7 @@ struct VideoEditorView: View {
                 }
             }
             .padding(14)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .samaePanel(16)
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
@@ -511,7 +511,7 @@ struct VideoEditorView: View {
             } label: {
                 HStack(spacing: 8) {
                     if isBuilding {
-                        ProgressView().tint(.white)
+                        ProgressView().tint(.primary)
                     } else {
                         Image(systemName: "iphone.and.arrow.forward")
                             .font(.system(size: 17, weight: .bold))
@@ -521,15 +521,7 @@ struct VideoEditorView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 15)
-                .background(
-                    LinearGradient(
-                        colors: [Color.accentColor, Color(red: 0.16, green: 0.56, blue: 0.98)],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    ),
-                    in: RoundedRectangle(cornerRadius: 16, style: .continuous)
-                )
-                .foregroundStyle(.white)
+                .samaeActionSurface(16, prominent: true)
             }
             .buttonStyle(SamaeTapButtonStyle())
             .disabled(!ready)
@@ -542,7 +534,7 @@ struct VideoEditorView: View {
                         .font(.system(size: 14, weight: .semibold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 13)
-                        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .samaeActionSurface(14)
                 }
                 .buttonStyle(SamaeTapButtonStyle())
                 .disabled(!ready)
@@ -554,7 +546,7 @@ struct VideoEditorView: View {
                         .font(.system(size: 14, weight: .semibold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 13)
-                        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .samaeActionSurface(14)
                 }
                 .buttonStyle(SamaeTapButtonStyle())
                 .disabled(!ready)

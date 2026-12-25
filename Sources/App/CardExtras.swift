@@ -722,6 +722,7 @@ struct CardGalleryView: View {
                 .padding(16)
             }
         }
+        .samaeScreen()
         .navigationTitle(L("Design Gallery"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $selected) { design in
@@ -844,6 +845,7 @@ private struct DesignApplySheet: View {
                     Text(L("Applying backs up each card's current artwork first, so you can restore it from the card's backup history."))
                 }
             }
+            .samaeScreen()
             .navigationTitle(design.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -931,6 +933,7 @@ struct SkinPacksView: View {
                 }
             }
         }
+        .samaeScreen()
         .navigationTitle(L("Skin Packs"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { packs = SkinPackStore.loadAll() }

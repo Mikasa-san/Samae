@@ -188,7 +188,7 @@ struct ThemedCard: ViewModifier {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     func body(content: Content) -> some View {
         let base = Color(samaeHex: cardHex) ?? AppThemeStore.theme(for: themeID).cardColor
-        return content.listRowBackground(base.opacity(reduceTransparency ? 1 : cardOpacity))
+        return content.listRowBackground(base.opacity(reduceTransparency ? 1 : min(1, max(0.2, cardOpacity))))
     }
 }
 
@@ -197,48 +197,106 @@ extension View {
     func themedScreenBackground(_ themeID: String) -> some View {
         scrollContentBackground(.hidden)
             .background(ThemeBackground(themeID: themeID))
+            .tint(AppThemeStore.theme(for: themeID).accent)
+            .accentColor(AppThemeStore.theme(for: themeID).accent)
     }
 
     /// Themed section card color/opacity. Apply to each List Section.
     func themedCard() -> some View { modifier(ThemedCard()) }
+
+    func samaeScreen() -> some View { modifier(SamaeScreenStyle()) }
+
+    /// For scroll-view cards (List sections use themedCard instead).
+    func samaePanel(_ radius: CGFloat = 18) -> some View {
+        background { SamaePanelBackground(radius: radius) }
+    }
+
+    /// For labels that already own their padding, geometry and tap handling.
+    func samaeActionSurface(_ radius: CGFloat = 15, prominent: Bool = false, destructive: Bool = false) -> some View {
+        modifier(SamaeActionSurfaceStyle(radius: radius, prominent: prominent, destructive: destructive))
+    }
 }
 
 
-/// Shared action treatment. Row links and icon-only controls retain native behavior.
-struct SamaeActionStyle: ButtonStyle {
-    var prominent = false
+private struct SamaeScreenStyle: ViewModifier {
+    @AppStorage(AppThemeStore.key) private var themeID = "default"
+    func body(content: Content) -> some View {
+        content.themedScreenBackground(themeID)
+    }
+}
+
+struct SamaePanelBackground: View {
+    var radius: CGFloat = 18
+    @AppStorage(AppThemeStore.key) private var themeID = "default"
+    @AppStorage(ThemeStyle.cardColorKey) private var cardHex = ""
+    @AppStorage(ThemeStyle.cardOpacityKey) private var opacity = 0.8
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let theme = AppThemeStore.theme(for: themeID)
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        let color = Color(samaeHex: cardHex) ?? theme.cardColor
+        ZStack {
+            if !reduceTransparency { shape.fill(.thinMaterial) }
+            shape.fill(color.opacity(reduceTransparency ? 1 : min(1, max(0.2, opacity))))
+            if !reduceTransparency {
+                shape.fill(LinearGradient(colors: [.white.opacity(scheme == .dark ? 0.04 : 0.25), theme.accent.opacity(0.06)], startPoint: .topLeading, endPoint: .bottomTrailing))
+            }
+            shape.strokeBorder(theme.accent.opacity(scheme == .dark ? 0.30 : 0.20), lineWidth: 1)
+        }
+    }
+}
+
+/// Same appearance preferences for buttons in list-based tools and Studio.
+private struct SamaeActionSurfaceStyle: ViewModifier {
+    let radius: CGFloat
+    let prominent: Bool
+    let destructive: Bool
     @AppStorage(AppThemeStore.key) private var themeID = "default"
     @AppStorage(ThemeStyle.buttonStyleKey) private var style = "glass"
     @AppStorage(ThemeStyle.buttonOpacityKey) private var opacity = 0.18
     @AppStorage(ThemeStyle.buttonBorderKey) private var border = true
-    @Environment(\.isEnabled) private var enabled
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    func body(content: Content) -> some View {
+        let accent = destructive ? Color.red : AppThemeStore.theme(for: themeID).accent
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        let strength = min(0.65, max(0, opacity) + (prominent ? 0.12 : 0))
+        content
+            .foregroundStyle(destructive ? Color.red : Color.primary)
+            .background {
+                ZStack {
+                    if style == "solid" || reduceTransparency {
+                        shape.fill(Color(uiColor: .secondarySystemGroupedBackground))
+                    } else if style == "glass" {
+                        shape.fill(.thinMaterial)
+                    }
+                    if style != "outline" { shape.fill(accent.opacity(strength)) }
+                    if border || style == "outline" {
+                        shape.strokeBorder(accent.opacity(prominent ? 0.85 : 0.50), lineWidth: 1)
+                    }
+                }
+            }
+            .contentShape(shape)
+    }
+}
+
+/// Shared action treatment. Row links and icon-only controls retain native behavior.
+struct SamaeActionStyle: ButtonStyle {
+    var prominent = false
+    @Environment(\.isEnabled) private var enabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.controlSize) private var controlSize
 
     func makeBody(configuration: Configuration) -> some View {
-        let accent = configuration.role == .destructive ? Color.red : AppThemeStore.theme(for: themeID).accent
-        let shape = RoundedRectangle(cornerRadius: 15, style: .continuous)
-        return configuration.label
+        configuration.label
             .font(.subheadline.weight(.semibold))
             .multilineTextAlignment(.center)
             .padding(.horizontal, controlSize == .small ? 10 : 16)
             .padding(.vertical, controlSize == .small ? 6 : 10)
             .frame(minHeight: controlSize == .small ? 34 : 44)
-            .foregroundStyle(Color.primary)
-            .background {
-                if style == "solid" || reduceTransparency {
-                    shape.fill(Color(uiColor: .secondarySystemGroupedBackground))
-                } else if style == "glass" {
-                    shape.fill(.thinMaterial)
-                } else {
-                    shape.fill(Color.clear)
-                }
-            }
-            .background { shape.fill(accent.opacity(prominent ? 0.20 : 0.06)) }
-            .overlay { shape.fill(accent.opacity(style == "outline" ? 0 : min(0.65, opacity + (prominent ? 0.12 : 0)))) .allowsHitTesting(false) }
-            .overlay { shape.strokeBorder(accent.opacity(border || style == "outline" ? 0.65 : 0), lineWidth: 1).allowsHitTesting(false) }
-            .contentShape(shape)
+            .samaeActionSurface(prominent: prominent, destructive: configuration.role == .destructive)
             .opacity(enabled ? (configuration.isPressed ? 0.72 : 1) : 0.45)
             .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
             .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: configuration.isPressed)

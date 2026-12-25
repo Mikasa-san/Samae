@@ -19,7 +19,6 @@ struct CloudGalleryView: View {
     @ObservedObject private var bridge = PosterBoardBridge.shared
 
     @State private var selectedCategory: CloudWallpaperCategory = .all
-    @State private var searchText = ""
     @State private var sortOrder: CloudSortOrder = .featured
 
     @State private var previewPack: CloudWallpaperPack?
@@ -51,13 +50,7 @@ struct CloudGalleryView: View {
             base = manager.packs.filter { $0.category == "duo" }
         }
 
-        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        let searched = query.isEmpty ? base : base.filter { pack in
-            pack.localizedTitle.localizedCaseInsensitiveContains(query)
-                || pack.localizedSubtitle.localizedCaseInsensitiveContains(query)
-                || pack.id.localizedCaseInsensitiveContains(query)
-                || pack.localizedTags.contains { $0.localizedCaseInsensitiveContains(query) }
-        }
+        let searched = base
 
         switch sortOrder {
         case .featured:
@@ -73,13 +66,7 @@ struct CloudGalleryView: View {
 
     private var filteredCommunityPacks: [CommunityWallpaperPack] {
         let raw = manager.communityPacksByChannel[manager.selectedChannel] ?? []
-        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        let searched = query.isEmpty ? raw : raw.filter { pack in
-            pack.name.localizedCaseInsensitiveContains(query)
-                || pack.description.localizedCaseInsensitiveContains(query)
-                || pack.displayAuthor.localizedCaseInsensitiveContains(query)
-                || (pack.originTag?.localizedCaseInsensitiveContains(query) ?? false)
-        }
+        let searched = raw
 
         switch sortOrder {
         case .featured:
@@ -163,11 +150,7 @@ struct CloudGalleryView: View {
         .themedScreenBackground(themeID)
         .navigationTitle(L("Cloud .tendies Gallery"))
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(
-            text: $searchText,
-            placement: .navigationBarDrawer(displayMode: .always),
-            prompt: L("Search name, creator or source")
-        )
+
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Menu {
@@ -302,20 +285,7 @@ struct CloudGalleryView: View {
 
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                colors: [Color(red: 0.42, green: 0.30, blue: 0.96), Color(red: 0.16, green: 0.65, blue: 0.95)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                    Image(systemName: ch.iconName)
-                        .font(.system(size: 20, weight: .bold))
-                        .foregroundStyle(.white)
-                }
-                .frame(width: 46, height: 46)
+                SamaeIconBadge(icon: ch.iconName, tint: AppThemeStore.theme(for: themeID).accent, size: 48)
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(ch == .samaeOfficial
@@ -350,7 +320,7 @@ struct CloudGalleryView: View {
             }
         }
         .padding(14)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .samaePanel(18)
     }
 
     private func headerSubtitle(for channel: CloudCatalogChannel) -> String {
@@ -549,8 +519,7 @@ struct CloudGalleryView: View {
                             .font(.system(size: 12, weight: .bold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8)
-                            .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                            .foregroundStyle(.white)
+                            .samaeActionSurface(10, prominent: true)
                     }
                     .buttonStyle(SamaeTapButtonStyle(scaleAmount: 0.96))
 
@@ -560,7 +529,7 @@ struct CloudGalleryView: View {
                         Image(systemName: "doc.text.magnifyingglass")
                             .font(.system(size: 12, weight: .semibold))
                             .padding(8)
-                            .background(Color(.tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .samaePanel(10)
                     }
                     .buttonStyle(SamaeTapButtonStyle(scaleAmount: 0.96))
                 }
@@ -573,8 +542,7 @@ struct CloudGalleryView: View {
                             .font(.system(size: 12, weight: .bold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8)
-                            .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                            .foregroundStyle(.white)
+                            .samaeActionSurface(10, prominent: true)
                     }
                     .buttonStyle(SamaeTapButtonStyle(scaleAmount: 0.96))
                     .disabled(manager.activeDownloadID != nil)
@@ -585,7 +553,7 @@ struct CloudGalleryView: View {
                         Image(systemName: "tray.and.arrow.down.fill")
                             .font(.system(size: 12, weight: .semibold))
                             .padding(8)
-                            .background(Color(.tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .samaePanel(10)
                     }
                     .buttonStyle(SamaeTapButtonStyle(scaleAmount: 0.96))
                     .disabled(manager.activeDownloadID != nil)
@@ -593,7 +561,7 @@ struct CloudGalleryView: View {
             }
         }
         .padding(10)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .samaePanel(18)
     }
 
     // MARK: - Community Pack Grid
@@ -613,12 +581,8 @@ struct CloudGalleryView: View {
             .padding(.vertical, 64)
         } else if items.isEmpty {
             VStack(spacing: 12) {
-                Image(systemName: "tray")
-                    .font(.system(size: 36))
-                    .foregroundStyle(.secondary)
-                Text(searchText.isEmpty
-                     ? L("No Wallpapers Loaded")
-                     : L("No matches for \"\(searchText)\""))
+                SamaeIconBadge(icon: "tray", tint: .teal, size: 64)
+                Text(L("No Wallpapers Loaded"))
                     .font(.headline)
                 Button {
                     Task { await manager.refreshChannel(manager.selectedChannel, force: true) }
@@ -627,8 +591,7 @@ struct CloudGalleryView: View {
                         .font(.subheadline.weight(.semibold))
                         .padding(.horizontal, 16)
                         .padding(.vertical, 9)
-                        .background(Color.accentColor, in: Capsule())
-                        .foregroundStyle(.white)
+                        .samaeActionSurface(15, prominent: true)
                 }
                 .buttonStyle(.plain)
             }
@@ -731,8 +694,7 @@ struct CloudGalleryView: View {
                             .font(.system(size: 12, weight: .bold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8)
-                            .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                            .foregroundStyle(.white)
+                            .samaeActionSurface(10, prominent: true)
                     }
                     .buttonStyle(SamaeTapButtonStyle(scaleAmount: 0.96))
 
@@ -742,7 +704,7 @@ struct CloudGalleryView: View {
                         Image(systemName: "doc.text.magnifyingglass")
                             .font(.system(size: 12, weight: .semibold))
                             .padding(8)
-                            .background(Color(.tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .samaePanel(10)
                     }
                     .buttonStyle(SamaeTapButtonStyle(scaleAmount: 0.96))
                 }
@@ -755,8 +717,7 @@ struct CloudGalleryView: View {
                             .font(.system(size: 12, weight: .bold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8)
-                            .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                            .foregroundStyle(.white)
+                            .samaeActionSurface(10, prominent: true)
                     }
                     .buttonStyle(SamaeTapButtonStyle(scaleAmount: 0.96))
                     .disabled(manager.activeDownloadID != nil)
@@ -767,7 +728,7 @@ struct CloudGalleryView: View {
                         Image(systemName: "tray.and.arrow.down.fill")
                             .font(.system(size: 12, weight: .semibold))
                             .padding(8)
-                            .background(Color(.tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .samaePanel(10)
                     }
                     .buttonStyle(SamaeTapButtonStyle(scaleAmount: 0.96))
                     .disabled(manager.activeDownloadID != nil)
@@ -775,7 +736,7 @@ struct CloudGalleryView: View {
             }
         }
         .padding(10)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .samaePanel(18)
     }
 
     private func downloadProgressRow(progress: Double, tint: Color) -> some View {
@@ -867,7 +828,7 @@ struct CloudGalleryView: View {
                         }
                         .padding(10)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .samaePanel(12)
                     }
 
                     if let existing = vaultItem {
@@ -880,8 +841,7 @@ struct CloudGalleryView: View {
                                     .font(.headline)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 14)
-                                    .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                                    .foregroundStyle(.white)
+                                    .samaeActionSurface(14, prominent: true)
                             }
                             .buttonStyle(SamaeTapButtonStyle())
 
@@ -893,7 +853,7 @@ struct CloudGalleryView: View {
                                     .font(.subheadline.weight(.semibold))
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 12)
-                                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                    .samaeActionSurface(14)
                             }
                             .buttonStyle(SamaeTapButtonStyle())
                         }
@@ -907,8 +867,7 @@ struct CloudGalleryView: View {
                                     .font(.headline)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 14)
-                                    .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                                    .foregroundStyle(.white)
+                                    .samaeActionSurface(14, prominent: true)
                             }
                             .buttonStyle(SamaeTapButtonStyle())
                             .disabled(manager.activeDownloadID != nil)
@@ -921,7 +880,7 @@ struct CloudGalleryView: View {
                                     .font(.subheadline.weight(.semibold))
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 12)
-                                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                    .samaeActionSurface(14)
                             }
                             .buttonStyle(SamaeTapButtonStyle())
                             .disabled(manager.activeDownloadID != nil)
@@ -934,7 +893,7 @@ struct CloudGalleryView: View {
                                     .font(.subheadline.weight(.semibold))
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 12)
-                                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                    .samaeActionSurface(14)
                             }
                             .buttonStyle(SamaeTapButtonStyle())
                             .disabled(manager.activeDownloadID != nil)
@@ -943,7 +902,7 @@ struct CloudGalleryView: View {
                 }
                 .padding(16)
             }
-            .background(Color(.systemGroupedBackground))
+            .samaeScreen()
             .navigationTitle(L("Pack Preview"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -1015,7 +974,7 @@ struct CloudGalleryView: View {
                         }
                         .padding(10)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .samaePanel(12)
                     }
 
                     if let existing = vaultItem {
@@ -1028,8 +987,7 @@ struct CloudGalleryView: View {
                                     .font(.headline)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 14)
-                                    .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                                    .foregroundStyle(.white)
+                                    .samaeActionSurface(14, prominent: true)
                             }
                             .buttonStyle(SamaeTapButtonStyle())
 
@@ -1041,7 +999,7 @@ struct CloudGalleryView: View {
                                     .font(.subheadline.weight(.semibold))
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 12)
-                                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                    .samaeActionSurface(14)
                             }
                             .buttonStyle(SamaeTapButtonStyle())
                         }
@@ -1055,8 +1013,7 @@ struct CloudGalleryView: View {
                                     .font(.headline)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 14)
-                                    .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                                    .foregroundStyle(.white)
+                                    .samaeActionSurface(14, prominent: true)
                             }
                             .buttonStyle(SamaeTapButtonStyle())
                             .disabled(manager.activeDownloadID != nil)
@@ -1069,7 +1026,7 @@ struct CloudGalleryView: View {
                                     .font(.subheadline.weight(.semibold))
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 12)
-                                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                    .samaeActionSurface(14)
                             }
                             .buttonStyle(SamaeTapButtonStyle())
                             .disabled(manager.activeDownloadID != nil)
@@ -1078,7 +1035,7 @@ struct CloudGalleryView: View {
                 }
                 .padding(16)
             }
-            .background(Color(.systemGroupedBackground))
+            .samaeScreen()
             .navigationTitle(L("Community Preview"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

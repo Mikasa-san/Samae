@@ -11,7 +11,8 @@ import UniformTypeIdentifiers
 
 struct StudioHomeView: View {
     @AppStorage(AppThemeStore.key) private var themeID = "default"
-    @Binding var selectedTab: Int
+    @State private var showVault = false
+    @State private var showSystemStatus = false
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -42,8 +43,7 @@ struct StudioHomeView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
+        ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     // 1. Editorial Studio Header
                     heroBanner
@@ -110,18 +110,7 @@ struct StudioHomeView: View {
                         showQuickImporter = true
                     } label: {
                         HStack(spacing: 12) {
-                            ZStack {
-                                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                    .fill(Color.orange.opacity(isDark ? 0.18 : 0.12))
-                                    .frame(width: 44, height: 44)
-                                    .overlay {
-                                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                            .strokeBorder(Color.orange.opacity(isDark ? 0.28 : 0.16), lineWidth: 0.8)
-                                    }
-                                Image(systemName: "shippingbox.and.arrow.backward.fill")
-                                    .font(.system(size: 19, weight: .semibold))
-                                    .foregroundStyle(.orange)
-                            }
+                            SamaeIconBadge(icon: "shippingbox.and.arrow.backward.fill", tint: .orange)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(L("Import External .tendies"))
                                     .font(.system(size: 15, weight: .semibold))
@@ -160,7 +149,7 @@ struct StudioHomeView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         SamaeHaptics.selection()
-                        selectedTab = 2
+                        showSystemStatus = true
                     } label: {
                         let statusColor: Color = bridge.hasContainerAccess
                             ? Color(red: 0.19, green: 0.82, blue: 0.35)
@@ -198,13 +187,14 @@ struct StudioHomeView: View {
             }
             .alert(importAlertTitle, isPresented: $showImportAlert) {
                 Button(L("View in Vault")) {
-                    selectedTab = 1
+                    showVault = true
                 }
                 Button(L("OK"), role: .cancel) {}
             } message: {
                 Text(importAlertMessage)
             }
-        }
+            .navigationDestination(isPresented: $showVault) { VaultView() }
+            .navigationDestination(isPresented: $showSystemStatus) { SystemStatusView() }
     }
 
     // MARK: - Editorial Surfaces & Shared Micro-Components
@@ -215,25 +205,13 @@ struct StudioHomeView: View {
         glowAnchor: UnitPoint = .topTrailing,
         glowIntensity: Double? = nil
     ) -> some View {
-        let opacity = min(glowIntensity ?? (isDark ? 0.13 : 0.08), isDark ? 0.14 : 0.09)
-        return RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-            .fill(Color(.secondarySystemGroupedBackground))
+        // Preserve per-feature color cues, but use the same glass card as the rest of Samae.
+        SamaePanelBackground(radius: cornerRadius)
             .overlay {
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .fill(
-                        RadialGradient(
-                            colors: [accentGlow.opacity(opacity), accentGlow.opacity(0.0)],
-                            center: glowAnchor,
-                            startRadius: 8,
-                            endRadius: 230
-                        )
-                    )
+                    .fill(RadialGradient(colors: [accentGlow.opacity(glowIntensity ?? 0.07), .clear],
+                                         center: glowAnchor, startRadius: 8, endRadius: 230))
             }
-            .overlay {
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .strokeBorder(hairlineBorderColor, lineWidth: 0.8)
-            }
-            .shadow(color: isDark ? .clear : Color.black.opacity(0.04), radius: 10, x: 0, y: 4)
     }
 
     private var microChevronBadge: some View {
@@ -260,108 +238,8 @@ struct StudioHomeView: View {
     // MARK: - 1. Hero Header
 
     private var heroBanner: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .center, spacing: 12) {
-                samaeMonogramBadge
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(L("Samae Studio"))
-                        .font(.system(.title3, design: .rounded).weight(.bold))
-                        .foregroundStyle(.primary)
-                    Text(L("Wake to unveil. Swipe to transform."))
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 0)
-            }
-
-            Text(L("Zero-code native Core Animation (.tendies) Lock Screen studio with direct on-device PosterBoard apply."))
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 7) {
-                    heroMicroBadge(
-                        L("Native CAML"),
-                        icon: "cube.transparent",
-                        accent: Self.indigoAccent,
-                        tinted: true
-                    )
-                    heroMicroBadge(
-                        L("120Hz Preview"),
-                        icon: "sparkles",
-                        accent: Self.amethystAccent,
-                        tinted: false
-                    )
-                    heroMicroBadge(
-                        "iOS 26 / 27",
-                        icon: "iphone.gen3",
-                        accent: Self.cyanAccent,
-                        tinted: false
-                    )
-                }
-            }
-        }
-        .padding(16)
-        .background {
-            editorialCardSurface(
-                cornerRadius: 22,
-                accentGlow: Self.indigoAccent,
-                glowAnchor: .topTrailing,
-                glowIntensity: isDark ? 0.13 : 0.08
-            )
-        }
-    }
-
-    private var samaeMonogramBadge: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [
-                            Self.indigoAccent,
-                            Self.amethystAccent.opacity(0.92)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-                .overlay {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .strokeBorder(
-                            LinearGradient(
-                                colors: [.white.opacity(0.42), .white.opacity(0.08)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            ),
-                            lineWidth: 1
-                        )
-                }
-
-            // Sculpted twin-curtain Lock Screen monogram
-            ZStack {
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
-                    .fill(Color.white.opacity(0.28))
-                    .frame(width: 14, height: 22)
-                    .rotationEffect(.degrees(-8))
-                    .offset(x: -5, y: 1)
-
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
-                    .fill(Color.white.opacity(0.92))
-                    .frame(width: 15, height: 24)
-                    .overlay(alignment: .center) {
-                        Image(systemName: "sparkles")
-                            .font(.system(size: 8, weight: .bold))
-                            .foregroundStyle(Self.indigoAccent)
-                    }
-                    .rotationEffect(.degrees(6))
-                    .offset(x: 4, y: -1)
-                    .shadow(color: .black.opacity(0.18), radius: 2, x: 0, y: 1)
-            }
-            .accessibilityHidden(true)
-        }
-        .frame(width: 48, height: 48)
+        SamaeTabHero(icon: "wand.and.stars", tint: AppThemeStore.theme(for: themeID).accent,
+                     title: L("Samae Studio"), detail: L("Create depth, morph & video wallpapers"))
     }
 
     private func heroMicroBadge(_ title: String, icon: String, accent: Color, tinted: Bool) -> some View {
@@ -888,7 +766,7 @@ struct StudioHomeView: View {
             guideRow(num: "3", text: L("Don't tap 'Photos'! Find it inside your device-exclusive wallpaper row (right beside the default pink card at #2) — or scroll down to 'Collections' on older models!"))
         }
         .padding(15)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .samaePanel(18)
         .overlay {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .strokeBorder(hairlineBorderColor, lineWidth: 0.8)
@@ -998,7 +876,7 @@ struct StudioHomeView: View {
         }
         .padding(10)
         .frame(width: 246, alignment: .topLeading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .samaePanel(18)
         .overlay {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .strokeBorder(hairlineBorderColor, lineWidth: 0.8)

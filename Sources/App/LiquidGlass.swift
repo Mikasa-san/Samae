@@ -47,8 +47,7 @@ extension View {
 
     @ViewBuilder
     func samaeGlassButton(prominent: Bool = false) -> some View {
-        if prominent { self.buttonStyle(.glassProminent) }
-        else { self.buttonStyle(.glass) }
+        self.buttonStyle(SamaeActionStyle(prominent: prominent))
     }
 }
 

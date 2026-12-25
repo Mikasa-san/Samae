@@ -105,14 +105,14 @@ struct PosterStyleSectionView: View {
                                 .font(.caption.weight(.semibold))
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 9)
-                                .background(Color(.tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                .samaePanel(10)
                         }
                         .buttonStyle(.plain)
                     }
                 }
             }
             .padding(14)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .samaePanel(16)
         }
     }
 
@@ -187,7 +187,7 @@ struct PosterStyleSectionView: View {
                 }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 8)
-                .background(Color(.tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .samaePanel(10)
 
                 // Clock Typography
                 VStack(alignment: .leading, spacing: 6) {
@@ -314,7 +314,7 @@ struct PosterStyleSectionView: View {
                 }
             }
             .padding(14)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .samaePanel(16)
         }
     }
 

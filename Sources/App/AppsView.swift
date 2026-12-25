@@ -10,7 +10,6 @@ struct AppsView: View {
     var body: some View {
         SamaeCategoryList(
             titleKey: "Apps",
-            searchPrompt: "Search apps",
             heroIcon: "app.badge.fill",
             heroTint: .red,
             heroSubtitleKey: "Per-app badges, sounds, launch art & hidden options",

@@ -258,7 +258,6 @@ private struct DisplayPresetPicker: View {
                     Button(L("Custom dimensions")) { choose(nil); dismiss() }
                 }
             }
-            .searchable(text: $search, prompt: Text(L("Model or dimensions")))
             .navigationTitle(L("Presets"))
             .navigationBarTitleDisplayMode(.inline)
             .themedScreenBackground(themeID)

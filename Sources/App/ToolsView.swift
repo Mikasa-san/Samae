@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //
 //  ToolsView.swift
-//  The Tools home: a hero header, grouped sections, and a clean search field.
+//  The Tools home: a hero header, grouped sections, and shared glass styling.
 //
 
 import SwiftUI
@@ -12,9 +12,8 @@ struct ToolsView: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var updates: UpdateModel
     @AppStorage(AppThemeStore.key) private var themeID = "default"
-    @State private var toolQuery = ""
 
-    /// A single navigable tool row, held as data so the list can be searched.
+    /// A single navigable tool row, held as data with a consistent appearance.
     private struct ToolDef: Identifiable {
         let id = UUID()
         let icon: String
@@ -98,16 +97,6 @@ struct ToolsView: View {
 
     // MARK: Filtering
 
-    private func matches(_ tool: ToolDef) -> Bool {
-        guard !toolQuery.isEmpty else { return true }
-        return tool.title.localizedCaseInsensitiveContains(toolQuery)
-            || tool.detail.localizedCaseInsensitiveContains(toolQuery)
-    }
-
-    private var hasAnyMatch: Bool {
-        groups.contains { !$0.tools.filter(matches).isEmpty }
-    }
-
     // MARK: Rows
 
     @ViewBuilder
@@ -125,23 +114,12 @@ struct ToolsView: View {
         }
     }
 
-    @ViewBuilder private var hero: some View {
+    private var hero: some View {
         Section {
-            HStack(spacing: 14) {
-                Image(systemName: "wrench.and.screwdriver.fill")
-                    .font(.system(size: 26, weight: .semibold))
-                    .foregroundStyle(.indigo)
-                    .frame(width: 56, height: 56)
-                    .samaeGlassSurface(cornerRadius: 16, tint: Color.indigo.opacity(0.35))
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(L("Tools")).font(.title2.weight(.bold))
-                    Text(L("System tweaks, updates & maintenance")).font(.caption).foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(.vertical, 6)
+            SamaeTabHero(icon: "slider.horizontal.3", tint: .indigo, title: L("Tools"), detail: L("System tweaks, updates & maintenance"))
         }
         .listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets())
     }
 
     @ViewBuilder private var updateBanner: some View {
@@ -178,14 +156,12 @@ struct ToolsView: View {
 
     var body: some View {
         List {
-            if toolQuery.isEmpty {
-                hero
-                updateBanner
-            }
+            hero
+            updateBanner
 
             ForEach(groups) { group in
-                let tools = group.tools.filter(matches)
-                let showRefresh = group.title == "Utilities" && toolQuery.isEmpty
+                let tools = group.tools
+                let showRefresh = group.title == "Utilities"
                 if !tools.isEmpty || showRefresh {
                     Section(L(group.title)) {
                         if showRefresh {
@@ -201,18 +177,10 @@ struct ToolsView: View {
                 }
             }
 
-            if !toolQuery.isEmpty && !hasAnyMatch {
-                Section {
-                    Text(L("No tools match your search."))
-                        .foregroundStyle(.secondary)
-                        .themedCard()
-                }
-            }
         }
         .navigationTitle(L("Tools"))
         .themedScreenBackground(themeID)
         .toolbarBackground(.visible, for: .navigationBar)
-        .searchable(text: $toolQuery, placement: .navigationBarDrawer(displayMode: .always), prompt: L("Search tools"))
     }
 }
 
@@ -221,34 +189,75 @@ struct ToolRow: View {
     let tint: Color
     let title: String
     let detail: String
-    @AppStorage(IconStyleSetting.key) private var useGlassIcons = true
 
     var body: some View {
-        HStack(spacing: 12) {
-            iconBadge
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.body.weight(.medium)).foregroundStyle(.primary)
-                Text(detail).font(.caption).foregroundStyle(.secondary)
+        HStack(spacing: 14) {
+            SamaeIconBadge(icon: icon, tint: tint)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(.body.weight(.semibold)).foregroundStyle(.primary)
+                Text(detail).font(.subheadline).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 7)
+        .frame(minHeight: 54)
+    }
+}
+
+struct SamaeIconBadge: View {
+    let icon: String
+    let tint: Color
+    var size: CGFloat = 44
+    @AppStorage(IconStyleSetting.key) private var glass = true
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: size * 0.29, style: .continuous)
+        Image(systemName: icon)
+            .font(.system(size: size * 0.43, weight: .semibold))
+            .symbolRenderingMode(.hierarchical)
+            .foregroundStyle(glass && !reduceTransparency ? (Color.primary) : Color.white)
+            .frame(width: size, height: size)
+            .background {
+                if glass && !reduceTransparency {
+                    shape.fill(.thinMaterial)
+                    shape.fill(LinearGradient(colors: [tint.opacity(0.12), tint.opacity(0.32)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                } else { shape.fill(tint) }
+            }
+            .overlay { shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.72), tint.opacity(0.42), .white.opacity(0.12)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1) }
+            .shadow(color: tint.opacity(glass && !reduceTransparency ? 0.16 : 0), radius: 5, y: 3)
+            .accessibilityHidden(true)
+    }
+}
+
+struct SamaeTabHero: View {
+    let icon: String
+    let tint: Color
+    let title: String
+    let detail: String
+    @AppStorage(AppThemeStore.key) private var themeID = "default"
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    var body: some View {
+        let accent = AppThemeStore.theme(for: themeID).accent
+        let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
+        HStack(spacing: 16) {
+            SamaeIconBadge(icon: icon, tint: tint, size: 64)
+            VStack(alignment: .leading, spacing: 5) {
+                Text(title).font(.title2.weight(.bold))
+                Text(detail).font(.subheadline).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            if reduceTransparency { shape.fill(Color(uiColor: .secondarySystemGroupedBackground)) }
+            else {
+                shape.fill(.regularMaterial)
+                shape.fill(LinearGradient(colors: [accent.opacity(0.16), tint.opacity(0.08)], startPoint: .topLeading, endPoint: .bottomTrailing))
             }
         }
-        .padding(.vertical, 5)
-    }
-
-    @ViewBuilder
-    private var iconBadge: some View {
-        if useGlassIcons {
-            Image(systemName: icon)
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(tint)
-                .frame(width: 38, height: 38)
-                .samaeGlassSurface(cornerRadius: 12, tint: tint.opacity(0.22))
-                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(tint.opacity(0.25), lineWidth: 1))
-        } else {
-            Image(systemName: icon)
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: 38, height: 38)
-                .background(tint, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        }
+        .overlay { shape.strokeBorder(accent.opacity(0.25), lineWidth: 1) }
     }
 }

@@ -10,44 +10,88 @@ import SwiftUI
 
 struct CreditsView: View {
     @AppStorage(AppThemeStore.key) private var themeID = "default"
-    private struct Credit: Identifiable {
-        let id = UUID()
+    private struct Project: Identifiable {
+        var id: String { url }
         let name: String
-        let author: String
         let license: String
         let url: String
     }
+    private struct Contributor: Identifiable {
+        var id: String { login }
+        let login: String
+        let name: String
+        let projects: [Project]
 
-    private let credits: [Credit] = [
-        .init(name: "Samae", author: "huami1314", license: "GPL-3.0",
-              url: "https://github.com/huami1314/Samae"),
-        .init(name: "hotd0g", author: "Simon Münch (lostfnm)", license: "GPL-3.0",
-              url: "https://github.com/lostfnm/hotd0g"),
-        .init(name: "Splork", author: "hotd0g fork", license: "GPL-3.0",
-              url: "https://github.com/lostfnm/hotd0g"),
-        .init(name: "GestaltX", author: "huami1314", license: "GPL-3.0",
-              url: "https://github.com/huami1314/GestaltX"),
-        .init(name: "Camlo", author: "huami1314", license: "GPL-3.0",
-              url: "https://github.com/huami1314/Camlo"),
-        .init(name: "blobswap", author: "roooot (ruter)", license: "GPL-3.0",
-              url: "https://github.com/rooootdev/blobswap"),
-        .init(name: "WCLab", author: "huami1314", license: "GPL-3.0",
-              url: "https://github.com/huami1314/WCLab"),
-        .init(name: "NeoSpring", author: "rooootdev · neonmodder123 · skadz108", license: "GPL-3.0",
-              url: "https://github.com/rooootdev/neospring"),
-        .init(name: "Ketamine", author: "Nouvborne", license: "GPL-3.0",
-              url: "https://github.com/Nouvborne/Ketamine"),
-        .init(name: "AirCard-iOS", author: "Johnny Franks", license: "MIT",
-              url: "https://github.com/Mak5er/AirCard-iOS"),
-        .init(name: "AirBeep", author: "LinkPass888", license: "GPL-3.0",
-              url: "https://github.com/LinkPass888/AirBeep"),
-        .init(name: "Nugget", author: "leminlimez", license: "GPL-3.0",
-              url: "https://github.com/leminlimez/Nugget"),
-        .init(name: "GoldenNugget", author: "GoldensHQ", license: "AGPL-3.0",
-              url: "https://github.com/GoldensHQ/GoldenNugget"),
-        .init(name: "AirliftSilence", author: "YiHoooong", license: "MIT",
-              url: "https://github.com/YiHoooong/AirliftSilence"),
+        var profileURL: URL { URL(string: "https://github.com/\(login)")! }
+        var avatarURL: URL { URL(string: "https://github.com/\(login).png?size=128")! }
+    }
+
+    private let contributors: [Contributor] = [
+        .init(login: "huami1314", name: "huami1314", projects: [
+            .init(name: "Samae", license: "GPL-3.0", url: "https://github.com/huami1314/Samae"),
+            .init(name: "GestaltX", license: "GPL-3.0", url: "https://github.com/huami1314/GestaltX"),
+            .init(name: "Camlo", license: "GPL-3.0", url: "https://github.com/huami1314/Camlo"),
+            .init(name: "WCLab", license: "GPL-3.0", url: "https://github.com/huami1314/WCLab")
+        ]),
+        .init(login: "lostfnm", name: "Simon Münch", projects: [
+            .init(name: "hotd0g / Splork (fork)", license: "GPL-3.0", url: "https://github.com/lostfnm/hotd0g")
+        ]),
+        .init(login: "rooootdev", name: "roooot / ruter", projects: [
+            .init(name: "blobswap", license: "GPL-3.0", url: "https://github.com/rooootdev/blobswap"),
+            .init(name: "NeoSpring", license: "GPL-3.0", url: "https://github.com/rooootdev/neospring")
+        ]),
+        .init(login: "neonmodder123", name: "neonmodder123", projects: [
+            .init(name: "NeoSpring", license: "GPL-3.0", url: "https://github.com/rooootdev/neospring")
+        ]),
+        .init(login: "skadz108", name: "skadz108", projects: [
+            .init(name: "NeoSpring", license: "GPL-3.0", url: "https://github.com/rooootdev/neospring")
+        ]),
+        .init(login: "Nouvborne", name: "Nouvborne", projects: [
+            .init(name: "Ketamine", license: "GPL-3.0", url: "https://github.com/Nouvborne/Ketamine")
+        ]),
+        .init(login: "Mak5er", name: "Johnny Franks", projects: [
+            .init(name: "AirCard-iOS", license: "MIT", url: "https://github.com/Mak5er/AirCard-iOS")
+        ]),
+        .init(login: "LinkPass888", name: "LinkPass888", projects: [
+            .init(name: "AirBeep", license: "GPL-3.0", url: "https://github.com/LinkPass888/AirBeep")
+        ]),
+        .init(login: "leminlimez", name: "leminlimez", projects: [
+            .init(name: "Nugget", license: "GPL-3.0", url: "https://github.com/leminlimez/Nugget")
+        ]),
+        .init(login: "GoldensHQ", name: "GoldensHQ", projects: [
+            .init(name: "GoldenNugget", license: "AGPL-3.0", url: "https://github.com/GoldensHQ/GoldenNugget")
+        ]),
+        .init(login: "YiHoooong", name: "YiHoooong", projects: [
+            .init(name: "AirliftSilence", license: "MIT", url: "https://github.com/YiHoooong/AirliftSilence")
+        ]),
+        .init(login: "forcequitOS", name: "Taj C", projects: [
+            .init(name: "worse_query", license: "GPL-3.0", url: "https://github.com/forcequitOS/worse_query")
+        ]),
+        .init(login: "weichsel", name: "Thomas Zoechling", projects: [
+            .init(name: "ZIPFoundation", license: "MIT", url: "https://github.com/weichsel/ZIPFoundation")
+        ])
     ]
+
+    private var orderedContributors: [Contributor] {
+        contributors.sorted {
+            if $0.projects.count != $1.projects.count { return $0.projects.count > $1.projects.count }
+            return $0.login.localizedCaseInsensitiveCompare($1.login) == .orderedAscending
+        }
+    }
+
+    private func contributorAvatar(_ contributor: Contributor) -> some View {
+        AsyncImage(url: contributor.avatarURL) { phase in
+            if let image = phase.image {
+                image.resizable().scaledToFill()
+            } else {
+                SamaeIconBadge(icon: "person.crop.circle.fill", tint: .blue, size: 48)
+            }
+        }
+        .frame(width: 48, height: 48)
+        .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: 15).strokeBorder(Color.primary.opacity(0.12), lineWidth: 1) }
+        .accessibilityHidden(true)
+    }
 
     var body: some View {
         List {
@@ -59,21 +103,36 @@ struct CreditsView: View {
             }
             .themedCard()
 
-            Section(L("Credits")) {
-                ForEach(credits) { credit in
-                    Link(destination: URL(string: credit.url)!) {
-                        HStack(alignment: .firstTextBaseline) {
+            ForEach(orderedContributors) { contributor in
+                Section {
+                    Link(destination: contributor.profileURL) {
+                        HStack(spacing: 12) {
+                            contributorAvatar(contributor)
                             VStack(alignment: .leading, spacing: 3) {
-                                Text(credit.name).foregroundStyle(.primary)
-                                Text(credit.author).font(.caption).foregroundStyle(.secondary)
+                                Text(contributor.name).font(.headline).foregroundStyle(.primary)
+                                Text("@\(contributor.login)").font(.caption).foregroundStyle(.secondary)
                             }
-                            Spacer(minLength: 8)
-                            Text(credit.license).font(.caption).foregroundStyle(.secondary)
+                            Spacer(minLength: 4)
+                            Image(systemName: "arrow.up.right").font(.caption.weight(.semibold))
+                        }
+                        .padding(.vertical, 4)
+                    }
+                    ForEach(contributor.projects) { project in
+                        Link(destination: URL(string: project.url)!) {
+                            HStack(spacing: 12) {
+                                SamaeIconBadge(icon: "chevron.left.forwardslash.chevron.right", tint: AppThemeStore.theme(for: themeID).accent, size: 32)
+                                Text(project.name).foregroundStyle(.primary)
+                                Spacer(minLength: 8)
+                                if !project.license.isEmpty {
+                                    Text(project.license).font(.caption).foregroundStyle(.secondary)
+                                }
+                                Image(systemName: "arrow.up.right").font(.caption2).foregroundStyle(.secondary)
+                            }
                         }
                     }
                 }
+                .themedCard()
             }
-            .themedCard()
 
             Section {
                 Text(L("NeoSpring respring is a WebKit-based technique. It is not a jailbreak and does not modify system binaries."))

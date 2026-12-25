@@ -15,7 +15,6 @@ struct InstalledWallpapersView: View {
 
     @State private var selectedSlot: SamaePosterSlot = .galleryTemplate
     @State private var onlySamaeInjected = false
-    @State private var searchText = ""
     @State private var isSelecting = false
     @State private var selectedIDs: Set<String> = []
     @State private var pendingDeleteTargets: [SystemPosterRecord] = []
@@ -29,19 +28,7 @@ struct InstalledWallpapersView: View {
     }
 
     private var filteredItems: [SystemPosterRecord] {
-        let byOrigin = onlySamaeInjected
-            ? slotItems.filter(\.isSamaeOrigin)
-            : slotItems
-
-        let q = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !q.isEmpty else { return byOrigin }
-        return byOrigin.filter { item in
-            item.title.localizedCaseInsensitiveContains(q)
-                || item.sectionTitle.localizedCaseInsensitiveContains(q)
-                || item.providerID.localizedCaseInsensitiveContains(q)
-                || item.uuid.localizedCaseInsensitiveContains(q)
-                || (item.numericTag?.localizedCaseInsensitiveContains(q) ?? false)
-        }
+        onlySamaeInjected ? slotItems.filter(\.isSamaeOrigin) : slotItems
     }
 
     private var samaeCountInSlot: Int {
@@ -56,11 +43,7 @@ struct InstalledWallpapersView: View {
         .themedScreenBackground(themeID)
         .navigationTitle(L("Installed Lock Screens"))
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(
-            text: $searchText,
-            placement: .navigationBarDrawer(displayMode: .always),
-            prompt: L("Search name, provider or UUID")
-        )
+
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Button {
@@ -190,7 +173,8 @@ struct InstalledWallpapersView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .background(Color(.secondarySystemGroupedBackground))
+        .samaePanel(18)
+        .padding(.horizontal, 12)
     }
 
     private func originFilterChip(title: String, selected: Bool, action: @escaping () -> Void) -> some View {
@@ -241,8 +225,7 @@ struct InstalledWallpapersView: View {
                         .font(.subheadline.weight(.semibold))
                         .padding(.horizontal, 18)
                         .padding(.vertical, 10)
-                        .background(Color.accentColor, in: Capsule())
-                        .foregroundStyle(.white)
+                        .samaeActionSurface(15, prominent: true)
                 }
                 .buttonStyle(SamaeTapButtonStyle())
             }

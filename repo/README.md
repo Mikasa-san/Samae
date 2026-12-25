@@ -1,12 +1,27 @@
-# Samae — sideload source
+# Samae — App Source
 
-Subscribe to Samae in AltStore, SideStore or Feather with this URL:
+Universal source (AltStore, SideStore, Feather and compatible clients):
 
     https://raw.githubusercontent.com/Mikasa-san/Samae/main/repo/apps.json
 
-AltStore / SideStore: Browse → Sources → + → paste the URL.
-Feather: Sources → Add → paste the URL.
+ESign source (legacy flat latest-version metadata):
 
-For each release, create a GitHub Release tagged `v<version>` (e.g. `v2.0.1`),
-upload `Samae.ipa` as an asset, then bump `version`, `date`, `size` and
-`downloadURL` in `repo/apps.json`.
+    https://raw.githubusercontent.com/Mikasa-san/Samae/main/repo/esign.json
+
+Compatibility fallback (same release history as the universal source):
+
+    https://raw.githubusercontent.com/Mikasa-san/Samae/main/repo.json
+
+The source of truth is `repo/apps.json`. Its latest listed release is 2.7.
+The other two files are generated from it; they are not separate releases.
+
+For each published release:
+1. Upload the actual signed/distributable IPA to the project's GitHub Release.
+2. Add a new first entry to the app's `versions` array with the exact version,
+   release date, release notes, asset URL, byte size, and supported OS versions.
+3. From the repository root, run `python3 repo/generate_sources.py`.
+4. Commit the three JSON files together. Verify the raw URLs and adding each
+   source in the appropriate signing client.
+
+Do not advertise an unreleased IPA or guess its byte size. The generated source
+files require publishing to GitHub before they can be opened in signing clients.

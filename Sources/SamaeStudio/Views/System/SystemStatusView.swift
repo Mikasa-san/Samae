@@ -27,12 +27,12 @@ struct SystemStatusView: View {
                 Button {
                     SamaeShare.openPosterBoardApp()
                 } label: {
-                    Label(L("Launch PosterBoard (Then Swipe Up to Close)"), systemImage: "arrow.up.forward.app.fill")
+                    HStack(spacing: 12) { SamaeIconBadge(icon: "arrow.up.forward.app.fill", tint: .blue); Text(L("Launch PosterBoard (Then Swipe Up to Close)")).foregroundStyle(.primary) }
                 }
                 Button {
                     bridge.triggerRespring()
                 } label: {
-                    Label(L("Respring Device to Reload Gallery"), systemImage: "bolt.horizontal.circle.fill")
+                    HStack(spacing: 12) { SamaeIconBadge(icon: "bolt.horizontal.circle.fill", tint: .orange); Text(L("Respring Device to Reload Gallery")).foregroundStyle(.primary) }
                 }
             } header: {
                 Text(L("PosterBoard"))
@@ -45,7 +45,7 @@ struct SystemStatusView: View {
                 NavigationLink {
                     InstalledWallpapersView()
                 } label: {
-                    Label(L("Installed Lock Screens Manager"), systemImage: "iphone.badge.checkmark")
+                    HStack(spacing: 12) { SamaeIconBadge(icon: "iphone.badge.checkmark", tint: .indigo); Text(L("Installed Lock Screens Manager")).foregroundStyle(.primary) }
                 }
 
                 Button {
@@ -55,13 +55,13 @@ struct SystemStatusView: View {
                     alertMessage = res.1
                     showAlert = true
                 } label: {
-                    Label(L("Refresh Gallery Cache (Non-Destructive)"), systemImage: "arrow.triangle.2.circlepath")
+                    HStack(spacing: 12) { SamaeIconBadge(icon: "arrow.triangle.2.circlepath", tint: .teal); Text(L("Refresh Gallery Cache (Non-Destructive)")).foregroundStyle(.primary) }
                 }
 
                 Button {
                     confirmCleanSamaeOnly = true
                 } label: {
-                    Label(L("Remove Samae-Injected Wallpapers Only"), systemImage: "sparkles.square.filled.on.square")
+                    HStack(spacing: 12) { SamaeIconBadge(icon: "sparkles.square.filled.on.square", tint: .orange); Text(L("Remove Samae-Injected Wallpapers Only")).foregroundStyle(.primary) }
                 }
 
                 Menu {

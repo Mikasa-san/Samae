@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-Facet incorporates ideas, protocols, or code adapted from the following open-source projects:
+Samae incorporates ideas, protocols, or code adapted from the following open-source projects:
 
 - **hotd0g** — Copyright (C) 2026 Simon Münch (`lostfnm`), licensed under **GPL-3.0**.
   - https://github.com/lostfnm/hotd0g

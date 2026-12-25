@@ -49,12 +49,6 @@ struct SandboxTokenView: View {
                 .themedCard()
             }
 
-            Section {
-                Link(destination: URL(string: "https://github.com/YangJiiii/blobswap")!) {
-                    Label("YangJiiii / blobswap", systemImage: "arrow.up.right.square")
-                }
-            }
-            .themedCard()
         }
         .navigationTitle(L("Sandbox Token (blobswap)"))
         .navigationBarTitleDisplayMode(.inline)

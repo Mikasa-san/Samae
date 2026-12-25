@@ -652,7 +652,7 @@ struct LiveCAPreviewView: View {
                 .multilineTextAlignment(.center)
         }
         .padding(14)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .samaePanel(18)
         .onAppear {
             motion.startSession(token: sessionToken)
         }

@@ -165,6 +165,8 @@ final class AppSourceManager: ObservableObject {
         guard !isCheckingUpdate else { return }
         isCheckingUpdate = true
         lastCheckStatus = ""
+        hasNewerUpdate = false
+        latestRelease = nil
 
         let base = rawBase
         let candidateURLs = ["\(base)/repo/apps.json", "\(base)/repo.json"]
@@ -176,6 +178,10 @@ final class AppSourceManager: ObservableObject {
             let fetched = await Self.fetchLatestFromCandidates(candidateURLs, bundleID: bundleID)
             await MainActor.run {
                 self.isCheckingUpdate = false
+                guard self.rawBase == base else {
+                    self.lastCheckStatus = "Source changed. Check again."
+                    return
+                }
                 switch fetched {
                 case .success(let info):
                     self.latestRelease = info
@@ -226,7 +232,10 @@ final class AppSourceManager: ObservableObject {
     nonisolated private static func parseRepoJSON(_ data: Data, bundleID: String) -> RemoteVersionInfo? {
         guard let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
               let apps = root["apps"] as? [[String: Any]] else { return nil }
-        let matchedApp = apps.first(where: { ($0["bundleIdentifier"] as? String) == bundleID }) ?? apps.first
+        // A signing tool may change the installed bundle ID. Match the canonical
+        // Samae ID explicitly rather than accidentally advertising another app.
+        let matchedApp = apps.first(where: { ($0["bundleIdentifier"] as? String) == bundleID })
+            ?? apps.first(where: { ($0["bundleIdentifier"] as? String) == "com.hitori.samae" })
         guard let app = matchedApp else { return nil }
         if let versions = app["versions"] as? [[String: Any]], let latest = versions.first {
             return RemoteVersionInfo(

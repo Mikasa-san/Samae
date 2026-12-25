@@ -34,8 +34,7 @@ struct VaultView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ZStack(alignment: .bottom) {
+        ZStack(alignment: .bottom) {
                 if vault.items.isEmpty {
                     emptyVaultState
                 } else {
@@ -63,7 +62,7 @@ struct VaultView: View {
             .themedScreenBackground(themeID)
             .navigationTitle(L("Tendies Vault"))
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .primaryAction) {
                     if !vault.items.isEmpty {
                         Button {
                             let allSelected = vault.items.allSatisfy(\.isSelected)
@@ -134,7 +133,6 @@ struct VaultView: View {
             } message: {
                 Text(alertMessage)
             }
-        }
     }
 
     // MARK: - Subviews
@@ -142,9 +140,7 @@ struct VaultView: View {
     private var emptyVaultState: some View {
         VStack(spacing: 16) {
             Spacer()
-            Image(systemName: "sparkles.rectangle.stack")
-                .font(.system(size: 52))
-                .foregroundStyle(Color.accentColor)
+            SamaeIconBadge(icon: "sparkles.rectangle.stack", tint: .purple, size: 72)
                 .padding(.bottom, 4)
 
             Text(L("Your Tendies Vault Is Empty"))
@@ -156,7 +152,7 @@ struct VaultView: View {
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 36)
 
-            HStack(spacing: 12) {
+            VStack(spacing: 12) {
                 Button {
                     showFileImporter = true
                 } label: {
@@ -164,8 +160,7 @@ struct VaultView: View {
                         .font(.system(size: 14, weight: .semibold))
                         .padding(.horizontal, 16)
                         .padding(.vertical, 12)
-                        .background(Color.accentColor, in: Capsule())
-                        .foregroundStyle(.white)
+                        .samaeActionSurface(15, prominent: true)
                 }
                 .buttonStyle(SamaeTapButtonStyle())
 
@@ -176,7 +171,7 @@ struct VaultView: View {
                         .font(.system(size: 14, weight: .semibold))
                         .padding(.horizontal, 16)
                         .padding(.vertical, 12)
-                        .background(Color(.secondarySystemGroupedBackground), in: Capsule())
+                        .samaeActionSurface(15)
                 }
                 .buttonStyle(SamaeTapButtonStyle())
             }
@@ -185,7 +180,7 @@ struct VaultView: View {
             NavigationLink {
                 CloudGalleryView()
             } label: {
-                Label(L("Browse Cloud .tendies Gallery (330+ Packs, Zero Bloat)"), systemImage: "icloud.and.arrow.down.fill")
+                Label(L("Browse Cloud Gallery"), systemImage: "icloud.and.arrow.down.fill")
                     .font(.system(size: 14, weight: .semibold))
                     .padding(.horizontal, 18)
                     .padding(.vertical, 12)
@@ -263,8 +258,8 @@ struct VaultView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.title)
-                    .font(.system(size: 14, weight: .bold))
-                    .lineLimit(1)
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(2)
                 Text(item.subtitleSummary)
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
@@ -274,14 +269,12 @@ struct VaultView: View {
             .padding(.bottom, 4)
         }
         .padding(8)
-        .background(
+        .samaePanel(20)
+        .overlay {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(Color(.secondarySystemGroupedBackground))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .strokeBorder(item.isSelected ? Color.accentColor.opacity(0.75) : .clear, lineWidth: 1.8)
-                )
-        )
+                .strokeBorder(item.isSelected ? Color.accentColor.opacity(0.85) : .clear, lineWidth: 2)
+                .allowsHitTesting(false)
+        }
         .contextMenu {
             Button {
                 inspectingItem = item

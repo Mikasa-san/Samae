@@ -91,7 +91,7 @@ struct TendiesDetailSheet: View {
                         Spacer()
                     }
                     .padding(14)
-                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .samaePanel(18)
 
                     // Primary Actions
                     VStack(spacing: 10) {
@@ -123,8 +123,7 @@ struct TendiesDetailSheet: View {
                                 .font(.system(size: 16, weight: .bold))
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 14)
-                                .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                                .foregroundStyle(.white)
+                                .samaeActionSurface(14, prominent: true)
                         }
                         .buttonStyle(SamaeTapButtonStyle())
 
@@ -144,7 +143,7 @@ struct TendiesDetailSheet: View {
                                     .font(.system(size: 14, weight: .semibold))
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 12)
-                                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                    .samaeActionSurface(12)
                             }
                             .buttonStyle(SamaeTapButtonStyle())
 
@@ -157,7 +156,7 @@ struct TendiesDetailSheet: View {
                                     .font(.system(size: 14, weight: .semibold))
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 12)
-                                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                    .samaeActionSurface(12)
                             }
                             .buttonStyle(SamaeTapButtonStyle())
                         }
@@ -252,7 +251,7 @@ struct TendiesDetailSheet: View {
                             }
                         }
                         .padding(14)
-                        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .samaePanel(16)
 
                         if !report.assetImages.isEmpty {
                             VStack(alignment: .leading, spacing: 10) {
@@ -280,7 +279,7 @@ struct TendiesDetailSheet: View {
                                 }
                             }
                             .padding(14)
-                            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .samaePanel(16)
                         }
                     } else {
                         HStack {
@@ -308,7 +307,7 @@ struct TendiesDetailSheet: View {
                 }
                 .padding(16)
             }
-            .background(Color(.systemGroupedBackground))
+            .samaeScreen()
             .navigationTitle(L("Package X-Ray"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -360,7 +359,7 @@ struct TendiesDetailSheet: View {
             Spacer()
         }
         .padding(10)
-        .background(Color(.tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .samaePanel(12)
     }
 
     private func featureBadge(title: String, active: Bool) -> some View {

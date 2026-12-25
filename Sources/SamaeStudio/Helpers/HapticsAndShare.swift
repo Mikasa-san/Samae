@@ -81,13 +81,15 @@ enum SamaeHaptics {
 /// while ensuring full-rect hit testing and subtle tactile feedback.
 struct SamaeTapButtonStyle: ButtonStyle {
     var scaleAmount: CGFloat = 0.97
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isEnabled) private var enabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .contentShape(Rectangle())
-            .scaleEffect(configuration.isPressed ? scaleAmount : 1.0)
-            .opacity(configuration.isPressed ? 0.88 : 1.0)
-            .animation(.easeOut(duration: 0.14), value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? scaleAmount : 1.0)
+            .opacity(enabled ? (configuration.isPressed ? 0.88 : 1.0) : 0.48)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: configuration.isPressed)
     }
 }
 

@@ -519,9 +519,6 @@ struct MobileGestaltTool: View {
         .navigationTitle(L("MobileGestalt"))
         .navigationBarTitleDisplayMode(.inline)
         .themedScreenBackground(themeID)
-        .searchable(text: $model.search,
-                    placement: .navigationBarDrawer(displayMode: .always),
-                    prompt: L("Search keys"))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button(L("Apply")) { Task { await model.apply() } }

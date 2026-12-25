@@ -1,10 +1,4 @@
 // SPDX-License-Identifier: GPL-3.0-only
-//
-//  AppSourceView.swift
-//  App Source & Updates — subscribe Samae to a signing-tool repo (Feather /
-//  SideStore / AltStore / ESign / TrollApps) and check that repo for updates.
-//  Lives in Settings (moved out of the Wallpapers System page).
-//
 
 import SwiftUI
 
@@ -16,156 +10,111 @@ struct AppSourceView: View {
     @State private var alertMessage = ""
     @State private var showAlert = false
 
+    private var accent: Color { AppThemeStore.theme(for: themeID).accent }
+
     var body: some View {
         List {
             Section {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(L("1-Tap Add to Signing Tool"))
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
-                            ForEach(SigningClientTarget.allCases) { client in
-                                Button {
-                                    appSource.openInSigningClient(client) { copiedURL in
-                                        alertTitle = L("Source URL Copied")
-                                        alertMessage = L("Copied source URL:\n\(copiedURL)\n\nOpen \(client.displayName) -> Sources -> Paste to subscribe for automatic updates.")
-                                        showAlert = true
-                                    }
-                                } label: {
-                                    HStack(spacing: 6) {
-                                        Image(systemName: client.symbolName).font(.system(size: 12, weight: .bold))
-                                        Text(client.displayName).font(.system(size: 13, weight: .semibold))
-                                    }
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 8)
-                                    .background(Color.accentColor.opacity(0.14), in: Capsule())
-                                    .foregroundStyle(Color.accentColor)
-                                }
-                                .buttonStyle(SamaeTapButtonStyle())
-                            }
-                        }
-                    }
-                }
-                .padding(.vertical, 4)
-
-                Button {
-                    let copied = appSource.copyRepoURL(esignFormat: false)
-                    alertTitle = L("Copied Universal Source URL")
-                    alertMessage = L("Copied to clipboard:\n\(copied)\n\nCompatible with Feather, SideStore, AltStore, TrollApps, and LiveContainer.")
-                    showAlert = true
-                } label: {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Label(L("Copy Feather / SideStore / AltStore URL"), systemImage: "doc.on.doc.fill")
-                            .font(.subheadline.weight(.medium))
-                        Text(appSource.activeAltStoreRepoURL)
-                            .font(.system(size: 11, design: .monospaced))
-                            .foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
-                    }
-                }
-
-                Button {
-                    let copied = appSource.copyRepoURL(esignFormat: true)
-                    alertTitle = L("Copied ESign Source URL")
-                    alertMessage = L("Copied to clipboard:\n\(copied)\n\nPaste inside ESign -> App Source -> Add Source.")
-                    showAlert = true
-                } label: {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Label(L("Copy ESign Dedicated Source URL"), systemImage: "doc.on.clipboard")
-                            .font(.subheadline.weight(.medium))
-                        Text(appSource.activeESignRepoURL)
-                            .font(.system(size: 11, design: .monospaced))
-                            .foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
-                    }
-                }
-            } header: {
-                Text(L("App Source"))
-            } footer: {
-                Text(L("Subscribe in Feather, SideStore, AltStore, or ESign to receive 1-tap in-place updates while keeping all Vault wallpapers."))
+                SamaeTabHero(icon: "shippingbox.fill", tint: accent,
+                             title: L("App Source"), detail: L("Subscribe to Samae and receive updates"))
             }
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
 
             Section {
+                HStack(spacing: 12) {
+                    BrandMark(size: 48)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(Brand.name).font(.headline)
+                        Text(String(format: L("Current version: %@"), SamaeDevice.appVersion))
+                            .font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                }
                 Button {
                     appSource.checkForUpdates()
                 } label: {
-                    HStack(spacing: 8) {
-                        if appSource.isCheckingUpdate {
-                            ProgressView().controlSize(.small)
-                        } else {
-                            Image(systemName: appSource.hasNewerUpdate ? "arrow.down.circle.fill" : "arrow.clockwise.circle.fill")
-                                .foregroundStyle(appSource.hasNewerUpdate ? .green : Color.accentColor)
-                        }
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(appSource.isCheckingUpdate
-                                 ? L("Checking app source for updates…")
-                                 : L("Check for Updates (Current v\(SamaeDevice.appVersion))"))
-                                .font(.subheadline.weight(.medium))
-                            if !appSource.lastCheckStatus.isEmpty {
-                                Text(appSource.lastCheckStatus)
-                                    .font(.caption)
-                                    .foregroundStyle(appSource.hasNewerUpdate ? .green : .secondary)
-                            }
-                        }
+                    HStack(spacing: 12) {
+                        ToolRow(icon: appSource.hasNewerUpdate ? "arrow.down.circle.fill" : "arrow.clockwise",
+                                tint: appSource.hasNewerUpdate ? .green : accent,
+                                title: L("Check for updates"),
+                                detail: appSource.lastCheckStatus.isEmpty ? L("Check the selected source") : appSource.lastCheckStatus)
+                        if appSource.isCheckingUpdate { ProgressView().controlSize(.small) }
                     }
                 }
                 .disabled(appSource.isCheckingUpdate)
 
                 if let latest = appSource.latestRelease, appSource.hasNewerUpdate {
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            Text("v\(latest.version)").font(.subheadline.weight(.bold)).foregroundStyle(.green)
-                            if latest.sizeBytes > 0 {
-                                Text(ByteCountFormatter.string(fromByteCount: latest.sizeBytes, countStyle: .file))
-                                    .font(.caption).foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                            if let dlURL = URL(string: latest.downloadURL), !latest.downloadURL.isEmpty {
-                                Link(destination: dlURL) {
-                                    Label(L("Download IPA"), systemImage: "arrow.down.to.line.circle.fill")
-                                        .font(.caption.weight(.bold))
-                                        .padding(.horizontal, 10).padding(.vertical, 5)
-                                        .background(Color.green.opacity(0.16), in: Capsule())
-                                        .foregroundStyle(.green)
-                                }
-                            }
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("v\(latest.version)").font(.title2.weight(.bold))
+                        if latest.sizeBytes > 0 {
+                            Text(ByteCountFormatter.string(fromByteCount: latest.sizeBytes, countStyle: .file))
+                                .font(.caption).foregroundStyle(.secondary)
                         }
                         if !latest.changelog.isEmpty {
-                            Text(latest.changelog).font(.caption).foregroundStyle(.secondary).lineLimit(6)
+                            Text(latest.changelog).font(.subheadline).foregroundStyle(.secondary)
+                        }
+                        if let url = URL(string: latest.downloadURL), url.scheme == "https", url.host != nil {
+                            Link(destination: url) {
+                                Label(L("Download IPA"), systemImage: "arrow.down.to.line")
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(SamaeActionStyle(prominent: true))
                         }
                     }
                     .padding(.vertical, 4)
                 }
-            } header: {
-                Text(L("Updates"))
-            }
+            } header: { Text(L("Updates")) }
+            .themedCard()
+
+            Section {
+                ForEach(SigningClientTarget.allCases) { client in
+                    Button {
+                        appSource.openInSigningClient(client) { copiedURL in
+                            alertTitle = L("Source URL Copied")
+                            alertMessage = copiedURL + "\n\n" + L("Open your signing app and paste the URL in Sources.")
+                            showAlert = true
+                        }
+                    } label: {
+                        HStack {
+                            ToolRow(icon: client.symbolName, tint: accent, title: client.displayName,
+                                    detail: client.usesESignFormat ? L("ESign source") : L("Universal source"))
+                            Image(systemName: "arrow.up.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            } header: { Text(L("1-Tap Add to Signing Tool")) }
+            .themedCard()
+
+            Section {
+                sourceRow(title: L("Universal source"), icon: "link", url: appSource.activeAltStoreRepoURL, esign: false)
+                sourceRow(title: L("ESign source"), icon: "signature", url: appSource.activeESignRepoURL, esign: true)
+            } header: { Text(L("Source URLs")) }
+            .themedCard()
 
             Section {
                 DisclosureGroup(L("Advanced: Custom GitHub Repo"), isExpanded: $showCustomRepoField) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        TextField("Mikasa-san/Samae", text: $appSource.repoSlug)
-                            .font(.system(.caption, design: .monospaced))
+                    VStack(alignment: .leading, spacing: 12) {
+                        TextField(AppSourceManager.defaultRepoSlug, text: $appSource.repoSlug)
+                            .font(.system(.subheadline, design: .monospaced))
                             .textInputAutocapitalization(.never).autocorrectionDisabled()
+                            .padding(12).samaePanel(12)
                         SecureField(L("Private Repo GitHub Token (Optional)"), text: $appSource.githubToken)
-                            .font(.system(.caption, design: .monospaced))
                             .textInputAutocapitalization(.never).autocorrectionDisabled()
+                            .padding(12).samaePanel(12)
                         if !appSource.githubToken.isEmpty {
-                            HStack {
-                                Text(L("Direct auth enabled for the Samae repo")).font(.caption2).foregroundStyle(.green)
-                                Spacer()
-                                Button(L("Clear Token")) { appSource.githubToken = "" }.font(.caption2)
-                            }
+                            Button(L("Clear Token"), role: .destructive) { appSource.githubToken = "" }
+                                .buttonStyle(SamaeActionStyle())
                         }
                         if appSource.repoSlug != AppSourceManager.defaultRepoSlug {
-                            Button(L("Reset to Official Repo")) {
-                                appSource.repoSlug = AppSourceManager.defaultRepoSlug
-                            }.font(.caption)
+                            Button(L("Reset to Official Repo")) { appSource.repoSlug = AppSourceManager.defaultRepoSlug }
+                                .buttonStyle(SamaeActionStyle())
                         }
                     }
-                    .padding(.top, 4)
+                    .padding(.vertical, 8)
                 }
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-            }
+            } header: { Text(L("Repository")) }
+            .themedCard()
         }
         .navigationTitle(L("App Source"))
         .themedScreenBackground(themeID)
@@ -174,5 +123,29 @@ struct AppSourceView: View {
         } message: {
             Text(alertMessage)
         }
+    }
+
+    private func sourceRow(title: String, icon: String, url: String, esign: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 9) {
+            HStack(spacing: 12) {
+                SamaeIconBadge(icon: icon, tint: accent)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title).font(.headline)
+                    Text(url).font(.caption.monospaced()).foregroundStyle(.secondary)
+                        .textSelection(.enabled)
+                }
+            }
+            Button {
+                _ = appSource.copyRepoURL(esignFormat: esign)
+                alertTitle = L("Source URL Copied")
+                alertMessage = url
+                showAlert = true
+            } label: {
+                Label(L("Copy URL"), systemImage: "doc.on.doc")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(SamaeActionStyle())
+        }
+        .padding(.vertical, 6)
     }
 }

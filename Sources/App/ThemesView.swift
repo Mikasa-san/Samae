@@ -12,7 +12,6 @@ struct ThemesView: View {
     var body: some View {
         SamaeCategoryList(
             titleKey: "Themes",
-            searchPrompt: "Search themes",
             heroIcon: "paintpalette.fill",
             heroTint: .pink,
             heroSubtitleKey: "Icon, passcode & dialer artwork",

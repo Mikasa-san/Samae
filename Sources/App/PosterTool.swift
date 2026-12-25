@@ -320,9 +320,6 @@ struct TendiesBrowser: View {
                 .navigationTitle(L("Wallpapers"))
                 .navigationBarTitleDisplayMode(.inline)
                 .themedScreenBackground(themeID)
-                .searchable(text: $vm.query,
-                            placement: .navigationBarDrawer(displayMode: .always),
-                            prompt: Text(L("Search wallpapers")))
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button(L("Done")) { dismiss() }

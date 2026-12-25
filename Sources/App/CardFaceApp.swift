@@ -19,12 +19,12 @@ struct SamaeApp: App {
     @StateObject private var localization = LocalizationManager.shared
 
     init() {
-        // First-launch defaults: a lavender glass look at 20% card opacity.
+        // First-launch defaults: the signature Aurora theme with readable glass cards.
         // Users who've already set their own values keep them (register is
         // only used for keys with no stored value).
         UserDefaults.standard.register(defaults: [
-            AppThemeStore.key: "glassLavender",
-            ThemeStyle.cardOpacityKey: 0.2,
+            AppThemeStore.key: "default",
+            ThemeStyle.cardOpacityKey: 0.8,
         ])
         StorageMigration.run()
         Hotd0g.consumeSavedTokens()

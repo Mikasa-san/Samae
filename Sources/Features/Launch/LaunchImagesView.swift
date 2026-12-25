@@ -129,7 +129,7 @@ struct LaunchImagesDetailView: View {
                             .fontWeight(.semibold)
                             .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(SamaeActionStyle())
                     .controlSize(.large)
                     .tint(.red)
                     .disabled(busySlot != nil)
@@ -204,7 +204,7 @@ struct LaunchImagesDetailView: View {
                         .labelStyle(.iconOnly)
                         .font(.system(size: 17, weight: .semibold))
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(SamaeActionStyle())
                 .controlSize(.small)
                 .tint(.accentColor)
                 .accessibilityLabel(L("Replace"))

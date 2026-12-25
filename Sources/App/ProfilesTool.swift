@@ -126,7 +126,6 @@ private struct ProfileEditor: View {
                 .themedCard()
             }
         }
-        .searchable(text: $query, prompt: Text(L("Search switches")))
         .navigationTitle(file.title)
         .navigationBarTitleDisplayMode(.inline)
         .themedScreenBackground(themeID)

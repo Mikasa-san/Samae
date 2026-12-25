@@ -299,7 +299,7 @@ struct MorphEditorView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 32)
         }
-        .background(Color(.systemGroupedBackground))
+        .samaeScreen()
         .navigationTitle(L("Slide-to-Morph"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
@@ -684,7 +684,7 @@ struct MorphEditorView: View {
                 }
             }
             .padding(12)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .samaePanel(14)
 
             if canvasProfile == .duoDualScreen {
                 duoInnerMediaSection
@@ -744,7 +744,7 @@ struct MorphEditorView: View {
                             .font(.caption2.weight(.semibold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 6)
-                            .background(Color(.tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 8))
+                            .samaeActionSurface(8)
                     }
                     .buttonStyle(SamaeTapButtonStyle())
                     .disabled(rawInnerLockImage == nil)
@@ -757,7 +757,7 @@ struct MorphEditorView: View {
                             .font(.caption2.weight(.semibold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 6)
-                            .background(Color(.tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 8))
+                            .samaeActionSurface(8)
                     }
                     .buttonStyle(SamaeTapButtonStyle())
                     .disabled(rawInnerUnlockImage == nil)
@@ -769,7 +769,7 @@ struct MorphEditorView: View {
                 .foregroundStyle(.secondary)
         }
         .padding(12)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .samaePanel(14)
     }
 
     private func duoInnerSlotTile(title: String, image: UIImage?) -> some View {
@@ -874,7 +874,7 @@ struct MorphEditorView: View {
             }
         }
         .padding(12)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .samaePanel(14)
     }
 
     private func liveSlotControlRow(
@@ -1099,7 +1099,7 @@ struct MorphEditorView: View {
             }
         }
         .padding(14)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .samaePanel(16)
     }
 
     private var dayNightDualSection: some View {
@@ -1132,7 +1132,7 @@ struct MorphEditorView: View {
 
                 Toggle("", isOn: $enableDayNightMode.animation(.spring(response: 0.35, dampingFraction: 0.85)))
                     .labelsHidden()
-                    .tint(.indigo)
+                    .tint(Color.accentColor)
                     .disabled(isDuoLocked)
             }
 
@@ -1262,7 +1262,7 @@ struct MorphEditorView: View {
             }
         }
         .padding(14)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .samaePanel(16)
     }
 
     private var transitionPresetSection: some View {
@@ -1340,7 +1340,7 @@ struct MorphEditorView: View {
                 }
             }
             .padding(14)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .samaePanel(14)
         }
     }
 
@@ -1391,7 +1391,7 @@ struct MorphEditorView: View {
                     .textInputAutocapitalization(.words)
             }
             .padding(13)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .samaePanel(14)
         }
     }
 
@@ -1402,7 +1402,7 @@ struct MorphEditorView: View {
             } label: {
                 HStack(spacing: 8) {
                     if isBuilding {
-                        ProgressView().tint(.white)
+                        ProgressView().tint(.primary)
                     } else {
                         Image(systemName: "iphone.and.arrow.forward")
                             .font(.system(size: 17, weight: .bold))
@@ -1412,15 +1412,7 @@ struct MorphEditorView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 15)
-                .background(
-                    LinearGradient(
-                        colors: [Color.accentColor, Color(red: 0.44, green: 0.32, blue: 0.96)],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    ),
-                    in: RoundedRectangle(cornerRadius: 16, style: .continuous)
-                )
-                .foregroundStyle(.white)
+                .samaeActionSurface(16, prominent: true)
                 .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             }
             .buttonStyle(SamaeTapButtonStyle())
@@ -1434,7 +1426,7 @@ struct MorphEditorView: View {
                         .font(.system(size: 14, weight: .semibold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 13)
-                        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .samaePanel(14)
                         .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
                 .buttonStyle(SamaeTapButtonStyle())
@@ -1447,7 +1439,7 @@ struct MorphEditorView: View {
                         .font(.system(size: 14, weight: .semibold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 13)
-                        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .samaePanel(14)
                         .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
                 .buttonStyle(SamaeTapButtonStyle())

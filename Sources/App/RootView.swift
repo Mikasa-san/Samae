@@ -19,22 +19,23 @@ struct RootView: View {
         ZStack {
             TabView(selection: $tab) {
                 NavigationStack { ToolsView() }
-                    .tabItem { Label(L("Tools"), systemImage: "wrench.and.screwdriver") }
+                    .tabItem { Label(L("Tools"), systemImage: "slider.horizontal.3") }
                     .tag(0)
                 NavigationStack { AppsView() }
-                    .tabItem { Label(L("Apps"), systemImage: "app.badge") }
+                    .tabItem { Label(L("Apps"), systemImage: "square.grid.2x2.fill") }
                     .tag(1)
                 NavigationStack { WallpapersHome() }
-                    .tabItem { Label(L("Wallpapers"), systemImage: "photo.stack") }
+                    .tabItem { Label(L("Wallpapers"), systemImage: "photo.stack.fill") }
                     .tag(2)
                 NavigationStack { ThemesView() }
-                    .tabItem { Label(L("Themes"), systemImage: "paintpalette") }
+                    .tabItem { Label(L("Themes"), systemImage: "paintpalette.fill") }
                     .tag(3)
                 NavigationStack { SettingsView() }
-                    .tabItem { Label(L("Settings"), systemImage: "gearshape") }
+                    .tabItem { Label(L("Settings"), systemImage: "gearshape.fill") }
                     .tag(4)
             }
             .tint(AppThemeStore.theme(for: themeID).accent)
+            .accentColor(AppThemeStore.theme(for: themeID).accent)
 
             // First-run / What's New is rendered inline, NOT as a modal sheet.
             // Under LiveContainer a presented sheet's button fires but the sheet

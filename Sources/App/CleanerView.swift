@@ -81,6 +81,15 @@ struct CleanerView: View {
 private struct AppCachesView: View {
     @AppStorage(AppThemeStore.key) private var themeID = "default"
     @ObservedObject var model: CleanerModel
+    @State private var query = ""
+
+    private var visibleCaches: [AppCacheItem] {
+        let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !term.isEmpty else { return model.caches }
+        return model.caches.filter {
+            $0.displayName.localizedCaseInsensitiveContains(term) || $0.bundleID.localizedCaseInsensitiveContains(term)
+        }
+    }
 
     var body: some View {
         List {
@@ -88,19 +97,23 @@ private struct AppCachesView: View {
                 Section { Text(L("No app caches found. Tap Scan.")).foregroundStyle(.secondary) }
                 .themedCard()
             }
+            if !query.isEmpty && visibleCaches.isEmpty && !model.caches.isEmpty {
+                Section { Text(L("No apps match your search.")).foregroundStyle(.secondary) }
+                    .themedCard()
+            }
             if !model.caches.isEmpty {
                 Section {
                     Button(role: .destructive) {
                         model.cleanAllCaches()
                     } label: {
-                        Label(String(format: L("Clean all (%@)"), formatBytes(model.totalCacheBytes)),
+                        Label(String(format: L("Clean all apps (%@)"), formatBytes(model.totalCacheBytes)),
                               systemImage: "trash")
                     }
                     .disabled(model.busy)
                 }
                 .themedCard()
                 ForEach(CacheKind.allCases, id: \.self) { kind in
-                    let kindItems = model.caches.filter { $0.kind == kind }
+                    let kindItems = visibleCaches.filter { $0.kind == kind }
                     if !kindItems.isEmpty {
                         Section {
                             ForEach(kindItems) { item in
@@ -131,6 +144,7 @@ private struct AppCachesView: View {
                 }
             }
         }
+        .searchable(text: $query, prompt: L("Search apps or Bundle ID"))
         .navigationTitle(L("App Caches"))
         .navigationBarTitleDisplayMode(.inline)
         .themedScreenBackground(themeID)

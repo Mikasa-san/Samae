@@ -591,7 +591,9 @@ struct UIKitAppPicker: View {
                     }
                 }
             }
+            .themedCard()
             .searchable(text: $query, prompt: L("Search apps"))
+            .samaeScreen()
             .navigationTitle(L("Choose app"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
