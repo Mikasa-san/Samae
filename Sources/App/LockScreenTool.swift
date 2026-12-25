@@ -220,7 +220,7 @@ struct LockScreenTool: View {
                 actionLabel(L("Import Theme"), systemImage: "square.and.arrow.down")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(SamaeActionStyle(prominent: true))
             .controlSize(.large)
             .accessibilityIdentifier("keypad-import-button")
             Button {
@@ -230,7 +230,7 @@ struct LockScreenTool: View {
                 actionLabel(L("Browse Passcode Themes"), systemImage: "square.grid.2x2")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(SamaeActionStyle())
             .controlSize(.large)
             .disabled(themeImport.isBusy)
             importStatus
@@ -280,7 +280,7 @@ struct LockScreenTool: View {
                     actionLabel(L("Remove all keys"), systemImage: "xmark.circle")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(SamaeActionStyle())
                 .controlSize(.large)
                 .tint(.red)
                 .accessibilityIdentifier("keypad-remove-button")
@@ -382,7 +382,7 @@ struct LockScreenTool: View {
                 } label: {
                     actionLabel(L("Retry"), systemImage: "arrow.clockwise")
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(SamaeActionStyle())
                 .controlSize(.small)
                 .disabled(busy || isCheckingSystemKeypad || themeImport.isBusy)
                 .accessibilityIdentifier("keypad-check-retry")
@@ -416,7 +416,7 @@ struct LockScreenTool: View {
                 actionLabel(hasSavedArtwork ? L("Update backup") : L("Create backup"), systemImage: "externaldrive.badge.plus")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(SamaeActionStyle())
             .controlSize(.large)
             .disabled(busy || isCheckingSystemKeypad || systemKeypad == nil)
             .accessibilityIdentifier("keypad-create-backup-button")
@@ -436,7 +436,7 @@ struct LockScreenTool: View {
                 actionLabel(L("Restore original passcode theme"), systemImage: "arrow.uturn.backward")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(SamaeActionStyle())
             .controlSize(.large)
             .tint(.red)
             // Backup availability is refreshed even when Apply fails. Restore
@@ -463,7 +463,7 @@ struct LockScreenTool: View {
                 actionLabel(L("Clear Telephony folder"), systemImage: "trash")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(SamaeActionStyle())
             .controlSize(.large)
             .tint(.red)
             .disabled(busy || isCheckingSystemKeypad)

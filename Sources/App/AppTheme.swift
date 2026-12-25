@@ -42,27 +42,30 @@ enum AppThemeStore {
     static let key = "Samae.appTheme"
 
     static let all: [AppTheme] = [
-        AppTheme(id: "default", name: "Christmas",
-                 accent: Color(red: 0.78, green: 0.15, blue: 0.18),
-                 swatch: [Color(red: 0.78, green: 0.15, blue: 0.18), Color(red: 0.11, green: 0.47, blue: 0.24)]),
-        AppTheme(id: "systemBlue", name: "Default Blue",
+        AppTheme(id: "default", name: "Aurora",
+                 accent: Color(red: 0.28, green: 0.42, blue: 0.92),
+                 swatch: [Color(red: 0.28, green: 0.42, blue: 0.92), Color(red: 0.20, green: 0.78, blue: 0.76)]),
+        AppTheme(id: "systemBlue", name: "Ocean",
                  accent: Color(red: 0.00, green: 0.48, blue: 1.00),
                  swatch: [Color(red: 0.00, green: 0.48, blue: 1.00), Color(red: 0.28, green: 0.64, blue: 1.00)]),
-        AppTheme(id: "glassBlue", name: "Glass Blue",
+        AppTheme(id: "glassBlue", name: "Glacier",
                  accent: Color(red: 0.42, green: 0.63, blue: 1.00),
                  swatch: [Color(red: 0.42, green: 0.63, blue: 1.00), Color(red: 0.63, green: 0.80, blue: 1.00)]),
-        AppTheme(id: "glassLavender", name: "Glass Lavender",
+        AppTheme(id: "glassLavender", name: "Amethyst",
                  accent: Color(red: 0.69, green: 0.59, blue: 0.90),
                  swatch: [Color(red: 0.69, green: 0.59, blue: 0.90), Color(red: 0.82, green: 0.74, blue: 0.97)]),
-        AppTheme(id: "glassPink", name: "Glass Pink",
+        AppTheme(id: "glassPink", name: "Rose Quartz",
                  accent: Color(red: 0.91, green: 0.56, blue: 0.82),
                  swatch: [Color(red: 0.91, green: 0.56, blue: 0.82), Color(red: 0.98, green: 0.73, blue: 0.89)]),
-        AppTheme(id: "glassPeach", name: "Glass Peach",
+        AppTheme(id: "glassPeach", name: "Sunset",
                  accent: Color(red: 0.95, green: 0.64, blue: 0.52),
                  swatch: [Color(red: 0.95, green: 0.64, blue: 0.52), Color(red: 0.99, green: 0.81, blue: 0.70)]),
-        AppTheme(id: "glassMint", name: "Glass Mint",
+        AppTheme(id: "glassMint", name: "Jade",
                  accent: Color(red: 0.36, green: 0.78, blue: 0.70),
                  swatch: [Color(red: 0.36, green: 0.78, blue: 0.70), Color(red: 0.60, green: 0.89, blue: 0.83)]),
+        AppTheme(id: "midnight", name: "Midnight", accent: .indigo, swatch: [.indigo, .cyan]),
+        AppTheme(id: "graphite", name: "Graphite", accent: Color(red: 0.48, green: 0.52, blue: 0.60), swatch: [.gray, .black]),
+        AppTheme(id: "christmas", name: "Christmas", accent: .red, swatch: [.red, .green]),
     ]
 
     static func theme(for id: String) -> AppTheme { all.first { $0.id == id } ?? all[0] }
@@ -91,6 +94,9 @@ enum AppAppearance: String, CaseIterable, Identifiable {
 
 
 enum ThemeStyle {
+    static let buttonStyleKey = "Samae.buttonStyle"
+    static let buttonOpacityKey = "Samae.buttonOpacity"
+    static let buttonBorderKey = "Samae.buttonBorder"
     static let cardColorKey = "Samae.cardColorHex"      // "" = system default
     static let cardOpacityKey = "Samae.cardOpacity"     // 0.2…1.0
     static let bgVersionKey = "Samae.bgPhotoVersion"    // bumped when the photo changes
@@ -142,23 +148,28 @@ struct ThemeBackground: View {
     let themeID: String
     @AppStorage(ThemeStyle.bgVersionKey) private var bgVersion = 0
     @State private var photo: UIImage?
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var body: some View {
         let t = AppThemeStore.theme(for: themeID)
         ZStack {
             Color(.systemGroupedBackground)
-            if let photo {
-                Image(uiImage: photo).resizable().scaledToFill()
+            if let photo, !reduceTransparency {
+                GeometryReader { proxy in
+                    Image(uiImage: photo).resizable().scaledToFill()
+                        .frame(width: proxy.size.width, height: proxy.size.height).clipped()
+                }
                 LinearGradient(colors: [.black.opacity(0.28), .black.opacity(0.06)],
                                startPoint: .top, endPoint: .bottom)
-            } else {
+            } else if !reduceTransparency {
                 // Modern layered backdrop: a soft glow from the top plus a gentle
                 // diagonal tint, tuned to stay readable behind translucent cards.
-                RadialGradient(colors: [t.swatch.first!.opacity(0.40),
-                                        t.swatch.last!.opacity(0.12),
+                RadialGradient(colors: [t.swatch.first!.opacity(scheme == .dark ? 0.32 : 0.22),
+                                        t.swatch.last!.opacity(0.09),
                                         Color.clear],
                                center: .top, startRadius: 0, endRadius: 620)
-                LinearGradient(colors: [t.accent.opacity(0.12),
+                LinearGradient(colors: [t.accent.opacity(0.09),
                                         Color.clear,
                                         t.swatch.last!.opacity(0.14)],
                                startPoint: .topLeading, endPoint: .bottomTrailing)
@@ -174,9 +185,10 @@ struct ThemedCard: ViewModifier {
     @AppStorage(AppThemeStore.key) private var themeID = "default"
     @AppStorage(ThemeStyle.cardColorKey) private var cardHex = ""
     @AppStorage(ThemeStyle.cardOpacityKey) private var cardOpacity = 0.8
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     func body(content: Content) -> some View {
         let base = Color(samaeHex: cardHex) ?? AppThemeStore.theme(for: themeID).cardColor
-        return content.listRowBackground(base.opacity(cardOpacity))
+        return content.listRowBackground(base.opacity(reduceTransparency ? 1 : cardOpacity))
     }
 }
 
@@ -189,4 +201,46 @@ extension View {
 
     /// Themed section card color/opacity. Apply to each List Section.
     func themedCard() -> some View { modifier(ThemedCard()) }
+}
+
+
+/// Shared action treatment. Row links and icon-only controls retain native behavior.
+struct SamaeActionStyle: ButtonStyle {
+    var prominent = false
+    @AppStorage(AppThemeStore.key) private var themeID = "default"
+    @AppStorage(ThemeStyle.buttonStyleKey) private var style = "glass"
+    @AppStorage(ThemeStyle.buttonOpacityKey) private var opacity = 0.18
+    @AppStorage(ThemeStyle.buttonBorderKey) private var border = true
+    @Environment(\.isEnabled) private var enabled
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.controlSize) private var controlSize
+
+    func makeBody(configuration: Configuration) -> some View {
+        let accent = configuration.role == .destructive ? Color.red : AppThemeStore.theme(for: themeID).accent
+        let shape = RoundedRectangle(cornerRadius: 15, style: .continuous)
+        return configuration.label
+            .font(.subheadline.weight(.semibold))
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, controlSize == .small ? 10 : 16)
+            .padding(.vertical, controlSize == .small ? 6 : 10)
+            .frame(minHeight: controlSize == .small ? 34 : 44)
+            .foregroundStyle(Color.primary)
+            .background {
+                if style == "solid" || reduceTransparency {
+                    shape.fill(Color(uiColor: .secondarySystemGroupedBackground))
+                } else if style == "glass" {
+                    shape.fill(.thinMaterial)
+                } else {
+                    shape.fill(Color.clear)
+                }
+            }
+            .background { shape.fill(accent.opacity(prominent ? 0.20 : 0.06)) }
+            .overlay { shape.fill(accent.opacity(style == "outline" ? 0 : min(0.65, opacity + (prominent ? 0.12 : 0)))) .allowsHitTesting(false) }
+            .overlay { shape.strokeBorder(accent.opacity(border || style == "outline" ? 0.65 : 0), lineWidth: 1).allowsHitTesting(false) }
+            .contentShape(shape)
+            .opacity(enabled ? (configuration.isPressed ? 0.72 : 1) : 0.45)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: configuration.isPressed)
+    }
 }

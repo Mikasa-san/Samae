@@ -56,7 +56,7 @@ struct CarPlayWallpaperTool: View {
                     VStack(spacing: 10) {
                         Image(systemName: "car").font(.largeTitle).foregroundStyle(.secondary)
                         Text(loadError).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                        Button(L("Try Again")) { Task { await load() } }.buttonStyle(.borderedProminent)
+                        Button(L("Try Again")) { Task { await load() } }.buttonStyle(SamaeActionStyle(prominent: true))
                     }.frame(maxWidth: .infinity).padding(.vertical, 8)
                 }
                 .themedCard()
@@ -154,7 +154,7 @@ struct CarPlayWallpaperTool: View {
                     .buttonStyle(.borderless).tint(.orange).disabled(busy)
             }
             Button(L("Pick")) { pickingFor = item; showPicker = true }
-                .buttonStyle(.bordered).disabled(busy)
+                .buttonStyle(SamaeActionStyle()).disabled(busy)
         }
     }
 

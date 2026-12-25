@@ -263,7 +263,7 @@ struct ThemeRepoBrowser: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8)
                         }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(SamaeActionStyle(prominent: true))
                         .buttonBorderShape(.capsule)
                         .controlSize(.regular)
                         .disabled(loading || repoURL.trimmingCharacters(in: .whitespaces).isEmpty)
@@ -277,7 +277,7 @@ struct ThemeRepoBrowser: View {
                                 .font(.system(size: 15, weight: .semibold))
                                 .frame(width: 44, height: 34)
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(SamaeActionStyle())
                         .buttonBorderShape(.capsule)
                         .accessibilityLabel(L("Paste"))
                     }

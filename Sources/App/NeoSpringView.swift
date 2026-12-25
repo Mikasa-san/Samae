@@ -30,7 +30,7 @@ struct NeoSpringView: View {
                 Text(L(timedOut ? "This OS build may not support the technique. You can close this screen and try a manual restart later." : "Your device may briefly return to the Lock Screen."))
                     .font(.subheadline).multilineTextAlignment(.center).foregroundStyle(.white.opacity(0.65))
                 Button(L(timedOut ? "Close" : "Cancel")) { running = false; dismiss() }
-                    .buttonStyle(.bordered).tint(.white).padding(.top, 8)
+                    .buttonStyle(SamaeActionStyle()).tint(.white).padding(.top, 8)
             }.foregroundStyle(.white).padding(32).frame(maxWidth: 440)
         }
         .task(id: hasStarted) {

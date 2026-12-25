@@ -113,7 +113,7 @@ struct PosterTool: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 6)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(SamaeActionStyle(prominent: true))
                 .controlSize(.large)
                 .disabled(busy || imports.files.isEmpty)
                 .listRowInsets(EdgeInsets())
@@ -562,7 +562,7 @@ struct TendiesBrowser: View {
             }
             Spacer()
             Button(L("Done")) { dismiss() }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(SamaeActionStyle(prominent: true))
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
@@ -581,13 +581,13 @@ struct TendiesBrowser: View {
                 .multilineTextAlignment(.center)
             HStack {
                 Button(L("Try Again")) { Task { await vm.load() } }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(SamaeActionStyle(prominent: true))
                 if !vm.usingDefaultRepo {
                     Button(L("Use default repo")) {
                         vm.useDefaultRepo()
                         Task { await vm.load() }
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(SamaeActionStyle())
                 }
             }
         }

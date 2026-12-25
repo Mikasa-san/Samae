@@ -20,6 +20,9 @@ struct SettingsView: View {
     @AppStorage(ThemeStyle.cardColorKey) private var cardHex = ""
     @AppStorage(ThemeStyle.cardOpacityKey) private var cardOpacity = 0.8
     @AppStorage(ThemeStyle.bgVersionKey) private var bgVersion = 0
+    @AppStorage(ThemeStyle.buttonStyleKey) private var buttonStyle = "glass"
+    @AppStorage(ThemeStyle.buttonOpacityKey) private var buttonOpacity = 0.18
+    @AppStorage(ThemeStyle.buttonBorderKey) private var buttonBorder = true
     @State private var bgPick: PhotosPickerItem?
     @State private var showCarrierPicker = false
     @State private var checkingUpdate = false
@@ -53,19 +56,29 @@ struct SettingsView: View {
     var body: some View {
         List {
             Section {
-                VStack(spacing: 10) {
-                    BrandMark(size: 96)
+                HStack(spacing: 16) {
+                    BrandMark(size: 64)
                         .shadow(color: .black.opacity(0.15), radius: 10, y: 5)
+                    VStack(alignment: .leading, spacing: 5) {
                     Text(Brand.name)
-                        .font(.largeTitle.weight(.bold))
+                        .font(.title.weight(.bold))
                     Text(L("A toolbox for your iPhone"))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
                 }
-                .frame(maxWidth: .infinity)
-                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, 14)
             }
+            .themedCard()
+
+            Section {
+                NavigationLink { appearancePage } label: {
+                    ToolRow(icon: "paintpalette.fill", tint: AppThemeStore.theme(for: themeID).accent,
+                            title: L("Appearance & Themes"), detail: L(AppThemeStore.theme(for: themeID).name))
+                }
+            } header: { Text(L("Personalization")) }
             .themedCard()
 
             Section {
@@ -140,103 +153,6 @@ struct SettingsView: View {
                     Text(L("Pick any folder under On My iPhone. Samae only uses its FileProvider identifier; its contents are never read."))
                         .font(.footnote)
                 }
-            }
-            .themedCard()
-
-            Section {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 16) {
-                        ForEach(AppThemeStore.all) { theme in
-                            Button {
-                                themeID = theme.id
-                            } label: {
-                                VStack(spacing: 6) {
-                                    Circle()
-                                        .fill(LinearGradient(colors: theme.swatch,
-                                                             startPoint: .topLeading, endPoint: .bottomTrailing))
-                                        .frame(width: 52, height: 52)
-                                        .shadow(color: theme.accent.opacity(themeID == theme.id ? 0.5 : 0.2),
-                                                radius: themeID == theme.id ? 7 : 3, y: 2)
-                                        .overlay(Circle().strokeBorder(themeID == theme.id ? theme.accent : .white.opacity(0.25),
-                                                                       lineWidth: themeID == theme.id ? 3 : 1))
-                                        .overlay(Image(systemName: "checkmark")
-                                            .font(.system(size: 18, weight: .bold))
-                                            .foregroundStyle(.white)
-                                            .shadow(radius: 1)
-                                            .opacity(themeID == theme.id ? 1 : 0))
-                                        .padding(.top, 2)
-                                    Text(L(theme.name))
-                                        .font(.caption2.weight(themeID == theme.id ? .semibold : .regular))
-                                        .foregroundStyle(themeID == theme.id ? .primary : .secondary)
-                                }
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                    .padding(.vertical, 6)
-                }
-                Picker(selection: $appearance) {
-                    ForEach(AppAppearance.allCases) { a in
-                        Text(L(a.name)).tag(a.rawValue)
-                    }
-                } label: {
-                    Text(L("Appearance"))
-                }
-                .pickerStyle(.segmented)
-                ColorPicker(L("Card color"), selection: cardColorBinding, supportsOpacity: false)
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack {
-                        Text(L("Card opacity"))
-                        Spacer()
-                        Text("\(Int(cardOpacity * 100))%").monospacedDigit().foregroundStyle(.secondary)
-                    }
-                    Slider(value: $cardOpacity, in: 0.2...1.0, step: 0.05)
-                }
-                if !cardHex.isEmpty || cardOpacity != 0.8 {
-                    Button(L("Reset card style")) { cardHex = ""; cardOpacity = 0.8 }
-                }
-                PhotosPicker(selection: $bgPick, matching: .images) {
-                    Label(ThemeStyle.hasBgPhoto ? L("Change background photo") : L("Choose background photo"),
-                          systemImage: "photo")
-                }
-                .onChange(of: bgPick) { _, item in
-                    guard let item else { return }
-                    Task {
-                        if let data = try? await item.loadTransferable(type: Data.self) {
-                            ThemeStyle.saveBackground(data)
-                            bgVersion += 1
-                        }
-                        bgPick = nil
-                    }
-                }
-                if ThemeStyle.hasBgPhoto {
-                    Button(role: .destructive) {
-                        ThemeStyle.removeBackground(); bgVersion += 1
-                    } label: {
-                        Label(L("Remove background photo"), systemImage: "trash")
-                    }
-                }
-            } header: {
-                Label(L("Theme"), systemImage: "paintpalette")
-            } footer: {
-                Text(L("Accent color for Samae, with presets drawn from the app icon. Light/Dark applies to Samae only."))
-                    .font(.footnote)
-            }
-            .themedCard()
-
-            Section {
-                Toggle(isOn: $useGlassIcons) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(L("Glass tool icons"))
-                        Text(L("Use Liquid Glass icon badges instead of the colored ones."))
-                            .font(.caption).foregroundStyle(.secondary)
-                    }
-                }
-            } header: {
-                Label(L("Appearance"), systemImage: "paintbrush")
-            } footer: {
-                Text(L("Glass badges use native Liquid Glass on iOS 26+, with a translucent fallback on earlier versions."))
-                    .font(.footnote)
             }
             .themedCard()
 
@@ -386,6 +302,134 @@ struct SettingsView: View {
         .alert(L("You’re up to date."), isPresented: $upToDate) {
             Button(L("OK"), role: .cancel) {}
         }
+    }
+
+    private var appearancePage: some View {
+        List {
+            Section {
+                VStack {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 85), spacing: 10)], spacing: 12) {
+                        ForEach(AppThemeStore.all) { theme in
+                            Button {
+                                themeID = theme.id
+                            } label: {
+                                VStack(spacing: 6) {
+                                    Circle()
+                                        .fill(LinearGradient(colors: theme.swatch,
+                                                             startPoint: .topLeading, endPoint: .bottomTrailing))
+                                        .frame(width: 52, height: 52)
+                                        .shadow(color: theme.accent.opacity(themeID == theme.id ? 0.5 : 0.2),
+                                                radius: themeID == theme.id ? 7 : 3, y: 2)
+                                        .overlay(Circle().strokeBorder(themeID == theme.id ? theme.accent : .white.opacity(0.25),
+                                                                       lineWidth: themeID == theme.id ? 3 : 1))
+                                        .overlay(Image(systemName: "checkmark")
+                                            .font(.system(size: 18, weight: .bold))
+                                            .foregroundStyle(.white)
+                                            .shadow(radius: 1)
+                                            .opacity(themeID == theme.id ? 1 : 0))
+                                        .padding(.top, 2)
+                                    Text(L(theme.name))
+                                        .font(.caption2.weight(themeID == theme.id ? .semibold : .regular))
+                                        .foregroundStyle(themeID == theme.id ? .primary : .secondary)
+                                }
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityAddTraits(themeID == theme.id ? .isSelected : [])
+                        }
+                    }
+                    .padding(.vertical, 6)
+                }
+                Picker(selection: $appearance) {
+                    ForEach(AppAppearance.allCases) { a in
+                        Text(L(a.name)).tag(a.rawValue)
+                    }
+                } label: {
+                    Text(L("Appearance"))
+                }
+                .pickerStyle(.segmented)
+                ColorPicker(L("Card color"), selection: cardColorBinding, supportsOpacity: false)
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Text(L("Card opacity"))
+                        Spacer()
+                        Text("\(Int(cardOpacity * 100))%").monospacedDigit().foregroundStyle(.secondary)
+                    }
+                    Slider(value: $cardOpacity, in: 0.2...1.0, step: 0.05)
+                }
+                if !cardHex.isEmpty || cardOpacity != 0.8 {
+                    Button(L("Reset card style")) { cardHex = ""; cardOpacity = 0.8 }
+                }
+                PhotosPicker(selection: $bgPick, matching: .images) {
+                    Label(ThemeStyle.hasBgPhoto ? L("Change background photo") : L("Choose background photo"),
+                          systemImage: "photo")
+                }
+                .onChange(of: bgPick) { _, item in
+                    guard let item else { return }
+                    Task {
+                        if let data = try? await item.loadTransferable(type: Data.self) {
+                            ThemeStyle.saveBackground(data)
+                            bgVersion += 1
+                        }
+                        bgPick = nil
+                    }
+                }
+                if ThemeStyle.hasBgPhoto {
+                    Button(role: .destructive) {
+                        ThemeStyle.removeBackground(); bgVersion += 1
+                    } label: {
+                        Label(L("Remove background photo"), systemImage: "trash")
+                    }
+                }
+            } header: {
+                Label(L("Theme"), systemImage: "paintpalette")
+            } footer: {
+                Text(L("Accent color for Samae, with presets drawn from the app icon. Light/Dark applies to Samae only."))
+                    .font(.footnote)
+            }
+            .themedCard()
+
+            Section {
+                Picker(L("Button style"), selection: $buttonStyle) {
+                    Text(L("Glass")).tag("glass")
+                    Text(L("Outline")).tag("outline")
+                    Text(L("Solid")).tag("solid")
+                }
+                .pickerStyle(.segmented)
+                Toggle(L("Button borders"), isOn: $buttonBorder)
+                HStack {
+                    Text(L("Button tint"))
+                    Spacer()
+                    Text("\(Int(buttonOpacity * 100))%").monospacedDigit().foregroundStyle(.secondary)
+                }
+                Slider(value: $buttonOpacity, in: 0...0.5, step: 0.05)
+                HStack {
+                    Button(L("Preview")) {}.buttonStyle(SamaeActionStyle(prominent: true))
+                    Spacer()
+                    Button(L("Reset")) { buttonStyle = "glass"; buttonOpacity = 0.18; buttonBorder = true }
+                        .buttonStyle(SamaeActionStyle())
+                }
+            } header: { Label(L("Buttons"), systemImage: "rectangle.roundedtop") }
+            .themedCard()
+
+            Section {
+                Toggle(isOn: $useGlassIcons) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L("Glass tool icons"))
+                        Text(L("Use Liquid Glass icon badges instead of the colored ones."))
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            } header: {
+                Label(L("Appearance"), systemImage: "paintbrush")
+            } footer: {
+                Text(L("Glass badges use native Liquid Glass on iOS 26+, with a translucent fallback on earlier versions."))
+                    .font(.footnote)
+            }
+            .themedCard()
+
+        }
+        .navigationTitle(L("Appearance & Themes"))
+        .themedScreenBackground(themeID)
     }
 
     private var aboutFooter: some View {

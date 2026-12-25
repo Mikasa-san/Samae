@@ -162,7 +162,7 @@ struct ToolsView: View {
                         Link(destination: update.url) {
                             Label(L("Get update"), systemImage: "arrow.up.right.square")
                         }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(SamaeActionStyle(prominent: true))
                         Spacer()
                         Button(L("Dismiss")) { updates.dismiss() }
                             .foregroundStyle(.secondary)
@@ -227,11 +227,11 @@ struct ToolRow: View {
         HStack(spacing: 12) {
             iconBadge
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).foregroundStyle(.primary)
+                Text(title).font(.body.weight(.medium)).foregroundStyle(.primary)
                 Text(detail).font(.caption).foregroundStyle(.secondary)
             }
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 5)
     }
 
     @ViewBuilder
@@ -240,14 +240,15 @@ struct ToolRow: View {
             Image(systemName: icon)
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(tint)
-                .frame(width: 30, height: 30)
-                .samaeGlassSurface(cornerRadius: 8, tint: tint.opacity(0.35))
+                .frame(width: 38, height: 38)
+                .samaeGlassSurface(cornerRadius: 12, tint: tint.opacity(0.22))
+                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(tint.opacity(0.25), lineWidth: 1))
         } else {
             Image(systemName: icon)
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(.white)
-                .frame(width: 30, height: 30)
-                .background(tint, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                .frame(width: 38, height: 38)
+                .background(tint, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
     }
 }

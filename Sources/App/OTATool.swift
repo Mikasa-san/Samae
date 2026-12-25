@@ -130,7 +130,7 @@ struct OTATool: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button(L("Apply")) { Task { await model.apply() } }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(SamaeActionStyle(prominent: true))
                     .fontWeight(.semibold)
                     .disabled(model.busy)
             }

@@ -126,7 +126,7 @@ struct SpringBoardTool: View {
                                                 .font(.caption.monospaced().weight(.semibold))
                                                 .frame(minWidth: 52)
                                         }
-                                        .buttonStyle(.bordered)
+                                        .buttonStyle(SamaeActionStyle())
                                         .buttonBorderShape(.capsule)
                                         .tint(state == "true" ? .green : (state == "false" ? .red : .secondary))
                                         .fixedSize()

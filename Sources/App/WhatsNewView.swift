@@ -93,7 +93,7 @@ struct WhatsNewView: View {
                 Button(action: { onContinue(); dismiss() }) {
                     Text(L("Continue")).fontWeight(.semibold).frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(SamaeActionStyle(prominent: true))
                 .controlSize(.large)
                 .padding()
                 .background(.regularMaterial)

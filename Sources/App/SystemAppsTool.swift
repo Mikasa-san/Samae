@@ -225,7 +225,7 @@ struct SystemAppsTool: View {
                     } label: {
                         Label(L("Open"), systemImage: "arrow.up.forward.app")
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(SamaeActionStyle())
                     .buttonBorderShape(.capsule)
                     .disabled(model.customBundle.trimmingCharacters(in: .whitespaces).isEmpty)
                     Spacer()
@@ -235,7 +235,7 @@ struct SystemAppsTool: View {
                     } label: {
                         Label(L("Add to Home Screen"), systemImage: "plus.app")
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(SamaeActionStyle(prominent: true))
                     .buttonBorderShape(.capsule)
                     .disabled(model.busy || model.customBundle.trimmingCharacters(in: .whitespaces).isEmpty)
                 }

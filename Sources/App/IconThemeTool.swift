@@ -102,7 +102,7 @@ struct IconThemeTool: View {
                             Button(L("Restore"), role: .destructive) {
                                 Task { await model.restore(rec) }
                             }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(SamaeActionStyle())
                             .controlSize(.small)
                             .disabled(model.busy)
                         }
@@ -160,7 +160,7 @@ struct IconThemeTool: View {
                         }
                         Spacer(minLength: 8)
                         Button(L("Apply")) { Task { await model.restorePreset(preset) } }
-                            .buttonStyle(.bordered).controlSize(.small).disabled(model.busy)
+                            .buttonStyle(SamaeActionStyle()).controlSize(.small).disabled(model.busy)
                     }
                     .padding(.vertical, 3)
                 }

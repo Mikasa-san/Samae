@@ -47,7 +47,7 @@ struct DialerThemeTool: View {
                     VStack(spacing: 10) {
                         Image(systemName: "exclamationmark.triangle").font(.largeTitle).foregroundStyle(.secondary)
                         Text(loadError).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                        Button(L("Try Again")) { Task { await load() } }.buttonStyle(.borderedProminent)
+                        Button(L("Try Again")) { Task { await load() } }.buttonStyle(SamaeActionStyle(prominent: true))
                     }
                     .frame(maxWidth: .infinity).padding(.vertical, 8)
                 }

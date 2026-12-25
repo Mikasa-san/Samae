@@ -118,7 +118,7 @@ struct LiquidGlassTool: View {
                                 .font(.caption.monospaced().weight(.semibold))
                                 .frame(minWidth: 52)
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(SamaeActionStyle())
                         .buttonBorderShape(.capsule)
                         .tint(triState == "true" ? .green : (triState == "false" ? .red : .secondary))
                         .fixedSize()

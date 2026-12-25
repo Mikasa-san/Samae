@@ -87,7 +87,7 @@ struct CloudWallpaperPack: Identifiable, Codable, Equatable {
     var previewCandidateURLs: [URL] {
         CloudGalleryManager.buildRepoURLs(
             pathOrURL: effectivePreviewPath,
-            repoSlug: AppSourceManager.shared.effectiveRepoSlug,
+            repoSlug: CloudGalleryManager.officialWallpaperRepoSlug,
             branch: "main"
         )
     }
@@ -2057,7 +2057,7 @@ enum CloudCatalogChannel: String, CaseIterable, Identifiable, Codable, Sendable 
     var repoSlug: String {
         switch self {
         case .samaeOfficial:
-            return AppSourceManager.defaultRepoSlug
+            return CloudGalleryManager.officialWallpaperRepoSlug
         case .caPlayground:
             return "CAPlayground/wallpapers"
         case .nuggetCustom, .nuggetApple:
@@ -2238,6 +2238,8 @@ final class CloudGalleryManager: ObservableObject {
     }
 
     // MARK: - Multi-Route URL Builder & Concurrent HEAD Racing
+
+    nonisolated static let officialWallpaperRepoSlug = "Kianuni/Camlo"
 
     nonisolated static func buildRepoURLs(
         pathOrURL rawInput: String,
@@ -2699,7 +2701,7 @@ final class CloudGalleryManager: ObservableObject {
         syncErrorMessage = nil
         defer { isRefreshingCatalog = false }
 
-        let urls = AppSourceManager.shared.candidateRawURLs(for: "wallpapers/catalog.json")
+        let urls = Self.buildRepoURLs(pathOrURL: "wallpapers/catalog.json", repoSlug: Self.officialWallpaperRepoSlug, branch: "main")
         var lastError: Error?
         var saw404 = false
 
@@ -2738,8 +2740,7 @@ final class CloudGalleryManager: ObservableObject {
         }
 
         if saw404 || (lastError as? NSError)?.code == 404 {
-            let count = packs.count
-            syncErrorMessage = L("Samae Official repo is currently private (HTTP 404). To test streaming all \(count) official masterworks, enter a GitHub Token in System & Settings -> App Source -> Advanced; CAPlayground & Nugget channels work without a token.")
+            syncErrorMessage = L("Couldn't reach the official Camlo wallpaper catalog right now. Check your connection and pull to refresh — CAPlayground and Nugget are also available.")
             return
         }
 
@@ -2826,7 +2827,7 @@ final class CloudGalleryManager: ObservableObject {
 
             let rawCandidates = Self.buildRepoURLs(
                 pathOrURL: pack.packagePath,
-                repoSlug: AppSourceManager.shared.effectiveRepoSlug,
+                repoSlug: CloudGalleryManager.officialWallpaperRepoSlug,
                 branch: "main"
             )
             let urls = await SamaeEndpointRanker.shared.prioritize(rawCandidates)
@@ -2849,7 +2850,7 @@ final class CloudGalleryManager: ObservableObject {
                         domain: "CloudGallery",
                         code: 404,
                         userInfo: [
-                            NSLocalizedDescriptionKey: L("Kianuni/Camlo is currently private (HTTP 404), so official cloud packs cannot be fetched remotely yet. Use CAPlayground / Nugget channels or the 6 built-in Landscapes.")
+                            NSLocalizedDescriptionKey: L("Couldn't download this pack from the official Camlo gallery right now. Pull to refresh, or try CAPlayground / Nugget.")
                         ]
                     )
                 }
@@ -2993,10 +2994,9 @@ final class CloudGalleryManager: ObservableObject {
         }
 
         if !httpStatusCodes.isEmpty, httpStatusCodes.allSatisfy({ $0 == 404 }) {
-            let count = packs.count
             let msg: String
             if isOfficialChannel {
-                msg = L("Kianuni/Camlo is currently private (HTTP 404). To test downloading all \(count) official packs while private, add a GitHub Token in System & Settings -> App Source -> Advanced; CAPlayground & Nugget channels work now.")
+                msg = L("Couldn't reach the official Camlo wallpaper catalog right now. Check your connection and pull to refresh — CAPlayground and Nugget are also available.")
             } else {
                 msg = L("Wallpaper archive not found in remote repository (HTTP 404).")
             }
