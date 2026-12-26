@@ -42,6 +42,9 @@ final class MGModel: ObservableObject {
     /// Toggles as loaded from the device and the pre-Samae CacheExtra, so Apply
     /// only changes capabilities the user actually flipped.
     private var touchedKeys: Set<String> = []
+    private var loadedExtra: [String: Any] = [:]
+    private var independentStageManager = false
+    private static let stageManagerIntentKey = "samae.mg.independentStageManager"
     private var loadedEnabled: [String: Bool] = [:]
     private var loadedExp: [String: Bool] = [:]
     private var originalExtra: [String: Any] = [:]
@@ -63,6 +66,13 @@ final class MGModel: ObservableObject {
                 set: { value in
                     self.enabled[key] = value
                     self.touchedKeys.insert(key)
+                    if key == MobileGestalt.stageMgr {
+                        self.independentStageManager = value
+                    }
+                    if key == MobileGestalt.ipad {
+                        self.enabled[MobileGestalt.stageMgr] = value || self.independentStageManager
+                        self.touchedKeys.insert(MobileGestalt.stageMgr)
+                    }
                     if key == MobileGestalt.appIntell && value {
                         for internalKey in [MobileGestalt.intStorage, MobileGestalt.intInstall] {
                             self.enabled[internalKey] = false
@@ -116,6 +126,7 @@ final class MGModel: ObservableObject {
             return
         }
         originalExtra = MobileGestaltStore.originalCacheExtra() ?? extra
+        loadedExtra = extra
         var en: [String: Bool] = [:]
         for g in MGGroup.allCases {
             for t in MobileGestalt.tweaks(in: g) {
@@ -125,6 +136,12 @@ final class MGModel: ObservableObject {
         enabled = en
         loadedEnabled = en
         touchedKeys = []
+        if en[MobileGestalt.ipad] == true {
+            independentStageManager = UserDefaults.standard.bool(forKey: Self.stageManagerIntentKey)
+            enabled[MobileGestalt.stageMgr] = true
+        } else {
+            independentStageManager = en[MobileGestalt.stageMgr] == true
+        }
         var exp: [String: Bool] = [:]
         for k in MGExperimental.keys {
             exp[k.key] = MobileGestalt.overrideEnabledRaw(key: k.key, extra: extra)
@@ -177,6 +194,8 @@ final class MGModel: ObservableObject {
         let wasCustomArtName = loadedCustomArtworkName
         let loaded = loadedEnabled
         let touched = touchedKeys
+        let extraSnapshot = loadedExtra
+        let stageManagerIntent = independentStageManager
         let enExp = expEnabled
         let loadedExpSnap = loadedExp
         let original = originalExtra
@@ -218,6 +237,15 @@ final class MGModel: ObservableObject {
                     where en[t.key] == true && (loaded[t.key] != true || touched.contains(t.key)) {
                         set[t.key] = t.value
                         for c in t.companions { set[c] = NSNumber(value: 1) }
+                    }
+                }
+                // Older writes may contain the primary override without all of
+                // its companions. Repair those on Apply in the same pass.
+                for g in MGGroup.allCases {
+                    for t in MobileGestalt.tweaks(in: g) where en[t.key] == true {
+                        for c in t.companions where !MobileGestalt.valueMatches(extraSnapshot[c] ?? NSNull(), NSNumber(value: 1)) {
+                            set[c] = NSNumber(value: 1)
+                        }
                     }
                 }
                 // Experimental keys are explicit overrides too.
@@ -288,7 +316,13 @@ final class MGModel: ObservableObject {
                 }
                 let bv = bvIn.trimmingCharacters(in: .whitespaces)
                 if bvIn != identity.build, !bv.isEmpty { set[MobileGestalt.buildVersion] = bv }
-                let ipadChange: Bool? = (en[MobileGestalt.ipad] != loaded[MobileGestalt.ipad] || touched.contains(MobileGestalt.ipad))
+                remove.subtract(set.keys)
+                let ipadCompanions = MobileGestalt.tweaks(in: .ipad).first { $0.key == MobileGestalt.ipad }?.companions ?? []
+                let ipadNeedsRepair = en[MobileGestalt.ipad] == true && ipadCompanions.contains {
+                    !MobileGestalt.valueMatches(extraSnapshot[$0] ?? NSNull(), NSNumber(value: 1))
+                }
+                let ipadChange: Bool? = (en[MobileGestalt.ipad] != loaded[MobileGestalt.ipad] ||
+                    (en[MobileGestalt.ipad] == true && touched.contains(MobileGestalt.ipad)) || ipadNeedsRepair)
                     ? en[MobileGestalt.ipad] : nil
                 let ok = try MobileGestaltStore.apply(set: set, remove: remove, ipadUI: ipadChange) { line in
                     SamaeLog.shared.append("[gestalt] " + line)
@@ -302,6 +336,7 @@ final class MGModel: ObservableObject {
         switch result {
         case .success(true):
             UserDefaults.standard.set(Array(currentCustom), forKey: Self.customAppliedKey)
+            UserDefaults.standard.set(stageManagerIntent, forKey: Self.stageManagerIntentKey)
             await load()
             if self.loaded {
                 offerRespring = true
@@ -330,6 +365,7 @@ final class MGModel: ObservableObject {
         busy = false
         switch result {
         case .success(true):
+            UserDefaults.standard.removeObject(forKey: Self.stageManagerIntentKey)
             offerRespring = true
             alert = L("Restored to the original values. Respring to refresh SpringBoard.")
         case .success(false):
@@ -416,6 +452,7 @@ struct MobileGestaltTool: View {
                                 }
                             }
                             .disabled(model.busy || !model.loaded ||
+                                (tweak.key == MobileGestalt.stageMgr && model.enabled[MobileGestalt.ipad] == true) ||
                                 ([MobileGestalt.intStorage, MobileGestalt.intInstall].contains(tweak.key) &&
                                  model.enabled[MobileGestalt.appIntell] == true))
                         }
