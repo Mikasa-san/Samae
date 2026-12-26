@@ -28,7 +28,7 @@
 - Studio has a new layout for Morph & Depth, Video Wallpaper, and landscape presets.
 - The wallpaper file picker accepts videos as well as local `.tendies` and ZIP files. Packs can be queued or saved to Vault. Custom feeds are available in Import, and built-in catalogues are available in Cloud.
 - The video loop setting is visible on the Import page. Installed Wallpapers uses a gallery grid. Open a wallpaper to automatically preview its Lock Screen and Home Screen snapshots and save them to Photos.
-- PosterBoard App Data Backup remembers the app data and restore folders you select in Files. Vault supports deleting selected saved packs together.
+- PosterBoard App Data Backup automatically scans the configured PosterBoard container and restores saved data after confirmation. Vault supports deleting selected saved packs together.
 
 ### Themes
 

@@ -142,46 +142,38 @@ struct SystemStatusView: View {
 }
 
 private struct PosterBoardBackupsView: View {
-    private enum PickerMode {
-        case source
-        case restore(PosterBoardFolderBackup.Record)
-        case destination
-    }
-
-    @AppStorage("Samae.posterBoardBackupSource") private var sourceBookmark = Data()
-    @AppStorage("Samae.posterBoardBackupDestination") private var destinationBookmark = Data()
-    @State private var restoreDestination: URL?
-    @State private var mode: PickerMode?
-    @State private var showPicker = false
-    @State private var source: URL?
+    @ObservedObject private var bridge = PosterBoardBridge.shared
     @State private var scanned: PosterBoardFolderBackup.Summary?
     @State private var records: [PosterBoardFolderBackup.Record] = []
     @State private var activity: String?
     @State private var message: String?
+    @State private var restoreTarget: PosterBoardFolderBackup.Record?
+
+    private var container: URL? {
+        let path = bridge.containerPath.trimmingCharacters(in: .whitespacesAndNewlines)
+        let url = URL(fileURLWithPath: path, isDirectory: true).standardizedFileURL
+        let parent = url.deletingLastPathComponent().path
+        guard UUID(uuidString: url.lastPathComponent) != nil,
+              ["/var/mobile/Containers/Data/Application", "/private/var/mobile/Containers/Data/Application"].contains(parent)
+        else { return nil }
+        return url
+    }
 
     var body: some View {
         List {
             Section {
-                Button {
-                    openPicker(.source)
-                } label: {
-                    ToolRow(icon: "folder", tint: .indigo,
-                            title: source == nil ? L("Choose App Data Folder") : L("Change App Data Folder"),
-                            detail: source?.lastPathComponent ?? L("Choose the PosterBoard app data folder in Files"))
-                }
-                .buttonStyle(.plain)
-                .disabled(activity != nil)
-
-                if let source, let scanned {
+                if let scanned {
                     LabeledContent(L("Data size"), value: scanned.sizeLabel)
                     LabeledContent(L("Files"), value: scanned.fileCount.formatted())
-                    Button(L("Save Backup"), systemImage: "archivebox") { save(source) }
+                    Button(L("Save Backup"), systemImage: "archivebox") { save() }
                         .disabled(activity != nil)
-                    Button(L("Scan Again"), systemImage: "arrow.clockwise") { scan(source, remember: false) }
-                        .disabled(activity != nil)
+                } else if activity == nil {
+                    Text(L("PosterBoard app data is unavailable. Check access in System."))
+                        .foregroundStyle(.secondary)
                 }
-
                 if let activity { ProgressView(activity) }
+                Button(L("Scan Again"), systemImage: "arrow.clockwise") { scan() }
+                    .disabled(activity != nil)
             } header: {
                 Text(L("App Data"))
             }
@@ -193,33 +185,17 @@ private struct PosterBoardBackupsView: View {
                 }
                 ForEach(records) { record in
                     Button {
-                        if let restoreDestination {
-                            restore(record, to: restoreDestination, remember: false)
-                        } else {
-                            openPicker(.restore(record))
-                        }
+                        restoreTarget = record
                     } label: {
-                        ToolRow(icon: "arrow.uturn.backward", tint: .blue, title: record.libraryOnly == true ? L("Restore Backup")
-                                    : String(format: L("Restore %@"), record.name),
+                        ToolRow(icon: "arrow.uturn.backward", tint: .blue, title: L("Restore Backup"),
                                 detail: record.date.formatted(date: .abbreviated, time: .shortened)
                                     + " · " + record.summary.sizeLabel)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityHint(L("Restore this backup to a folder in Files"))
-                    .disabled(activity != nil)
-                }
-                if restoreDestination != nil {
-                    Button(L("Change Restore Folder"), systemImage: "folder") { openPicker(.destination) }
-                        .disabled(activity != nil)
+                    .disabled(activity != nil || container == nil || record.libraryOnly != true)
                 }
             } header: {
                 Text(L("Saved Backups"))
-            } footer: {
-                if let restoreDestination {
-                    Text(String(format: L("Restores are saved to %@."), restoreDestination.lastPathComponent))
-                } else if !records.isEmpty {
-                    Text(L("Choose a restore folder the first time you restore a backup."))
-                }
             }
             .themedCard()
         }
@@ -227,26 +203,18 @@ private struct PosterBoardBackupsView: View {
         .samaeScreen()
         .task {
             records = PosterBoardFolderBackup.records()
-            restoreDestination = resolveBookmark(destinationBookmark)
-            if let rememberedSource = resolveBookmark(sourceBookmark), source == nil, activity == nil {
-                scan(rememberedSource, remember: false)
-            }
+            scan()
         }
-        .fileImporter(isPresented: $showPicker, allowedContentTypes: [.folder]) { result in
-            let selection = mode
-            mode = nil
-            switch result {
-            case .success(let url):
-                switch selection {
-                case .source: scan(url, remember: true)
-                case .restore(let record): restore(record, to: url, remember: true)
-                case .destination:
-                    restoreDestination = url
-                    destinationBookmark = bookmark(for: url)
-                case .none: break
-                }
-            case .failure(let error): message = error.localizedDescription
+        .confirmationDialog(L("Restore PosterBoard app data?"), isPresented: Binding(
+            get: { restoreTarget != nil }, set: { if !$0 { restoreTarget = nil } }
+        ), titleVisibility: .visible) {
+            Button(L("Restore Backup"), role: .destructive) {
+                if let record = restoreTarget { restore(record) }
+                restoreTarget = nil
             }
+            Button(L("Cancel"), role: .cancel) { restoreTarget = nil }
+        } message: {
+            Text(L("This replaces the current PosterBoard app data with the selected backup."))
         }
         .alert(L("PosterBoard App Data Backup"), isPresented: Binding(
             get: { message != nil }, set: { if !$0 { message = nil } }
@@ -257,47 +225,29 @@ private struct PosterBoardBackupsView: View {
         }
     }
 
-    private func openPicker(_ selected: PickerMode) {
-        mode = selected
-        showPicker = true
-    }
-
-    private func bookmark(for url: URL) -> Data {
-        guard url.startAccessingSecurityScopedResource() else { return Data() }
-        defer { url.stopAccessingSecurityScopedResource() }
-        return (try? url.bookmarkData(options: .minimalBookmark)) ?? Data()
-    }
-
-    private func resolveBookmark(_ bookmark: Data) -> URL? {
-        guard !bookmark.isEmpty else { return nil }
-        var isStale = false
-        guard let url = try? URL(resolvingBookmarkData: bookmark, bookmarkDataIsStale: &isStale),
-              !isStale, url.startAccessingSecurityScopedResource() else { return nil }
-        url.stopAccessingSecurityScopedResource()
-        return url
-    }
-
-    private func scan(_ url: URL, remember: Bool) {
+    private func scan() {
+        guard activity == nil else { return }
+        guard let container else {
+            scanned = nil
+            return
+        }
         activity = L("Scanning app data…")
-        source = nil
         scanned = nil
         Task {
             defer { activity = nil }
             do {
-                let summary = try await Task.detached { try PosterBoardFolderBackup.scan(url) }.value
-                source = url
-                scanned = summary
-                if remember { sourceBookmark = bookmark(for: url) }
+                scanned = try await Task.detached { try PosterBoardFolderBackup.scan(container) }.value
             } catch { message = error.localizedDescription }
         }
     }
 
-    private func save(_ url: URL) {
+    private func save() {
+        guard activity == nil, let container else { return }
         activity = L("Saving backup…")
         Task {
             defer { activity = nil }
             do {
-                let record = try await Task.detached { try PosterBoardFolderBackup.save(url) }.value
+                let record = try await Task.detached { try PosterBoardFolderBackup.save(container) }.value
                 scanned = record.summary
                 records.insert(record, at: 0)
                 message = L("Backup saved.")
@@ -305,17 +255,15 @@ private struct PosterBoardBackupsView: View {
         }
     }
 
-    private func restore(_ record: PosterBoardFolderBackup.Record, to url: URL, remember: Bool) {
+    private func restore(_ record: PosterBoardFolderBackup.Record) {
+        guard activity == nil, let container else { return }
         activity = L("Restoring backup…")
         Task {
             defer { activity = nil }
             do {
-                let name = try await Task.detached { try PosterBoardFolderBackup.restore(record, to: url) }.value
-                if remember {
-                    restoreDestination = url
-                    destinationBookmark = bookmark(for: url)
-                }
-                message = record.libraryOnly == true ? L("Backup restored.") : String(format: L("Restored to %@."), name)
+                try await Task.detached { try PosterBoardFolderBackup.restoreAppData(record, to: container) }.value
+                scanned = try? await Task.detached { try PosterBoardFolderBackup.scan(container) }.value
+                message = L("Backup restored.")
             } catch { message = error.localizedDescription }
         }
     }
@@ -377,6 +325,36 @@ enum PosterBoardFolderBackup {
         try JSONEncoder().encode(record).write(to: stage.appendingPathComponent("backup.json"), options: .atomic)
         try fm.moveItem(at: stage, to: root.appendingPathComponent(record.id.uuidString, isDirectory: true))
         return record
+    }
+
+    /// Restore the saved Library into the existing app container, retaining the
+    /// previous copy until the replacement has been installed successfully.
+    static func restoreAppData(_ record: Record, to container: URL) throws {
+        guard record.libraryOnly == true else { throw CocoaError(.fileReadUnsupportedScheme) }
+        try validateSource(container)
+        let target = try library(in: container)
+        let backup = root.appendingPathComponent(record.id.uuidString, isDirectory: true)
+            .appendingPathComponent("Data", isDirectory: true)
+        let files = try entries(in: backup)
+        let suffix = UUID().uuidString
+        let stage = container.appendingPathComponent(".samae-restore-" + suffix, isDirectory: true)
+        let previous = container.appendingPathComponent(".samae-previous-" + suffix, isDirectory: true)
+        defer { try? fm.removeItem(at: stage) }
+        try copy(files, to: stage)
+        try fm.moveItem(at: target, to: previous)
+        do {
+            try fm.moveItem(at: stage, to: target)
+        } catch {
+            do {
+                try fm.moveItem(at: previous, to: target)
+            } catch {
+                throw CocoaError(.fileWriteUnknown, userInfo: [
+                    NSLocalizedDescriptionKey: String(format: L("Restore failed. The previous data is at %@."), previous.path)
+                ])
+            }
+            throw error
+        }
+        try? fm.removeItem(at: previous)
     }
 
     static func restore(_ record: Record, to folder: URL) throws -> String {
