@@ -101,7 +101,7 @@ struct OTATool: View {
             } header: {
                 Text(L("MobileGestalt layer"))
             } footer: {
-                Text(L("Sets InternalBuild, InternalInstall and InternalSettings flags in the device-capability cache. A full power-off restart is required for this layer to take effect. A backup is captured automatically before the first change — use the MobileGestalt tool's Restore if anything goes wrong."))
+                Text(L("Sets InternalBuild, InternalInstall and InternalSettings flags in the device-capability cache. Respring after applying this layer. A backup is captured automatically before the first change — use the MobileGestalt tool's Restore if anything goes wrong."))
                     .font(.footnote)
             }
             .themedCard()

@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //
 //  MobileGestaltTool.swift
-//  Edit MobileGestalt capability flags (iOS 26.0 – 27.4 beta 1). A full
-//  power-off restart is required after Apply; a respring is not enough.
+//  Edit MobileGestalt capability flags (iOS 26.0 – 27.4 beta 1).
 //
 
 import SwiftUI
@@ -20,6 +19,8 @@ final class MGModel: ObservableObject {
     @Published var currentSubtype = 0
     @Published var originalSubtype = 0
     @Published var hasArtwork = false
+    @Published var customArtworkName = false
+    @Published var artworkName = ""
     @Published var isiPhone = false
     private var loadedArtwork: [String: Any] = [:]
     @Published var expEnabled: [String: Bool] = [:]
@@ -27,6 +28,7 @@ final class MGModel: ObservableObject {
     @Published var loaded = false
     @Published var log: [String] = []
     @Published var alert: String?
+    @Published var offerRespring = false
     @Published var hasBackup = false
     @Published var confirmRestore = false
     // User-defined custom keys + the inline add-form draft.
@@ -39,10 +41,14 @@ final class MGModel: ObservableObject {
     static let customAppliedKey = "samae.mg.customApplied"
     /// Toggles as loaded from the device and the pre-Samae CacheExtra, so Apply
     /// only changes capabilities the user actually flipped.
+    private var touchedKeys: Set<String> = []
     private var loadedEnabled: [String: Bool] = [:]
     private var loadedExp: [String: Bool] = [:]
     private var originalExtra: [String: Any] = [:]
     private var loadedIdentity = IdentityFields()
+    private var loadedArtworkName = ""
+    private var originalArtworkName = ""
+    private var loadedCustomArtworkName = false
     private struct IdentityFields {
         var region = ""
         var product = ""
@@ -54,7 +60,16 @@ final class MGModel: ObservableObject {
 
     func binding(for key: String) -> Binding<Bool> {
         Binding(get: { self.enabled[key] ?? false },
-                set: { self.enabled[key] = $0 })
+                set: { value in
+                    self.enabled[key] = value
+                    self.touchedKeys.insert(key)
+                    if key == MobileGestalt.appIntell && value {
+                        for internalKey in [MobileGestalt.intStorage, MobileGestalt.intInstall] {
+                            self.enabled[internalKey] = false
+                            self.touchedKeys.insert(internalKey)
+                        }
+                    }
+                })
     }
 
     func expBinding(for key: String) -> Binding<Bool> {
@@ -104,14 +119,15 @@ final class MGModel: ObservableObject {
         var en: [String: Bool] = [:]
         for g in MGGroup.allCases {
             for t in MobileGestalt.tweaks(in: g) {
-                en[t.key] = MobileGestalt.liveEnabled(t, extra: extra)
+                en[t.key] = MobileGestalt.overrideEnabled(t, extra: extra)
             }
         }
         enabled = en
         loadedEnabled = en
+        touchedKeys = []
         var exp: [String: Bool] = [:]
         for k in MGExperimental.keys {
-            exp[k.key] = MobileGestalt.liveEnabledRaw(name: k.name, key: k.key, extra: extra)
+            exp[k.key] = MobileGestalt.overrideEnabledRaw(key: k.key, extra: extra)
         }
         expEnabled = exp
         loadedExp = exp
@@ -132,6 +148,11 @@ final class MGModel: ObservableObject {
             hasArtwork = false
         }
         artworkSubtype = currentSubtype
+        artworkName = loadedArtwork["ArtworkDeviceProductDescription"] as? String ?? ""
+        originalArtworkName = (originalExtra[MobileGestalt.artwork] as? [String: Any])?["ArtworkDeviceProductDescription"] as? String ?? ""
+        customArtworkName = artworkName != originalArtworkName
+        loadedArtworkName = artworkName
+        loadedCustomArtworkName = customArtworkName
         originalSubtype = ((originalExtra[MobileGestalt.artwork] as? [String: Any])?[MobileGestalt.artworkSubTypeKey] as? NSNumber)?.intValue ?? currentSubtype
         isiPhone = (extra[MobileGestalt.deviceClass] as? String ?? "iPhone").contains("iPhone")
         let hw = extra[MobileGestalt.hwModel] as? String ?? ""
@@ -145,13 +166,17 @@ final class MGModel: ObservableObject {
 
     func apply() async {
         guard !busy else { return }
-        busy = true; log = []
+        busy = true; log = []; offerRespring = false
         let en = enabled, rid = regionID, pt = prodType, mn = modelNumber
         let identity = loadedIdentity
         let aiID = aiSpoofID, pvIn = productVersion, bvIn = buildVersion
         let subtype = artworkSubtype, curSubtype = currentSubtype
         let artBase = loadedArtwork, haveArt = hasArtwork
+        let useArtworkName = customArtworkName, artName = artworkName
+        let previousArtName = loadedArtworkName, originalArtName = originalArtworkName
+        let wasCustomArtName = loadedCustomArtworkName
         let loaded = loadedEnabled
+        let touched = touchedKeys
         let enExp = expEnabled
         let loadedExpSnap = loadedExp
         let original = originalExtra
@@ -176,43 +201,33 @@ final class MGModel: ObservableObject {
                 var set: [String: Any] = [:]
                 var remove: Set<String> = []
 
-                // Explicitly turn off a capability that was enabled by the device.
-                // Restore companion fields to their original state.
-                // This avoids deleting unrelated fields the system still expects.
+                // Turning a switch off removes its override, just as in Erosion.
+                // Preserve companion keys still used by another enabled switch.
                 for g in MGGroup.allCases {
-                    for t in MobileGestalt.tweaks(in: g) {
-                        guard loaded[t.key] == true, en[t.key] != true else { continue }
+                    for t in MobileGestalt.tweaks(in: g)
+                    where en[t.key] != true && (loaded[t.key] == true || touched.contains(t.key)) {
                         for key in [t.key] + t.companions where !needed.contains(key) {
-                            if key == t.key, t.key != MobileGestalt.siriOnDevice, t.value is NSNumber {
-                                let enabledValue = (t.value as? NSNumber)?.intValue
-                                set[key] = NSNumber(value: enabledValue == 0 ? 1 : 0)
-                            } else if let originalValue = original[key] {
-                                set[key] = originalValue
-                            } else {
-                                remove.insert(key)
-                            }
+                            remove.insert(key)
                         }
                     }
                 }
 
-                // Turned-on capabilities. This second pass lets an enabled
-                // capability win over a shared companion key.
+                // A switch toggled off and on again also rewrites its companions.
                 for g in MGGroup.allCases {
-                    for t in MobileGestalt.tweaks(in: g) where en[t.key] == true && loaded[t.key] != true {
+                    for t in MobileGestalt.tweaks(in: g)
+                    where en[t.key] == true && (loaded[t.key] != true || touched.contains(t.key)) {
                         set[t.key] = t.value
                         for c in t.companions { set[c] = NSNumber(value: 1) }
                     }
                 }
-                // Experimental raw keys: enable writes 1; disable restores the
-                // original value if the key existed, otherwise removes it.
+                // Experimental keys are explicit overrides too.
                 for k in MGExperimental.keys {
                     let want = enExp[k.key] == true
                     let was = loadedExpSnap[k.key] == true
                     if want && !was {
                         set[k.key] = NSNumber(value: 1)
                     } else if !want && was && !needed.contains(k.key) {
-                        if let orig = original[k.key] { set[k.key] = orig }
-                        else { remove.insert(k.key) }
+                        remove.insert(k.key)
                     }
                 }
                 // User-defined custom keys: write each typed value; remove ones
@@ -239,9 +254,17 @@ final class MGModel: ObservableObject {
                 if mn != identity.model, !mn.isEmpty { set[MobileGestalt.modelNumber] = mn }
                 // Device artwork subtype: rewrite only ArtworkDeviceSubType inside
                 // the existing ArtworkTraits dictionary, preserving its other keys.
-                if haveArt, subtype != curSubtype {
+                if haveArt, subtype != curSubtype || useArtworkName != wasCustomArtName ||
+                    (useArtworkName && artName != previousArtName) {
                     var art = artBase
-                    art[MobileGestalt.artworkSubTypeKey] = NSNumber(value: subtype)
+                    if subtype != curSubtype { art[MobileGestalt.artworkSubTypeKey] = NSNumber(value: subtype) }
+                    if useArtworkName {
+                        let name = artName.trimmingCharacters(in: .whitespacesAndNewlines)
+                        if !name.isEmpty { art["ArtworkDeviceProductDescription"] = name }
+                    } else if wasCustomArtName {
+                        if originalArtName.isEmpty { art.removeValue(forKey: "ArtworkDeviceProductDescription") }
+                        else { art["ArtworkDeviceProductDescription"] = originalArtName }
+                    }
                     set[MobileGestalt.artwork] = art
                 }
                 // AI device spoof overrides ProductType and adds Hardware/CPU/Regulatory.
@@ -265,7 +288,9 @@ final class MGModel: ObservableObject {
                 }
                 let bv = bvIn.trimmingCharacters(in: .whitespaces)
                 if bvIn != identity.build, !bv.isEmpty { set[MobileGestalt.buildVersion] = bv }
-                let ok = try MobileGestaltStore.apply(set: set, remove: remove) { line in
+                let ipadChange: Bool? = (en[MobileGestalt.ipad] != loaded[MobileGestalt.ipad] || touched.contains(MobileGestalt.ipad))
+                    ? en[MobileGestalt.ipad] : nil
+                let ok = try MobileGestaltStore.apply(set: set, remove: remove, ipadUI: ipadChange) { line in
                     SamaeLog.shared.append("[gestalt] " + line)
                 }
                 return .success(ok)
@@ -273,22 +298,25 @@ final class MGModel: ObservableObject {
                 return .failure(error)
             }
         }.value
-        busy = false
+        defer { busy = false }
         switch result {
         case .success(true):
             UserDefaults.standard.set(Array(currentCustom), forKey: Self.customAppliedKey)
-            alert = L("Applied. Power your device fully off and on to load the change — a respring is not enough.")
+            await load()
+            if self.loaded {
+                offerRespring = true
+                alert = L("Applied. Respring to refresh SpringBoard and load the changes.")
+            }
         case .success(false):
             alert = L("The change didn't stick. The MobileGestalt cache rejected the write.")
         case .failure(let e):
             alert = L("Couldn't apply: ") + "\(e.localizedDescription)"
         }
-        await load()
     }
 
     func restore() async {
         guard !busy else { return }
-        busy = true; log = []
+        busy = true; log = []; offerRespring = false
         let result: Result<Bool, Error> = await Task.detached(priority: .userInitiated) {
             do {
                 let ok = try MobileGestaltStore.restore { line in
@@ -302,7 +330,8 @@ final class MGModel: ObservableObject {
         busy = false
         switch result {
         case .success(true):
-            alert = L("Restored to the original values. Power your device fully off and on to load the change.")
+            offerRespring = true
+            alert = L("Restored to the original values. Respring to refresh SpringBoard.")
         case .success(false):
             alert = L("Restore didn't stick. The MobileGestalt cache rejected the write.")
         case .failure(let e):
@@ -314,6 +343,7 @@ final class MGModel: ObservableObject {
 
 struct MobileGestaltTool: View {
     @AppStorage(AppThemeStore.key) private var themeID = "default"
+    @EnvironmentObject private var app: AppModel
     @StateObject private var model = MGModel()
     @State private var expExpanded = false
     @State private var search = ""
@@ -327,7 +357,7 @@ struct MobileGestaltTool: View {
         let showCustom = matches(L("Custom keys")) || !customKeys.isEmpty
         let showRegion = matches(L("Region"))
         let showModel = matches(L("Spoof ProductType"), L("Model identifier"), L("Model number"))
-        let showArtwork = model.isiPhone && model.hasArtwork && matches(L("Device artwork"), "subtype")
+        let showArtwork = model.isiPhone && model.hasArtwork && matches(L("Device artwork"), "subtype", L("Custom device name"))
         let showAI = matches(L("AI device spoof"))
         let showVersion = matches(L("Spoof iOS version"), L("Build"), "ProductVersion", "BuildVersion")
         let showBackup = matches(L("Backup"), L("Restore original values"))
@@ -343,7 +373,9 @@ struct MobileGestaltTool: View {
                         Text(L("Important — read before editing"))
                             .font(.headline)
                     }
-                    Text(L("Samae saves an automatic backup of your original values before the very first change, so you can tap Restore any time. A full power-off restart is required for any change to apply — a respring is not enough. Spoofing capabilities your device doesn't really have may cause instability; if that happens, use Restore and restart."))
+                    Text(L("Samae saves an automatic backup of your original values before the very first change, so you can tap Restore any time. Respring after applying or restoring changes. Spoofing capabilities your device doesn't really have may cause instability; if that happens, use Restore and respring."))
+                        .font(.footnote).foregroundStyle(.secondary)
+                    Text(L("Switches show explicit MobileGestalt overrides. Turning one off removes its override; hardware defaults may still enable the feature."))
                         .font(.footnote).foregroundStyle(.secondary)
                     HStack(spacing: 6) {
                         Image(systemName: model.hasBackup ? "checkmark.shield.fill" : "shield")
@@ -383,7 +415,9 @@ struct MobileGestaltTool: View {
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
                             }
-                            .disabled(model.busy || !model.loaded)
+                            .disabled(model.busy || !model.loaded ||
+                                ([MobileGestalt.intStorage, MobileGestalt.intInstall].contains(tweak.key) &&
+                                 model.enabled[MobileGestalt.appIntell] == true))
                         }
                     }
                     .themedCard()
@@ -495,10 +529,16 @@ struct MobileGestaltTool: View {
                         }
                     }
                     .disabled(model.busy || !model.loaded)
+                    Toggle(L("Custom device name"), isOn: $model.customArtworkName)
+                        .disabled(model.busy || !model.loaded)
+                    if model.customArtworkName {
+                        TextField(L("Device name"), text: $model.artworkName)
+                            .disabled(model.busy || !model.loaded)
+                    }
                 } header: {
                     Text(L("Device artwork"))
                 } footer: {
-                    Text(L("Spoofs ArtworkDeviceSubType inside the ArtworkTraits dictionary to relocate the Dynamic Island or change the device's artwork. iPhone only. A full power-off restart is required."))
+                    Text(L("Spoofs ArtworkDeviceSubType inside the ArtworkTraits dictionary to relocate the Dynamic Island or change the device's artwork. iPhone only. Respring to refresh SpringBoard."))
                         .font(.footnote)
                 }
                 .themedCard()
@@ -559,7 +599,7 @@ struct MobileGestaltTool: View {
                         .font(.headline)
                     }
                 } footer: {
-                    Text(L("Every known MobileGestalt capability key from iOS 14 onward. Enabling writes the value 1; disabling restores the original value or removes the key. Most of these are not simple on/off flags \u{2014} spoofing capabilities your device doesn\u{2019}t have can cause instability. Keep the backup and use Restore if needed."))
+                    Text(L("Every known MobileGestalt capability key from iOS 14 onward. Enabling writes the value 1; disabling removes the override. Most of these are not simple on/off flags \u{2014} spoofing capabilities your device doesn\u{2019}t have can cause instability. Keep the backup and use Restore if needed."))
                         .font(.footnote)
                 }
                 .themedCard()
@@ -607,9 +647,18 @@ struct MobileGestaltTool: View {
         .overlay { if model.busy { BusyOverlay(title: L("Applying…"), log: model.log) } }
         .task { await model.load() }
         .alert(L("MobileGestalt"), isPresented: Binding(
-            get: { model.alert != nil }, set: { if !$0 { model.alert = nil } }
+            get: { model.alert != nil }, set: { if !$0 { model.alert = nil; model.offerRespring = false } }
         )) {
-            Button(L("OK")) { model.alert = nil }
+            if model.offerRespring {
+                Button(L("Respring")) {
+                    model.alert = nil
+                    model.offerRespring = false
+                    app.respring()
+                }
+                Button(L("Later"), role: .cancel) { model.alert = nil; model.offerRespring = false }
+            } else {
+                Button(L("OK")) { model.alert = nil }
+            }
         } message: {
             Text(model.alert ?? "")
         }
@@ -617,7 +666,7 @@ struct MobileGestaltTool: View {
             Button(L("Cancel"), role: .cancel) { }
             Button(L("Restore"), role: .destructive) { Task { await model.restore() } }
         } message: {
-            Text(L("This reverts every MobileGestalt change back to how your device was before Samae edited it. A power-off restart is required."))
+            Text(L("This reverts every MobileGestalt change back to how your device was before Samae edited it. You can respring after restoring."))
         }
     }
 

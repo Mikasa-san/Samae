@@ -151,9 +151,7 @@ enum MobileGestalt {
     static let humanVersion = "ToLFRidm+eJGWnpw6W4Wwg"
     static let genModel = "I3lidq+FVH2CeOi/ARa0tg"
 
-    /// Plaintext MobileGestalt key name for each curated hash, used to read the
-    /// LIVE value via MGCopyAnswer (reflects hardware defaults and applied
-    /// overrides, and survives a reboot — unlike a bare CacheExtra lookup).
+    /// Plaintext names for searching and identifying curated keys.
     static let keyNames: [String: String] = [
         island: "DeviceSupportsDynamicIsland",
         aod: "DeviceSupportsAlwaysOnDisplay",
@@ -195,31 +193,16 @@ enum MobileGestalt {
         storeDemoMode: "StoreDemoMode",
     ]
 
-    /// Live on-state for a capability. Reads the real MobileGestalt value with
-    /// MGCopyAnswer when possible (so hardware defaults and applied overrides
-    /// both show correctly and survive a reboot); otherwise falls back to the
-    /// CacheExtra override this app wrote.
-    static func liveEnabled(_ tweak: MGTweak, extra: [String: Any]) -> Bool {
-        // An explicit CacheExtra override the app wrote wins, so a just-applied
-        // toggle reads on immediately (before the reboot that makes it live).
-        if let v = extra[tweak.key] { return valueMatches(v, tweak.value) }
-        // Otherwise show the device's real state: hardware defaults and overrides
-        // iOS has already merged into the live cache (this survives a reboot).
-        if let name = keyNames[tweak.key], let live = MGQueryValue(name) {
-            return valueMatches(live, tweak.value)
-        }
-        return false
+    /// Switches represent the editable CacheExtra override, as in Erosion.
+    /// Hardware answers can be enabled without any override being present.
+    static func overrideEnabled(_ tweak: MGTweak, extra: [String: Any]) -> Bool {
+        guard let value = extra[tweak.key] else { return false }
+        return valueMatches(value, tweak.value)
     }
 
-    /// Live on-state for a raw Experimental key (enabled == a truthy value).
-    static func liveEnabledRaw(name: String, key: String, extra: [String: Any]) -> Bool {
-        if let n = extra[key] as? NSNumber { return n.boolValue }
-        if extra[key] != nil { return true }
-        if let live = MGQueryValue(name) {
-            if let n = live as? NSNumber { return n.boolValue }
-            return true
-        }
-        return false
+    static func overrideEnabledRaw(key: String, extra: [String: Any]) -> Bool {
+        if let number = extra[key] as? NSNumber { return number.boolValue }
+        return extra[key] != nil
     }
 
     static func tweaks(in group: MGGroup) -> [MGTweak] {

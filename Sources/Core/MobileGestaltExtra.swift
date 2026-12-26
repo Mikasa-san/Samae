@@ -20,7 +20,7 @@ struct MGExpKey: Identifiable {
 
 enum MGExperimental {
     /// 248 keys, iOS 14.0 → latest, sorted by version then name.
-    static let keys: [MGExpKey] = [
+    private static let catalog: [MGExpKey] = [
         MGExpKey(key: "XWAyufZ2SrclH9F9EDmBKw", name: "AcousticID", ios: "14.0"),
         MGExpKey(key: "li+w2foswFu0srn5UxdOug", name: "arm64e", ios: "14.0"),
         MGExpKey(key: "0KHhsv2F/BGA9AppFljmKg", name: "AttestationUniqueDeviceID", ios: "14.0"),
@@ -270,6 +270,10 @@ enum MGExperimental {
         MGExpKey(key: "WnCqFWpQgAFLfacM07K0RA", name: "PumpkinMode", ios: "27.2"),
         MGExpKey(key: "XG6DPfxC8emDjEqp8i7P9A", name: "HasRoundedCornerDisplay", ios: "27.3"),
     ]
+
+    /// Curated controls own their keys and companion values. Showing them
+    /// again as raw switches creates conflicting writes (for example SiriMode).
+    static let keys: [MGExpKey] = catalog.filter { !MobileGestalt.managedKeys.contains($0.key) }
 
     /// Hash set for quick membership checks during Apply.
     static let keySet: Set<String> = Set(keys.map(\.key))
