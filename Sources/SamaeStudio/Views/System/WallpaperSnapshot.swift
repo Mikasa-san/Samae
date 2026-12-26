@@ -27,6 +27,15 @@ struct WallpaperSnapshotView: View {
         List {
             Section {
                 ToolRow(icon: poster.symbolName, tint: .indigo, title: poster.title, detail: poster.sectionTitle)
+                LabeledContent(L("UUID")) {
+                    Text(poster.uuid)
+                        .font(.caption.monospaced())
+                        .textSelection(.enabled)
+                }
+                Button(L("Copy UUID"), systemImage: "doc.on.doc") {
+                    UIPasteboard.general.string = poster.uuid
+                    SamaeHaptics.notify(.success)
+                }
             }
             .themedCard()
 
@@ -80,7 +89,7 @@ struct WallpaperSnapshotView: View {
             }
             .themedCard()
         }
-        .navigationTitle(L("Wallpaper Details"))
+        .navigationTitle(poster.title)
         .navigationBarTitleDisplayMode(.inline)
         .samaeScreen()
         .task(id: poster.id) { load() }

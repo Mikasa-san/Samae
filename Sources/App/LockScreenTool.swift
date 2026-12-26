@@ -1002,7 +1002,7 @@ struct KeypadZoomSection: View {
 /// report an undeclared .passthm as an item rather than public.data, so filter the
 /// extension and archive contents after selection instead of disabling the file.
 @MainActor
-private struct KeypadThemePicker: UIViewControllerRepresentable {
+struct KeypadThemePicker: UIViewControllerRepresentable {
     let session: KeypadThemeImportSession
     let attempt: UUID
 

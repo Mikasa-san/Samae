@@ -42,6 +42,15 @@ final class MGModel: ObservableObject {
     private var loadedEnabled: [String: Bool] = [:]
     private var loadedExp: [String: Bool] = [:]
     private var originalExtra: [String: Any] = [:]
+    private var loadedIdentity = IdentityFields()
+    private struct IdentityFields {
+        var region = ""
+        var product = ""
+        var model = ""
+        var ai = ""
+        var version = ""
+        var build = ""
+    }
 
     func binding(for key: String) -> Binding<Bool> {
         Binding(get: { self.enabled[key] ?? false },
@@ -80,7 +89,17 @@ final class MGModel: ObservableObject {
     }
 
     func load() async {
-        let extra = await Task.detached(priority: .userInitiated) { MobileGestaltStore.cacheExtra() }.value
+        let result = await Task.detached(priority: .userInitiated) {
+            Result { try MobileGestaltStore.readCacheExtra() }
+        }.value
+        let extra: [String: Any]
+        switch result {
+        case .success(let values): extra = values
+        case .failure(let error):
+            loaded = false
+            alert = L("Couldn't read MobileGestalt: ") + error.localizedDescription
+            return
+        }
         originalExtra = MobileGestaltStore.originalCacheExtra() ?? extra
         var en: [String: Bool] = [:]
         for g in MGGroup.allCases {
@@ -119,6 +138,8 @@ final class MGModel: ObservableObject {
         aiSpoofID = MobileGestalt.aiSpoofPresets.first(where: { !$0.hw.isEmpty && $0.hw == hw })?.id ?? ""
         hasBackup = MobileGestaltStore.hasBackup
         loadCustom()
+        loadedIdentity = IdentityFields(region: regionID, product: prodType, model: modelNumber,
+                                       ai: aiSpoofID, version: productVersion, build: buildVersion)
         loaded = true
     }
 
@@ -126,6 +147,7 @@ final class MGModel: ObservableObject {
         guard !busy else { return }
         busy = true; log = []
         let en = enabled, rid = regionID, pt = prodType, mn = modelNumber
+        let identity = loadedIdentity
         let aiID = aiSpoofID, pvIn = productVersion, bvIn = buildVersion
         let subtype = artworkSubtype, curSubtype = currentSubtype
         let artBase = loadedArtwork, haveArt = hasArtwork
@@ -154,14 +176,17 @@ final class MGModel: ObservableObject {
                 var set: [String: Any] = [:]
                 var remove: Set<String> = []
 
-                // Turned-off capabilities: restore the pre-Samae value when the
-                // key existed originally, otherwise remove the key Samae added.
+                // Explicitly turn off a capability that was enabled by the device.
+                // Restore companion fields to their original state.
                 // This avoids deleting unrelated fields the system still expects.
                 for g in MGGroup.allCases {
                     for t in MobileGestalt.tweaks(in: g) {
                         guard loaded[t.key] == true, en[t.key] != true else { continue }
                         for key in [t.key] + t.companions where !needed.contains(key) {
-                            if let originalValue = original[key] {
+                            if key == t.key, t.key != MobileGestalt.siriOnDevice, t.value is NSNumber {
+                                let enabledValue = (t.value as? NSNumber)?.intValue
+                                set[key] = NSNumber(value: enabledValue == 0 ? 1 : 0)
+                            } else if let originalValue = original[key] {
                                 set[key] = originalValue
                             } else {
                                 remove.insert(key)
@@ -205,12 +230,13 @@ final class MGModel: ObservableObject {
                 // Capabilities the user did not touch are left completely alone.
                 // "Keep Current"/"Off" must not delete existing RegionCode,
                 // RegionInfo, ProductType or ModelNumber fields.
-                if let r = MobileGestalt.regionPresets.first(where: { $0.id == rid }), !r.code.isEmpty {
+                if rid != identity.region,
+                   let r = MobileGestalt.regionPresets.first(where: { $0.id == rid }), !r.code.isEmpty {
                     set[MobileGestalt.regionCode] = r.code
                     set[MobileGestalt.regionSysconfig] = r.info
                 }
-                if !pt.isEmpty { set[MobileGestalt.prodType] = pt }
-                if !mn.isEmpty { set[MobileGestalt.modelNumber] = mn }
+                if pt != identity.product, !pt.isEmpty { set[MobileGestalt.prodType] = pt }
+                if mn != identity.model, !mn.isEmpty { set[MobileGestalt.modelNumber] = mn }
                 // Device artwork subtype: rewrite only ArtworkDeviceSubType inside
                 // the existing ArtworkTraits dictionary, preserving its other keys.
                 if haveArt, subtype != curSubtype {
@@ -219,16 +245,26 @@ final class MGModel: ObservableObject {
                     set[MobileGestalt.artwork] = art
                 }
                 // AI device spoof overrides ProductType and adds Hardware/CPU/Regulatory.
-                if let ai = MobileGestalt.aiSpoofPresets.first(where: { $0.id == aiID }), !ai.product.isEmpty {
+                if aiID != identity.ai, aiID.isEmpty {
+                    for key in [MobileGestalt.prodType, MobileGestalt.hwModel, MobileGestalt.cpuModel, MobileGestalt.regulatory] {
+                        if let value = original[key] { set[key] = value }
+                        else { remove.insert(key) }
+                    }
+                }
+                if aiID != identity.ai,
+                   let ai = MobileGestalt.aiSpoofPresets.first(where: { $0.id == aiID }), !ai.product.isEmpty {
                     set[MobileGestalt.prodType] = ai.product
                     set[MobileGestalt.hwModel] = ai.hw
                     set[MobileGestalt.cpuModel] = ai.cpu
                     set[MobileGestalt.regulatory] = ai.reg
                 }
                 let pv = pvIn.trimmingCharacters(in: .whitespaces)
-                if !pv.isEmpty { set[MobileGestalt.productVersion] = pv; set[MobileGestalt.humanVersion] = pv }
+                if pvIn != identity.version, !pv.isEmpty {
+                    set[MobileGestalt.productVersion] = pv
+                    set[MobileGestalt.humanVersion] = pv
+                }
                 let bv = bvIn.trimmingCharacters(in: .whitespaces)
-                if !bv.isEmpty { set[MobileGestalt.buildVersion] = bv }
+                if bvIn != identity.build, !bv.isEmpty { set[MobileGestalt.buildVersion] = bv }
                 let ok = try MobileGestaltStore.apply(set: set, remove: remove) { line in
                     SamaeLog.shared.append("[gestalt] " + line)
                 }
@@ -321,6 +357,14 @@ struct MobileGestaltTool: View {
                 .padding(.vertical, 4)
             }
             .themedCard()
+
+            if !model.loaded {
+                Section {
+                    Button(L("Retry"), systemImage: "arrow.clockwise") { Task { await model.load() } }
+                        .disabled(model.busy)
+                }
+                .themedCard()
+            }
 
             ForEach(groups, id: \.group) { entry in
                 if !entry.tweaks.isEmpty {
@@ -464,7 +508,7 @@ struct MobileGestaltTool: View {
                 Section {
                     Picker(L("AI device spoof"), selection: $model.aiSpoofID) {
                         ForEach(MobileGestalt.aiSpoofPresets) { p in
-                            Text(p.id.isEmpty ? L("Off") : p.label).tag(p.id)
+                            Text(p.id.isEmpty ? L("Restore device identity") : p.label).tag(p.id)
                         }
                     }
                     .disabled(model.busy || !model.loaded)
@@ -579,7 +623,8 @@ struct MobileGestaltTool: View {
 
     private func filteredTweaks(_ group: MGGroup) -> [MGTweak] {
         MobileGestalt.tweaks(in: group).filter {
-            matches(L(group.rawValue), L($0.titleKey), L($0.detailKey), $0.key)
+            matches(L(group.rawValue), L($0.titleKey), L($0.detailKey), $0.key,
+                    MobileGestalt.keyNames[$0.key] ?? "")
         }
     }
 

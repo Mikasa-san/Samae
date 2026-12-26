@@ -16,6 +16,7 @@ struct InstalledWallpapersView: View {
     @State private var selectedSlot: SamaePosterSlot = .galleryTemplate
     @State private var onlySamaeInjected = false
     @State private var isSelecting = false
+    @State private var openedPosterID: String?
     @State private var selectedIDs: Set<String> = []
     @State private var pendingDeleteTargets: [SystemPosterRecord] = []
     @State private var showDeleteConfirm = false
@@ -32,16 +33,24 @@ struct InstalledWallpapersView: View {
     }
 
     var body: some View {
-        List {
-            if !isSelecting {
-                Section {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                if !isSelecting {
                     SamaeTabHero(icon: "photo.stack.fill", tint: .indigo, title: L("Installed Wallpapers"),
                                  detail: L("Browse the gallery and your saved Lock Screens."))
                 }
-                .samaeBannerRow()
+                filters
+                installedContent
             }
-            filters
-            installedContent
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+        }
+        .navigationDestination(item: $openedPosterID) { id in
+            if let poster = store.records.first(where: { $0.id == id }) {
+                WallpaperSnapshotView(poster: poster)
+            } else {
+                ContentUnavailableView(L("Wallpaper unavailable"), systemImage: "photo.stack")
+            }
         }
         .themedScreenBackground(themeID)
         .navigationTitle(L("Installed Wallpapers"))
@@ -133,7 +142,7 @@ struct InstalledWallpapersView: View {
     }
 
     private var filters: some View {
-        Section {
+        VStack(alignment: .leading, spacing: 12) {
             Picker(L("Collection"), selection: $selectedSlot) {
                 ForEach(SamaePosterSlot.allCases) { slot in
                     let count = store.records.filter { $0.slot == slot }.count
@@ -141,6 +150,7 @@ struct InstalledWallpapersView: View {
                 }
             }
             .pickerStyle(.segmented)
+            Divider()
             Toggle(L("Samae wallpapers only"), isOn: $onlySamaeInjected)
             if isSelecting && !filteredItems.isEmpty {
                 let visibleIDs = Set(filteredItems.map(\.id))
@@ -155,17 +165,15 @@ struct InstalledWallpapersView: View {
                 }
             }
         }
-        .themedCard()
+        .padding(16)
+        .samaePanel()
     }
 
     @ViewBuilder
     private var installedContent: some View {
         if store.isScanning && store.records.isEmpty {
-            Section {
-                ProgressView(L("Scanning installed wallpapers…"))
-                    .padding(.vertical, 8)
-            }
-            .themedCard()
+            ProgressView(L("Scanning installed wallpapers…"))
+                .frame(maxWidth: .infinity)
         } else if let err = store.lastError, filteredItems.isEmpty {
             ContentUnavailableView {
                 Label(L("Couldn’t Load Installed Wallpapers"), systemImage: "exclamationmark.shield")
@@ -177,30 +185,25 @@ struct InstalledWallpapersView: View {
                 }
                 .buttonStyle(SamaeActionStyle())
             }
-            .listRowBackground(Color.clear)
         } else if store.records.isEmpty {
             ContentUnavailableView(L("No Installed Wallpapers"), systemImage: "photo.stack",
                                    description: Text(L("Pull down to refresh.")))
-                .listRowBackground(Color.clear)
         } else if filteredItems.isEmpty {
             ContentUnavailableView(L("No Wallpapers Match Filter"), systemImage: "photo.stack",
                                    description: Text(L("Choose a different collection or turn off the Samae filter.")))
-                .listRowBackground(Color.clear)
         } else {
             if let error = store.lastError {
-                Section { Text(error).font(.footnote).foregroundStyle(.orange) }
-                    .themedCard()
+                Text(error).font(.footnote).foregroundStyle(.orange)
             }
-            Section(String(format: L("%d wallpapers"), filteredItems.count)) {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: typeSize.isAccessibilitySize ? 260 : 140), spacing: 12)],
-                          spacing: 12) {
-                    ForEach(filteredItems) { poster in
-                        posterCard(poster)
-                    }
+            Text(String(format: L("%d wallpapers"), filteredItems.count))
+                .font(.headline)
+                .foregroundStyle(.secondary)
+                .accessibilityAddTraits(.isHeader)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: typeSize.isAccessibilitySize ? 260 : 140), spacing: 12)],
+                      spacing: 12) {
+                ForEach(filteredItems) { poster in
+                    posterCard(poster)
                 }
-                .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 12, trailing: 0))
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
             }
         }
     }
@@ -222,12 +225,13 @@ struct InstalledWallpapersView: View {
             .buttonStyle(.plain)
             .accessibilityAddTraits(selected ? .isSelected : [])
         } else {
-            NavigationLink {
-                WallpaperSnapshotView(poster: poster)
+            Button {
+                openedPosterID = poster.id
             } label: {
                 posterTile(poster, selected: false)
             }
             .buttonStyle(.plain)
+            .accessibilityIdentifier("wallpaper-card-" + poster.id)
             .contextMenu {
                 Button(L("Copy UUID"), systemImage: "doc.on.doc") {
                     UIPasteboard.general.string = poster.uuid

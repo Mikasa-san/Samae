@@ -26,8 +26,19 @@ struct DialerThemeTool: View {
     @State private var loadingKeyImage = false
     @State private var confirmRestore = false
     @State private var confirmReset = false
+    @State private var confirmApply = false
     @State private var alert: AlertKind?
     @State private var showPasscodeThemes = false
+    @State private var showPasscodeRepo = false
+    @StateObject private var themeImport = KeypadThemeImportSession(log: { message in
+        SamaeLog.shared.append("[DialerImport] \(message)")
+    })
+    @State private var libraryItems: [DialerThemeLibrary.Item] = []
+    @State private var showSaveEditor = false
+    @State private var themeName = ""
+    @State private var selectedTheme: UUID?
+    @State private var selectedThemeZoom = 1.0
+    private let library = DialerThemeLibrary()
 
     private enum AlertKind: Identifiable {
         case applied, error(String)
@@ -39,8 +50,16 @@ struct DialerThemeTool: View {
     var body: some View {
         List {
             Section {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(selectedTheme == nil ? L("Dialer artwork") : L("Saved theme"))
+                        .font(.headline)
+                    Text(String(format: L("%d of 12 key images"), current.merging(pending) { _, edit in edit }.count))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 KeypadArtworkPreview(kind: .phone, images: current.merging(pending) { _, edit in edit },
                                      zoom: CGFloat(iconZoom), editedKeys: Set(pending.keys)) { key in
+                    selectedTheme = nil
                     pickingKey = key
                     showPicker = true
                 }
@@ -48,6 +67,28 @@ struct DialerThemeTool: View {
 
                 if loadingKeyImage {
                     ProgressView(L("Loading key image…"))
+                }
+                if !pending.isEmpty {
+                    Button(role: .destructive) {
+                        pending = [:]
+                        selectedTheme = nil
+                        iconZoom = appliedZoom
+                        themeImport.clearFeedback()
+                    } label: {
+                        Label(L("Discard changes"), systemImage: "xmark.circle")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(SamaeActionStyle())
+                } else if !current.isEmpty {
+                    Button {
+                        pending = current
+                        iconZoom = 1
+                        selectedTheme = nil
+                    } label: {
+                        Label(L("Edit current keys"), systemImage: "pencil")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(SamaeActionStyle())
                 }
             } header: {
                 Text(L("Preview"))
@@ -60,6 +101,9 @@ struct DialerThemeTool: View {
                 KeypadZoomSection(zoom: $iconZoom)
                     .disabled(busy || loadingKeyImage)
             }
+
+            importSection
+            librarySection
 
             if loading || loadError != nil || hasBackup {
                 Section(L("Phone Keypad")) {
@@ -89,11 +133,13 @@ struct DialerThemeTool: View {
                     Button { Task { await load(reset: true) } } label: {
                         Label(L("Reload current keys"), systemImage: "arrow.clockwise")
                     }
-                    Button { showPasscodeThemes = true } label: {
-                        Label(L("Use a passcode theme"), systemImage: "circle.grid.3x3")
-                    }
                     if !pending.isEmpty {
-                        Button(role: .destructive) { pending = [:] } label: {
+                        Button(role: .destructive) {
+                            pending = [:]
+                            selectedTheme = nil
+                            iconZoom = appliedZoom
+                            themeImport.clearFeedback()
+                        } label: {
                             Label(L("Discard changes"), systemImage: "xmark")
                         }
                     }
@@ -105,9 +151,15 @@ struct DialerThemeTool: View {
                     .disabled(busy || loading || loadingKeyImage)
             }
             ToolbarItem(placement: .topBarTrailing) {
-                Button(L("Apply")) { apply() }
+                Button(L("Apply")) { confirmApply = true }
                     .fontWeight(.semibold)
                     .disabled(busy || loading || loadingKeyImage || loadError != nil || !hasChanges)
+                    .confirmationDialog(L("Apply this dialer theme?"), isPresented: $confirmApply) {
+                        Button(L("Apply")) { apply() }
+                        Button(L("Cancel"), role: .cancel) {}
+                    } message: {
+                        Text(L("Samae will back up the existing dialer key images before replacing the selected keys."))
+                    }
             }
         }
         .overlay {
@@ -117,14 +169,26 @@ struct DialerThemeTool: View {
             }
         }
         .task { await load() }
+        .task { await reloadLibrary() }
         .photosPicker(isPresented: $showPicker, selection: $pickerItem, matching: .images)
+        .sheet(isPresented: $showPasscodeRepo) {
+            ThemeRepoBrowser(kind: .passcode, onPasscode: { url in
+                themeImport.importDownloaded(url, diagnosticContext: "dialer repo")
+            })
+        }
+        .sheet(item: $themeImport.presentation) { presentation in
+            KeypadThemePicker(session: themeImport, attempt: presentation.id)
+                .onDisappear { themeImport.pickerDismissed(attempt: presentation.id) }
+        }
+        .onReceive(themeImport.$output) { output in
+            guard let output, themeImport.acknowledge(output.id) else { return }
+            useDigits(output.digits)
+        }
         .sheet(isPresented: $showPasscodeThemes) {
             PasscodeThemePickerForDialer { digits in
                 // Passcode themes carry images for 0–9; map them onto the dialer
                 // number keys (the * and # keys have no passcode equivalent).
-                for (index, data) in digits.enumerated() where index < 10 {
-                    pending[String(index)] = data
-                }
+                useDigits(digits)
             }
         }
         .onChange(of: pickerItem) { _, item in
@@ -137,6 +201,7 @@ struct DialerThemeTool: View {
                 do {
                     guard let raw = try await item.loadTransferable(type: Data.self) else { throw DesignError.image }
                     pending[key] = try await Task.detached { try ThemeImages.photoThumbnail(raw) }.value
+                    selectedTheme = nil
                 } catch {
                     alert = .error(L("Could not use that image."))
                 }
@@ -167,13 +232,178 @@ struct DialerThemeTool: View {
         }
     }
 
+    private var importSection: some View {
+        Section {
+            Button {
+                themeImport.present(diagnosticContext: "dialer")
+            } label: {
+                Label(L("Import Theme"), systemImage: "square.and.arrow.down")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(SamaeActionStyle(prominent: true))
+            .controlSize(.large)
+            Button {
+                showPasscodeRepo = true
+            } label: {
+                Label(L("Browse Passcode Themes"), systemImage: "square.grid.2x2")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(SamaeActionStyle())
+            .controlSize(.large)
+            Button {
+                showPasscodeThemes = true
+            } label: {
+                Label(L("Use a saved passcode theme"), systemImage: "circle.grid.3x3")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(SamaeActionStyle())
+            .controlSize(.large)
+            if themeImport.isWorking {
+                ProgressView(L("Importing theme…"))
+            } else if themeImport.phase == .failed {
+                Text(themeImport.failureMessage).font(.footnote).foregroundStyle(.red)
+            } else if themeImport.phase == .succeeded {
+                Label(L("Number keys imported"), systemImage: "checkmark.circle.fill")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+        } header: {
+            Text(L("Import"))
+        } footer: {
+            Text(L("Import a .passthm or ZIP to replace the number keys. The * and # keys stay unchanged."))
+        }
+        .themedCard()
+        .disabled(busy || loading || loadingKeyImage || themeImport.isBusy)
+    }
+
+    private var librarySection: some View {
+        Section {
+            DisclosureGroup(isExpanded: $showSaveEditor) {
+                TextField(L("Theme name"), text: $themeName)
+                    .onChange(of: themeName) { _, value in themeName = String(value.prefix(48)) }
+                    .submitLabel(.done)
+                Button {
+                    saveTheme()
+                } label: {
+                    Label(L("Save as New Theme"), systemImage: "square.and.arrow.down")
+                }
+                .disabled(themeName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            } label: {
+                Label(L("Save Current Theme"), systemImage: "plus.circle")
+            }
+            .disabled(pending.isEmpty && current.isEmpty)
+
+            if libraryItems.isEmpty {
+                Text(L("No saved themes yet")).foregroundStyle(.secondary)
+            }
+            ForEach(libraryItems) { item in
+                Button {
+                    loadTheme(item)
+                } label: {
+                    HStack {
+                        Label(item.name, systemImage: "square.stack.fill")
+                        Spacer()
+                        if selectedTheme == item.id && selectedThemeZoom == iconZoom {
+                            Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                        }
+                    }
+                }
+                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                    Button(role: .destructive) {
+                        deleteTheme(item)
+                    } label: {
+                        Label(L("Delete"), systemImage: "trash")
+                    }
+                }
+            }
+        } header: {
+            Text(L("Theme Library"))
+        } footer: {
+            Text(L("Saves edited keys and their zoom, or the current keys when there are no edits. Swipe left to delete a saved theme."))
+        }
+        .themedCard()
+        .disabled(busy || loading || loadingKeyImage || themeImport.isBusy)
+    }
+
+    private func useDigits(_ digits: [Data]) {
+        guard digits.count == 10 else { return }
+        for (index, data) in digits.enumerated() {
+            pending[String(index)] = data
+        }
+        selectedTheme = nil
+    }
+
+    private func reloadLibrary() async {
+        let store = library
+        let result = await Task.detached { Result { try store.list() } }.value
+        switch result {
+        case .success(let items): libraryItems = items
+        case .failure(let error): alert = .error(error.localizedDescription)
+        }
+    }
+
+    private func saveTheme() {
+        let images = pending.isEmpty ? current : pending
+        let design = DialerThemeLibrary.Design(images: images, zoom: pending.isEmpty ? 1 : iconZoom)
+        let title = themeName, store = library
+        busy = true
+        Task {
+            let result = await Task.detached { Result { try store.save(design, name: title) } }.value
+            busy = false
+            switch result {
+            case .success(let item):
+                selectedTheme = pending.isEmpty ? nil : item.id
+                selectedThemeZoom = iconZoom
+                themeName = ""
+                showSaveEditor = false
+                await reloadLibrary()
+            case .failure(let error): alert = .error(error.localizedDescription)
+            }
+        }
+    }
+
+    private func loadTheme(_ item: DialerThemeLibrary.Item) {
+        let store = library
+        busy = true
+        Task {
+            let result = await Task.detached { Result { try store.load(item) } }.value
+            busy = false
+            switch result {
+            case .success(let design):
+                pending = design.images
+                iconZoom = design.zoom
+                selectedTheme = item.id
+                selectedThemeZoom = design.zoom
+            case .failure(let error): alert = .error(error.localizedDescription)
+            }
+        }
+    }
+
+    private func deleteTheme(_ item: DialerThemeLibrary.Item) {
+        let store = library
+        busy = true
+        Task {
+            let result = await Task.detached { Result { try store.delete(item) } }.value
+            busy = false
+            switch result {
+            case .success:
+                if selectedTheme == item.id { selectedTheme = nil }
+                await reloadLibrary()
+            case .failure(let error): alert = .error(error.localizedDescription)
+            }
+        }
+    }
+
     // MARK: - Actions
 
     private func load(reset: Bool = false) async {
         if reset || pending.isEmpty { iconZoom = appliedZoom }
         loading = true
         loadError = nil
-        if reset { pending = [:] }
+        if reset {
+            pending = [:]
+            selectedTheme = nil
+            themeImport.clearFeedback()
+        }
         let result: Result<DialerThemeStore.Snapshot, Error> = await Task.detached(priority: .userInitiated) {
             do { return .success(try DialerThemeStore.load { SamaeLog.shared.append("[dialer] \($0)") }) }
             catch { return .failure(error) }

@@ -52,6 +52,14 @@ enum MobileGestaltStore {
         return root
     }
 
+    /// Read the current cache, preserving access and parsing errors for the caller.
+    static func readCacheExtra() throws -> [String: Any] {
+        guard let extra = try readRoot()[cacheExtraKey] as? [String: Any] else {
+            throw MobileGestaltError.parse
+        }
+        return extra
+    }
+
     /// Current CacheExtra dictionary (empty if unreadable). Call off the main thread.
     static func cacheExtra() -> [String: Any] {
         ((try? readRoot())?[cacheExtraKey] as? [String: Any]) ?? [:]
@@ -67,7 +75,7 @@ enum MobileGestaltStore {
     private static func captureBackupIfNeeded(log: (String) -> Void) throws {
         if hasBackup { return }
         let root = try readRoot()
-        let extra = root[cacheExtraKey] as? [String: Any] ?? [:]
+        guard let extra = root[cacheExtraKey] as? [String: Any] else { throw MobileGestaltError.parse }
         let data = try PropertyListSerialization.data(fromPropertyList: extra, format: .binary, options: 0)
         try data.write(to: backupURL, options: .atomic)
         log("backup saved: \(data.count) bytes, \(extra.count) keys")

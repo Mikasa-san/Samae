@@ -237,13 +237,18 @@ enum DialerThemeStore {
         let code = regCode(in: cache)
         try fm.createDirectory(at: backupDir, withIntermediateDirectories: true)
 
+        // Back up every target before changing any of the cache files.
+        for key in keys where images[key.id] != nil {
+            for target in files(for: key, regCode: code, in: cache) {
+                try backupIfNeeded(target, log: log)
+            }
+        }
         var written = 0
         for key in keys {
             guard let raw = images[key.id], let picked = UIImage(data: raw) else { continue }
             let targets = files(for: key, regCode: code, in: cache)
             guard !targets.isEmpty else { continue }
             for target in targets {
-                backupIfNeeded(target, log: log)
                 let size = pixelSize(of: target) ?? CGSize(width: 100, height: 100)
                 let data = Skins.png(from: picked, size: size, zoom: zoom) ?? raw
                 try Hotd0g.writeCreating(target.path, data)
@@ -261,11 +266,17 @@ enum DialerThemeStore {
         return CGSize(width: image.size.width * scale, height: image.size.height * scale)
     }
 
-    private static func backupIfNeeded(_ file: URL, log: (String) -> Void) {
+    private static func backupIfNeeded(_ file: URL, log: (String) -> Void) throws {
         let dest = backupDir.appendingPathComponent(file.lastPathComponent)
-        guard !fm.fileExists(atPath: dest.path) else { return }
-        guard let data = try? Data(contentsOf: file) else { return }
-        try? data.write(to: dest, options: .atomic)
+        if fm.fileExists(atPath: dest.path) {
+            guard let size = try fm.attributesOfItem(atPath: dest.path)[.size] as? NSNumber, size.intValue > 0 else {
+                throw DialerThemeError.io(L("The existing dialer backup is empty."))
+            }
+            return
+        }
+        let data = try Data(contentsOf: file)
+        guard !data.isEmpty else { throw DialerThemeError.io(L("The original dialer image is empty.")) }
+        try data.write(to: dest, options: .atomic)
         log("backed up \(file.lastPathComponent)")
     }
 
@@ -282,4 +293,76 @@ enum DialerThemeStore {
             log("restored \(src.lastPathComponent)")
         }
     }
+}
+
+/// Local, reusable dialer artwork. System backups remain separate from this library.
+struct DialerThemeLibrary {
+    struct Item: Codable, Identifiable {
+        let id: UUID
+        let name: String
+    }
+
+    struct Design: Codable {
+        let images: [String: Data]
+        let zoom: Double
+    }
+
+    private struct Record: Codable {
+        let item: Item
+        let design: Design
+    }
+
+    private let directory: URL
+
+    init(directory: URL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("DialerThemes", isDirectory: true)) {
+        self.directory = directory
+    }
+
+    private func url(_ id: UUID) -> URL {
+        directory.appendingPathComponent(id.uuidString).appendingPathExtension("plist")
+    }
+
+    private func validate(_ design: Design) throws {
+        let keys = Set(DialerThemeStore.keys.map(\.id))
+        guard !design.images.isEmpty, Set(design.images.keys).isSubset(of: keys),
+              (0.1...10).contains(design.zoom),
+              design.images.values.reduce(0, { $0 + $1.count }) <= 24 * 1_048_576,
+              design.images.values.allSatisfy({ !$0.isEmpty && $0.count <= 2 * 1_048_576 && ThemeImages.image($0) != nil })
+        else { throw DesignError.saved }
+    }
+
+    func save(_ design: Design, name: String) throws -> Item {
+        let item = Item(id: UUID(), name: String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(48)))
+        guard !item.name.isEmpty else { throw DesignError.name }
+        try validate(design)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let data = try PropertyListEncoder().encode(Record(item: item, design: design))
+        guard data.count <= 32 * 1_048_576 else { throw DesignError.size }
+        try data.write(to: url(item.id), options: .atomic)
+        return item
+    }
+
+    private func record(_ id: UUID) throws -> Record {
+        let bytes = try ThemeImages.read(url(id), limit: 32 * 1_048_576)
+        let record = try PropertyListDecoder().decode(Record.self, from: bytes)
+        guard record.item.id == id else { throw DesignError.saved }
+        try validate(record.design)
+        return record
+    }
+
+    func list() throws -> [Item] {
+        guard FileManager.default.fileExists(atPath: directory.path) else { return [] }
+        return try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+            .compactMap { file -> Item? in
+                guard file.pathExtension == "plist",
+                      let id = UUID(uuidString: file.deletingPathExtension().lastPathComponent) else { return nil }
+                return try? record(id).item
+            }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    func load(_ item: Item) throws -> Design { try record(item.id).design }
+
+    func delete(_ item: Item) throws { try FileManager.default.removeItem(at: url(item.id)) }
 }

@@ -277,8 +277,7 @@ enum MobileGestalt {
         case .intelligence:
             return [
                 MGTweak(key: appIntell, titleKey: "Apple Intelligence",
-                        detailKey: "Enable Apple Intelligence. Needs supported hardware and region.",
-                        companions: [intStorage, intInstall]),
+                        detailKey: "Enable Apple Intelligence. Needs supported hardware and region."),
                 MGTweak(key: siriMode, titleKey: "Siri AI Mode",
                         detailKey: "Set SiriMode to 2. Experimental; downloads and availability not guaranteed.",
                         value: NSNumber(value: 2), caution: true),
