@@ -40,6 +40,8 @@ struct LockScreenTool: View {
     @State private var iconZoom = 1.0
     @State private var keyImages: [Int: Data] = [:]   // digit -> normalized PNG (editable per key)
     @State private var pickingDigit: Int?
+    @State private var showKeyPhotoPicker = false
+    @State private var loadingKeyImage = false
     @State private var keyPickerItem: PhotosPickerItem?
     private let library = LockScreenLibrary()
     private let keypadStore: KeypadThemeStore
@@ -62,11 +64,10 @@ struct LockScreenTool: View {
     }
 
     var body: some View {
-        Form {
-            importSection
+        List {
             previewSection
-            if !keyImages.isEmpty { lockPreviewSection }
-            if !keyImages.isEmpty { zoomSection }
+            if !keyImages.isEmpty { KeypadZoomSection(zoom: $iconZoom) }
+            importSection
             systemSection
             backupSection
             if systemKeypad != nil || systemKeypadCheckError != nil || !systemKeypadMessage.isEmpty {
@@ -75,7 +76,7 @@ struct LockScreenTool: View {
             collection
             restoreSection
         }
-        .disabled(busy || themeImport.isWorking)
+        .disabled(busy || themeImport.isWorking || loadingKeyImage)
         .navigationTitle(Text(L("Passcode Theme")))
         .navigationBarTitleDisplayMode(.inline)
         .themedScreenBackground(themeID)
@@ -87,7 +88,7 @@ struct LockScreenTool: View {
                     Text(L("Apply"))
                 }
                 .fontWeight(.semibold)
-                .disabled(busy || themeImport.isBusy || !canApply)
+                .disabled(busy || loadingKeyImage || themeImport.isBusy || !canApply)
                 .accessibilityIdentifier("keypad-apply-button")
                 .confirmationDialog(L("Apply this passcode theme?"), isPresented: $confirmKeypadApply) {
                     Button {
@@ -124,16 +125,21 @@ struct LockScreenTool: View {
             seedKeys()
             autoSaveImported(title: output.title, filename: output.filename)
         }
-        .photosPicker(isPresented: Binding(get: { pickingDigit != nil },
-                                           set: { if !$0 { pickingDigit = nil } }),
-                      selection: $keyPickerItem, matching: .images)
+        .photosPicker(isPresented: $showKeyPhotoPicker, selection: $keyPickerItem, matching: .images)
         .onChange(of: keyPickerItem) { _, item in
             guard let item, let digit = pickingDigit else { return }
+            keyPickerItem = nil
+            pickingDigit = nil
+            loadingKeyImage = true
             Task {
-                let data = try? await item.loadTransferable(type: Data.self)
-                keyPickerItem = nil
-                pickingDigit = nil
-                if let data { setKey(digit, data) }
+                defer { loadingKeyImage = false }
+                do {
+                    guard let raw = try await item.loadTransferable(type: Data.self) else { throw DesignError.image }
+                    let artwork = try await Task.detached { try ThemeImages.photoThumbnail(raw) }.value
+                    setKey(digit, artwork)
+                } catch {
+                    feedback = OperationFeedback(message: L("Could not use that image."), offersRefresh: false)
+                }
             }
         }
         .sheet(isPresented: $showPasscodeRepo) {
@@ -178,37 +184,6 @@ struct LockScreenTool: View {
             Text(verbatim: notice.message)
                 .accessibilityIdentifier("keypad-operation-feedback")
         }
-    }
-
-    private var lockPreviewSection: some View {
-        Section {
-            PasscodeLockPreview(images: keyImages, zoom: CGFloat(iconZoom))
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 6)
-        } header: {
-            Text(L("Lock Screen preview"))
-        } footer: {
-            Text(L("Approximate \u{2014} your device's own wallpaper and blur apply on the real Lock Screen."))
-        }
-        .themedCard()
-    }
-
-    private var zoomSection: some View {
-        Section {
-            HStack {
-                Text(L("Icon zoom"))
-                Spacer()
-                Text(verbatim: String(format: "%.1f\u{00D7}", iconZoom))
-                    .foregroundStyle(.secondary).monospacedDigit()
-            }
-            Slider(value: $iconZoom, in: 0.1...10, step: 0.1)
-            if iconZoom != 1 {
-                Button(L("Reset zoom")) { iconZoom = 1 }
-            }
-        } footer: {
-            Text(L("Scale the themed image inside each key (0.1\u{00D7}\u{2013}10\u{00D7})."))
-        }
-        .themedCard()
     }
 
     private var importSection: some View {
@@ -257,14 +232,19 @@ struct LockScreenTool: View {
                     .accessibilityValue(Text(verbatim: String(keyImages.count)))
                     .accessibilityIdentifier("keypad-preview-count")
             }
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 5), spacing: 12) {
-                ForEach(0..<10, id: \.self) { digit in
-                    keyPickCell(digit)
-                }
+            KeypadArtworkPreview(
+                kind: .passcode,
+                images: Dictionary(uniqueKeysWithValues: keyImages.map { (String($0.key), $0.value) }),
+                zoom: CGFloat(iconZoom)
+            ) { key in
+                guard let digit = Int(key) else { return }
+                feedback = nil
+                pickingDigit = digit
+                showKeyPhotoPicker = true
             }
-            .frame(maxWidth: 360)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 4)
+            if loadingKeyImage {
+                ProgressView(L("Loading key image…"))
+            }
 
             if !keyImages.isEmpty {
                 Button(role: .destructive) {
@@ -286,38 +266,11 @@ struct LockScreenTool: View {
                 .accessibilityIdentifier("keypad-remove-button")
             }
         } header: {
-            Text(L("Current Theme"))
+            Text(L("Preview"))
         } footer: {
             Text(L("Tap a key to add or change its image. Fill all 10 to apply."))
         }
         .themedCard()
-    }
-
-    private func keyPickCell(_ digit: Int) -> some View {
-        Button {
-            feedback = nil
-            pickingDigit = digit
-        } label: {
-            VStack(spacing: 4) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color(white: 0.45))
-                    if let data = keyImages[digit], let img = UIImage(data: data) {
-                        Image(uiImage: img).resizable().scaledToFit().scaleEffect(CGFloat(iconZoom))
-                    } else {
-                        Image(systemName: "plus").font(.title3).foregroundStyle(.white.opacity(0.9))
-                    }
-                }
-                .aspectRatio(1, contentMode: .fit)
-                .frame(maxWidth: 56)
-                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .strokeBorder(keyImages[digit] != nil ? Color.accentColor.opacity(0.7) : .clear, lineWidth: 2))
-                Text(verbatim: String(digit)).font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.plain)
-        .disabled(busy)
     }
 
     @ViewBuilder private var importStatus: some View {
@@ -530,7 +483,7 @@ struct LockScreenTool: View {
             return L("You can import a theme while the system keypad is being prepared.")
         }
         if systemKeypadCheckError != nil { return L("Retry preparation to enable Apply. Your imported theme is kept.") }
-        if design.digits.count != 10 { return L("Import all 10 key images before applying a theme.") }
+        if design.digits.count != 10 { return L("Add images to all 10 keys before applying a theme.") }
         return L("Apply uses the existing system image sizes. Check your Lock Screen after applying to confirm the appearance.")
     }
 
@@ -619,13 +572,8 @@ struct LockScreenTool: View {
         design.digits = keyImages.count == 10 ? (0...9).compactMap { keyImages[$0] } : []
     }
 
-    /// Normalizes a picked image to a passcode key PNG and assigns it to a digit.
-    private func setKey(_ digit: Int, _ raw: Data) {
-        guard let normalized = try? ThemeImages.thumbnail(raw) else {
-            feedback = OperationFeedback(message: L("Could not use that image."), offersRefresh: false)
-            return
-        }
-        keyImages[digit] = normalized
+    private func setKey(_ digit: Int, _ artwork: Data) {
+        keyImages[digit] = artwork
         artworkName = ""          // a hand-edited set is no longer the imported/saved one
         selected = nil
         savedSelectionID = ""
@@ -819,7 +767,7 @@ struct LockScreenTool: View {
     /// Re-selects the theme the user picked last time, so leaving the page or
     /// relaunching the app keeps it selected.
     private func restoreSavedSelection() async {
-        guard design.digits.isEmpty, !savedSelectionID.isEmpty else { return }
+        guard keyImages.isEmpty, design.digits.isEmpty, !savedSelectionID.isEmpty else { return }
         guard let id = UUID(uuidString: savedSelectionID),
               let item = items.first(where: { $0.id == id }) else {
             savedSelectionID = "" // the theme was deleted
@@ -827,7 +775,7 @@ struct LockScreenTool: View {
         }
         let store = library
         guard let loaded = try? await Task.detached(operation: { try store.load(item) }).value,
-              design.digits.isEmpty else { return }
+              keyImages.isEmpty, design.digits.isEmpty, savedSelectionID == id.uuidString else { return }
         design = loaded
         seedKeys()
         name = item.name
@@ -923,150 +871,129 @@ struct LockScreenTool: View {
     }
 }
 
-private struct PasscodeLockPreview: View {
-    let images: [Int: Data]     // digit -> image data
-    var zoom: CGFloat = 1
+struct KeypadArtworkPreview: View {
+    enum Kind {
+        case passcode, phone
 
-    private let keySize: CGFloat = 70
-    private let letters: [Int: String] =
-        [2: "ABC", 3: "DEF", 4: "GHI", 5: "JKL", 6: "MNO", 7: "PQRS", 8: "TUV", 9: "WXYZ", 0: "+"]
-    private var rows: [[Int]] { [[1, 2, 3], [4, 5, 6], [7, 8, 9], [-1, 0, -2]] }
+        var title: String { self == .passcode ? L("Lock Screen") : L("Phone Keypad") }
+        var icon: String { self == .passcode ? "lock.fill" : "phone.fill" }
+        var rows: [[String]] {
+            [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"],
+             self == .passcode ? ["", "0", ""] : ["*", "0", "#"]]
+        }
+    }
+
+    let kind: Kind
+    let images: [String: Data]
+    let zoom: CGFloat
+    var editedKeys: Set<String>? = nil
+    let chooseImage: (String) -> Void
+
+    @AppStorage(AppThemeStore.key) private var themeID = "default"
+
+    private let letters = ["2": "ABC", "3": "DEF", "4": "GHI", "5": "JKL", "6": "MNO",
+                           "7": "PQRS", "8": "TUV", "9": "WXYZ"]
 
     var body: some View {
-        VStack(spacing: 0) {
-            dynamicIsland
-                .padding(.top, 12)
+        VStack(spacing: 18) {
+            Label(kind.title, systemImage: kind.icon)
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
 
-            Spacer(minLength: 20)
-
-            Text(L("Enter Passcode"))
-                .font(.title3)
-                .foregroundStyle(.white)
-            HStack(spacing: 20) {
-                ForEach(0..<6, id: \.self) { _ in
-                    Circle().strokeBorder(.white.opacity(0.95), lineWidth: 1.5)
-                        .frame(width: 13, height: 13)
-                }
-            }
-            .padding(.top, 16)
-
-            Spacer(minLength: 26)
-
-            VStack(spacing: 17) {
-                ForEach(rows, id: \.self) { row in
-                    HStack(spacing: 22) {
-                        ForEach(row, id: \.self) { d in
-                            if d < 0 {
-                                Color.clear.frame(width: keySize, height: keySize)
-                            } else {
-                                keyView(d)
+            SamaeGlassContainer(spacing: 8) {
+                Grid(horizontalSpacing: 12, verticalSpacing: 12) {
+                    ForEach(kind.rows.indices, id: \.self) { index in
+                        GridRow {
+                            ForEach(kind.rows[index].indices, id: \.self) { column in
+                                let key = kind.rows[index][column]
+                                if key.isEmpty {
+                                    Color.clear
+                                        .aspectRatio(1, contentMode: .fit)
+                                        .frame(maxWidth: 76)
+                                        .accessibilityHidden(true)
+                                } else {
+                                    keyButton(key)
+                                }
                             }
                         }
                     }
                 }
+                .frame(maxWidth: 252)
+                .environment(\.layoutDirection, .leftToRight)
             }
-
-            Spacer(minLength: 22)
-
-            HStack {
-                Text(L("Emergency"))
-                Spacer()
-                Text(L("Cancel"))
-            }
-            .font(.callout)
-            .foregroundStyle(.white)
-            .padding(.horizontal, 26)
-            .padding(.bottom, 20)
         }
+        .foregroundStyle(.white)
+        .padding(20)
+        .frame(maxWidth: 360)
+        .background {
+            let shape = RoundedRectangle(cornerRadius: 28)
+            let accent = AppThemeStore.theme(for: themeID).accent
+            shape.fill(Color(white: 0.09))
+                .overlay { shape.fill(.linearGradient(colors: [accent.opacity(0.22), .clear],
+                                                       startPoint: .topLeading, endPoint: .bottomTrailing)) }
+                .overlay { shape.strokeBorder(.white.opacity(0.12)) }
+        }
+        .environment(\.colorScheme, .dark)
         .frame(maxWidth: .infinity)
-        .background(previewWallpaper)
-        .clipShape(RoundedRectangle(cornerRadius: 40, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 40, style: .continuous)
-            .strokeBorder(.white.opacity(0.08), lineWidth: 1))
-        .frame(maxWidth: 300)
+        .padding(.vertical, 4)
     }
 
-    // Night-wallpaper-ish backdrop so the glass keys read as glass. The real
-    // Lock Screen shows the device's own wallpaper and blur.
-    private var previewWallpaper: some View {
-        LinearGradient(
-            colors: [Color(red: 0.13, green: 0.16, blue: 0.24),
-                     Color(red: 0.07, green: 0.09, blue: 0.15),
-                     Color(red: 0.03, green: 0.04, blue: 0.08)],
-            startPoint: .top, endPoint: .bottom)
-    }
-
-    private var dynamicIsland: some View {
-        Capsule(style: .continuous)
-            .fill(.black)
-            .frame(width: 128, height: 34)
-            .overlay(
-                HStack {
-                    Image(systemName: "lock.fill")
-                        .font(.footnote)
-                        .foregroundStyle(.white)
-                    Spacer()
-                    Image(systemName: "faceid")
-                        .font(.body)
-                        .foregroundStyle(.green)
-                }
-                .padding(.horizontal, 12)
-            )
-    }
-
-    // Liquid-glass key bubble: frosted translucent circle, bright specular rim,
-    // top highlight and soft shadow — matching the real passcode keys.
-    private var glassBubble: some View {
-        Circle()
-            .fill(.ultraThinMaterial)
-            .overlay(Circle().fill(.white.opacity(0.05)))
-            .overlay(
-                Circle().strokeBorder(
-                    LinearGradient(colors: [.white.opacity(0.9),
-                                            .white.opacity(0.18),
-                                            .white.opacity(0.4)],
-                                   startPoint: .top, endPoint: .bottom),
-                    lineWidth: 1.2)
-            )
-            .overlay(
-                Ellipse()
-                    .fill(.white.opacity(0.22))
-                    .frame(width: keySize * 0.5, height: keySize * 0.28)
-                    .blur(radius: 6)
-                    .offset(y: -keySize * 0.22)
-                    .blendMode(.plusLighter)
-            )
-            .shadow(color: .black.opacity(0.35), radius: 6, y: 3)
-    }
-
-    @ViewBuilder private func keyView(_ d: Int) -> some View {
-        glassBubble
-            .overlay(
-                Group {
-                    if let data = images[d], let image = UIImage(data: data) {
+    private func keyButton(_ key: String) -> some View {
+        let image = images[key].flatMap { UIImage(data: $0) }
+        let isDraft = editedKeys?.contains(key) ?? true
+        return Button {
+            chooseImage(key)
+        } label: {
+            Color.clear
+                .aspectRatio(1, contentMode: .fit)
+                .frame(maxWidth: 76)
+                .overlay {
+                    if let image {
                         Image(uiImage: image)
                             .resizable()
                             .scaledToFit()
-                            .scaleEffect(zoom)
-                            .padding(keySize * 0.06)
+                            .padding(6)
+                            .scaleEffect(isDraft ? zoom : 1)
+                            .clipShape(Circle())
                     } else {
-                        VStack(spacing: 1) {
-                            Text(verbatim: String(d))
-                                .font(.system(size: 32, weight: .regular, design: .rounded))
-                                .foregroundStyle(.white)
-                            if d != 0, let l = letters[d] {
-                                Text(verbatim: l)
-                                    .font(.system(size: 10, weight: .semibold))
-                                    .tracking(1.5)
-                                    .foregroundStyle(.white.opacity(0.9))
+                        VStack(spacing: 0) {
+                            Text(verbatim: key)
+                                .font(.system(size: 28, weight: .regular, design: .rounded))
+                            if let caption = key == "0" && kind == .phone ? "+" : letters[key] {
+                                Text(verbatim: caption)
+                                    .font(.system(size: 9, weight: .semibold))
+                                    .tracking(1)
                             }
                         }
                     }
                 }
-                .frame(width: keySize, height: keySize)
-                .clipShape(Circle())
-            )
-            .frame(width: keySize, height: keySize)
+                .samaeGlassCircle()
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: String(format: L("Key %@"), key)))
+        .accessibilityValue(image == nil ? L("Default artwork") : L("Custom image"))
+        .accessibilityHint(L("Choose an image for this key"))
+        .accessibilityIdentifier("keypad-preview-" + key)
+    }
+}
+
+struct KeypadZoomSection: View {
+    @Binding var zoom: Double
+
+    var body: some View {
+        Section {
+            LabeledContent(L("Artwork Zoom"), value: String(format: "%.1f×", zoom))
+                .monospacedDigit()
+            Slider(value: $zoom, in: 0.1...10, step: 0.1)
+                .accessibilityLabel(L("Artwork Zoom"))
+            if zoom != 1 {
+                Button(L("Reset zoom")) { zoom = 1 }
+            }
+        } footer: {
+            Text(L("Adjust how large the new artwork appears on each key."))
+        }
+        .themedCard()
     }
 }
 

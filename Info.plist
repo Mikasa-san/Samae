@@ -40,6 +40,8 @@
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Save wallpaper snapshots to your photo library.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Choose a photo for a custom icon or Wallet card.</string>
 	<key>UIFileSharingEnabled</key>

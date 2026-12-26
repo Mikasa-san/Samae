@@ -49,6 +49,21 @@ enum ThemeImages {
               let h = props[kCGImagePropertyPixelHeight] as? Int,
               w > 0, h > 0, w <= 32_768, h <= 32_768,
               w * h <= 16 * 1_000_000 else { throw DesignError.theme }
+        return try thumbnail(from: source)
+    }
+
+    static func photoThumbnail(_ bytes: Data) throws -> Data {
+        guard !bytes.isEmpty, bytes.count <= 64 * mb,
+              let source = CGImageSourceCreateWithData(bytes as CFData, nil),
+              let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let width = props[kCGImagePropertyPixelWidth] as? Int,
+              let height = props[kCGImagePropertyPixelHeight] as? Int,
+              (1...32_768).contains(width), (1...32_768).contains(height),
+              width * height <= 128_000_000 else { throw DesignError.image }
+        return try thumbnail(from: source)
+    }
+
+    private static func thumbnail(from source: CGImageSource) throws -> Data {
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true,

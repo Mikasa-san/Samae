@@ -14,7 +14,6 @@ struct DialerThemeTool: View {
     @AppStorage("Samae.dialer.iconZoom") private var appliedZoom = 1.0
     @State private var iconZoom = 1.0
     @EnvironmentObject private var app: AppModel
-    @State private var snapshot: DialerThemeStore.Snapshot?
     @State private var current: [String: Data] = [:]   // current/applied preview per key
     @State private var pending: [String: Data] = [:]    // user-picked, not yet applied
     @State private var loading = true
@@ -24,6 +23,7 @@ struct DialerThemeTool: View {
     @State private var pickingKey: String?
     @State private var pickerItem: PhotosPickerItem?
     @State private var showPicker = false
+    @State private var loadingKeyImage = false
     @State private var confirmRestore = false
     @State private var confirmReset = false
     @State private var alert: AlertKind?
@@ -34,62 +34,50 @@ struct DialerThemeTool: View {
         var id: String { switch self { case .applied: return "a"; case .error(let m): return "e" + m } }
     }
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 14), count: 3)
     private var hasChanges: Bool { !pending.isEmpty }
 
     var body: some View {
         List {
-            if loading {
-                Section { HStack { ProgressView(); Text(L("Loading…")) } }
-                .themedCard()
-            } else if let loadError {
-                Section {
-                    VStack(spacing: 10) {
-                        Image(systemName: "exclamationmark.triangle").font(.largeTitle).foregroundStyle(.secondary)
-                        Text(loadError).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                        Button(L("Try Again")) { Task { await load() } }.buttonStyle(SamaeActionStyle(prominent: true))
-                    }
-                    .frame(maxWidth: .infinity).padding(.vertical, 8)
+            Section {
+                KeypadArtworkPreview(kind: .phone, images: current.merging(pending) { _, edit in edit },
+                                     zoom: CGFloat(iconZoom), editedKeys: Set(pending.keys)) { key in
+                    pickingKey = key
+                    showPicker = true
                 }
-                .themedCard()
-            } else {
-                Section {
-                    LazyVGrid(columns: columns, spacing: 16) {
-                        ForEach(DialerThemeStore.keys) { key in
-                            keyCell(key)
-                        }
-                    }
-                    .padding(.vertical, 6)
-                } footer: {
-                    Text(L("Tap a key to pick an image, then Apply. Images are resized to the original key size."))
-                }
-                .themedCard()
+                .disabled(busy || loadingKeyImage)
 
-                Section {
-                    HStack {
-                        Text(L("Icon zoom"))
-                        Spacer()
-                        Text(verbatim: String(format: "%.1f\u{00D7}", iconZoom))
-                            .foregroundStyle(.secondary).monospacedDigit()
+                if loadingKeyImage {
+                    ProgressView(L("Loading key image…"))
+                }
+            } header: {
+                Text(L("Preview"))
+            } footer: {
+                Text(L("Tap a key to add or change its image."))
+            }
+            .themedCard()
+
+            if hasChanges {
+                KeypadZoomSection(zoom: $iconZoom)
+                    .disabled(busy || loadingKeyImage)
+            }
+
+            if loading || loadError != nil || hasBackup {
+                Section(L("Phone Keypad")) {
+                    if loading {
+                        ProgressView(L("Loading current keys…"))
+                    } else if let loadError {
+                        Text(loadError).font(.footnote).foregroundStyle(.secondary)
+                        Button(L("Try Again"), systemImage: "arrow.clockwise") { Task { await load() } }
+                            .disabled(busy || loadingKeyImage)
                     }
-                    Slider(value: $iconZoom, in: 0.1...10, step: 0.1)
-                    if iconZoom != 1 {
-                        Button(L("Reset zoom")) { iconZoom = 1 }
+                    if hasBackup {
+                        Button(L("Restore original dialer keys"), systemImage: "arrow.uturn.backward", role: .destructive) {
+                            confirmRestore = true
+                        }
+                        .disabled(busy || loading || loadingKeyImage)
                     }
-                } footer: {
-                    Text(L("Scale the themed image inside each key (0.1\u{00D7}\u{2013}10\u{00D7})."))
                 }
                 .themedCard()
-
-                if hasBackup {
-                    Section {
-                        Button(role: .destructive) { confirmRestore = true } label: {
-                            Label(L("Restore original dialer keys"), systemImage: "arrow.uturn.backward")
-                        }
-                        .disabled(busy)
-                    }
-                    .themedCard()
-                }
             }
         }
         .navigationTitle(L("Dialer Theme"))
@@ -113,11 +101,13 @@ struct DialerThemeTool: View {
                         Label(L("Reset keys (delete cache)"), systemImage: "trash")
                     }
                 } label: { Image(systemName: "ellipsis.circle") }
+                    .accessibilityLabel(L("Theme options"))
+                    .disabled(busy || loading || loadingKeyImage)
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button(L("Apply")) { apply() }
                     .fontWeight(.semibold)
-                    .disabled(busy || !hasChanges)
+                    .disabled(busy || loading || loadingKeyImage || loadError != nil || !hasChanges)
             }
         }
         .overlay {
@@ -139,12 +129,17 @@ struct DialerThemeTool: View {
         }
         .onChange(of: pickerItem) { _, item in
             guard let item, let key = pickingKey else { return }
+            pickerItem = nil
+            pickingKey = nil
+            loadingKeyImage = true
             Task {
-                if let data = try? await item.loadTransferable(type: Data.self) {
-                    pending[key] = data
+                defer { loadingKeyImage = false }
+                do {
+                    guard let raw = try await item.loadTransferable(type: Data.self) else { throw DesignError.image }
+                    pending[key] = try await Task.detached { try ThemeImages.photoThumbnail(raw) }.value
+                } catch {
+                    alert = .error(L("Could not use that image."))
                 }
-                pickerItem = nil
-                pickingKey = nil
             }
         }
         .alert(L("Restore original dialer keys?"), isPresented: $confirmRestore) {
@@ -172,48 +167,10 @@ struct DialerThemeTool: View {
         }
     }
 
-    private func keyCell(_ key: DialerKey) -> some View {
-        let data = pending[key.id] ?? current[key.id]
-        let changed = pending[key.id] != nil
-        return Button {
-            pickingKey = key.id
-            showPicker = true
-        } label: {
-            ZStack(alignment: .topTrailing) {
-                ZStack {
-                    Circle().fill(Color(.secondarySystemFill))
-                    if let data, let image = UIImage(data: data) {
-                        Image(uiImage: image).resizable().scaledToFit().padding(14)
-                            .scaleEffect(CGFloat(iconZoom))
-                    } else {
-                        VStack(spacing: 2) {
-                            Text(verbatim: key.display).font(.title2.weight(.semibold))
-                            Image(systemName: "plus.circle.fill").font(.caption).foregroundStyle(.secondary)
-                        }
-                        .foregroundStyle(.primary)
-                    }
-                }
-                .frame(width: 84, height: 84)
-                .clipShape(Circle())
-                .overlay(Circle().strokeBorder(changed ? Color.accentColor : .clear, lineWidth: 3))
-
-                if changed {
-                    Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(Color.accentColor)
-                        .background(Circle().fill(.background))
-                }
-            }
-            .frame(maxWidth: .infinity)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .disabled(busy)
-    }
-
     // MARK: - Actions
 
     private func load(reset: Bool = false) async {
-        iconZoom = appliedZoom
+        if reset || pending.isEmpty { iconZoom = appliedZoom }
         loading = true
         loadError = nil
         if reset { pending = [:] }
@@ -225,7 +182,6 @@ struct DialerThemeTool: View {
         loading = false
         switch result {
         case .success(let snap):
-            snapshot = snap
             current = snap.previews
         case .failure(let error):
             loadError = error.localizedDescription
@@ -245,7 +201,11 @@ struct DialerThemeTool: View {
             busy = false
             switch result {
             case .success:
-                for (k, v) in images { current[k] = v }
+                for (key, data) in images {
+                    if let image = UIImage(data: data) {
+                        current[key] = Skins.png(from: image, size: CGSize(width: 128, height: 128), zoom: zoom)
+                    }
+                }
                 pending = [:]
                 appliedZoom = iconZoom
                 hasBackup = DialerThemeStore.hasBackup

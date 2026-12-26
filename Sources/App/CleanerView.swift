@@ -42,12 +42,18 @@ struct AppCachesView: View {
     @StateObject private var model = CleanerModel()
     @State private var query = ""
     @State private var confirmCleanAll = false
+    @State private var category: CacheKind?
 
     private var term: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
 
+    private var categoryCaches: [AppCacheItem] {
+        guard let category else { return model.caches }
+        return model.caches.filter { $0.kind == category }
+    }
+
     private var visibleCaches: [AppCacheItem] {
-        guard !term.isEmpty else { return model.caches }
-        return model.caches.filter {
+        guard !term.isEmpty else { return categoryCaches }
+        return categoryCaches.filter {
             $0.displayName.localizedCaseInsensitiveContains(term) || $0.bundleID.localizedCaseInsensitiveContains(term)
         }
     }
@@ -65,27 +71,41 @@ struct AppCachesView: View {
                         .padding(.vertical, 8)
                 }
                 .themedCard()
-            } else if model.caches.isEmpty {
-                ContentUnavailableView(L("No app caches found"), systemImage: "tray",
-                                       description: Text(L("Tap Scan to check installed apps. If apps are missing, try Test Access in Settings.")))
-                    .listRowBackground(Color.clear)
             } else {
                 Section {
-                    LabeledContent(L("Total cached data"), value: formatBytes(model.totalCacheBytes))
-                        .monospacedDigit()
-                    Button(L("Clean all apps"), systemImage: "trash", role: .destructive) {
-                        confirmCleanAll = true
+                    Picker(L("Category"), selection: $category) {
+                        Text(L("All")).tag(nil as CacheKind?)
+                        ForEach(CacheKind.allCases, id: \.self) { kind in
+                            Text(kind.title).tag(Optional(kind))
+                        }
                     }
-                    .disabled(model.busy)
+                    .pickerStyle(.menu)
+                    LabeledContent(L("Total cached data"),
+                                   value: formatBytes(categoryCaches.reduce(0) { $0 + $1.bytes }))
+                        .monospacedDigit()
+                    if !categoryCaches.isEmpty {
+                        Button(category == nil ? L("Clean All Caches") : L("Clean Category"),
+                               systemImage: "trash", role: .destructive) {
+                            confirmCleanAll = true
+                        }
+                    }
+                } footer: {
+                    Text(L("Each scan checks app data, shared app groups, and extensions."))
                 }
                 .themedCard()
+
+                if categoryCaches.isEmpty {
+                    ContentUnavailableView(L("No caches found"), systemImage: "tray",
+                                           description: Text(L("Tap Scan to check again, or run Test Access in Settings if results are missing.")))
+                        .listRowBackground(Color.clear)
+                }
             }
 
-            if !model.scanningCaches && !term.isEmpty && visibleCaches.isEmpty && !model.caches.isEmpty {
+            if !model.busy && !term.isEmpty && visibleCaches.isEmpty && !categoryCaches.isEmpty {
                 ContentUnavailableView.search(text: term)
                     .listRowBackground(Color.clear)
             }
-            let visible = visibleCaches
+            let visible = model.scanningCaches ? [] : visibleCaches
             ForEach(CacheKind.allCases, id: \.self) { kind in
                 let items = visible.filter { $0.kind == kind }
                 if !items.isEmpty {
@@ -124,11 +144,11 @@ struct AppCachesView: View {
             }
         }
         .task { if !model.didScanCaches { model.scanCaches() } }
-        .confirmationDialog(L("Clean all app caches?"), isPresented: $confirmCleanAll, titleVisibility: .visible) {
-            Button(L("Clean All"), role: .destructive) { model.cleanAllCaches() }
+        .confirmationDialog(L("Clean cached files?"), isPresented: $confirmCleanAll, titleVisibility: .visible) {
+            Button(L("Clean"), role: .destructive) { model.cleanCaches(in: category) }
             Button(L("Cancel"), role: .cancel) {}
         } message: {
-            Text(L("This clears cached files for every app in the scan results."))
+            Text(L("This clears cached files in the selected category. Search does not limit cleanup."))
         }
         .alert(Brand.name, isPresented: Binding(
             get: { model.message != nil }, set: { if !$0 { model.message = nil } }
@@ -170,7 +190,6 @@ final class CleanerModel: ObservableObject {
     @Published var message: String?
     private var scanGeneration = 0
 
-    var totalCacheBytes: Int64 { caches.reduce(0) { $0 + $1.bytes } }
     var logsSizeText: String {
         logsSize < 0 ? "—" : ByteCountFormatter.string(fromByteCount: logsSize, countStyle: .file)
     }
@@ -216,15 +235,17 @@ final class CleanerModel: ObservableObject {
         }
     }
 
-    func cleanAllCaches() {
+    func cleanCaches(in category: CacheKind?) {
         guard !busy else { return }
-        let items = caches
+        let items = caches.filter { category == nil || $0.kind == category }
         busy = true; busyText = L("Cleaning…")
         Task {
             let freed = await Task.detached(priority: .userInitiated) {
                 items.reduce(Int64(0)) { $0 + CleanerStore.cleanAppCache($1) }
             }.value
-            caches = []; busy = false
+            let cleanedIDs = Set(items.map(\.id))
+            caches.removeAll { cleanedIDs.contains($0.id) }
+            busy = false
             message = String(format: L("Freed %@."), ByteCountFormatter.string(fromByteCount: freed, countStyle: .file))
         }
     }

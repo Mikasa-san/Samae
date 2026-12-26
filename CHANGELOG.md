@@ -16,7 +16,7 @@
 
 ### App lists and local data
 
-- App Badges, App Launch Images, App Sound Files, App Caches, and app pickers share a consistent row layout. App Caches is available under Apps and shows progress inline during a scan.
+- App Badges, App Launch Images, App Sound Files, App Caches, and app pickers share a consistent row layout. App Caches is available under Apps. Scans show inline progress and group results by app data, shared app groups, and extensions. Select a category to see its total or clean its results.
 - App Sound Files and App Launch Images scan readable folders first, list matching apps, and let you scan again.
 - Backups has a clearer overview and confirmation before deleting saved originals. Settings can schedule a local reset with or without keeping backups.
 - Test Access shows a plain-language result. Credits identify Facet as huami1314’s project.
@@ -27,11 +27,12 @@
 
 - Studio has a new layout for Morph & Depth, Video Wallpaper, and landscape presets.
 - The wallpaper file picker accepts videos as well as local `.tendies` and ZIP files. Packs can be queued or saved to Vault. Custom feeds are available in Import, and built-in catalogues are available in Cloud.
-- The video loop setting is visible on the Import page. The PosterBoard Wallpapers screen has collection filters and clearer installed wallpaper rows.
-- Wallpapers → System can scan the size of a PosterBoard folder selected in Files, save a backup, and restore a copy to Files. Vault supports deleting selected saved packs together.
+- The video loop setting is visible on the Import page. Installed Wallpapers uses a gallery grid. Open a wallpaper to automatically preview its Lock Screen and Home Screen snapshots and save them to Photos.
+- PosterBoard App Data Backup remembers the app data and restore folders you select in Files. Vault supports deleting selected saved packs together.
 
-### Icon Themes
+### Themes
 
+- Passcode Theme and Dialer Theme share a glass keypad editor with matching artwork controls. Tap a key to pick its image and preview it before applying.
 - Browse searchable online and saved themes in a grid or list. The repository editor opens when needed, and theme imports and single-app edits have their own sections.
 
 ### Wallet Card Face and UIKit

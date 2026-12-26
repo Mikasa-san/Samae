@@ -36,7 +36,7 @@ struct WallpapersHome: View {
                     row("sparkles.rectangle.stack.fill", .purple, L("Vault"), L("Preview and share saved wallpaper packs"))
                 }
                 NavigationLink { InstalledWallpapersView() } label: {
-                    row("square.stack.3d.up.fill", .indigo, L("PosterBoard Wallpapers"), L("View the installed gallery and active wallpapers"))
+                    row("square.stack.3d.up.fill", .indigo, L("Installed Wallpapers"), L("Manage Lock Screen wallpapers on this device"))
                 }
                 NavigationLink { CarPlayWallpaperTool() } label: {
                     row("car.fill", .blue, L("CarPlay"), L("Replace the CarPlay wallpapers"))

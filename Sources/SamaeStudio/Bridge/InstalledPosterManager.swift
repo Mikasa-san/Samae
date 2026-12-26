@@ -28,8 +28,8 @@ enum SamaePosterSlot: String, CaseIterable, Identifiable, Sendable {
 
     var shortLabel: String {
         switch self {
-        case .lockSwitcher: return L("Active Switcher")
-        case .galleryTemplate: return L("Gallery Template")
+        case .lockSwitcher: return L("Saved Lock Screens")
+        case .galleryTemplate: return L("Gallery")
         }
     }
 }
