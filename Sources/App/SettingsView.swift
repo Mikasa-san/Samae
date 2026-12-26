@@ -9,6 +9,72 @@ import UIKit
 import UniformTypeIdentifiers
 import PhotosUI
 
+private struct AccessCheckView: View {
+    let report: AccessCheckReport
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    Text(report.summary)
+                        .font(.subheadline)
+                } header: {
+                    Text(L("Summary"))
+                }
+                Section {
+                    ForEach(report.checks) { check in
+                        HStack(alignment: .top, spacing: 12) {
+                            Text(check.status.emoji)
+                                .font(.title3)
+                                .accessibilityHidden(true)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(check.title).font(.headline)
+                                Text(check.status.label)
+                                    .font(.subheadline.weight(.medium))
+                                    .foregroundStyle(statusColor(check.status))
+                                if !check.detail.isEmpty {
+                                    Text(check.detail)
+                                        .font(.footnote)
+                                        .foregroundStyle(.secondary)
+                                        .textSelection(.enabled)
+                                }
+                            }
+                        }
+                        .padding(.vertical, 3)
+                    }
+                } header: {
+                    Text(L("Access Checks"))
+                }
+                Section {
+                    Text(report.signing)
+                        .font(.footnote)
+                        .textSelection(.enabled)
+                } header: {
+                    Text(L("Signing"))
+                } footer: {
+                    Text(L("Details are available in Session Log."))
+                }
+            }
+            .navigationTitle(L("Access Check"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L("Done")) { dismiss() }
+                }
+            }
+        }
+    }
+
+    private func statusColor(_ status: AccessCheckReport.Status) -> Color {
+        switch status {
+        case .works: return .green
+        case .limited: return .orange
+        case .unavailable: return .red
+        }
+    }
+}
+
 struct SettingsView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -283,13 +349,16 @@ struct SettingsView: View {
         } message: {
             Text(L("This clears Samae’s local settings, saved artwork, and imports when you reopen the app. Changes already applied to iOS remain in effect."))
         }
-        .alert(model.accessTestResult != nil ? L("Access Check") : L("Access"), isPresented: Binding(
-            get: { model.accessTestResult != nil || model.carrierError != nil },
-            set: { if !$0 { model.accessTestResult = nil; model.carrierError = nil } }
+        .sheet(item: $model.accessTestResult) { report in
+            AccessCheckView(report: report)
+        }
+        .alert(L("Access"), isPresented: Binding(
+            get: { model.carrierError != nil },
+            set: { if !$0 { model.carrierError = nil } }
         )) {
-            Button(L("OK")) { model.accessTestResult = nil; model.carrierError = nil }
+            Button(L("OK")) { model.carrierError = nil }
         } message: {
-            Text(model.accessTestResult ?? model.carrierError ?? "")
+            Text(model.carrierError ?? "")
         }
     }
 

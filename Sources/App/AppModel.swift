@@ -7,6 +7,40 @@ import Foundation
 import SwiftUI
 import UIKit
 
+struct AccessCheckReport: Identifiable {
+    enum Status {
+        case works, limited, unavailable
+
+        var emoji: String {
+            switch self {
+            case .works: return "✅"
+            case .limited: return "⚠️"
+            case .unavailable: return "❌"
+            }
+        }
+
+        var label: String {
+            switch self {
+            case .works: return L("Works")
+            case .limited: return L("Limited")
+            case .unavailable: return L("Unavailable")
+            }
+        }
+    }
+
+    struct Check: Identifiable {
+        let id = UUID()
+        let title: String
+        let status: Status
+        let detail: String
+    }
+
+    let id = UUID()
+    let checks: [Check]
+    let summary: String
+    let signing: String
+}
+
 final class LineCollector: @unchecked Sendable {
     private let lock = NSLock()
     private var lines: [String] = []
@@ -40,7 +74,7 @@ final class AppModel: ObservableObject {
     /// True when no carrier folder has been chosen yet (blobswap route).
     @Published var needsCarrier = false
     @Published var carrierPath: String?
-    @Published var accessTestResult: String?
+    @Published var accessTestResult: AccessCheckReport?
     @Published private(set) var isTestingAccess = false
     @Published var carrierError: String?
     @Published var terminusActive = false
@@ -200,6 +234,10 @@ final class AppModel: ObservableObject {
                 terminusStatus = TerminusAccess.statusText
             }
             var sections: [String] = []
+            var checks: [AccessCheckReport.Check] = []
+            func check(_ title: String, _ status: AccessCheckReport.Status, _ detail: String = "") {
+                checks.append(.init(title: title, status: status, detail: detail))
+            }
 
             // --- Signing & process context ---
             let signing = Hotd0g.signingSummary()
@@ -207,6 +245,7 @@ final class AppModel: ObservableObject {
             sections.append("   " + signing)
 
             if terminusMode {
+                check(L("Terminus access"), terminusOK ? .works : .unavailable, terminusStatus)
                 // --- Terminus (27.0–27.2.1) ---
                 sections.append("")
                 sections.append("\u{1F9E0} " + L("Terminus (iOS 27.0–27.2.1)"))
@@ -221,6 +260,8 @@ final class AppModel: ObservableObject {
                 let carrier = Hotd0g.carrierStatus()
                 let carrierSet = (carrier["set"] as? NSNumber)?.boolValue ?? false
                 let hasFpid = Hotd0g.carrierHasFpid
+                check(L("Carrier bookmark"), carrierSet ? .works : .unavailable)
+                check(L("FileProvider identifier"), hasFpid ? .works : .unavailable)
                 sections.append("")
                 sections.append("\u{1F4C1} " + L("Carrier (blobswap)"))
                 sections.append("   " + badge(carrierSet) + " " + L("Bookmark saved"))
@@ -229,6 +270,7 @@ final class AppModel: ObservableObject {
                 // --- MobileGestalt token (Splork) ---
                 let mcmActive = MCMExploit.isActive
                 let mcmDetail = MCMExploit.statusDetail
+                check(L("MobileGestalt token"), mcmActive ? .works : .unavailable, mcmDetail)
                 sections.append("")
                 sections.append("\u{1F511} " + L("MobileGestalt token (splork)"))
                 sections.append("   " + badge(mcmActive) + " " + L("Token minted and consumed"))
@@ -238,13 +280,19 @@ final class AppModel: ObservableObject {
             // --- App Group ---
             let hasGroup = Hotd0g.hasAppGroup
             let groupID = Hotd0g.appGroupIdentifier ?? "-"
+            let groupReadable = Hotd0g.appGroupRoot.map {
+                (try? FileManager.default.contentsOfDirectory(atPath: $0)) != nil
+            } ?? false
+            check(L("App Groups"), groupReadable ? .works : (hasGroup ? .limited : .unavailable),
+                  hasGroup ? groupID : L("No available App Group container."))
             sections.append("")
             sections.append("\u{1F4E6} " + L("App Group"))
-            sections.append("   " + badge(hasGroup) + " " + groupID)
+            sections.append("   " + badge(groupReadable) + " " + groupID)
 
             if !terminusMode {
                 // --- XPC connect ---
                 let connected = Hotd0g.connect()
+                check(L("XPC connection"), connected ? .works : .unavailable)
                 sections.append("")
                 sections.append("\u{1F517} " + L("XPC connect"))
                 sections.append("   " + badge(connected) + " " + (connected ? L("Ready") : L("Refused")))
@@ -255,27 +303,28 @@ final class AppModel: ObservableObject {
             sections.append("\u{1F4C2} " + L("Representative paths"))
             var checkedPaths = 0
             var readablePaths = 0
-            let paths = terminusMode
-                ? ["/Applications",
-                   "/private/var/mobile/Library",
-                   "/private/var/mobile/Containers/Data/Application"]
-                : ["/private/var/mobile/Library",
-                   "/private/var/mobile/Library/FrontBoard",
-                   "/private/var/mobile/Containers/Data/Application"]
-            for path in paths {
+            let library = (L("System Library"), "/private/var/mobile/Library")
+            let paths = (terminusMode
+                ? [(L("Applications"), "/Applications"), library]
+                : [library, ("FrontBoard", "/private/var/mobile/Library/FrontBoard")])
+                + [(L("App Data"), "/private/var/mobile/Containers/Data/Application"),
+                   (L("Shared App Groups"), ContainerLookup.appGroupRoot)]
+            for (short, path) in paths {
                 checkedPaths += 1
-                let short = (path as NSString).lastPathComponent
                 if terminusMode {
                     let readable = FileManager.default.isReadableFile(atPath: path)
+                    check(short, readable ? .works : .unavailable, path)
                     if readable { readablePaths += 1 }
                     sections.append("   " + badge(readable) + " " + short + "  (" + path + ")")
                 } else {
                     do {
                         try Hotd0g.grant(path)
                         let readable = FileManager.default.isReadableFile(atPath: path)
+                        check(short, readable ? .works : .unavailable, path)
                         if readable { readablePaths += 1 }
                         sections.append("   " + badge(readable) + " " + short + "  (" + path + ")")
                     } catch {
+                        check(short, .unavailable, path + "\n" + error.localizedDescription)
                         sections.append("   \u{274C} " + short + "  \u{2014}  " + error.localizedDescription)
                     }
                 }
@@ -285,6 +334,8 @@ final class AppModel: ObservableObject {
             sections.append("")
             sections.append("\u{1F4BE} " + L("MobileGestalt cache"))
             let cache = MCMExploit.readMobileGestalt()
+            check(L("MobileGestalt cache"), cache == nil ? .unavailable : .works,
+                  cache.map { String(format: L("Readable (%@)"), String(format: "%.1f KB", Double($0.count) / 1024.0)) } ?? L("Unreadable"))
             if let data = cache {
                 let kb = String(format: "%.1f KB", Double(data.count) / 1024.0)
                 sections.append("   \u{2705} " + String(format: L("Readable (%@)"), kb))
@@ -320,13 +371,10 @@ final class AppModel: ObservableObject {
             } else {
                 accessSummary = L("Samae couldn’t read the system locations it checked. Check Set Up Access and try again.")
             }
-            let capabilitySummary = cache == nil
-                ? L("MobileGestalt couldn’t be read during this check.")
-                : L("MobileGestalt is readable.")
             await MainActor.run {
                 self.terminusActive = terminusOK
                 self.terminusStatus = terminusStatus
-                self.accessTestResult = [routeSummary, accessSummary, capabilitySummary, L("Details are available in Session Log.")].joined(separator: "\n\n")
+                self.accessTestResult = AccessCheckReport(checks: checks, summary: [routeSummary, accessSummary].joined(separator: "\n"), signing: signing)
                 self.isTestingAccess = false
             }
         }
