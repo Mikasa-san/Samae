@@ -77,7 +77,7 @@ struct SettingsView: View {
             }
             .themedCard()
 
-            if Hotd0g.bundleMismatch() {
+            if !model.isTerminusMode && Hotd0g.bundleMismatch() {
                 Section {
                     VStack(alignment: .leading, spacing: 6) {
                         Label(L("Signature mismatch"), systemImage: "exclamationmark.triangle.fill")
@@ -99,11 +99,17 @@ struct SettingsView: View {
 
             Section {
                 Button {
-                    showCarrierPicker = true
+                    if model.isTerminusMode {
+                        if !TerminusAccess.isActive {
+                            model.startTerminus(retry: true)
+                        }
+                    } else {
+                        showCarrierPicker = true
+                    }
                 } label: {
-                    ToolRow(icon: model.accessReady ? "checkmark.shield.fill" : "folder.badge.plus",
+                    ToolRow(icon: model.accessReady ? "checkmark.shield.fill" : (model.isTerminusMode ? "cpu" : "folder.badge.plus"),
                             tint: model.accessReady ? .green : .orange,
-                            title: model.accessReady ? L("Access Connected") : L("Set Up Access"),
+                            title: model.accessReady ? L("Access Connected") : (model.isTerminusMode ? L("Terminus Access") : L("Set Up Access")),
                             detail: model.carrierDetail)
                 }
                 .buttonStyle(.plain)
@@ -135,8 +141,13 @@ struct SettingsView: View {
                 Label(L("Access"), systemImage: "lock.open")
             } footer: {
                 if !model.accessReady {
-                    Text(L("Pick any folder under On My iPhone. Samae only uses its FileProvider identifier; its contents are never read."))
-                        .font(.footnote)
+                    if model.isTerminusMode {
+                        Text(L("Terminus opens full file access automatically on iOS 27.0–27.2.1. Use Test Access to check or retry."))
+                            .font(.footnote)
+                    } else {
+                        Text(L("Pick any folder under On My iPhone. Samae only uses its FileProvider identifier; its contents are never read."))
+                            .font(.footnote)
+                    }
                 }
             }
             .themedCard()

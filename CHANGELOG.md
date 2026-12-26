@@ -8,6 +8,13 @@
 - Search is available in Tools, MobileGestalt, System Tweaks, UIKit, resolution presets, profile switches, and the custom wallpaper catalogue. Existing app pickers and per-app tools use the same field.
 - MobileGestalt search finds built-in options, experimental entries, and saved custom entries. Resolution presets can be searched by device name or pixel dimensions.
 
+### Access
+
+- iOS 27.0–27.2.1 (builds 24A/24B) now uses Terminus automatically: ANE kernel read/write issues sandbox tokens for `/` and `/private/var`, giving full file access and covering the MobileGestalt cache without a carrier folder.
+- iOS 27.3–27.4 beta 1 and iOS 26 keep the hotd0g/blobswap carrier route and Splork's MobileGestalt cache token.
+- Test Access shows the active access method, Terminus status, covered roots, and checks `/Applications` in addition to the protected data paths on the Terminus route.
+- Terminus sandbox tokens are cached privately per boot; the first run may download the exact kernelcache. Two unfinished runs disable Terminus until `Documents/.terminus_attempts` is deleted.
+
 ### Appearance and Settings
 
 - Settings shows the Samae icon and uses consistent row sizes for Support and App Source. Manual update checks live in **Settings → App Source & Updates**.

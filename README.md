@@ -19,7 +19,7 @@
 
 <p align="center"><b>💖 Love Samae? A little donation helps keep this project up! 💖</b></p>
 
-An iOS customization toolbox: custom app icons and themes, animated wallpapers, the Lock Screen passcode theme, Home Screen presets, badges, the status bar, hidden system tweaks, and the device restriction switches — all with automatic backups. **No jailbreak** — just pick a folder once to grant access. Requires **iOS 26.0 or later**.
+An iOS customization toolbox: custom app icons and themes, animated wallpapers, the Lock Screen passcode theme, Home Screen presets, badges, the status bar, hidden system tweaks, and the device restriction switches — all with automatic backups. **No jailbreak** — on iOS 27.0–27.2.1 Terminus grants access automatically; on other versions pick a folder once. Requires **iOS 26.0 or later**.
 
 See [the changelog](CHANGELOG.md) for the latest source changes. In the app, open **Settings → What’s New** for highlights and release history.
 
@@ -59,12 +59,16 @@ See [the changelog](CHANGELOG.md) for the latest source changes. In the app, ope
 ## Install
 
 1. Download the IPA from [Releases](https://github.com/Mikasa-san/Samae/releases/latest) and sideload it (SideStore, AltStore, LiveContainer, or your own signing). No pairing file needed.
-2. On launch Samae obtains the MobileGestalt cache token through the latest Splork unified cache route (`CacheTokenAccess.m`): the legacy class-7 Caches symlink on iOS <= 27.2 and the crash-recoverable, LiveContainer-protected App Group race on iOS 27.3+ (validated through 27.4 beta 1). That token is process-wide and lets the app read and write under `/private/var/containers/Shared/SystemGroup/systemgroup.com.apple.mobilegestaltcache/Library/Caches`.
-3. For the other tools, open **Tools → Access → Set Up Access** and pick any folder under **On My iPhone** (in Files). Only the folder's access token is used; its contents are never read.
+2. Access is automatic for the version:
+   - **iOS 27.0–27.2.1 (builds 24A/24B):** Terminus runs at launch using ANE kernel read/write and issues sandbox tokens for `/` and `/private/var`. This gives full file access, including the MobileGestalt cache, without a carrier folder.
+   - **iOS 27.3–27.4 beta 1 (and iOS 26):** Samae keeps the hotd0g/blobswap carrier route and Splork's unified MobileGestalt cache token.
+3. On versions that use hotd0g, open **Tools → Access → Set Up Access** and pick any folder under **On My iPhone** (in Files). Only the folder's access token is used; its contents are never read. On iOS 27.0–27.2.1 no folder is needed.
 
-> The MobileGestalt token needs `com.apple.security.application-groups` in the signed entitlements (`group.com.hitori.samae` in `Samae.entitlements`); the provisioning profile must grant that group. On iOS 27.3+ the Splork App Group race also needs the carrier's App Group parent grant, which requires `com.apple.developer.siri` or the VoiceShortcuts mach-lookup exception in the provisioning profile. Both are declared in `Samae.entitlements`; remove the one your profile does not allow. If no safe app group is available, MobileGestalt access is blocked rather than risking app data; the other tools still use the blobswap/hotd0g routes.
+> On the Splork path (iOS 27.3–27.4 beta 1 and iOS 26), the MobileGestalt token needs `com.apple.security.application-groups` in the signed entitlements (`group.com.hitori.samae` in `Samae.entitlements`); the provisioning profile must grant that group. On iOS 27.3+ the Splork App Group race also needs the carrier's App Group parent grant, which requires `com.apple.developer.siri` or the VoiceShortcuts mach-lookup exception in the provisioning profile. Both are declared in `Samae.entitlements`; remove the one your profile does not allow. If no safe app group is available, MobileGestalt access is blocked rather than risking app data. On iOS 27.0–27.2.1 Terminus does not use the Splork token or the carrier folder.
 >
-> **LiveContainer:** On iOS 27.2 and earlier Splork may use LiveContainer's active App Group only for the legacy `Library/Caches` swap. On iOS 27.3+ it requires an additional empty, non-active App Group; the active, non-empty, or certificate-holding LiveContainer container is refused. With a single App Group under LiveContainer, MobileGestalt access is blocked on 27.3+ by design. Add a second empty App Group to the entitlements and profile, import a MobileGestalt scope token via **Settings → Sandbox Token** (helper flow), or install Samae standalone.
+> **Terminus (iOS 27.0–27.2.1):** The first run may download the exact kernelcache, so network access is required. Sandbox tokens are cached per boot; a device that crashes twice during a run disables Terminus until `Documents/.terminus_attempts` is deleted. Terminus provides sandbox file access, not uid 0/root — Unix permissions still apply. The iOS 27.3+ Splork/hotd0g route is not used on these builds.
+>
+> **LiveContainer:** On iOS 27.0–27.2.1 access comes from Terminus, not Splork. On iOS 27.3+ Splork requires an additional empty, non-active App Group; the active, non-empty, or certificate-holding LiveContainer container is refused. With a single App Group under LiveContainer, MobileGestalt access is blocked on 27.3+ by design. Add a second empty App Group to the entitlements and profile, import a MobileGestalt scope token via **Settings → Sandbox Token** (helper flow), or install Samae standalone. On iOS 26 (Splork legacy), LiveContainer's active App Group is only used for the Caches-only swap.
 >
 > The old standalone MCM class-7 fallback was removed so Splork's LiveContainer and crash-recovery checks are authoritative. The Splork route covers the MobileGestalt cache; it does not replace the carrier route for raw paths such as `/private/var/mobile/Library`, which still require a signature whose `application-identifier` matches the bundle ID (or a wildcard profile).
 
@@ -75,9 +79,10 @@ See [the changelog](CHANGELOG.md) for the latest source changes. In the app, ope
 | Problem | Try this |
 | --- | --- |
 | A System Tweak didn't take effect | Apply it, open **Settings → Accessibility → Motion**, turn **Reduce Motion** on then off, then **reboot** your device. |
-| "Set Up Access" / folder keeps getting rejected | Pick a folder under **On My iPhone** in the Files app — not iCloud Drive or a third-party provider. |
+| "Set Up Access" / folder keeps getting rejected (non-Terminus versions) | Pick a folder under **On My iPhone** in the Files app — not iCloud Drive or a third-party provider. On iOS 27.0–27.2.1 Terminus replaces the folder/carrier route. |
 | Helper service refuses the connection (4097) / "Could not obtain access" | The build's signed `application-identifier` belongs to a different app than the bundle ID (`Settings → Access` shows the mismatch). Re-sign with a provisioning profile whose App ID matches `com.hitori.samae`, or a wildcard profile. On iOS 27.3+ also make sure the profile allows `com.apple.developer.siri` or the VoiceShortcuts mach-lookup exception, which the MobileGestalt App Group race needs. |
 | MobileGestalt access fails on iOS 27.3+ | Set a carrier folder and check `Settings → Access`: the Splork race first needs the App Group parent grant through VoiceShortcuts. The signing summary must show the Siri entitlement (or the VoiceShortcuts mach-lookup exception) and a matching application-identifier. Under LiveContainer with only one App Group the latest Splork blocks MG on 27.3+; add an empty extra App Group, import a MobileGestalt scope token, or install standalone. |
+| Terminus access fails on iOS 27.0–27.2.1 | Open **Settings → Test Access** to see the Terminus status and roots. The first run needs network to download the exact kernelcache. If two unfinished runs disabled it, delete `Documents/.terminus_attempts` from Files and try again. Terminus grants file access, not root; root-owned paths can still be denied by Unix permissions. |
 | A custom icon shows up next to the original (duplicate) | Keep **Auto-hide original** on, then **Refresh SpringBoard** or reboot. Icons are only applied to apps you have installed. |
 | I want my original icons back | **Custom App Icons → Restore All & Original Layout**, or **Restore icon layout from backup**. |
 | The app is stuck in the wrong language | **Settings → Language**, choose a language, then quit and reopen the app. |
@@ -99,6 +104,9 @@ See [the changelog](CHANGELOG.md) for the latest source changes. In the app, ope
 - Splork — hotd0g fork; unified MobileGestalt cache token/App Group race
 - [huami1314 — GestaltX](https://github.com/huami1314/GestaltX) — unified MobileGestalt token route and capability key mappings
 - [forcequitOS/worse_query](https://github.com/forcequitOS/worse_query) — App Group container query / legacy symlink technique
+- Terminus — 0xjohnny, ecc521 and the Terminus team; ANE kernel read/write, KASLR/patchfinder, and sandbox tokens
+- FilzaJailed27 — Terminus bridge and sandbox-escape reference
+- libgrabkernel2 — Alfie CG (MIT); partial — Dhinak G (MIT), bundled with Terminus
 - [rooootdev — blobswap](https://github.com/rooootdev/blobswap)
 - [rooootdev — NeoSpring](https://github.com/rooootdev/neospring)
 - [LinkPass888 — AirBeep](https://github.com/LinkPass888/AirBeep)

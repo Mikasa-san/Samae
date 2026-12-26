@@ -303,7 +303,9 @@ enum TwitterGlass {
     // MARK: - Public API
 
     static func probe() -> Result {
-        Hotd0g.autoDiscoverCarrier()
+        if !TerminusAccess.isSupported {
+            Hotd0g.autoDiscoverCarrier()
+        }
         let name = AppCatalog.name(for: bundleID) ?? "X"
         let containers = twitterContainers()
         guard !containers.isEmpty else { return Result(displayName: name) }

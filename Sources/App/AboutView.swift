@@ -36,6 +36,12 @@ struct CreditsView: View {
         .init(login: "lostfnm", name: "Simon Münch", projects: [
             .init(name: "hotd0g / Splork (fork)", license: "GPL-3.0", url: "https://github.com/lostfnm/hotd0g")
         ]),
+        .init(login: "0xjohnny", name: "0xjohnny", projects: [
+            .init(name: "Terminus", license: "GPL-3.0", url: "https://github.com/0xjohnny")
+        ]),
+        .init(login: "ecc521", name: "ecc521", projects: [
+            .init(name: "Terminus", license: "GPL-3.0", url: "https://github.com/ecc521")
+        ]),
         .init(login: "rooootdev", name: "roooot / ruter", projects: [
             .init(name: "blobswap", license: "GPL-3.0", url: "https://github.com/rooootdev/blobswap"),
             .init(name: "NeoSpring", license: "GPL-3.0", url: "https://github.com/rooootdev/neospring")

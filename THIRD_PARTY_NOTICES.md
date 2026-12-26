@@ -6,6 +6,12 @@ Samae incorporates ideas, protocols, or code adapted from the following open-sou
   - https://github.com/lostfnm/hotd0g
 - **Splork** — hotd0g fork; latest unified MobileGestalt cache token, crash-recoverable App Group race, and LiveContainer App Group protection, licensed under **GPL-3.0**.
   - https://github.com/lostfnm/hotd0g
+- **Terminus** — `0xjohnny`, `ecc521` and the Terminus team; ANE kernel read/write, KASLR/patchfinder, and sandbox token generation, licensed under **GPL-3.0**.
+  - Bundled under `Sources/Access/terminus` with its GPL-3.0 license.
+- **FilzaJailed27** — Terminus bridge and sandbox-escape reference, licensed under **GPL-3.0**.
+  - Adapted in `Sources/Access/terminus_bridge.m`.
+- **libgrabkernel2** — Copyright 2024 Alfie CG, MIT; bundled via Terminus.
+- **partial** — Copyright (c) 2024 Dhinak G, MIT; bundled via Terminus.
 - **GestaltX** — `huami1314`, unified MobileGestalt token route and capability key mappings, licensed under **GPL-3.0**.
   - https://github.com/huami1314/GestaltX
 - **worse_query** — `Taj C` (`forcequitOS`), App Group container query and legacy symlink technique, licensed under **GPL-3.0**.

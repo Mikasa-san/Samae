@@ -35,6 +35,7 @@ targets:
           - Widgets/**
           - Resources/VideoCAML
           - Resources/VideoCAML/**
+          - Access/terminus/resources/**
       - path: Sources/Resources/VideoCAML
         type: folder
     settings:
@@ -50,8 +51,23 @@ targets:
         CODE_SIGNING_REQUIRED: NO
         CODE_SIGN_IDENTITY: ""
         GENERATE_INFOPLIST_FILE: NO
+        HEADER_SEARCH_PATHS:
+          - $(SRCROOT)/Sources/Access/terminus/krw
+          - $(SRCROOT)/Sources/Access/terminus/kaslr
+          - $(SRCROOT)/Sources/Access/terminus/kpf
+          - $(SRCROOT)/Sources/Access/terminus/third_party/libgrabkernel2/include
+          - $(SRCROOT)/Sources/Access/terminus/third_party/partial/include
         OTHER_LDFLAGS:
           - -Wl,-no_compact_unwind
+          - -Wl,-sectcreate,__HWX,__read,$(SRCROOT)/Sources/Access/terminus/resources/read_template.hwx
+          - -Wl,-sectcreate,__HWX,__read_h12,$(SRCROOT)/Sources/Access/terminus/resources/read_h12_template.hwx
+          - -Wl,-sectcreate,__HWX,__write_max,$(SRCROOT)/Sources/Access/terminus/resources/write_max_template.hwx
+          - -Wl,-sectcreate,__HWX,__write_exact6,$(SRCROOT)/Sources/Access/terminus/resources/write_exact6_template.hwx
+          - -Wl,-sectcreate,__HWX,__zero,$(SRCROOT)/Sources/Access/terminus/resources/zero_template.hwx
+          - -Wl,-sectcreate,__HWX,__zero_h12,$(SRCROOT)/Sources/Access/terminus/resources/zero_h12_template.hwx
+          - -Wl,-sectcreate,__HWX,__zero_h18,$(SRCROOT)/Sources/Access/terminus/resources/zero_h18_template.hwx
+          - -lcompression
+          - -lz
 
   SamaeWidgets:
     type: app-extension

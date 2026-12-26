@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 //
 //  MobileGestaltStore.swift
-//  Reads and writes the MobileGestalt capability cache through Splork's
-//  unified cache token in MCMExploit.
+//  Reads and writes the MobileGestalt capability cache through MCMExploit:
+//  Terminus file access on iOS 27.0–27.2.1, Splork's unified cache token on
+//  the other supported versions.
 //  Keeps a persistent backup of CacheExtra on first write
 //  so the user can restore the original device-capability flags at any time.
 //  Respring after applying or restoring to refresh SpringBoard.
@@ -17,7 +18,7 @@ enum MobileGestaltError: LocalizedError {
         case .notFound: return L("MobileGestalt cache not found.")
         case .parse:    return L("MobileGestalt cache could not be parsed.")
         case .noBackup: return L("No MobileGestalt backup found.")
-        case .access(let detail): return L("Splork could not access MobileGestalt: ") + detail
+        case .access(let detail): return L("Could not access MobileGestalt: ") + detail
         case .unsupportedCacheData: return L("This device's CacheData layout is not recognized. The iPadOS change was not written.")
         }
     }

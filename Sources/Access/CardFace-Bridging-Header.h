@@ -1,6 +1,7 @@
 #import "StatusBar.h"
 #import "Hotd0gShim.h"
 #import "CacheTokenAccess.h"
+#import "terminus_bridge.h"
 #import "CCBitmapWriter.h"
 #import "../Core/CSStore.h"
 #import "../Core/MGQuery.h"

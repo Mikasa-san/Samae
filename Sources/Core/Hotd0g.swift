@@ -22,6 +22,11 @@ enum Hotd0gError: LocalizedError {
         case .xpc(let s): return L("Could not reach the helper service: ") + s
         case .access(let s):
             let message = L("Could not obtain access: ") + s
+            #if !WIDGET_EXTENSION
+            if TerminusAccess.isSupported {
+                return message + "\n\n" + L("Terminus hasn't opened file access. Open Settings → Test Access to retry or inspect the status.")
+            }
+            #endif
             if !Hotd0g.hasCarrier {
                 return message + "\n\n" + L("Set up a carrier folder under On My iPhone in Tools → Access.")
             }
@@ -87,11 +92,14 @@ enum Hotd0g {
         return consumedRoots.union(adoptedRoots).sorted()
     }
 
-    /// True when a broad imported blobswap token covers system paths, as
-    /// opposed to the narrow MobileGestalt token that only covers its own target.
+    /// True when a broad token covers system paths, as opposed to a narrow
+    /// MobileGestalt token that only covers its own target. Terminus roots are
+    /// adopted as in-process roots and count as broad.
     static var hasBroadToken: Bool {
         tokenLock.lock(); defer { tokenLock.unlock() }
-        return !consumedRoots.isEmpty
+        return !consumedRoots.isEmpty ||
+            adoptedRoots.contains("/") ||
+            adoptedRoots.contains("/private/var")
     }
 
     static var savedTokenStrings: [String] {
@@ -123,11 +131,38 @@ enum Hotd0g {
             return true
         }
         tokenLock.lock(); let roots = consumedRoots.union(adoptedRoots); tokenLock.unlock()
-        for root in roots where target == root || target.hasPrefix(root + "/") {
-            return true
+        for root in roots {
+            // A token for "/" is a prefix of every absolute path; comparing
+            // root + "/" literally would produce "//" and never match.
+            if root == "/" { return true }
+            if target == root || target.hasPrefix(root + "/") { return true }
         }
         return false
     }
+
+    #if !WIDGET_EXTENSION
+    /// Terminus is the sole app file-access route on iOS 27.0–27.2.1. Wait for
+    /// the automatic run (or start it) and reject uncovered paths instead of
+    /// falling back to hotd0g/carrier. The widget extension keeps its existing
+    /// path because Terminus runs in the app process.
+    private static func ensureTerminus(for path: String, writable: Bool = false) throws {
+        guard TerminusAccess.isSupported else { return }
+        if hasTokenCoverage(for: path) { return }
+        // Local/app-owned files and already-accessible paths never need the
+        // kernel route. Missing paths likewise should not start Terminus.
+        if access(path, writable ? W_OK : R_OK) == 0 { return }
+        if access(path, F_OK) != 0 { return }
+        if !TerminusAccess.isActive {
+            _ = TerminusAccess.ensureAccess()
+        }
+        if !hasTokenCoverage(for: path) {
+            let detail = TerminusAccess.statusText
+            throw Hotd0gError.access(detail.isEmpty ? "Terminus is not active" : detail)
+        }
+    }
+    #else
+    private static func ensureTerminus(for path: String, writable: Bool = false) throws {}
+    #endif
 
     /// Consumes any previously saved tokens on launch. Returns the live roots.
     @discardableResult
@@ -264,15 +299,24 @@ enum Hotd0g {
     @discardableResult
     static func connect() -> Bool {
         if hasBroadToken { return true }
+        #if !WIDGET_EXTENSION
+        if TerminusAccess.isSupported { return TerminusAccess.ensureAccess() }
+        #endif
         return withTransportLock { dict(hd_connect())["ok"] as? Bool == true }
     }
 
     static func grant(_ path: String) throws {
+        try ensureTerminus(for: path, writable: true)
         if isUnsandboxed { return }
         if hasTokenCoverage(for: path) { return }
         // Paths this process can already write (its own container, the app
         // group) need no escape — skip the XPC dance for them.
         if access(path, W_OK) == 0 { return }
+        #if !WIDGET_EXTENSION
+        if TerminusAccess.isSupported, access(path, F_OK) != 0 {
+            throw Hotd0gError.io("No such file or directory")
+        }
+        #endif
         try withTransportLock { try check(dict(hd_grant_path(path))) }
     }
 
@@ -354,6 +398,9 @@ enum Hotd0g {
     @discardableResult
     static func autoDiscoverCarrier() -> Bool {
         if isUnsandboxed || hasBroadToken { return true }
+        #if !WIDGET_EXTENSION
+        if TerminusAccess.isSupported { return TerminusAccess.ensureAccess() }
+        #endif
         if carrierHasFpid { return true }
         if restoreCarrier() != nil, carrierHasFpid { return true }
         if carrierAutoTried { return carrierHasFpid }
@@ -400,7 +447,18 @@ enum Hotd0g {
     /// Reads a whole file, or nil when it does not exist. When a consumed token
     /// covers the path, reads directly with a syscall instead of going over XPC.
     static func readOptional(_ path: String) throws -> Data? {
-        if hasTokenCoverage(for: path) {
+        try ensureTerminus(for: path)
+        #if !WIDGET_EXTENSION
+        if TerminusAccess.isSupported, !hasTokenCoverage(for: path),
+           access(path, R_OK) != 0, access(path, F_OK) != 0 {
+            return nil
+        }
+        let direct = hasTokenCoverage(for: path) ||
+            (TerminusAccess.isSupported && access(path, R_OK) == 0)
+        #else
+        let direct = hasTokenCoverage(for: path)
+        #endif
+        if direct {
             let fd = open(path, O_RDONLY)
             if fd < 0 {
                 if errno == ENOENT { return nil }
@@ -429,7 +487,18 @@ enum Hotd0g {
     /// Writes in place. The file must already exist (open without O_CREAT).
     /// When a consumed token covers the path, writes directly with a syscall.
     static func write(_ path: String, _ data: Data) throws {
-        if hasTokenCoverage(for: path) {
+        try ensureTerminus(for: path, writable: true)
+        #if !WIDGET_EXTENSION
+        if TerminusAccess.isSupported, !hasTokenCoverage(for: path),
+           access(path, W_OK) != 0, access(path, F_OK) != 0 {
+            throw Hotd0gError.io("No such file or directory (open)")
+        }
+        let direct = hasTokenCoverage(for: path) ||
+            (TerminusAccess.isSupported && access(path, W_OK) == 0)
+        #else
+        let direct = hasTokenCoverage(for: path)
+        #endif
+        if direct {
             let fd = open(path, O_WRONLY | O_TRUNC)
             guard fd >= 0 else {
                 throw Hotd0gError.io(String(cString: strerror(errno)) + " (open)")
@@ -496,7 +565,15 @@ enum Hotd0g {
     // MARK: - Immutable flag
 
     static func isLocked(_ path: String) -> Bool? {
-        withTransportLock {
+        #if !WIDGET_EXTENSION
+        if TerminusAccess.isSupported {
+            do { try ensureTerminus(for: path) } catch { return nil }
+            var st = stat()
+            guard lstat(path, &st) == 0 else { return nil }
+            return (st.st_flags & UInt32(UF_IMMUTABLE)) != 0
+        }
+        #endif
+        return withTransportLock {
             let result = dict(hd_file_flags(path))
             guard result["ok"] as? Bool == true else { return nil }
             return (result["locked"] as? NSNumber)?.boolValue
@@ -504,6 +581,22 @@ enum Hotd0g {
     }
 
     static func setLocked(_ path: String, _ locked: Bool) throws {
+        #if !WIDGET_EXTENSION
+        if TerminusAccess.isSupported {
+            try ensureTerminus(for: path, writable: true)
+            var st = stat()
+            guard lstat(path, &st) == 0 else {
+                throw Hotd0gError.io(String(cString: strerror(errno)) + " (lstat)")
+            }
+            var flags = st.st_flags
+            let immutable = UInt32(UF_IMMUTABLE)
+            if locked { flags |= immutable } else { flags &= ~immutable }
+            if chflags(path, flags) != 0 {
+                throw Hotd0gError.io(String(cString: strerror(errno)) + " (chflags)")
+            }
+            return
+        }
+        #endif
         try withTransportLock { try check(dict(hd_set_file_locked(path, locked))) }
     }
 
