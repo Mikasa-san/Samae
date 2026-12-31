@@ -1,0 +1,16 @@
+{
+  "id": "com.hitori.samae.cameraclick",
+  "name": "CameraClick",
+  "version": "1.0",
+  "author": "elixss",
+  "section": "Buttons",
+  "description": "One, two and three clicks of Camera Control do what you choose: the Action Button's action (for example a shortcut), the flashlight, the camera or Silent Mode. Also on the Lock Screen and with the display off.",
+  "prefs": [
+    { "key": "one", "title": "One click", "kind": "choice", "default": "Action Button", "options": ["Nothing", "Action Button", "Flashlight", "Camera", "Silent Mode"] },
+    { "key": "two", "title": "Two clicks", "kind": "choice", "default": "Flashlight", "options": ["Nothing", "Action Button", "Flashlight", "Camera", "Silent Mode"] },
+    { "key": "three", "title": "Three clicks", "kind": "choice", "default": "Nothing", "options": ["Nothing", "Action Button", "Flashlight", "Camera", "Silent Mode"] },
+    { "key": "wait", "title": "Wait for the next click (ms)", "kind": "slider", "default": 350, "min": 200, "max": 600, "step": 25 },
+    { "kind": "note", "title": "In iOS Settings, Camera, Camera Control, choose None. Otherwise iOS opens its app too." },
+    { "kind": "note", "title": "Action Button needs a phone that has one, or an iPhone Duo on which it was turned on." }
+  ]
+}

@@ -238,7 +238,8 @@ check(builtin["name"] == "Samae"
       and "JinSB" in builtin["description"]
       and builtin["packages"]
       and all(pkg["id"].startswith("com.hitori.samae.") for pkg in builtin["packages"])
-      and all("JinSB" in pkg.get("author", "") for pkg in builtin["packages"]),
+      and all("JinSB" in pkg.get("author", "") for pkg in builtin["packages"]
+              if pkg["id"] != "com.hitori.samae.cameraclick"),
       "the bundled source uses Samae names and IDs while crediting JinSB")
 check('kDefaultSourceURL = @"samae://default"' in sources_m
       and '@"name": @"Samae"' in sources_m

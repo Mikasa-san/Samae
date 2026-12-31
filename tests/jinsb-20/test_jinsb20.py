@@ -105,7 +105,7 @@ for folder, (identifier, bundle) in apps.items():
 
 builtin = json.loads(text(RUNTIME / "default_source.json"))
 by_id = {p["id"]: p for p in builtin["packages"]}
-check(len(builtin["packages"]) == 7
+check(len(builtin["packages"]) == 8
       and all(identifier in by_id for identifier, _ in apps.values())
       and all(by_id[identifier].get("app") == bundle
               for identifier, bundle in apps.values()),
