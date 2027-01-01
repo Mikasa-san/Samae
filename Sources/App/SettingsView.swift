@@ -328,6 +328,11 @@ struct SettingsView: View {
                             .font(.footnote)
                     }
                 }
+                if SamaeTerminusAccess.isSupported, !model.isSamaeNativeMode {
+                    Text(L("After a respring, Samae automatically restores Terminus access and re-warms the kernel session. Tokens are cached for this boot; if iOS has ended Samae's kernel carrier, the carrier is restored safely before the next session starts."))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
                 if experimentalAvailable {
                     Text(L("Experimental Terminus uses a provisional device profile. A run can fail or restart the iPhone. Save your work before using Run Terminus."))
                         .font(.footnote)

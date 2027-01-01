@@ -492,9 +492,6 @@ static bool themer_read_icons(uint64_t manager, ThemerIcons *out)
     uint64_t appIcon = r_class("SBApplicationIcon"), ownIcon = r_class("SBHApplicationIcon");
     if (!r_is_objc_ptr(appIcon) || !r_responds(model, "leafIcons")) return false;
     if (!r_is_objc_ptr(ownIcon)) ownIcon = appIcon;
-    uint64_t leaves = r_msg2_main_retained(model, "leafIcons");
-    uint64_t all = r_is_objc_ptr(leaves) && r_responds(leaves, "allObjects") ? cyl_send(leaves, "allObjects", 0, 0) : leaves;
-
     // Bookmarks and widgets are leaf icons too, and have no application.
     uint64_t format = r_nsstr_retained("SELF isKindOfClass: %@ OR SELF isKindOfClass: %@");
     uint64_t arguments = cyl_send(r_class("NSMutableArray"), "new", 0, 0);
@@ -502,11 +499,45 @@ static bool themer_read_icons(uint64_t manager, ThemerIcons *out)
     cyl_send(arguments, "addObject:", ownIcon, 0);
     uint64_t isApp = r_is_objc_ptr(format) && r_is_objc_ptr(arguments)
         ? cyl_send(r_class("NSPredicate"), "predicateWithFormat:argumentArray:", format, arguments) : 0;
-    uint64_t icons = r_is_objc_ptr(isApp) ? cyl_send(all, "filteredArrayUsingPredicate:", isApp, 0) : 0;
-    if (r_is_objc_ptr(icons)) cyl_send(icons, "retain", 0, 0);
+    // Different iOS versions expose different icon collections. `leafIcons`
+    // has been enough for most apps but some system icons (notably Settings
+    // and Phone) are only reachable through applicationIcons/allIcons on
+    // newer builds. Merge every available collection and dedupe by pointer.
+    uint64_t icons = isApp && r_is_objc_ptr(model)
+        ? cyl_send(r_class("NSMutableArray"), "new", 0, 0) : 0;
+    uint64_t seenIcons[4096];
+    NSUInteger seenCount = 0;
+    const char *const sourceNames[] = {
+        "leafIcons", "applicationIcons", "allIcons", "icons",
+    };
+    if (r_is_objc_ptr(icons)) {
+        for (size_t sourceIndex = 0; sourceIndex < sizeof(sourceNames) / sizeof(sourceNames[0]); sourceIndex++) {
+            const char *sourceName = sourceNames[sourceIndex];
+            if (!r_responds(model, sourceName)) continue;
+            uint64_t source = r_msg2_main_retained(model, sourceName);
+            if (!r_is_objc_ptr(source)) continue;
+            uint64_t sourceArray = r_responds(source, "allObjects")
+                ? cyl_send(source, "allObjects", 0, 0) : source;
+            uint64_t filtered = r_is_objc_ptr(sourceArray)
+                ? cyl_send(sourceArray, "filteredArrayUsingPredicate:", isApp, 0) : 0;
+            const uint64_t sourceCount = r_is_objc_ptr(filtered)
+                ? cyl_send(filtered, "count", 0, 0) : 0;
+            for (uint64_t i = 0; i < sourceCount && seenCount < 4096; i++) {
+                uint64_t icon = cyl_send(filtered, "objectAtIndex:", i, 0);
+                if (!r_is_objc_ptr(icon)) continue;
+                bool duplicate = false;
+                for (NSUInteger j = 0; j < seenCount; j++) {
+                    if (seenIcons[j] == icon) { duplicate = true; break; }
+                }
+                if (duplicate) continue;
+                seenIcons[seenCount++] = icon;
+                cyl_send(icons, "addObject:", icon, 0);
+            }
+            if (r_is_objc_ptr(source)) r_release(source);
+        }
+    }
     if (r_is_objc_ptr(arguments)) r_release(arguments);
     if (r_is_objc_ptr(format)) r_release(format);
-    if (r_is_objc_ptr(leaves)) r_release(leaves);
 
     const uint64_t count = cyl_send(icons, "count", 0, 0);
     uint64_t first = count ? cyl_send(icons, "objectAtIndex:", 0, 0) : 0;
@@ -569,16 +600,22 @@ static uint64_t themer_themed_class(uint64_t usual, const char *usualName)
     uint64_t cls = themer_lookup_class(name);
     if (r_is_objc_ptr(cls)) return cls;
 
-    // What this version of SpringBoard doesn't have would change nothing.
+    // Some system icons (Settings and Phone among them) are subclasses that
+    // implement only a subset of the image methods. A missing method that the
+    // usual class does not implement would never be called, so require a
+    // usable image override but add only the selectors this class actually has.
     uint64_t check = r_sel("instancesRespondToSelector:");
-    const char *const *lists[] = { kThemerImageMethods, kThemerNoLayers };
-    const int counts[] = { 3, 2 };
-    for (int l = 0; l < 2; l++)
-        for (int i = 0; i < counts[l]; i++)
-            if (!(r_msg(usual, check, r_sel(lists[l][i]), 0, 0, 0) & 0xff)) {
-                printf("[THEMER] %s has no %s\n", usualName, lists[l][i]);
-                return 0;
-            }
+    bool imageMethodUsable[3] = {false, false, false};
+    bool hasImageMethod = false;
+    for (int i = 0; i < 3; i++) {
+        imageMethodUsable[i] = (r_msg(usual, check, r_sel(kThemerImageMethods[i]),
+                                      0, 0, 0) & 0xff) != 0;
+        if (imageMethodUsable[i]) hasImageMethod = true;
+    }
+    if (!hasImageMethod) {
+        printf("[THEMER] %s has no usable icon image method\n", usualName);
+        return 0;
+    }
 
     uint64_t stored = themer_remote_symbol_addr("objc_getAssociatedObject");
     uint64_t text = stored ? r_alloc_str(name) : 0;
@@ -587,10 +624,17 @@ static uint64_t themer_themed_class(uint64_t usual, const char *usualName)
     r_free(text);
     if (!r_is_objc_ptr(cls)) return 0;
     bool ok = true;
-    for (int i = 0; i < 3; i++) ok = themer_add_method(cls, kThemerImageMethods[i], stored, i < 2 ? "@@:@@@Q" : "@@:@@Q") && ok;
-    ok = themer_add_method(cls, kThemerNoLayers[0], stored, "B@:") && ok;
-    ok = themer_add_method(cls, kThemerNoLayers[1], stored, "@@:@@@Q") && ok;
-    ok = themer_add_method(cls, kThemerViewClass, stored, "#@:@") && ok;
+    for (int i = 0; i < 3; i++) {
+        if (imageMethodUsable[i])
+            ok = themer_add_method(cls, kThemerImageMethods[i], stored,
+                                   i < 2 ? "@@:@@@Q" : "@@:@@Q") && ok;
+    }
+    if (r_msg(usual, check, r_sel(kThemerNoLayers[0]), 0, 0, 0) & 0xff)
+        ok = themer_add_method(cls, kThemerNoLayers[0], stored, "B@:") && ok;
+    if (r_msg(usual, check, r_sel(kThemerNoLayers[1]), 0, 0, 0) & 0xff)
+        ok = themer_add_method(cls, kThemerNoLayers[1], stored, "@@:@@@Q") && ok;
+    if (r_msg(usual, check, r_sel(kThemerViewClass), 0, 0, 0) & 0xff)
+        ok = themer_add_method(cls, kThemerViewClass, stored, "#@:@") && ok;
     if (!ok) {
         // Never registered, so no icon can have it.
         r_dlsym_call(R_TIMEOUT, "objc_disposeClassPair", cls, 0, 0, 0, 0, 0, 0, 0);
@@ -714,7 +758,10 @@ static ThemerResult themer_update_icons(NSDictionary<NSString *, NSData *> *them
         if (r_is_objc_ptr(changed)) r_release(changed);
         r_release(list.icons);
     }
-    if (clock) themer_renew_image_views();
+    // Always rebuild the visible image views after a theme pass. Settings and
+    // Phone keep an image view that otherwise does not pick up a newly themed
+    // icon object until the view is recreated.
+    if (clock || result.themed > 0) themer_renew_image_views();
     for (NSNumber *image in images.allValues) r_release(image.unsignedLongLongValue);
     r_settle_us(settle);
     if (!r_last_main_ok()) result.reached = false;

@@ -238,7 +238,8 @@ check(builtin["name"] == "Samae"
       and "JinSB" in builtin["description"]
       and builtin["packages"]
       and all(pkg["id"].startswith("com.hitori.samae.") for pkg in builtin["packages"])
-      and all("JinSB" in pkg.get("author", "") for pkg in builtin["packages"]),
+      and all("JinSB" in pkg.get("author", "") for pkg in builtin["packages"]
+              if pkg["id"] != "com.hitori.samae.cameraclick"),
       "the bundled source uses Samae names and IDs while crediting JinSB")
 check('kDefaultSourceURL = @"samae://default"' in sources_m
       and '@"name": @"Samae"' in sources_m
@@ -341,11 +342,11 @@ prior = next(v for v in changelog["versions"] if v["version"] == "3.8.8")
 check("JinSB 1.0.14" in json.dumps(prior, ensure_ascii=False)
       and "Samae Native Runtime" in json.dumps(prior, ensure_ascii=False),
       "3.8.8 still lists its JinSB 1.0.14 runtime fix")
-check("## 3.9.7" in text(ROOT / "CHANGELOG.md")
-      and "source-3.9.7-blue" in readme
-      and "What’s new in 3.9.7" in readme
-      and 'MARKETING_VERSION: "3.9.7"' in project
-      and 'CURRENT_PROJECT_VERSION: "42"' in project,
-      "source version is 3.9.7 (42)")
+check("## 3.9.8" in text(ROOT / "CHANGELOG.md")
+      and "source-3.9.8-blue" in readme
+      and "What’s new in 3.9.8" in readme
+      and 'MARKETING_VERSION: "3.9.8"' in project
+      and 'CURRENT_PROJECT_VERSION: "43"' in project,
+      "source version is 3.9.8 (43)")
 
 raise SystemExit(0 if ok else 1)

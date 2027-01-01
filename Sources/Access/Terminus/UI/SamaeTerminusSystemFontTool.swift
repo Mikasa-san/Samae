@@ -578,6 +578,7 @@ struct SamaeTerminusSystemFontTool: View {
                 .samaeBannerRow()
 
                 SamaeTerminusAccessNotice(isActive: model.isTerminusUser)
+
                 Section {
                     Picker(L("Target"), selection: $target) {
                         ForEach(SamaeTerminusFontTarget.allCases) { item in
@@ -608,7 +609,7 @@ struct SamaeTerminusSystemFontTool: View {
                 } header: {
                     Text(L("Target Font"))
                 } footer: {
-                    Text(L("Replacement fonts cannot exceed the original file size. Changes revert after reboot."))
+                    Text(L("Replacement fonts cannot exceed the original file size. A Regular font also regenerates the status-bar battery and Lock Screen clock fonts, unless you use the separate Lock Screen Clock tool afterward. Changes revert after reboot."))
                 }
                 .themedCard()
 
@@ -1038,9 +1039,17 @@ struct SamaeTerminusSystemFontTool: View {
         progressTitle = String(format: L("Applying %@…"), url.lastPathComponent)
         defer { isApplying = false; progressTitle = ""; progressSubtitle = nil }
 
+        guard SamaeFontBackupStore.ensureBackup(of: path) else {
+            isApplying = false
+            feedback = ToolOperationFeedback(
+                kind: .error, title: L("Could not back up the original"),
+                detail: L("Samae will not overwrite a font it cannot restore."))
+            return
+        }
         let result = await registry.stageOrWriteAsync(
             data: data, targetPath: path, label: "font:custom")
         if result.ok {
+            _ = SamaeAppliedFontStore.remember(path: path, data: data)
             feedback = ToolOperationFeedback(
                 kind: .info,
                 title: String(format: L("Replaced %@"), (path as NSString).lastPathComponent),
@@ -1344,6 +1353,7 @@ struct SamaeTerminusSystemFontTool: View {
         var succeededTargets: [SamaeTerminusFontTarget] = []
         var failureReasons: [String] = []
         var technicalLines: [String] = []
+        var appliedSFUI: Data?
 
         for (idx, t) in targets.enumerated() {
             progressTitle = String(format: L("Applying %@…"), name)
@@ -1365,6 +1375,11 @@ struct SamaeTerminusSystemFontTool: View {
                 continue
             }
 
+            guard SamaeFontBackupStore.ensureBackup(of: t.systemPath) else {
+                failureReasons.append("\(t.title): \(L("Could not back up the original"))")
+                technicalLines.append("[\(t.title)] could not back up the original; refused to overwrite")
+                continue
+            }
             let result = await registry.stageOrWriteAsync(
                 data: payload,
                 targetPath: t.systemPath,
@@ -1373,9 +1388,40 @@ struct SamaeTerminusSystemFontTool: View {
             technicalLines.append("[\(t.title)] \(result.message)")
             if result.ok {
                 succeededTargets.append(t)
+                _ = SamaeAppliedFontStore.remember(path: t.systemPath, data: payload)
+                if t == .regular { appliedSFUI = payload }
                 reloadFontDaemons()
             } else {
                 failureReasons.append("\(t.title): \(L("Write failed"))")
+            }
+        }
+
+        // F0nt parity: the battery percentage and Lock Screen clock do not use
+        // SFUI, so regenerate them from the applied Regular font. Both writes
+        // go through the same backup and page-cache path; failures stay
+        // visible without undoing the system font that was just written.
+        if let sfui = appliedSFUI {
+            progressTitle = L("Generating battery and clock fonts…")
+            progressSubtitle = nil
+            switch await SamaeFontPackApplier.applyStatusBarFont(fromSFUI: sfui) {
+            case .success:
+                technicalLines.append("[Battery] generated from the applied Regular font")
+                reloadFontDaemons()
+            case .skipped:
+                technicalLines.append("[Battery] target not present on this build; skipped")
+            case .failure(let reason):
+                failureReasons.append(reason)
+                technicalLines.append("[Battery] \(reason)")
+            }
+            switch await SamaeFontPackApplier.applyClockFont(fromSFUI: sfui) {
+            case .success:
+                technicalLines.append("[Lock Screen clock] generated from the applied Regular font")
+                reloadFontDaemons()
+            case .skipped:
+                technicalLines.append("[Lock Screen clock] target not present on this build; skipped")
+            case .failure(let reason):
+                failureReasons.append(reason)
+                technicalLines.append("[Lock Screen clock] \(reason)")
             }
         }
 
@@ -1547,48 +1593,22 @@ struct SamaeTerminusSystemFontTool: View {
             progressSubtitle = nil
         }
 
-        let items: [(SamaeTerminusFontTarget, Data)] = await Task.detached(priority: .userInitiated) {
-            var found: [(SamaeTerminusFontTarget, Data)] = []
-            if let data = SamaeTerminusFontTemplateStore.originalSFUIBackup() {
-                found.append((.regular, data))
-            }
-            if let data = SamaeTerminusFontTemplateStore.originalPingFangBackup() {
-                found.append((.chinese, data))
-            }
-            return found
-        }.value
-
-        guard !items.isEmpty else {
+        // Covers every font written by Font Overwrite, System Font Packs and
+        // the generated battery/clock companions. The shared per-build store
+        // also imports older Samae backups without overwriting them.
+        let result = await SamaeFontBackupStore.restoreAll()
+        let restoredCount = result.restored
+        let failedCount = result.failures.count
+        let technicalLines = result.failures
+        if restoredCount == 0, failedCount == 0 {
             feedback = ToolOperationFeedback(
                 kind: .info,
                 title: L("No font backups found"),
-                detail: L("No original font backups found. A reboot also restores default fonts.")
+                detail: L("No changed fonts need restoring. A reboot also restores default fonts.")
             )
             return
         }
-
-        var restoredCount = 0
-        var failedCount = 0
-        var technicalLines: [String] = []
-
-        for (idx, (t, data)) in items.enumerated() {
-            progressSubtitle = items.count > 1
-                ? String(format: L("%@ (%d of %d)"), t.title, idx + 1, items.count)
-                : t.title
-
-            let result = await registry.stageOrWriteAsync(
-                data: data,
-                targetPath: t.systemPath,
-                label: "font-restore-\(t.rawValue)"
-            )
-            technicalLines.append("[\(t.title)] \(result.message)")
-            if result.ok {
-                restoredCount += 1
-                reloadFontDaemons()
-            } else {
-                failedCount += 1
-            }
-        }
+        if restoredCount > 0 { reloadFontDaemons() }
 
         refreshTargetSizes()
 

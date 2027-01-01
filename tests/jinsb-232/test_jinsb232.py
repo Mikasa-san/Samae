@@ -94,9 +94,9 @@ check("JinSB 2.0.1 through 2.3.2" in review and "2.2.2" in review
 readme = text(ROOT / "README.md")
 check("JinSB 2.0.1 through 2.3.2" in readme and "KeyboardStyle" in readme,
       "README describes the JinSB 2.3.2 port")
-check('MARKETING_VERSION: "3.9.7"' in text(ROOT / "project.yml")
-      and "## 3.9.7" in text(ROOT / "CHANGELOG.md")
+check('MARKETING_VERSION: "3.9.8"' in text(ROOT / "project.yml")
+      and "## 3.9.8" in text(ROOT / "CHANGELOG.md")
       and "## 3.9.5" in text(ROOT / "CHANGELOG.md"),
-      "release metadata is 3.9.7 and keeps the 3.9.5 entry")
+      "release metadata is 3.9.8 and keeps the 3.9.5 entry")
 
 sys.exit(0 if ok else 1)

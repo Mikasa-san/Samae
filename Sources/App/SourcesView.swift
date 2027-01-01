@@ -41,6 +41,7 @@ final class SourcesModel: ObservableObject {
     @Published var builtIns: [BuiltInSource] = []
     @Published var nativeSources: [NativeSourceInfo] = []
     @Published var wallpaperURL = ""
+    @Published var fontStoreURL = ""
 
     init() {
         loadBuiltIns()
@@ -64,6 +65,7 @@ final class SourcesModel: ObservableObject {
             nativeSources = []
         }
         refreshWallpaper()
+        refreshFontStore()
     }
 
     func refreshNative() {
@@ -84,6 +86,10 @@ final class SourcesModel: ObservableObject {
 
     func refreshWallpaper() {
         wallpaperURL = UserDefaults.standard.string(forKey: "wallpaperRepoURL") ?? ""
+    }
+
+    func refreshFontStore() {
+        fontStoreURL = SamaeFontStore.hasCustomSource ? SamaeFontStore.sourceString : ""
     }
 
     func addNative(_ raw: String) -> String? {
@@ -115,6 +121,27 @@ final class SourcesModel: ObservableObject {
         UserDefaults.standard.removeObject(forKey: "wallpaperRepoURL")
         refreshWallpaper()
     }
+
+    func setFontStore(_ raw: String) -> String? {
+        do {
+            try SamaeFontStore.setSource(raw)
+            refreshFontStore()
+            NotificationCenter.default.post(name: .samaeFontStoreSourceChanged, object: nil)
+            return nil
+        } catch {
+            return L("Enter a valid HTTPS font-store index, GitHub repository or owner/repository.")
+        }
+    }
+
+    func removeFontStore() {
+        SamaeFontStore.resetSource()
+        refreshFontStore()
+        NotificationCenter.default.post(name: .samaeFontStoreSourceChanged, object: nil)
+    }
+}
+
+extension Notification.Name {
+    static let samaeFontStoreSourceChanged = Notification.Name("SamaeFontStoreSourceChanged")
 }
 
 struct SourcesView: View {
@@ -160,6 +187,9 @@ struct SourcesView: View {
                 ForEach(customSileoRepositories) { repository in
                     customSileoRow(repository)
                 }
+                if !model.fontStoreURL.isEmpty {
+                    customFontStoreRow
+                }
                 if !model.wallpaperURL.isEmpty {
                     wallpaperRow
                 }
@@ -174,8 +204,8 @@ struct SourcesView: View {
                 Text(L("Sources"))
             } footer: {
                 Text(nativeSourcesSupported
-                     ? L("Built-in sources are always available. Added sources appear here, labelled by what they provide. Sources are for JinSB native tweaks, theme and font .deb packages, and wallpaper feeds; app sources can be copied to a signing tool.")
-                     : L("Built-in sources are always available. Added sources appear here, labelled by what they provide. Theme and font .deb packages and wallpaper feeds can be added here; app sources can be copied to a signing tool."))
+                     ? L("Built-in sources are always available. Added sources appear here, labelled by what they provide. Sources are for JinSB native tweaks, theme and font .deb packages, font stores and wallpaper feeds; app sources can be copied to a signing tool.")
+                     : L("Built-in sources are always available. Added sources appear here, labelled by what they provide. Theme and font .deb packages, font stores and wallpaper feeds can be added here; app sources can be copied to a signing tool."))
             }
             .themedCard()
         }
@@ -246,6 +276,14 @@ struct SourcesView: View {
                 Spacer(minLength: 4)
                 sileoMenu(defaultURL: true, repositoryID: nil)
             }
+        case "fontStore":
+            NavigationLink {
+                SamaeFontStoreView()
+            } label: {
+                sourceInfo(icon: source.symbol, tint: tint(source.tint),
+                           title: source.name, purpose: builtInPurpose(source),
+                           detail: source.description, url: source.url)
+            }
         default:
             EmptyView()
         }
@@ -306,6 +344,33 @@ struct SourcesView: View {
                     model.removeWallpaper()
                 } label: {
                     Label(L("Remove Feed"), systemImage: "trash")
+                }
+            } label: {
+                Image(systemName: "ellipsis.circle")
+                    .font(.title3)
+                    .padding(8)
+            }
+            .buttonStyle(.borderless)
+        }
+    }
+
+    private var customFontStoreRow: some View {
+        HStack(spacing: 8) {
+            NavigationLink {
+                SamaeFontStoreView()
+            } label: {
+                sourceInfo(icon: "textformat.alt", tint: .green,
+                           title: L("Custom font store"),
+                           purpose: L("Font store") + " · " + L("Active"),
+                           detail: L("Overrides the built-in F0nt-Store until removed."),
+                           url: model.fontStoreURL)
+            }
+            Spacer(minLength: 4)
+            Menu {
+                Button(role: .destructive) {
+                    model.removeFontStore()
+                } label: {
+                    Label(L("Use Built-in F0nt-Store"), systemImage: "arrow.uturn.backward")
                 }
             } label: {
                 Image(systemName: "ellipsis.circle")
@@ -468,6 +533,7 @@ private struct ExternalAppSourceView: View {
 private enum AddSourceKind: String, CaseIterable, Identifiable {
     case native
     case sileo
+    case fontStore
     case wallpaper
 
     var id: String { rawValue }
@@ -476,6 +542,7 @@ private enum AddSourceKind: String, CaseIterable, Identifiable {
         switch self {
         case .native: return L("Native tweaks (JinSB format)")
         case .sileo: return L("Themes and fonts (.deb)")
+        case .fontStore: return L("Font store")
         case .wallpaper: return L("Wallpaper feed")
         }
     }
@@ -484,6 +551,7 @@ private enum AddSourceKind: String, CaseIterable, Identifiable {
         switch self {
         case .native: return L("Source repo.json URL")
         case .sileo: return L("Repository root URL")
+        case .fontStore: return L("Font-store index URL")
         case .wallpaper: return L("Wallpaper JSON feed URL")
         }
     }
@@ -494,6 +562,8 @@ private enum AddSourceKind: String, CaseIterable, Identifiable {
             return L("A JinSB/Samae source has repo.json at the address, or points directly at that JSON. It is fetched over HTTPS.")
         case .sileo:
             return L("Samae reads the repository's Packages index and shows its theme and font packages. The URL is the repository root.")
+        case .fontStore:
+            return L("Enter https://…/index.json, a GitHub repository URL or owner/repository. This replaces the built-in F0nt-Store default until removed.")
         case .wallpaper:
             return L("One custom wallpaper feed is kept. It must return JSON in the Nugget-Wallpapers format.")
         }
@@ -575,6 +645,9 @@ private struct SourceAddSheet: View {
             dismiss()
         case .sileo:
             if let error = await sileo.addRepository(url) { errorMessage = error; return }
+            dismiss()
+        case .fontStore:
+            if let error = model.setFontStore(url) { errorMessage = error; return }
             dismiss()
         case .wallpaper:
             if let error = model.setWallpaper(url) { errorMessage = error; return }

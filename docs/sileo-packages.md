@@ -9,7 +9,7 @@ maintainer scripts.
 Open **Settings → Sources** and tap **Add Source**, then choose **Themes and
 fonts (.deb)**. The same repository list is available from the Sileo browsers:
 
-- **SnowBoard Lite → Sileo Repositories & .deb**
+- **Icon Themes → SnowBoard Lite → Sileo Repositories & .deb**
 - **Icon Themes → Browse Sileo theme packages**
 - **Font Overwrite → Browse Sileo Font Repositories** or **Import Local Fonts**
   for a local `.deb`
@@ -26,7 +26,7 @@ section are shown. Repository URLs must use HTTP or HTTPS.
 
 ## Theme packages
 
-Both SnowBoard Lite and Icon Themes use the same browser. A theme package can
+Icon Themes contains SnowBoard Lite, and both use the same browser. A theme package can
 contain one `.theme` folder or several variants (FelicityPro, for example,
 contains six). Samae extracts every one of them:
 

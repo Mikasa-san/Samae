@@ -17,7 +17,7 @@
       "name": "JinSB native tweaks",
       "kind": "native",
       "purpose": "Native JavaScript tweaks",
-      "description": "Built-in JinSB-format source: ClearDock, LabelFade, NoPageDots and app tweaks. Add your own JinSB-format sources below.",
+      "description": "Built-in JinSB-format source: CameraClick, ClearDock, LabelFade, NoPageDots and app tweaks. Add your own JinSB-format sources below.",
       "url": "samae://default",
       "website": "https://github.com/34306/jinsb",
       "symbol": "puzzlepiece.extension.fill",
@@ -43,6 +43,17 @@
       "url": "https://siieo.github.io/",
       "symbol": "paintpalette.fill",
       "tint": "pink"
+    },
+    {
+      "id": "f0nt-store",
+      "name": "F0nt-Store",
+      "kind": "fontStore",
+      "purpose": "Font store",
+      "description": "Default font store. Browse previewed system-font packs and apply them in one tap.",
+      "url": "https://raw.githubusercontent.com/YangJiiii/F0nt-Store/main/index.json",
+      "website": "https://github.com/YangJiiii/F0nt-Store",
+      "symbol": "square.grid.2x2.fill",
+      "tint": "green"
     }
   ]
 }

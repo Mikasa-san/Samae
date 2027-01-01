@@ -36,8 +36,9 @@ runtime_m = text(SRC / "Access/SamaeNative/SamaeNativeRuntime.m")
 bridge = text(SRC / "Access/CardFace-Bridging-Header.h")
 
 by_id = {entry["id"]: entry for entry in sources_json}
-check(set(by_id) == {"samae-app", "jinsb-native", "cyanide-terminus", "sileo-themes"},
-      "the built-in source list defines Samae, JinSB, companion app and theme repositories")
+check(set(by_id) == {"samae-app", "jinsb-native", "cyanide-terminus", "sileo-themes",
+                     "f0nt-store"},
+      "the built-in source list defines Samae, JinSB, companion app, theme and default font-store repositories")
 check(by_id["samae-app"]["name"] == "Samae"
       and by_id["samae-app"]["kind"] == "app"
       and by_id["samae-app"]["purpose"] == "App updates"
@@ -59,6 +60,11 @@ check(by_id["sileo-themes"]["name"] == "siieo.github.io"
       and by_id["sileo-themes"]["purpose"] == "Themes and fonts (.deb)"
       and by_id["sileo-themes"]["url"] == "https://siieo.github.io/",
       "the siieo entry is labelled as the theme and font .deb repository")
+check(by_id["f0nt-store"]["name"] == "F0nt-Store"
+      and by_id["f0nt-store"]["kind"] == "fontStore"
+      and by_id["f0nt-store"]["purpose"] == "Font store"
+      and by_id["f0nt-store"]["url"].endswith("/F0nt-Store/main/index.json"),
+      "the F0nt-Store entry is the built-in default font source")
 
 check("BuiltInSources" in sources_view and "SourceAddSheet" in sources_view
       and "SourcesModel" in sources_view and "Add Source" in sources_view,
@@ -77,9 +83,11 @@ check('UserDefaults.standard.set(value, forKey: "wallpaperRepoURL")' in sources_
       and "Custom wallpaper feed" in sources_view,
       "the custom wallpaper feed is managed from the same source list")
 check("case native" in sources_view and "case sileo" in sources_view
-      and "case wallpaper" in sources_view and "Native tweaks (JinSB format)" in sources_view
-      and "Themes and fonts (.deb)" in sources_view and "Wallpaper feed" in sources_view,
-      "the single Add Source flow offers native tweaks, .deb repositories and wallpaper feeds")
+      and "case fontStore" in sources_view and "case wallpaper" in sources_view
+      and "Native tweaks (JinSB format)" in sources_view
+      and "Themes and fonts (.deb)" in sources_view and "Font store" in sources_view
+      and "Wallpaper feed" in sources_view,
+      "the single Add Source flow offers native tweaks, .deb repositories, font stores and wallpaper feeds")
 check("AppSourceView()" in sources_view and "ExternalAppSourceView" in sources_view
       and "SamaeNativeSourcesTool()" in sources_view,
       "the unified list links to app updates, companion app details and the native tweak browser")

@@ -1,6 +1,63 @@
 {
   "versions": [
     {
+      "version": "3.9.8",
+      "date": "2027-01-01",
+      "notes": "# Samae 3.9.8\n\nF0nt's font features are now part of Samae, with F0nt-Store as the built-in default font store.\n\n## Font Store\n\n- Settings > Sources gains a built-in F0nt-Store row. The new Font Store opens from it and from Tools.\n- Browse a preview grid, search by name, author, description or tags, zoom the preview and apply in one tap.\n- Downloads show progress and can be cancelled. Index version, pack byte size and SHA-256 are verified; cached packs are verified again.\n- A custom HTTPS font-store index, GitHub repository or owner/repository overrides F0nt-Store through the existing Add Source flow. Removing it restores F0nt-Store.\n\n## System Font Packs\n\n- Apply F0nt-style ZIP packs using the Core/SFUI.ttf and CoreUI/Keycaps.ttc layout. Every entry must match an existing system font; arbitrary paths are rejected.\n- TrueType, TTC, OTF and WOFF2 font files can be imported by system-font filename. Emoji files are applied to both AppleColorEmoji collections.\n- Pack ZIPs reject traversal, hidden metadata, encryption, ZIP64 and oversized entries. Fonts larger than the target are encoded to WOFF2 and padded to the original size.\n- An applied SFUI font generates the status-bar battery font (with light and bold weights) and the Lock Screen clock collection unless the pack supplies them.\n- Font Store and System Font Packs can respring after applying. The setting can be turned off to review the result first.\n\n## Keyboard and backups\n\n- Keyboard files are written after the existing Terminus keyboard-cache grant and UIKit cache purge. Re-apply Keyboard Font rewrites remembered keyboard fonts without another import.\n- Originals are saved once per iOS build before the first write for every target, including battery, clock, keyboard, emoji and custom-path fonts.\n- Font backups and applied-font records are part of the persistent backup tree that survives deleting Samae. Older SFUI, PingFang and clock backups are migrated without replacing newer files.\n- Restore Default Fonts now covers every changed font through the shared store.\n\n## Sources and credits\n\n- Font-store creation and removal stay in Settings > Sources; there is no second source editor.\n- F0nt (GPL-3.0), F0nt-Store and WDBFontOverwrite are credited. F0nt's kernel bridge and permission grants are not copied; all writes use Samae's Terminus backend.\n\n## Cleaner Tools\n\n- Tools is reduced from 38 top-level rows in 10 groups to 25 rows in 8 sorted groups. Font Store, Font Overwrite, System Font Packs, Lock Screen Clock Font and Keyboard Skin now live in one Fonts hub.\n- SnowBoard Lite and Real App Icon moved from Tools into Themes > Icon Themes. App Tweaks keeps only 3 App Bypass and App Decrypt; the Terminus Maintenance group is folded into the new SpringBoard Tweaks hub.\n- The SpringBoard hub sorts Home Screen, Clock/Grid/Overlays, Effects and Device/Services instead of listing every child tool at the top level.\n\n## Terminus after respring\n\n- Samae still releases the Terminus kernel/socket carrier before a respring because leaving it installed can panic in sbflush.\n- The boot-scoped token strings now live in a protected, non-backed-up file. They are migrated from the old preferences copy and stale tokens are cleared.\n- After Samae's own respring, the app automatically re-consumes valid tokens and warms the kernel backend when it becomes active. A live kernel session cannot survive process termination, so the normal automatic route still applies if iOS ends the app.\n\n## Settings and Phone theming\n\n- The SpringBoard icon themer now merges every available icon-model collection and accepts icon classes with only partial image-method support.\n- Settings/Phone theme aliases also stage canonical bundle-ID filenames, and visible icon views are recreated after the theme pass.\n\n## CameraClick\n\n- The built-in source now includes CameraClick by elixss (GPL-3.0) from PR #74: one, two and three Camera Control clicks each run the Action Button's action, the flashlight, the camera or Silent Mode, also on the Lock Screen and with the display off.\n- It is off until installed from the built-in source and needs the native runtime plus an iPhone with Camera Control. In iOS Settings > Camera > Camera Control, choose None so iOS does not also open its own app.\n- The other seven built-in packages are unchanged. elixss is credited in the package, Credits & Licenses, README and third-party notices.\n\n## Validation\n\n- 34 test files and 1,064 checks pass. A compiled macOS host test checks ZIP mapping, catalog parsing, WOFF2 fitting, the variable battery font and the Lock Screen clock TTC.\n- No phone was touched for this batch; runtime behavior on iOS is compile and static checked only.\n\n## Build\n\n- Version 3.9.8 (43), arm64e.\n",
+      "items": [
+        {
+          "icon": "square.grid.2x2.fill",
+          "title": "Cleaner Tools",
+          "detail": "One Fonts hub, one SpringBoard hub, and SnowBoard Lite/Real App Icon under Icon Themes."
+        },
+        {
+          "icon": "arrow.clockwise.circle.fill",
+          "title": "Terminus resumes after respring",
+          "detail": "Boot tokens are kept in a protected file and access/kernel warm-up resumes automatically."
+        },
+        {
+          "icon": "paintpalette.fill",
+          "title": "Phone and Settings theming",
+          "detail": "Icon-model collections, partial icon classes and canonical aliases are handled."
+        },
+        {
+          "icon": "camera.aperture",
+          "title": "CameraClick built in",
+          "detail": "One, two and three Camera Control clicks, each with its own action; credited to elixss (GPL-3.0)."
+        },
+        {
+          "icon": "square.grid.2x2.fill",
+          "title": "F0nt-Store by default",
+          "detail": "Browse previewed system-font packs with search, verified downloads and one-tap apply."
+        },
+        {
+          "icon": "shippingbox.fill",
+          "title": "F0nt system packs",
+          "detail": "ZIP packs and matching font files, WOFF2 fitting, battery and Lock Screen clock generation."
+        },
+        {
+          "icon": "keyboard",
+          "title": "Keyboard font re-apply",
+          "detail": "Clears the keyboard cache and remembers applied fonts for a no-import re-apply."
+        },
+        {
+          "icon": "externaldrive.fill",
+          "title": "Persistent font backups",
+          "detail": "Every target is backed up per iOS build and restored through Terminus."
+        },
+        {
+          "icon": "link",
+          "title": "Sources stays unified",
+          "detail": "F0nt-Store and custom font-store feeds are managed with the other repositories."
+        },
+        {
+          "icon": "checkmark.seal.fill",
+          "title": "GPL attribution",
+          "detail": "F0nt is GPL-3.0; its license and credits ship with Samae's own Terminus writer."
+        }
+      ]
+    },
+    {
       "version": "3.9.7",
       "date": "2027-01-01",
       "notes": "# Samae 3.9.7\n\nEvery source is managed from Settings > Sources, backups survive reinstalling the app, and Hidden SpringBoard Settings is removed.\n\n## One Sources screen\n\n- Built-in rows label this project's app source, JinSB native tweaks, the companion app source and the default theme and font .deb repository, with descriptions and URLs.\n- One Add Source flow adds JinSB-format native tweak sources, theme and font .deb repositories and a custom wallpaper feed.\n- The Sileo browsers keep browsing, saved packages and local .deb import but link to Sources. The native tweak browser is read-only. The wallpaper catalogue takes its feed from Sources.\n- JinSB native sources and the native add option stay hidden outside iOS 27.0-27.2.1. The Sources screen remains available for app, .deb and wallpaper sources.\n\n## Backups survive reinstall\n\n- All backup folders now live in /private/var/mobile/Media/Samae/Backups, outside the app container.\n- Existing backups are migrated on launch and the old paths become symlinks. Deleting Samae removes only those links; reinstall Samae to see and restore the backups again.\n- Covered backups include status bar, preferences, tones, resolution, profiles, system actions, dialer, CarPlay wallpapers, badges, Icon Themes and their restore records, PosterBoard, layout, Control Center, daemons, Wallet cards, MobileGestalt, shortcut options, Clock Font, Keyboard Skin, keypad, App Sounds and Launch Images.\n- The normal reset keeps backups. Reset Everything Including Backups deletes the persistent folder.\n\n## Hidden SpringBoard Settings removed\n\n- The separate two-switch page and its Tools entry are gone.\n\n## Validation\n\n- 31 test files and 1,002 checks pass, including a compiled host migration test that deletes the simulated app container and verifies the links and data after reinstall.\n- No device testing was done for this batch; runtime behavior is compile and static checked only.\n\n## Build\n\n- Version 3.9.7 (42), arm64e.\n",

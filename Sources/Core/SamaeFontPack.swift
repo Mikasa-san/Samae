@@ -227,8 +227,9 @@ enum SamaeFontPack {
                 throw SamaeFontPackError.unsupportedArchive("entry exceeds \(maxEntrySize) bytes")
             }
             let nameStart = index + 46
-            let nameData = data.subdata(in: (data.startIndex + nameStart)
-                ..<(data.startIndex + nameStart + nameLength))
+            let lower = data.startIndex + nameStart
+            let upper = lower + nameLength
+            let nameData = data.subdata(in: lower..<upper)
             let name = String(data: nameData, encoding: .utf8)
                 ?? String(data: nameData, encoding: .isoLatin1) ?? ""
             entries.append(SamaeFontPackEntry(

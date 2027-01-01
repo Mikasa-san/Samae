@@ -41,7 +41,8 @@ for name in ("SamaeTerminusTweakDisableAppLibraryInSession",
              "SamaeTerminusLayoutExtrasPrepareDeviceInfo"):
     check(name in source, f"wrapper calls {name}")
 
-check("SamaeTerminusOneShotTool()" in TOOLS_VIEW.read_text(), "Tools tab lists One-Shot Tweaks")
+check("SamaeTerminusOneShotTool()" in (ROOT / "Sources/App/SpringBoardHubView.swift").read_text(),
+      "SpringBoard hub lists One-Shot Tweaks")
 for label in ("Disable App Library", "Disable Icon Fly-In", "Hide New App Dots",
               "Hide Dock Background", "Hide Page Dots", "Zero Wake Animation",
               "Zero Backlight Fade", "Double-Tap to Lock", "Drag Coefficient",

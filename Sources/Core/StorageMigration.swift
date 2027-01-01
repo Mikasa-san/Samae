@@ -96,6 +96,9 @@ enum AppDataReset: String {
         try remove(ownedFolder, keeping: self == .keepBackups ? backupPaths : [], fm: fm)
         try remove(documents.appendingPathComponent("CardFace"),
                    keeping: self == .keepBackups ? ["Backups", "applied.json"] : [], fm: fm)
+        // Imported system-font files and font-store downloads are working
+        // copies, not backups. Resetting app data removes them in both modes.
+        try remove(documents.appendingPathComponent("SystemFontImports"), keeping: [], fm: fm)
         try remove(documents.appendingPathComponent("SamaeVault"), keeping: [], fm: fm)
         try remove(documents.appendingPathComponent("theme-bg.jpg"), keeping: [], fm: fm)
 
@@ -119,7 +122,7 @@ enum AppDataReset: String {
             }
         }
         if let caches = caches?.resolvingSymlinksInPath() {
-            for directory in ["AppIcons", "SamaeRuntime"] {
+            for directory in ["AppIcons", "SamaeRuntime", "FontStore"] {
                 try remove(caches.appendingPathComponent(directory), keeping: [], fm: fm)
             }
         }

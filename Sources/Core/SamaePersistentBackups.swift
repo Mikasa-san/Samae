@@ -63,8 +63,12 @@ enum SamaePersistentBackups {
         Item(base: .documents, relativePath: "CardFace/Backups", isDirectory: true),
         Item(base: .documents, relativePath: "CardFace/applied.json", isDirectory: false),
         Item(base: .documents, relativePath: "mobilegestalt-backup.plist", isDirectory: false),
+        Item(base: .documents, relativePath: "SFUI-original.ttf", isDirectory: false),
+        Item(base: .documents, relativePath: "PingFangUI-original.ttc", isDirectory: false),
         // Application Support/versioned container
         Item(base: .applicationSupport, relativePath: "ShortcutOptionsBackups", isDirectory: true),
+        Item(base: .applicationSupport, relativePath: "FontBackup", isDirectory: true),
+        Item(base: .applicationSupport, relativePath: "AppliedFonts", isDirectory: true),
         Item(base: .applicationSupport, relativePath: "SamaeTerminusClockFontOriginals", isDirectory: true),
         Item(base: .applicationSupport, relativePath: "SamaeTerminusKeyboardSkinOriginals", isDirectory: true),
         Item(base: .applicationSupport, relativePath: "KeypadArtworkOriginals", isDirectory: true),

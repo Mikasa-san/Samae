@@ -35,8 +35,8 @@ catalog = tools_swift[start:end]
 group_starts = [(m.start(), m.group(1))
                 for m in re.finditer(r'ToolGroup\(title: "([^"]+)"', catalog)]
 group_titles = [title for _, title in group_starts]
-check(len(group_titles) == 10 and len(set(group_titles)) == len(group_titles),
-      "the Tools catalog has 10 differently named sections")
+check(len(group_titles) == 8 and len(set(group_titles)) == len(group_titles),
+      "the Tools catalog has 8 differently named sections after hub consolidation")
 
 tool_pattern = re.compile(
     r'ToolDef\(icon: "([^"]+)",.*?title: L\("([^"]+)"\),\s*'
@@ -49,7 +49,7 @@ for match in tool_pattern.finditer(catalog):
 
 check(len(tools) == catalog.count("ToolDef(icon:"),
       "all ToolDef entries were readable by the audit")
-check(len(tools) == 37, "the Tools catalog has 37 entries after removing duplicate source and hidden-settings screens")
+check(len(tools) == 25, "the Tools catalog has 25 entries after Fonts, SpringBoard and Icon hub consolidation")
 
 by_group = defaultdict(list)
 for group, title, icon, detail in tools:
@@ -72,17 +72,12 @@ check(len(all_titles) == len(set(all_titles)),
       "no tool title appears twice anywhere in Tools")
 
 app_tweaks = by_group["App Tweaks"]
-expected = ["App Decrypt", "Real App Icon", "Keyboard Skin", "3 App Bypass",
-            "Font Overwrite", "Lock Screen Clock Font", "SnowBoard Lite"]
-check([t for t, _, _ in app_tweaks] == expected,
-      "App Tweaks lists every tool once, in order")
-check(sum(1 for t, _, _ in app_tweaks if t == "Real App Icon") == 1
-      and sum(1 for t, _, _ in app_tweaks if t == "3 App Bypass") == 1,
-      "Real App Icon and 3 App Bypass each appear exactly once")
-check(sum(1 for _, icon, _ in app_tweaks if icon == "app.badge.checkmark") == 2,
-      "the two rows that share a symbol now have distinct identities")
-check(len({f"{icon}|{title}|{detail}" for title, icon, detail in app_tweaks}) == 7,
-      "all seven App Tweaks rows have distinct IDs despite the shared symbol")
+check([t for t, _, _ in app_tweaks] == ["3 App Bypass", "App Decrypt"],
+      "App Tweaks keeps only the app-level tools, sorted by title")
+check(not any(title in {"Real App Icon", "Keyboard Skin", "Font Store", "Font Overwrite",
+                        "Lock Screen Clock Font", "SnowBoard Lite"}
+              for _, title, _, _ in tools),
+      "font, SnowBoard and real-icon features are no longer duplicated as Tools rows")
 
 # CreditsView had the same identity mistake for project rows whose links are
 # intentionally the same repository.

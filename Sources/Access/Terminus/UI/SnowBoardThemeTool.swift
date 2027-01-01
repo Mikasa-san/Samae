@@ -215,6 +215,29 @@ private enum SnowBoardThemeLoader {
         for (name, source) in chosen {
             try fm.copyItem(at: source, to: staging.appendingPathComponent(name))
         }
+        // Also stage a canonical bundle-ID name for display-name aliases such
+        // as Settings.png/Phone.png. The native themer resolves these too, but
+        // exact names keep the two system apps working even when a theme mixes
+        // @2x/@3x, -large and localized-style suffixes.
+        var canonical: [String: (source: URL, size: Int64)] = [:]
+        for (name, source) in chosen {
+            let size = sizes[name] ?? 0
+            for target in SamaeTerminusMappedIconBundleIDs(name, nil) where !target.isEmpty {
+                guard chosen[target + ".png"] == nil else { continue }
+                guard !chosen.keys.contains(where: {
+                    $0.lowercased().hasPrefix(target.lowercased())
+                }) else { continue }
+                if canonical[target] == nil || canonical[target]!.size < size {
+                    canonical[target] = (source, size)
+                }
+            }
+        }
+        for (target, entry) in canonical {
+            let destination = staging.appendingPathComponent(target + ".png")
+            if !fm.fileExists(atPath: destination.path) {
+                try fm.copyItem(at: entry.source, to: destination)
+            }
+        }
         return staging
     }
 

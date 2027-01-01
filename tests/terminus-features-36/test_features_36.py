@@ -144,9 +144,10 @@ check("SamaeNativeRuntimeCreateSourcesBrowserViewController" in sources_tool
 
 # Tools are registered.
 tools = text(SRC / "App/ToolsView.swift")
+springboard_hub = text(SRC / "App/SpringBoardHubView.swift")
 for name in ("SamaeTerminusDeviceTweaksTool", "SamaeTerminusLiveTweaksTool",
              "SamaeTerminusCylinderTool"):
-    check(name + "()" in tools, f"Tools tab lists {name}")
+    check(name + "()" in springboard_hub, f"SpringBoard hub lists {name}")
 
 # Carrier Alias matching rules, compiled and run on the host.
 with tempfile.TemporaryDirectory() as td:
@@ -170,8 +171,8 @@ hits = [p.name for p in ui_files if brand.search(text(p))]
 check(not hits, "new UI files carry no legacy vendor branding" + (f" ({', '.join(hits)})" if hits else ""))
 
 project = text(ROOT / "project.yml")
-check('MARKETING_VERSION: "3.9.7"' in project and 'CURRENT_PROJECT_VERSION: "42"' in project,
-      "project version is 3.9.7 (42)")
+check('MARKETING_VERSION: "3.9.8"' in project and 'CURRENT_PROJECT_VERSION: "43"' in project,
+      "project version is 3.9.8 (43)")
 changelog = text(ROOT / "CHANGELOG.md")
 check("## 3.6 (" in changelog, "CHANGELOG has the 3.6 entry")
 versions = json.loads(text(SRC / "Resources/changelog.json"))["versions"]

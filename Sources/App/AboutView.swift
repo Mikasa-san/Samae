@@ -45,6 +45,16 @@ struct CreditsView: View {
         .init(login: "ecc521", name: "ecc521", projects: [
             .init(name: "Terminus", license: "GPL-3.0", url: "https://github.com/ecc521")
         ]),
+        .init(login: "YangJiiii", name: "YangJiiii", projects: [
+            .init(name: "F0nt", license: "GPL-3.0", url: "https://github.com/YangJiiii/F0nt"),
+            .init(name: "F0nt-Store (default font source)", license: "", url: "https://github.com/YangJiiii/F0nt-Store")
+        ]),
+        .init(login: "ginsudev", name: "ginsudev", projects: [
+            .init(name: "WDBFontOverwrite (F0nt lineage)", license: "", url: "https://github.com/ginsudev/WDBFontOverwrite")
+        ]),
+        .init(login: "elixss", name: "elixss", projects: [
+            .init(name: "CameraClick (built-in source)", license: "GPL-3.0", url: "https://github.com/elixss/CameraClick")
+        ]),
         .init(login: "34306", name: "Little 34306", projects: [
             .init(name: "JinSB Terminus extensions", license: "GPL-3.0", url: "https://github.com/34306/jinsb"),
             .init(name: "JinSB native runtime, source format & tweaks", license: "By permission; Atria GPL-3.0", url: "https://github.com/34306/jinsb")

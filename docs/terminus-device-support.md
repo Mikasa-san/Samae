@@ -115,6 +115,13 @@ Samae therefore keeps the current core rather than importing that rewrite.
   automatically for file access for the rest of the boot. An explicit **Run
   Terminus** or confirmed **Test Access** on these chips always establishes the
   kernel backend, even if cached tokens already exist.
+- **After a respring**, Samae still releases the Terminus kernel/socket
+  carrier first (leaving it installed can panic in `sbflush`). It stores the
+  boot-scoped sandbox token strings in a protected, non-backed-up file and,
+  when the app becomes active again, automatically re-consumes them and warms
+  the kernel backend. A live kernel session cannot survive Samae's process
+  being terminated; valid tokens are reused where iOS allows, otherwise the
+  normal automatic route reacquires access without a manual Run Terminus tap.
 - A13 targets (the iPhone 11 family and iPhone SE 2) use the 39-bit Legacy
   RemoteCall path. Newer targets use the 42-bit Duo session path.
 - Unknown devices or builds fail before the ANE chain starts.
@@ -195,7 +202,10 @@ Samae therefore keeps the current core rather than importing that rewrite.
   rebuilding `Assets.car`. Phone (`com.apple.mobilephone`), Settings
   (`com.apple.preferences`) and other system apps with a matching icon are
   covered; the shared alias map resolves display names such as `Phone.png`
-  and `Settings.png`. The whole theme and its `HideLabels` option use one
+  and `Settings.png`. The themer merges every icon-model collection, supports
+  icon classes that implement only some image methods, stages canonical
+  bundle-ID copies of display-name aliases and recreates visible icon views
+  after applying. The whole theme and its `HideLabels` option use one
   SpringBoard session, and **Restore Stock Icons** or a respring restores the
   stock icons. Theme staging is temporary and removed after use.
 - **Samae Native Runtime:** the JinSB 2.3.2 runtime translates shared-cache

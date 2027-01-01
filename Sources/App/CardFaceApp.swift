@@ -33,6 +33,7 @@ struct SamaeApp: App {
         // write to them. On a fresh install this recreates the links so backups
         // left behind by a deleted Samae are visible again.
         _ = SamaePersistentBackups.prepare()
+        SamaeFontBackupStore.migrateLegacyBackups()
         AppDataReset.applyPending()
         UIDocumentPickerViewController.samaeInstallFolderPickerFix()
     }

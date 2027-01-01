@@ -18,6 +18,16 @@ enum SamaeTerminusFontTypes {
         return types
     }()
 
+    /// F0nt-style batch imports also accept WOFF2, and keep the original file
+    /// name so it can select the matching system font target.
+    static let packFontTypes: [UTType] = {
+        var types = fontTypes
+        if let woff2 = UTType(filenameExtension: "woff2") { types.append(woff2) }
+        return types
+    }()
+
+    static let fontArchiveTypes: [UTType] = [.zip]
+
     /// Local Fonts also accepts Debian packages from Sileo repositories. The
     /// picker copies them into the app container before extraction.
     static let fontAndDebTypes: [UTType] = {

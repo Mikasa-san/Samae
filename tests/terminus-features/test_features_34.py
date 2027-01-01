@@ -19,13 +19,13 @@ def text(path):
 
 
 tools = text(SRC / "App/ToolsView.swift")
-for tool in (
-    "SamaeTerminusAppIconTool",
-    "SamaeTerminusKeyboardSkinTool",
-    "SamaeTerminusSystemFontTool",
-    "SamaeTerminusLockScreenClockTool",
-):
-    check(tool + "()" in tools, f"Tools tab lists {tool}")
+fonts_hub = text(SRC / "App/FontsHubView.swift")
+icon_tool = text(SRC / "App/IconThemeTool.swift")
+for tool in ("SamaeTerminusKeyboardSkinTool", "SamaeTerminusSystemFontTool",
+             "SamaeTerminusLockScreenClockTool"):
+    check(tool + "()" in fonts_hub, f"Fonts hub lists {tool}")
+check("SamaeTerminusAppIconTool()" in icon_tool,
+      "Icon Themes lists the real app icon engine")
 
 expected_files = [
     "Access/Terminus/UI/SamaeTerminusAppIconTool.swift",
@@ -94,8 +94,8 @@ for path in new_code:
 check(not hits, "no legacy brand names in new feature code" + (f" ({', '.join(hits)})" if hits else ""))
 
 project = text(ROOT / "project.yml")
-check('MARKETING_VERSION: "3.9.7"' in project and 'CURRENT_PROJECT_VERSION: "42"' in project,
-      "project version is 3.9.7 (42)")
+check('MARKETING_VERSION: "3.9.8"' in project and 'CURRENT_PROJECT_VERSION: "43"' in project,
+      "project version is 3.9.8 (43)")
 check("## 3.4 (2026-12-29)" in text(ROOT / "CHANGELOG.md"),
       "CHANGELOG has the 3.4 entry")
 

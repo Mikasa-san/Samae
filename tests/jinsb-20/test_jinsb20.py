@@ -105,7 +105,7 @@ for folder, (identifier, bundle) in apps.items():
 
 builtin = json.loads(text(RUNTIME / "default_source.json"))
 by_id = {p["id"]: p for p in builtin["packages"]}
-check(len(builtin["packages"]) == 7
+check(len(builtin["packages"]) == 8
       and all(identifier in by_id for identifier, _ in apps.values())
       and all(by_id[identifier].get("app") == bundle
               for identifier, bundle in apps.values()),
@@ -133,7 +133,7 @@ tools = text(SRC / "App/ToolsView.swift")
 supported = tools.find("if SamaeTerminusAccess.isSupported {")
 native_group = tools.find('let nativeGroup = ToolGroup(title: "Native Tweaks"')
 terminus_user = tools.find("if model.isTerminusUser {")
-first_terminus_tool = tools.find("SamaeTerminusSpringBoardTweakTool(")
+first_terminus_tool = tools.find("SpringBoardHubView()")
 check(supported != -1 and native_group != -1
       and tools.count('ToolGroup(title: "Native Tweaks"') == 1
       and supported < native_group,
@@ -143,8 +143,11 @@ check(tools.count("SamaeNativeTool()") == 1
       and tools.find("SamaeNativeTool()") > supported
       and tools.find("SamaeNativeTool()") > supported,
       "the native runtime is gated and source management moved to Settings > Sources")
+springboard_hub = text(SRC / "App/SpringBoardHubView.swift")
 check(terminus_user != -1 and first_terminus_tool > terminus_user
-      and tools.count("SamaeTerminusSpringBoardTweakTool(") > 0,
+      and "SpringBoardHubView()" in tools
+      and "SamaeTerminusSpringBoardTweakTool(kind: .fiveAppDock)" in springboard_hub
+      and "SamaeTerminusSpringBoardTweakTool(kind: .hideLabels)" in springboard_hub,
       "every Terminus tool group remains gated on active Terminus access")
 access = text(SRC / "Access/Terminus/SamaeTerminusAccess.swift")
 check("static var isSupported: Bool { terminus_os_supported() }" in access

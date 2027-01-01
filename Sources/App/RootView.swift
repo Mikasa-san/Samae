@@ -14,6 +14,7 @@ struct RootView: View {
     @AppStorage(AppAppearance.key) private var appearance = AppAppearance.system.rawValue
     @AppStorage(AppInterfaceSize.key) private var interfaceSize = AppInterfaceSize.medium
     @Environment(\.dynamicTypeSize) private var systemTextSize
+    @Environment(\.scenePhase) private var scenePhase
     @State private var tab = 0
 
     var body: some View {
@@ -71,6 +72,12 @@ struct RootView: View {
         .onAppear {
             if RespringBridge.consumePending() {
                 model.respring()
+            }
+            model.resumeTerminusAfterRespring()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                model.resumeTerminusAfterRespring()
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .samaeTriggerRespring)) { _ in

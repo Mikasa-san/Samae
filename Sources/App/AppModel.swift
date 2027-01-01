@@ -86,6 +86,8 @@ final class AppModel: ObservableObject {
     @Published private(set) var isSamaeNativeMode = false
     private var isEstablishingAccess = false
     private var isPreparingFallback = false
+    private var isResumingTerminusAfterRespring = false
+    private static let terminusResumeBootKey = "Samae.terminus.resumeBoot"
     /// True once the selected iOS-version route has finished the same full
     /// setup Test Access performs: connect the helper, grant the paths the
     /// system tools use, and open the Terminus backend where applicable.
@@ -95,6 +97,10 @@ final class AppModel: ObservableObject {
     func respring() {
         guard !isRespringing, !isPreparingRespring else { return }
         SamaeLog.shared.append("[springboard] respring requested (NeoSpring)")
+        if SamaeTerminusAccess.isSupported, SamaeTerminusAccess.shouldUseTerminus,
+           !SamaeTerminusAccess.requiresManualStart, !isSamaeNativeMode {
+            noteTerminusResumeAfterRespring()
+        }
         // A live session owns SpringBoard's target thread. Stop its loops and
         // clean up the live overlays before releasing the kernel for respring.
         SamaeTerminusLiveMode.shared.stop()
@@ -119,6 +125,67 @@ final class AppModel: ObservableObject {
             }
             self.isPreparingRespring = false
             self.isRespringing = true
+        }
+    }
+
+    // MARK: - Terminus resume after respring
+
+    private static var bootSessionIdentifier: String {
+        var buffer = [CChar](repeating: 0, count: 64)
+        var size = buffer.count
+        guard sysctlbyname("kern.bootsessionuuid", &buffer, &size, nil, 0) == 0 else { return "" }
+        return String(cString: buffer)
+    }
+
+    /// A kernel/ANE session cannot be kept alive across a SpringBoard restart:
+    /// the socket carrier must be restored first or iOS can panic in sbflush.
+    /// The boot-scoped sandbox tokens can survive, so note the respring and
+    /// re-consume them plus warm the kernel backend automatically on return.
+    private func noteTerminusResumeAfterRespring() {
+        let boot = Self.bootSessionIdentifier
+        guard !boot.isEmpty else { return }
+        let defaults = UserDefaults.standard
+        defaults.set(boot, forKey: Self.terminusResumeBootKey)
+        defaults.synchronize()
+    }
+
+    /// Called when the app becomes active again. It does nothing unless Samae's
+    /// own respring path marked this boot for an automatic resume.
+    func resumeTerminusAfterRespring() {
+        guard !isSamaeNativeMode,
+              SamaeTerminusAccess.isSupported,
+              SamaeTerminusAccess.shouldUseTerminus,
+              !SamaeTerminusAccess.requiresManualStart,
+              !isResumingTerminusAfterRespring else { return }
+        let defaults = UserDefaults.standard
+        guard let savedBoot = defaults.string(forKey: Self.terminusResumeBootKey) else { return }
+        guard !savedBoot.isEmpty, savedBoot == Self.bootSessionIdentifier else {
+            defaults.removeObject(forKey: Self.terminusResumeBootKey)
+            return
+        }
+        defaults.removeObject(forKey: Self.terminusResumeBootKey)
+        defaults.synchronize()
+        isResumingTerminusAfterRespring = true
+        SamaeLog.shared.append("[access] respring finished; restoring Terminus automatically")
+        Task { [weak self] in
+            guard let self else { return }
+            let ready = await self.ensureAccessReady()
+            var warmed = false
+            if ready, SamaeTerminusAccess.isActive,
+               !SamaeTerminusAccess.requiresManualStart,
+               !SamaeTerminusKernelSessionActive() {
+                warmed = await Task.detached(priority: .userInitiated) {
+                    terminus_warm_kernel_backend()
+                }.value
+            }
+            self.isResumingTerminusAfterRespring = false
+            self.terminusActive = SamaeTerminusAccess.isActive
+            self.terminusStatus = SamaeTerminusAccess.statusText
+            if warmed {
+                SamaeLog.shared.append("[access] Terminus kernel session restored after respring")
+            } else if ready {
+                SamaeLog.shared.append("[access] Terminus access restored after respring")
+            }
         }
     }
 

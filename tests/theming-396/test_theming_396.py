@@ -79,6 +79,11 @@ check("SamaeTerminusMappedIconBundleIDs" in themer
       and "com.apple.mobilephone" in themer
       and "com.apple.preferences" in themer,
       "the themer resolves aliases and diagnoses Phone/Settings results")
+check('"leafIcons", "applicationIcons", "allIcons", "icons"' in themer
+      and "seenIcons" in themer
+      and "imageMethodUsable" in themer
+      and "if (clock || result.themed > 0) themer_renew_image_views();" in themer,
+      "the themer merges every icon collection, accepts partial image-method support and renews visible icon views")
 check("SamaeTerminusApplySnowBoardTheme" in tweaks
       and "SamaeTerminusRestoreStockIcons" in tweaks
       and "SamaeTerminusRestoreStockIcons" in tweaks_h,
@@ -111,6 +116,9 @@ check("SamaeTerminusApplySnowBoardTheme(folder, hideLabels, &error)" in snow
       "the UI passes the theme's HideLabels value to the SpringBoard themer")
 check("iconTheme.applyBatch" not in snow,
       "SnowBoard Lite no longer rebuilds app icons through the old batch engine")
+check("canonical" in snow and "SamaeTerminusMappedIconBundleIDs" in snow
+      and 'chosen[target + ".png"]' in snow,
+      "SnowBoard staging also writes canonical bundle IDs for Settings and Phone aliases")
 check("Restore Stock Icons" in snow and "Phone and Settings" in snow
       and "HideLabels" in snow,
       "the UI exposes Restore Stock Icons and explains Phone/Settings and HideLabels coverage")
@@ -357,14 +365,15 @@ readme = text(ROOT / "README.md")
 changelog = text(ROOT / "CHANGELOG.md")
 versions = json.loads(text(SRC / "Resources/changelog.json"))["versions"]
 latest = versions[0]
-check('MARKETING_VERSION: "3.9.7"' in project
-      and 'CURRENT_PROJECT_VERSION: "42"' in project,
-      "project version is 3.9.7 (42)")
-check("source-3.9.7-blue" in readme
+check('MARKETING_VERSION: "3.9.8"' in project
+      and 'CURRENT_PROJECT_VERSION: "43"' in project,
+      "project version is 3.9.8 (43)")
+check("source-3.9.8-blue" in readme
+      and "## What’s new in 3.9.8" in readme
       and "## What’s new in 3.9.7" in readme
       and "## What’s new in 3.9.6" in readme
       and "SnowBoard Lite themes through SpringBoard" in readme,
-      "README carries the current 3.9.7 release and keeps the 3.9.6 SnowBoard notes")
+      "README carries the current 3.9.8 release and keeps the 3.9.7 Sources and 3.9.6 SnowBoard notes")
 check("## 3.9.6 (" in changelog
       and "SnowBoard Lite theming through SpringBoard" in changelog
       and "Status bar live update (issue #73)" in changelog,

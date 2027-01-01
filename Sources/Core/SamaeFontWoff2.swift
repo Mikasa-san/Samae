@@ -5,8 +5,8 @@
 //
 //  Fits a replacement font into an existing system font file. Fonts larger than
 //  the sealed target are encoded as WOFF2 with Apple's Brotli encoder, using
-//  null table transforms, then padded to the original file size. Ported from
-//  F0nt by YangJiiii (GPL-3.0).
+//  null table transforms, then padded to the original file size.
+//  Ported from F0nt by YangJiiii (GPL-3.0).
 //
 //  F0nt: https://github.com/YangJiiii/F0nt
 //

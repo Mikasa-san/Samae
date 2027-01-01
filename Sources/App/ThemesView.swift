@@ -17,7 +17,7 @@ struct ThemesView: View {
             heroSubtitleKey: "Icon, passcode & dialer artwork",
             entries: [
                 SamaeToolEntry(icon: "app.badge.checkmark", tint: .pink,
-                    title: L("Icon Themes"), detail: L("Theme your app icons & auto-hide originals"),
+                    title: L("Icon Themes"), detail: L("App icons, SnowBoard themes, real icons and Home Screen presets"),
                     destination: AnyView(IconThemeTool())),
                 SamaeToolEntry(icon: "circle.grid.3x3.fill", tint: .purple,
                     title: L("Passcode Theme"), detail: L("Customize system passcode key artwork"),
