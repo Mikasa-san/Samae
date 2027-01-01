@@ -192,6 +192,8 @@ struct SnowBoardThemeTool: View {
     @State private var alertMessage: String?
     @State private var showZipPicker = false
     @State private var showFolderPicker = false
+    @State private var showSileoBrowser = false
+    @State private var savedThemes: [URL] = []
     @State private var previewIcon: IconImport?
 
     var body: some View {
@@ -220,12 +222,47 @@ struct SnowBoardThemeTool: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(working || iconTheme.busy)
+                Button {
+                    showSileoBrowser = true
+                } label: {
+                    ToolRow(icon: "shippingbox.fill", tint: .indigo,
+                            title: L("Sileo Repositories & .deb"),
+                            detail: L("Download .theme packages or install a .deb file"))
+                }
+                .buttonStyle(.plain)
+                .disabled(working || iconTheme.busy)
             } header: {
                 Text(L("Import Theme"))
             } footer: {
-                Text(L("Use a SnowBoard 2.0 .theme folder or ZIP with IconBundles PNGs. Icons are applied through Samae's icon engine."))
+                Text(L("Use a SnowBoard 2.0 .theme folder, ZIP or .deb package with IconBundles PNGs. Icons are applied through Samae's icon engine."))
             }
             .themedCard()
+
+            if !savedThemes.isEmpty {
+                Section {
+                    ForEach(savedThemes, id: \.self) { url in
+                        Button { importFolder(url) } label: {
+                            ToolRow(icon: "paintpalette.fill", tint: .purple,
+                                    title: Self.themeDisplayName(url),
+                                    detail: L("Saved in On My iPhone > Samae > Themes"))
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(working || iconTheme.busy)
+                        .swipeActions {
+                            Button(role: .destructive) {
+                                removeSavedTheme(url)
+                            } label: {
+                                Label(L("Delete"), systemImage: "trash")
+                            }
+                        }
+                    }
+                } header: {
+                    Text(L("Saved Themes"))
+                } footer: {
+                    Text(L("Downloaded .deb themes and .theme folders you place in Samae > Themes appear here. The native Themes tweak reads the same folder."))
+                }
+                .themedCard()
+            }
 
             if let theme {
                 Section {
@@ -288,6 +325,14 @@ struct SnowBoardThemeTool: View {
             }
             .ignoresSafeArea()
         }
+        .sheet(isPresented: $showSileoBrowser) {
+            SileoRepoBrowser(kind: .theme) { url in
+                showSileoBrowser = false
+                savedThemes = SileoPackageStorage.themeFolders()
+                importFolder(url)
+            }
+            .ignoresSafeArea()
+        }
         .sheet(item: $previewIcon) { icon in
             ScrollView {
                 VStack(spacing: 16) {
@@ -319,6 +364,7 @@ struct SnowBoardThemeTool: View {
             }
         }
         .animation(.easeInOut(duration: 0.18), value: iconTheme.busy)
+        .onAppear { savedThemes = SileoPackageStorage.themeFolders() }
         .alert(Brand.name, isPresented: Binding(
             get: { alertMessage != nil },
             set: { if !$0 { alertMessage = nil } }
@@ -381,6 +427,16 @@ struct SnowBoardThemeTool: View {
             case .failure(let error): alertMessage = error.localizedDescription
             }
         }
+    }
+
+    private func removeSavedTheme(_ url: URL) {
+        try? FileManager.default.removeItem(at: url)
+        savedThemes = SileoPackageStorage.themeFolders()
+    }
+
+    private static func themeDisplayName(_ url: URL) -> String {
+        let name = url.lastPathComponent
+        return name.lowercased().hasSuffix(".theme") ? String(name.dropLast(6)) : name
     }
 
     private func apply(_ theme: SnowBoardThemeImport) {

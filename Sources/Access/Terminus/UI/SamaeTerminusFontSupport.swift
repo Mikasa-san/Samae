@@ -17,17 +17,26 @@ enum SamaeTerminusFontTypes {
         if let otf = UTType(filenameExtension: "otf") { types.append(otf) }
         return types
     }()
+
+    /// Local Fonts also accepts Debian packages from Sileo repositories. The
+    /// picker copies them into the app container before extraction.
+    static let fontAndDebTypes: [UTType] = {
+        var types = fontTypes
+        types.append(SileoDebType.deb)
+        return types
+    }()
 }
 
 struct SamaeTerminusCopyDocumentPicker: UIViewControllerRepresentable {
     let types: [UTType]
+    var allowsMultipleSelection: Bool = true
     let onPick: ([URL]) -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(onPick: onPick) }
 
     func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
         let picker = UIDocumentPickerViewController(forOpeningContentTypes: types, asCopy: true)
-        picker.allowsMultipleSelection = true
+        picker.allowsMultipleSelection = allowsMultipleSelection
         picker.shouldShowFileExtensions = true
         picker.delegate = context.coordinator
         return picker

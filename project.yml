@@ -8,8 +8,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "3.9.3"
-    CURRENT_PROJECT_VERSION: "38"
+    MARKETING_VERSION: "3.9.4"
+    CURRENT_PROJECT_VERSION: "39"
     "ARCHS[sdk=iphoneos*]": arm64e
     "ARCHS[sdk=iphonesimulator*]": arm64
     TARGETED_DEVICE_FAMILY: "1"
@@ -22,6 +22,9 @@ packages:
   ZIPFoundation:
     url: https://github.com/weichsel/ZIPFoundation.git
     exactVersion: 0.9.21
+  SWCompression:
+    url: https://github.com/tsolomko/SWCompression.git
+    exactVersion: 4.9.1
 
 targets:
   Samae:
@@ -29,6 +32,7 @@ targets:
     platform: iOS
     dependencies:
       - package: ZIPFoundation
+      - package: SWCompression
       - target: SamaeWidgets
         embed: true
     sources:

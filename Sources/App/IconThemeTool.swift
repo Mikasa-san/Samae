@@ -19,6 +19,7 @@ struct IconThemeTool: View {
     @State private var showSaveSheet = false
     @State private var presetName = ""
     @State private var showThemes = false
+    @State private var showSileoThemes = false
     @State private var showFolder = false
     @State private var importError: String?
     @AppStorage("Samae.skipClockTheme") private var skipClock = true
@@ -59,6 +60,15 @@ struct IconThemeTool: View {
                 } label: {
                     ToolRow(icon: "folder.fill", tint: .blue, title: L("Import theme from a folder"),
                             detail: L("Use a folder of app icons from Files"))
+                }
+                .buttonStyle(.plain)
+                .disabled(model.busy)
+
+                Button {
+                    showSileoThemes = true
+                } label: {
+                    ToolRow(icon: "shippingbox.fill", tint: .indigo, title: L("Browse Sileo theme packages"),
+                            detail: L("Download .theme packages or install a .deb file"))
                 }
                 .buttonStyle(.plain)
                 .disabled(model.busy)
@@ -195,6 +205,13 @@ struct IconThemeTool: View {
             ThemeRepoBrowser(kind: .icon, onIcons: { imported in
                 Task { await model.applyBatch(imported, hideOriginal: true) }
             })
+        }
+        .sheet(isPresented: $showSileoThemes) {
+            SileoRepoBrowser(kind: .theme) { url in
+                showSileoThemes = false
+                readFolder(url)
+            }
+            .ignoresSafeArea()
         }
         .sheet(isPresented: $showFolder) {
             ThemeFolderPicker { url in readFolder(url) }

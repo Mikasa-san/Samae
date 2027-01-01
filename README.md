@@ -7,7 +7,7 @@
 <p align="center"><b>Your iPhone. Your look. No jailbreak required.</b></p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/source-3.9.3-blue" alt="Source version 3.9.3"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/source-3.9.4-blue" alt="Source version 3.9.4"></a>
   <a href="#install"><img src="https://img.shields.io/badge/iOS-26.0%20%E2%80%93%2027.4%20beta%201-black?logo=apple" alt="Supports iOS 26.0 through 27.4 beta 1"></a>
   <a href="#install"><img src="https://img.shields.io/badge/jailbreak-not%20required-success" alt="No jailbreak required"></a>
   <a href="https://github.com/Mikasa-san/Samae"><img src="https://img.shields.io/badge/Swift-SwiftUI-orange?logo=swift" alt="SwiftUI"></a>
@@ -24,13 +24,24 @@
 
 **Samae is a no-jailbreak customization toolbox for your iPhone.** It brings wallpaper creation, app icons and themes, hidden system preference editors, per-app artwork and sounds, cache cleanup, status bar controls, and backups together in one SwiftUI app.
 
-Version **3.9.3** ports **JinSB 2.0.1 through 2.1.2**. Samae Native Runtime adds the compiled **RealActionButton**, **ClipLog** and **Themes** tweaks, Atria label and welcome-text switches, and fixes for apps whose system libraries have their own shared-cache address. Injection now holds its kernel lock for less time on iOS 27.0.1, the pump sleeps until SpringBoard wakes it, tweak timers rest while the display is off, and the app asks RunningBoard for stronger background protection. Leftover ANE model copies are purged after each kernel session, with a cleanup button and free-space logging in the native runtime. Atria's App Library layout fix, 2nd's large clock text and NetHUD's final one-line colour are included. The **Icon Themes** Settings fix and batch continuation from 3.9.2 are kept. The missing **PingFangUI-names.json** resource required by Chinese **Font Overwrite** is now bundled and checked when the IPA is packaged. **Terminus** now starts on **iPhone 11** with iOS **27.0.1 (24A446)**: the A13 redirect carrier uses the generic read graph, the H12 one-map zero carrier, the H12 compiler-clone transport and the shifted exact-writer plane. That path was validated on a physical iPhone 11.
+Version **3.9.4** adds **Sileo repository and `.deb` package support** for themes and fonts. **SnowBoard Lite** and **Icon Themes** can browse theme repositories, download packages, extract every `.theme` folder and reuse saved downloads. **Font Overwrite** can import font `.deb` files and browse font repositories, with extracted fonts kept in its local library. Repositories such as `siieo.github.io` can be added by URL, and original packages are saved in `Samae > Packages`. The repository and package path was validated on a physical iPhone 11. See [Sileo packages and `.deb` themes](docs/sileo-packages.md) for supported formats and limits.
+
+**3.9.3**'s **JinSB 2.0.1 through 2.1.2** port, the **iPhone 11 / `24A446` Terminus** fix, the missing **PingFangUI-names.json** resource check and the 3.9.2 **Icon Themes** fixes are kept.
 
 Samae keeps its opt-in native mode: the runtime remains on its single newer Terminus engine, `Inject when runtime opens` is available in the native runtime's Settings, and the standalone JinSB background `Inject` Shortcuts action is not included because Samae must release Terminus and enter native mode explicitly. It keeps 3.9.1's duplicate Tools-row fix and 3.9.0's **JinSB 2.0** Apps tab, which injects source tweaks into Facebook, YouTube, X and TikTok. Every Terminus tool group, Tweak Sources and Samae Native Runtime are shown only on **iOS 27.0–27.2.1**; the rest of Samae supports **iOS 26.0 through 27.4 beta 1**, with automatic Terminus file access on 27.0–27.2.1 (A18/M4 chips require a manual Run Terminus) and automatic carrier setup on 27.3+. The native runtime needs arm64e and iOS 27.0–27.2.1.
 
 See [the changelog](CHANGELOG.md) for every source change. In the app, open **Settings → What’s New** for highlights, the full release notes, and earlier releases.
 
-[Install](#install) · [What’s new](#whats-new-in-393) · [Screenshots](#screenshots) · [Features](#feature-tour) · [Access](#access-modes) · [Releases](#releases) · [Troubleshooting](#troubleshooting)
+[Install](#install) · [What’s new](#whats-new-in-394) · [Screenshots](#screenshots) · [Features](#feature-tour) · [Access](#access-modes) · [Releases](#releases) · [Troubleshooting](#troubleshooting)
+
+## What’s new in 3.9.4
+
+- **Sileo repositories.** Add any repository root URL. `https://siieo.github.io/` is included by default. Samae reads the Packages index (xz, gzip, bzip2 or lzma) and lists only theme and font packages.
+- **Install themes from `.deb`.** Import a local `.deb` or download one from a repository. Every `.theme` folder is extracted, including packages with several variants such as FelicityPro. The folders are saved to `On My iPhone > Samae > Themes` and can be opened by SnowBoard Lite and Icon Themes; the native Themes tweak reads the same folder.
+- **Install fonts from `.deb`.** Font Overwrite accepts local `.deb` files and has its own Sileo browser. `.ttf`, `.ttc`, `.otf` and `.otc` fonts are extracted into its local font library, ready to preview and apply.
+- **Saved downloads.** The original `.deb` files are kept in `Samae > Packages`. The browser lists saved packages so you can reuse them without downloading again; the repository list and saved-package records survive relaunches. Swipe to delete a download or an extracted theme.
+- **Validated on iPhone 11.** The Nezuko repository returned 240 packages (25 themes, 42 fonts). Stacks extracted `Stacks.theme` with 124 Icon Themes-compatible icons; Galaxy Font produced `ADTTime.ttc` for Font Overwrite; the local FelicityPro `.deb` produced six themes; and three saved records survived a relaunch. Terminus reached a live KRW session and consumed its sandbox tokens during the same tests.
+- **Limit.** Packages compressed with zstd report a specific unsupported-archive error. The sample repository and all supplied packages use xz or gzip.
 
 ## What’s new in 3.9.3
 

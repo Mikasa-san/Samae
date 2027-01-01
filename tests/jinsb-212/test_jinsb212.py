@@ -199,7 +199,7 @@ notices = text(ROOT / "THIRD_PARTY_NOTICES.md")
 readme = text(ROOT / "README.md")
 changelog_text = text(ROOT / "CHANGELOG.md")
 changelog = json.loads(text(SRC / "Resources/changelog.json"))
-latest = changelog["versions"][0]
+latest = next(v for v in changelog["versions"] if v["version"] == "3.9.3")
 check("Runtime version: 2.1.2" in notice
       and "d3cc88e297a71fb51b4ffc5b0598dc52fc951335" in notice
       and "e5b08a5b7e52368f196d3ebe6562ae5fcfd608a0" in notice
@@ -218,8 +218,8 @@ check(latest["version"] == "3.9.3"
       and "Themes" in json.dumps(latest, ensure_ascii=False)
       and "3.9.3 (38)" in latest["notes"],
       "in-app release notes list the 3.9.3 JinSB 2.1.2 port")
-check("## 3.9.3" in changelog_text and "3.9.3 (38)" in changelog_text
-      and "source-3.9.3-blue" in readme and "What’s new in 3.9.3" in readme,
-      "source release metadata is 3.9.3 (38)")
+check("## 3.9.4" in changelog_text and "3.9.4 (39)" in changelog_text
+      and "source-3.9.4-blue" in readme and "What’s new in 3.9.4" in readme,
+      "source release metadata is 3.9.4 (39)")
 
 raise SystemExit(0 if ok else 1)

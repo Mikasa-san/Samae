@@ -1,6 +1,38 @@
 {
   "versions": [
     {
+      "version": "3.9.4",
+      "date": "2026-12-31",
+      "notes": "# Samae 3.9.4\n\nSileo repositories and Debian packages for themes and fonts, with saved downloads for later.\n\n## Sileo repositories\n\n- Add any repository by its root URL. https://siieo.github.io/ is included by default.\n- Samae reads Packages indexes compressed with xz, gzip, bzip2 or lzma and lists only theme and font packages; it does not install Sileo tweaks.\n\n## Theme packages\n\n- SnowBoard Lite and Icon Themes share one browser for repositories and local .deb files.\n- Every .theme folder in a package is extracted, including packages with several variants such as FelicityPro, and saved under On My iPhone > Samae > Themes.\n- The native Themes tweak reads the same folder.\n\n## Font packages\n\n- Font Overwrite accepts local .deb files and has its own Sileo font browser.\n- .ttf, .ttc, .otf and .otc fonts are added to the persistent local font library.\n- The original .deb is verified against the repository's size and SHA-256/MD5 checksum.\n\n## Saved downloads\n\n- Original .deb files are kept in Samae > Packages; package records and repositories survive relaunches.\n- Reuse a saved package without downloading again, or swipe to delete it. Downloaded themes also appear in SnowBoard Lite's Saved Themes list.\n\n## Validation\n\n- On a physical iPhone 11, the Nezuko repository returned 240 packages (25 theme, 42 font). Stacks produced Stacks.theme with 124 Icon Themes-compatible icons; Galaxy Font produced ADTTime.ttc for Font Overwrite; the local FelicityPro .deb produced six themes; three saved records survived a relaunch.\n- Terminus reached a live KRW session and consumed its sandbox tokens during the same tests.\n\n## Limits\n\n- zstd-compressed packages report a specific unsupported-archive error. xz, gzip, bzip2 and lzma are supported.\n\n## Build\n\n- Version **3.9.4 (39)**, arm64e.\n",
+      "items": [
+        {
+          "icon": "shippingbox.fill",
+          "title": "Sileo repositories",
+          "detail": "Add repository URLs, including siieo.github.io, and browse theme and font packages."
+        },
+        {
+          "icon": "paintpalette",
+          "title": "Install .deb themes",
+          "detail": "Extract every .theme folder and apply it through SnowBoard Lite or Icon Themes."
+        },
+        {
+          "icon": "textformat",
+          "title": "Font packages",
+          "detail": "Import font .deb files into Font Overwrite's local library."
+        },
+        {
+          "icon": "archivebox",
+          "title": "Saved downloads",
+          "detail": "Original .deb files and extracted themes and fonts stay available after relaunch."
+        },
+        {
+          "icon": "checkmark.seal",
+          "title": "Validated on iPhone 11",
+          "detail": "Stacks, Galaxy Font and FelicityPro packages were extracted and saved on a physical device."
+        }
+      ]
+    },
+    {
       "version": "3.9.3",
       "date": "2026-12-31",
       "notes": "# Samae 3.9.3\n\nPort JinSB 2.0.1 through 2.1.2 onto Samae Native Runtime; keep 3.9.2's Icon Themes fixes.\n\n## New compiled tweaks\n\n- RealActionButton: separate actions for one and two presses of the Action button; holding it keeps the iOS action.\n- ClipLog: history of copied text and images, opened by a swipe up from the keyboard or the Action button. It reads the pasteboard off SpringBoard's main thread.\n- Themes: SnowBoard and Anemone icon themes from Documents/Themes, with their own settings.\n\n## Tweaks\n\n- Atria adds switches for Home Screen, folder and App Library labels, welcome text and weather icon, and falls back to the stock App Library layout provider when it arrives late.\n- 2nd leaves two-line clock text alone; NetHUD applies the final colour in a burst of one-line updates.\n\n## Injection and battery\n\n- App injection finds the target's system libraries when they have their own shared-cache address, and relocates shared-cache pointers in both directions.\n- The lock swap checks the known 27.0.1 stack depth first, shortening the time the task lock is held.\n- The early iOS 27.0 beta ANE post-store reject (Program load failure 0x10004) is accepted.\n- The call pump sleeps until the target wakes it; tweak and JavaScript timers rest while the display is off; the keep-alive assertion asks RunningBoard for stronger termination resistance and a jetsam rank.\n\n## Cleanup and controls\n\n- Loaded and compiled ANE models are remembered and their copies purged after the kernel session. The Log tab's trash button asks iOS to run its dangling-model cleanup and logs free space for ten minutes; iOS keeps copies younger than a day.\n- The Log tab's gear button adds Inject when runtime opens and Return to Home Screen. These apply after you start Samae Native mode.\n- The standalone JinSB background Inject Shortcuts action is not included: Samae's native runtime is an explicit per-run choice and must release Terminus first.\n\n## Chinese Font Overwrite\n\n- The missing 232-face PingFangUI-names.json resource is now bundled. Chinese font preparation reports missing, unreadable or invalid resources specifically, and the IPA build verifies the table from the packaged archive.\n\n## Terminus on iPhone 11\n\n- The iPhone 11 on iOS 27.0.1 (24A446) derives redirected A13 planes (reads 237/238, writes 93/94), but the native H12 read model is baked for the legacy planes. The redirect target now uses the generic read graph, the H12 one-map zero graph, the H12 compiler-clone transport and max-write completion acceptance, with the exact-write caller procedure at plane 163.\n- Without the clone transport the max-write model failed with ANE error 53 (\"no memory\"), so the acknowledgement cache never redirected. This path now reaches a live KRW session and the Terminus sandbox tokens on a physical iPhone 11.\n- A failed start reports the engine's actual error instead of only the generic kernelcache/network suggestion.\n\n## Build\n\n- Version **3.9.3 (38)**, arm64e.\n\n## Important\n\n- Terminus kernel access on iPhone 11 / 24A446 was validated on a physical device. The rest of this release has compile and static checks only. The native runtime remains experimental and can freeze or restart SpringBoard or an app.\n\n",

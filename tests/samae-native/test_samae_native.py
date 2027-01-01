@@ -307,16 +307,16 @@ check("No second Terminus" in doc and "SamaeNativeKernel" in doc
 
 # Release metadata.
 changelog = json.loads(text(SRC / "Resources/changelog.json"))
-latest = changelog["versions"][0]
-check(latest["version"] == "3.9.3"
-      and "RealActionButton" in json.dumps(latest, ensure_ascii=False)
-      and "ClipLog" in json.dumps(latest, ensure_ascii=False)
-      and "Themes" in json.dumps(latest, ensure_ascii=False)
-      and "27.0.1" in json.dumps(latest, ensure_ascii=False)
-      and "model" in json.dumps(latest, ensure_ascii=False).lower()
-      and latest["items"],
+release_393 = next(v for v in changelog["versions"] if v["version"] == "3.9.3")
+check(release_393["version"] == "3.9.3"
+      and "RealActionButton" in json.dumps(release_393, ensure_ascii=False)
+      and "ClipLog" in json.dumps(release_393, ensure_ascii=False)
+      and "Themes" in json.dumps(release_393, ensure_ascii=False)
+      and "27.0.1" in json.dumps(release_393, ensure_ascii=False)
+      and "model" in json.dumps(release_393, ensure_ascii=False).lower()
+      and release_393["items"],
       "in-app release notes list 3.9.3's JinSB 2.1.2 tweaks and runtime fixes")
-check("# Samae 3.9.3" in latest["notes"] and "3.9.3 (38)" in latest["notes"],
+check("# Samae 3.9.3" in release_393["notes"] and "3.9.3 (38)" in release_393["notes"],
       "3.9.3 notes carry the build number")
 prior = next(v for v in changelog["versions"] if v["version"] == "3.9.2")
 check("com.apple.Preferences" in json.dumps(prior, ensure_ascii=False)
@@ -341,11 +341,11 @@ prior = next(v for v in changelog["versions"] if v["version"] == "3.8.8")
 check("JinSB 1.0.14" in json.dumps(prior, ensure_ascii=False)
       and "Samae Native Runtime" in json.dumps(prior, ensure_ascii=False),
       "3.8.8 still lists its JinSB 1.0.14 runtime fix")
-check("## 3.9.3" in text(ROOT / "CHANGELOG.md")
-      and "source-3.9.3-blue" in readme
-      and "What’s new in 3.9.3" in readme
-      and 'MARKETING_VERSION: "3.9.3"' in project
-      and 'CURRENT_PROJECT_VERSION: "38"' in project,
-      "source version is 3.9.3 (38)")
+check("## 3.9.4" in text(ROOT / "CHANGELOG.md")
+      and "source-3.9.4-blue" in readme
+      and "What’s new in 3.9.4" in readme
+      and 'MARKETING_VERSION: "3.9.4"' in project
+      and 'CURRENT_PROJECT_VERSION: "39"' in project,
+      "source version is 3.9.4 (39)")
 
 raise SystemExit(0 if ok else 1)

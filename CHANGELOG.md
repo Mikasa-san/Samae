@@ -1,5 +1,20 @@
 # Samae changelog
 
+## 3.9.4 (2026-12-31)
+
+Sileo repositories and Debian packages for themes and fonts, with saved downloads for later.
+
+- **Sileo repository browser.** Add a repository by its root URL; `https://siieo.github.io/` is included by default. Samae reads `Packages` indexes compressed as xz, gzip, bzip2 or lzma, parses Debian stanzas, and shows only theme and font packages. The repository list is stored in the app's defaults.
+- **Install `.deb` themes.** SnowBoard Lite and Icon Themes both open the shared browser, which downloads a package or imports a local `.deb`. Every `.theme` folder in the package is extracted, including packages with several variants such as FelicityPro, and saved under `On My iPhone > Samae > Themes`. The native Themes tweak reads the same folder. The original `.deb` is verified against the repository's size and SHA-256/MD5 and kept in `Samae > Packages`.
+- **Install `.deb` fonts.** Font Overwrite's local import accepts `.deb` files, and its toolbar/buttons open the Sileo font browser. `.ttf`, `.ttc`, `.otf` and `.otc` files are extracted and added to the persistent local font library, where they can be previewed and applied to any target. The source `.deb` stays in `Samae > Packages`.
+- **Saved downloads.** Package records, the repository list, and the original `.deb` files persist across relaunches. Saved packages can be opened again without downloading again, and can be deleted from the browser. Downloaded themes also remain in the SnowBoard Lite `Saved Themes` list and can be removed there.
+- **Validation:** on a physical iPhone 11, the Nezuko repository returned 240 packages (25 theme, 42 font); Stacks downloaded, extracted `Stacks.theme`, and produced 124 Icon Themes-compatible icons; Galaxy Font extracted `ADTTime.ttc` into Font Overwrite; the local FelicityPro `.deb` produced six themes; and three saved records were still present after a fresh launch. Terminus reached a live KRW session and consumed its sandbox tokens during the same test session.
+- **Limits:** zstd-compressed packages report a specific unsupported-archive error; xz, gzip, bzip2 and lzma package members are supported. Only theme and font packages are listed; Sileo tweaks are not installed.
+
+## Build
+
+- Version **3.9.4 (39)**, arm64e.
+
 ## 3.9.3 (2026-12-31)
 
 Port JinSB 2.0.1 through 2.1.2 onto Samae Native Runtime; keep 3.9.2's Icon Themes fixes.

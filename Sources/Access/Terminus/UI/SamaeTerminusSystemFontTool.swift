@@ -503,10 +503,12 @@ struct SamaeTerminusSystemFontTool: View {
     @EnvironmentObject private var model: AppModel
     private let registry = SamaeTerminusFileBackend.shared
     @StateObject private var catalog = SamaeTerminusFontCatalogStore()
+    @ObservedObject private var sileo = SileoRepoStore.shared
 
     @State private var target: SamaeTerminusFontTarget = .regular
     @State private var showingImporter = false
     @State private var showingCustomFontPicker = false
+    @State private var showingSileoFonts = false
     @AppStorage("samae.terminus.font.customReplacePath") private var customReplacePath = ""
     @State private var showingRepoSheet = false
     @State private var feedback: ToolOperationFeedback?
@@ -519,6 +521,7 @@ struct SamaeTerminusSystemFontTool: View {
     @State private var showingRestoreFontsConfirm = false
     @State private var needsSpringBoardRefresh = false
     @State private var refreshSummaryTitle = ""
+    @State private var isImporting = false
     // Font library: live preview text (rendered in each font's own glyphs) and
     // a search filter for large imported libraries.
     @State private var previewText = SamaeTerminusSystemFontTool.defaultPreviewText
@@ -533,7 +536,7 @@ struct SamaeTerminusSystemFontTool: View {
     }
 
     private var isBusy: Bool {
-        isApplying
+        isApplying || isImporting
     }
 
     private var filteredLocalFonts: [SamaeTerminusImportedFont] {
@@ -619,7 +622,13 @@ struct SamaeTerminusSystemFontTool: View {
                     Button {
                         showingImporter = true
                     } label: {
-                        Label(L("Import Local Fonts (.ttf / .ttc / .otf)"), systemImage: "plus.circle.fill")
+                        Label(L("Import Local Fonts (.ttf / .ttc / .otf / .deb)"), systemImage: "plus.circle.fill")
+                    }
+                    .disabled(isBusy)
+                    Button {
+                        showingSileoFonts = true
+                    } label: {
+                        Label(L("Browse Sileo Font Repositories"), systemImage: "shippingbox")
                     }
                     .disabled(isBusy)
 
@@ -665,7 +674,7 @@ struct SamaeTerminusSystemFontTool: View {
                          ? L("Local Fonts")
                          : L("Local Fonts") + " (\(filteredLocalFonts.count)/\(catalog.localFonts.count))")
                 } footer: {
-                    Text(L("Each row renders the preview text in that font. Select a target above, then tap Apply on any font. Swipe left to delete."))
+                    Text(L("Each row renders the preview text in that font. Select a target above, then tap Apply on any font. Swipe left to delete. Font .deb packages are extracted into this library, and their original .deb files are kept in Samae > Packages."))
                 }
                 .themedCard()
 
@@ -799,34 +808,17 @@ struct SamaeTerminusSystemFontTool: View {
             // owns, so their bytes are readable without a security-scoped
             // bookmark. The plain SwiftUI `.fileImporter` greys out non-owned
             // font files and its security-scoped copy fails for them.
-            SamaeTerminusCopyDocumentPicker(types: SamaeTerminusFontTypes.fontTypes) { urls in
+            SamaeTerminusCopyDocumentPicker(types: SamaeTerminusFontTypes.fontAndDebTypes) { urls in
                 showingImporter = false
                 guard !urls.isEmpty else { return }
-                var ok = 0
-                var lastError: String?
-                for url in urls {
-                    do { try catalog.importLocalFont(from: url); ok += 1 }
-                    catch { lastError = error.localizedDescription }
-                }
-                if ok > 0 {
-                    // Auto-select the matching target so a Chinese font doesn't
-                    // land on the small English (SFUI) slot and look "too large".
-                    if let first = urls.first, let data = try? Data(contentsOf: first),
-                       let detected = Self.detectTarget(fromData: data) {
-                        target = detected
-                    }
-                    feedback = ToolOperationFeedback(
-                        kind: .info,
-                        title: urls.count == 1
-                            ? String(format: L("Imported font: %@"), urls[0].lastPathComponent)
-                            : String(format: L("Imported %d fonts"), ok),
-                        detail: lastError)
-                } else {
-                    feedback = ToolOperationFeedback(
-                        kind: .error,
-                        title: L("Could not import font"),
-                        detail: lastError)
-                }
+                Task { await importSelectedFonts(urls) }
+            }
+            .ignoresSafeArea()
+        }
+        .sheet(isPresented: $showingSileoFonts) {
+            SileoRepoBrowser(kind: .font) { urls in
+                showingSileoFonts = false
+                Task { await importExtractedFonts(urls, sourceName: L("Sileo font package")) }
             }
             .ignoresSafeArea()
         }
@@ -857,6 +849,101 @@ struct SamaeTerminusSystemFontTool: View {
             sizes[item] = Self.targetFileSize(item)
         }
         targetSizes = sizes
+    }
+
+    @MainActor
+    private func importSelectedFonts(_ urls: [URL]) async {
+        guard !isBusy else { return }
+        isImporting = true
+        progressTitle = L("Importing fonts…")
+        progressSubtitle = nil
+        defer {
+            isImporting = false
+            progressTitle = ""
+            progressSubtitle = nil
+        }
+        var imported = 0
+        var failures: [String] = []
+        var firstFont: URL?
+        for url in urls {
+            if url.pathExtension.lowercased() == "deb" {
+                do {
+                    let result = try await sileo.importLocalDeb(url, kind: .font)
+                    for fontURL in result.fonts {
+                        do {
+                            try catalog.importLocalFont(from: fontURL)
+                            imported += 1
+                            if firstFont == nil { firstFont = fontURL }
+                        } catch {
+                            failures.append("\(fontURL.lastPathComponent): \(error.localizedDescription)")
+                        }
+                    }
+                } catch {
+                    failures.append("\(url.lastPathComponent): \(error.localizedDescription)")
+                }
+            } else {
+                do {
+                    try catalog.importLocalFont(from: url)
+                    imported += 1
+                    if firstFont == nil { firstFont = url }
+                } catch {
+                    failures.append("\(url.lastPathComponent): \(error.localizedDescription)")
+                }
+            }
+        }
+        finishFontImport(
+            imported: imported, failures: failures, firstFont: firstFont,
+            title: urls.count == 1
+                ? String(format: L("Imported: %@"), urls[0].lastPathComponent)
+                : String(format: L("Imported %d fonts"), imported))
+    }
+
+    @MainActor
+    private func importExtractedFonts(_ urls: [URL], sourceName: String) async {
+        guard !isBusy else { return }
+        isImporting = true
+        progressTitle = L("Importing fonts…")
+        progressSubtitle = sourceName
+        defer {
+            isImporting = false
+            progressTitle = ""
+            progressSubtitle = nil
+        }
+        var imported = 0
+        var failures: [String] = []
+        var firstFont: URL?
+        for fontURL in urls {
+            do {
+                try catalog.importLocalFont(from: fontURL)
+                imported += 1
+                if firstFont == nil { firstFont = fontURL }
+            } catch {
+                failures.append("\(fontURL.lastPathComponent): \(error.localizedDescription)")
+            }
+        }
+        finishFontImport(
+            imported: imported, failures: failures, firstFont: firstFont,
+            title: String(format: L("Imported %d fonts from %@"), imported, sourceName))
+    }
+
+    @MainActor
+    private func finishFontImport(imported: Int, failures: [String], firstFont: URL?, title: String) {
+        let detail = failures.isEmpty ? nil : failures.prefix(3).joined(separator: "\n")
+        guard imported > 0 else {
+            feedback = ToolOperationFeedback(kind: .error,
+                title: L("Could not import font"), detail: detail)
+            return
+        }
+        // Auto-select the matching target so a Chinese font doesn't land on the
+        // small English (SFUI) slot and look "too large".
+        if let firstFont, let data = try? Data(contentsOf: firstFont),
+           let detected = Self.detectTarget(fromData: data) {
+            target = detected
+        }
+        feedback = ToolOperationFeedback(
+            kind: failures.isEmpty ? .info : .warning,
+            title: title,
+            detail: detail)
     }
 
     nonisolated private static func targetFileSize(_ target: SamaeTerminusFontTarget) -> Int64 {

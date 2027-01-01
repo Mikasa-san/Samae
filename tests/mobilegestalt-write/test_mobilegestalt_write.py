@@ -54,8 +54,8 @@ check("grantTerminusSystemGroupPath(path, writable: false)" in hotd0g,
       "reads use the same read-only path extension")
 
 project = text(ROOT / "project.yml")
-check('MARKETING_VERSION: "3.9.3"' in project and 'CURRENT_PROJECT_VERSION: "38"' in project,
-      "project version is 3.9.3 (38)")
+check('MARKETING_VERSION: "3.9.4"' in project and 'CURRENT_PROJECT_VERSION: "39"' in project,
+      "project version is 3.9.4 (39)")
 changelog = text(ROOT / "CHANGELOG.md")
 check("## 3.7.2 (" in changelog, "CHANGELOG has the 3.7.2 entry")
 versions = json.loads(text(SRC / "Resources/changelog.json"))["versions"]
