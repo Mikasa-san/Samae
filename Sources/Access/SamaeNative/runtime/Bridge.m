@@ -332,10 +332,18 @@ void rl_assoc_store(id proxy, const void *key, id value) {
     RLProxy *p = rl_as_proxy(proxy); if (!p) return;
     LOCKED(if (!p->_assoc) p->_assoc = [NSMutableDictionary dictionary]; p->_assoc[@((uintptr_t)key)] = value ?: (id)kCFNull);
 }
+// The pointers in a list of SpringBoard. It is copied there first, in one turn: SpringBoard may take things out of a
+// mutable list between two calls, and an index past its end raises an exception that ends SpringBoard (#99). The
+// copy also keeps the objects alive; the caller releases *held when done with them. nil: too long.
+static NSData *list_pointers(uint64_t r, uint64_t *held) {
+    *held = 0; if (!rl_m(r, "count", 0)) return [NSData data];
+    uint64_t c = rl_m(r, "copy", 0), n = c ? rl_m(c, "count", 0) : 0; *held = c; if (n > 20000) return nil; if (!n) return [NSData data];
+    uint64_t t; uint64_t *l = rl_scratch(8 * n, &t); memset(l, 0, 8 * n); rl_m(c, "getObjects:range:", 3, t, 0ull, n); return [NSData dataWithBytes:l length:8 * n];
+}
 static id import_array(uint64_t r) {
-    uint64_t n = rl_m(r, "count", 0); if (n > 20000) return nil; if (!n) return @[];
-    uint64_t t; uint64_t *l = rl_scratch(8 * n, &t); rl_m(r, "getObjects:range:", 3, t, 0ull, n); NSData *ptrs = [NSData dataWithBytes:l length:8 * n]; const uint64_t *p = ptrs.bytes;
-    NSMutableArray *a = [NSMutableArray arrayWithCapacity:n]; for (uint64_t i = 0; i < n; i++) [a addObject:rl_import(p[i], 0, 0) ?: [NSNull null]]; return a;
+    uint64_t held; NSData *ptrs = list_pointers(r, &held); const uint64_t *p = ptrs.bytes; uint64_t n = ptrs.length / 8;
+    NSMutableArray *a = ptrs ? [NSMutableArray arrayWithCapacity:n] : nil; for (uint64_t i = 0; i < n; i++) [a addObject:rl_import(p[i], 0, 0) ?: [NSNull null]];
+    if (held) rl_release_later(held); return a;
 }
 id rl_import(uint64_t r, int keep, int owned) {
     if (!r) return nil; caches(); twins_load();
@@ -517,11 +525,30 @@ static void shadow_bind(RLProxy *p, Class c) {      // +alloc of a tweak class t
     if (t->is_window) rl_deadman_message(r, "setHidden:", 1);       // a window of the tweak must not stay on screen without this app
     else if (t->is_view) leftover_note(r);
 }
+// A constraint between two views that are not in one tree (one was taken out meanwhile) cannot be activated: iOS raises
+// an exception for it, and in SpringBoard nobody catches that (#99). Such a call is left out, and rl_refused says why.
+__thread const char *rl_refused;
+static uint64_t layout_root(uint64_t item) { for (int i = 0; item && i < 100; i++) { uint64_t up = rl_m(item, "nsli_superitem", 0); if (!up) break; item = up; } return item; }
+static int constraint_fits(uint64_t c) {
+    uint64_t a = rl_m(c, "firstItem", 0), b = rl_m(c, "secondItem", 0); if (!a || !b || a == b) return 1;
+    if (!(rl_m(a, "respondsToSelector:", 1, rl_sel("nsli_superitem")) & rl_m(b, "respondsToSelector:", 1, rl_sel("nsli_superitem")) & 1)) return 1;
+    return layout_root(a) == layout_root(b);
+}
+static int constraints_refused(SEL sel, uint64_t r, uint64_t rcls, const uint8_t *f) {
+    int fits = 1;
+    if (sel == @selector(setActive:)) { if ((RL_X(f, 2) & 1) && types_for(rcls, @selector(secondItem))) fits = constraint_fits(r); }
+    else if (sel == @selector(activateConstraints:)) { id list = (__bridge id)(void *)RL_X(f, 2);
+        if (!rl_as_proxy(list) && [list isKindOfClass:NSArray.class]) for (id c in (NSArray *)list) { RLProxy *p = rl_as_proxy(c); if (p && !constraint_fits(p.remote)) { fits = 0; break; } } }
+    if (fits) return 0;
+    static int said; if (said++ < 20) rl_log(@"[BRIDGE] %s: the two views have no view in common, left out", sel_getName(sel));
+    rl_refused = "the two views have no view in common"; return 1;
+}
 static void forward(NSInvocation *inv, id receiver, uint64_t r, uint64_t rcls, uint64_t supercls) {
     static ptrdiff_t off_frame; static dispatch_once_t once; dispatch_once(&once, ^{ off_frame = ivar_getOffset(class_getInstanceVariable(NSInvocation.class, "_frame")); });
     SEL sel = inv.selector; const char *types = types_for(rcls, sel); const rl_layout *L = types ? rl_layout_for(types) : NULL;
     if (!L || !L->ok || !r || inv.methodSignature.frameLength != RL_FRAME) { rl_log(@"[BRIDGE] cannot forward %s (%s)", sel_getName(sel), types ?: "no type encoding"); return; }
     void *lframe = *(void **)((uint8_t *)(__bridge void *)inv + off_frame); uint8_t f[RL_FRAME], ret[RL_FRAME]; memcpy(f, lframe, RL_FRAME);
+    if (constraints_refused(sel, r, rcls, f)) return;
     NSMutableData *sret = nil; if (L->ret.kind == RL_INDIRECT) { sret = [NSMutableData dataWithLength:L->ret.size]; RL_X(f, 8) = (uint64_t)sret.mutableBytes; }
     rl_call_from_local(L, 2, rl_fn(supercls ? "objc_msgSendSuper2" : "objc_msgSend"), r, rl_sel(sel_getName(sel)), supercls, f, ret, rl_sel_family(sel_getName(sel)), receiver, sel_getName(sel));
     if (L->ret.kind == RL_INT) [inv setReturnValue:ret];
@@ -620,7 +647,7 @@ static id np_alloc(Class c) { static IMP imp; SEL s = sel_registerName("allocWit
 // ---------------- start ----------------
 int rl_start(void) {
     if (!g_inj_ready) return -1; caches(); twins_load();
-    static pthread_t t; pthread_create(&t, NULL, rl_hook_thread_main, NULL);
+    static pthread_t t; if (g_inj_excname) pthread_create(&t, NULL, rl_hook_thread_main, NULL);        // (the keyboard: calls, no hooks)
     g_rl_ready = 1;
 #ifdef RL_APP_ENGINE        // only scripts run in an app; the compiled tweaks are SpringBoard's
     rl_hooks_install_pending();
@@ -723,12 +750,19 @@ int rl_screenshot_screen(int index, NSString *path) {
     if (img) rl_release_later(img); if (cg) rl_c("CGImageRelease", 1, cg); rl_c("CFRelease", 1, surf); rl_release_owned(owned);
     rl_log(@"[BRIDGE] screen %d %s: %@", index, ok ? "written" : "failed", path); return ok ? 0 : -1;
 }
-static int g_poke; static uint64_t g_first, g_all[512]; static int g_quiet, g_nall;
-static void walk(uint64_t v, uint64_t cls, int depth, int *seen, int *found) {
-    if (!v || depth > 60 || ++*seen > 20000) return;
-    if (g_quiet) { if (rl_m(v, "isKindOfClass:", 1, cls) & 1) { if (!g_first) g_first = v; if (g_nall < 512) g_all[g_nall++] = v; ++*found; } }
+static int g_poke;
+typedef struct { uint64_t cls; int quiet, seen, found, nall; uint64_t all[512]; } walk_t;       // quiet: collect (each view retained) instead of logging
+static void walk(uint64_t v, walk_t *w, int depth);
+static void walk_list(uint64_t list, walk_t *w, int depth, uint64_t most) {
+    uint64_t held; NSData *ptrs = list_pointers(list, &held); const uint64_t *p = ptrs.bytes; uint64_t n = ptrs.length / 8;
+    for (uint64_t i = 0; i < n && i < most; i++) walk(p[i], w, depth);
+    if (held) rl_release_later(held);
+}
+static void walk(uint64_t v, walk_t *w, int depth) {
+    if (!v || depth > 60 || ++w->seen > 20000) return; uint64_t cls = w->cls;
+    if (w->quiet) { if (rl_m(v, "isKindOfClass:", 1, cls) & 1) { if (w->nall < 512) { rl_c("objc_retain", 1, v); w->all[w->nall++] = v; } w->found++; } }
     else if (rl_m(v, "isKindOfClass:", 1, cls) & 1) {
-        UILabel *p = (UILabel *)[RLProxy proxyWithRemote:v]; CGRect fr = p.frame; ++*found;
+        UILabel *p = (UILabel *)[RLProxy proxyWithRemote:v]; CGRect fr = p.frame; w->found++;
         if (![p respondsToSelector:@selector(attributedText)]) { rl_log(@"[VIEW] %@ window=%d hidden=%d frame={%.0f,%.0f,%.0f,%.0f} subviews=%lu", rl_string(rl_c("object_getClassName", 1, v)), p.window != nil, (int)p.hidden, fr.origin.x, fr.origin.y, fr.size.width, fr.size.height, (unsigned long)p.subviews.count); }
         else {
         rl_log(@"[VIEW] %@ lines=%ld window=%d frame={%.0f,%.0f,%.0f,%.0f} text=\"%@\"", rl_string(rl_c("object_getClassName", 1, v)), (long)p.numberOfLines, p.window != nil, fr.origin.x, fr.origin.y, fr.size.width, fr.size.height,
@@ -736,25 +770,22 @@ static void walk(uint64_t v, uint64_t cls, int depth, int *seen, int *found) {
         if (g_poke) { NSString *tx = p.text; if ([tx containsString:@":"]) { [p setText:tx]; rl_log(@"[VIEW]   setText: sent again -> text=\"%@\" lines=%ld", [[p.attributedText string] stringByReplacingOccurrencesOfString:@"\n" withString:@"\\n"], (long)p.numberOfLines); } }
         }
     }
-    uint64_t subs = rl_m_retained(v, "subviews", 0), n = rl_m(subs, "count", 0);
-    for (uint64_t i = 0; i < n && i < 500; i++) walk(rl_m(subs, "objectAtIndex:", 1, i), cls, depth + 1, seen, found);
-    rl_release_later(subs);
+    uint64_t subs = rl_m_retained(v, "subviews", 0); if (subs) { walk_list(subs, w, depth + 1, 500); rl_release_later(subs); }
 }
 void rl_poke_views(const char *cname) { g_poke = 1; rl_dump_views(cname); g_poke = 0; }
 NSArray *rl_find_views(const char *cname) {     // the views of that class in SpringBoard's windows (at most 512), as proxies
-    uint64_t cls = rl_class(cname); if (!cls) return @[]; g_first = 0; g_nall = 0; g_quiet = 1; int seen = 0, found = 0; NSMutableArray *out = [NSMutableArray array];
-    uint64_t wins = rl_m_retained(rl_class("UIWindow"), "allWindowsIncludingInternalWindows:onlyVisibleWindows:", 2, 1ull, 0ull), n = rl_m(wins, "count", 0);
-    for (uint64_t i = 0; i < n; i++) walk(rl_m(wins, "objectAtIndex:", 1, i), cls, 0, &seen, &found);
-    for (int i = 0; i < g_nall; i++) { id o = rl_import(g_all[i], 1, 0); if (o) [out addObject:o]; }
-    rl_release_later(wins); g_quiet = 0; return out;
+    uint64_t cls = rl_class(cname); if (!cls) return @[]; walk_t w = { .cls = cls, .quiet = 1 }; NSMutableArray *out = [NSMutableArray array];
+    uint64_t wins = rl_m_retained(rl_class("UIWindow"), "allWindowsIncludingInternalWindows:onlyVisibleWindows:", 2, 1ull, 0ull); if (!wins) return @[];
+    walk_list(wins, &w, 0, 500); rl_release_later(wins);
+    for (int i = 0; i < w.nall; i++) { id o = rl_import(w.all[i], 1, 1); if (o) [out addObject:o]; }
+    return out;
 }
 uint64_t rl_find_view(const char *cname) { NSArray *a = rl_find_views(cname); return a.count ? rl_export(a[0], nil) : 0; }
 void rl_dump_views(const char *cname) {
     @autoreleasepool {
         uint64_t cls = rl_class(cname); if (!cls) { rl_log(@"[VIEW] class %s is not loaded in SpringBoard", cname); return; }
-        uint64_t wins = rl_m_retained(rl_class("UIWindow"), "allWindowsIncludingInternalWindows:onlyVisibleWindows:", 2, 1ull, 0ull), n = rl_m(wins, "count", 0); int seen = 0, found = 0;
-        for (uint64_t i = 0; i < n; i++) walk(rl_m(wins, "objectAtIndex:", 1, i), cls, 0, &seen, &found);
-        rl_release_later(wins);
-        rl_log(@"[VIEW] %d %s among %d views in %llu windows", found, cname, seen, n);
+        uint64_t wins = rl_m_retained(rl_class("UIWindow"), "allWindowsIncludingInternalWindows:onlyVisibleWindows:", 2, 1ull, 0ull); if (!wins) return; walk_t w = { .cls = cls };
+        uint64_t n = rl_m(wins, "count", 0); walk_list(wins, &w, 0, 500); rl_release_later(wins);
+        rl_log(@"[VIEW] %d %s among %d views in %llu windows", w.found, cname, w.seen, n);
     }
 }

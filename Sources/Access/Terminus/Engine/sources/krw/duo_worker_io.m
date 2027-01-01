@@ -357,6 +357,10 @@ BOOL RCDuoWorkerIOConnect(RCDuoWorkerIO *io,
             return NO;
         }
         close(fd);
+        // The in-process worker sets the exited flag when it returns (for
+        // example, the listener could not be created). Stop retrying instead
+        // of waiting the full five minutes.
+        if (gRCDuoLocalTokenEnabled && RCDuoWorkerIOServerExited()) break;
         sleep(1);
     }
     if (error) *error = RCIOError(7, @"foreground worker did not connect");
@@ -819,8 +823,15 @@ static int RCIOWorkerRestorePostWake(
     (void)o;
     int finalStatus = KRWStatusOK;
     for (unsigned i = 0; i < 2; ++i) {
-        int status = krw_kwrite64_exact_blocked(postWake->restoreAddress[i],
-                                                postWake->restoreValue[i]);
+        int status;
+        if (krw_uses_socket_carrier()) {
+            uint64_t value = postWake->restoreValue[i];
+            status = krw_kwritebuf(postWake->restoreAddress[i],
+                                   &value, sizeof(value));
+        } else {
+            status = krw_kwrite64_exact_blocked(
+                postWake->restoreAddress[i], postWake->restoreValue[i]);
+        }
         fprintf(stderr,
             "RC DUO WORKER_IO post_wake_restore index=%u address=0x%016llx value=0x%016llx status=%d\n",
             i, postWake->restoreAddress[i], postWake->restoreValue[i],
@@ -1291,55 +1302,14 @@ complete:;
     return published && restoreCommand && finalStatus == KRWStatusOK;
 }
 
-void RCDuoWorkerIOServer(void) {
-    uint8_t token[16] = {0};
-    if (!RCIOParseToken(token) ||
-        !krw_duo_remotecall_milestone_is_supported()) {
-        fprintf(stderr, "RC DUO WORKER_IO server_identity_or_token=FAIL\n");
-        return;
-    }
-    int init = krw_init(nil);
-    if (init != KRWStatusOK) {
-        fprintf(stderr,
-            "RC DUO WORKER_IO server_init=%d error=%s\n",
-            init, krw_last_error().UTF8String ?: "none");
-        return;
-    }
-    KRWInfo info = krw_info();
-    int listener = socket(AF_INET, SOCK_STREAM, 0);
-    if (listener < 0) {
-        fprintf(stderr, "RC DUO WORKER_IO socket_errno=%d\n", errno);
-        return;
-    }
-    int reuse = 1;
-    setsockopt(listener, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof(reuse));
-    struct sockaddr_in address = RCIOAddress();
-    if (bind(listener, (struct sockaddr *)&address, sizeof(address)) < 0 ||
-        listen(listener, 1) < 0) {
-        fprintf(stderr, "RC DUO WORKER_IO bind_errno=%d\n", errno);
-        close(listener);
-        return;
-    }
-    fprintf(stderr,
-        "RC DUO WORKER_IO ready=1 pid=%d slide=0x%016llx\n",
-        getpid(), info.kernelSlide);
-    fd_set set;
-    FD_ZERO(&set);
-    FD_SET(listener, &set);
-    struct timeval wait = {.tv_sec = 600};
-    int selected = select(listener + 1, &set, NULL, NULL, &wait);
-    if (selected != 1) {
-        fprintf(stderr, "RC DUO WORKER_IO accept_wait=%d errno=%d\n",
-                selected, selected < 0 ? errno : 0);
-        close(listener);
-        return;
-    }
-    int client = accept(listener, NULL, NULL);
-    close(listener);
-    if (client < 0) {
-        fprintf(stderr, "RC DUO WORKER_IO accept_errno=%d\n", errno);
-        return;
-    }
+static _Atomic BOOL gRCDuoWorkerServerExited;
+
+BOOL RCDuoWorkerIOServerExited(void) {
+    return atomic_load(&gRCDuoWorkerServerExited);
+}
+
+static void RCIOServeConnection(int client, const uint8_t token[16],
+                                KRWInfo info) {
     RCIOSetSocketOptions(client);
     RCDuoWorkerHello hello = {0};
     BOOL helloRead = RCIOTransfer(client, &hello, sizeof(hello), NO);
@@ -1493,4 +1463,81 @@ void RCDuoWorkerIOServer(void) {
         fprintf(stderr, "RC DUO WORKER_IO final_quiesce=%d\n", drain);
     }
     close(client);
+    fprintf(stderr, "RC DUO WORKER_IO session_closed listening=1\n");
+}
+
+void RCDuoWorkerIOServer(void) {
+    uint8_t token[16] = {0};
+    if (!RCIOParseToken(token) ||
+        !krw_duo_remotecall_milestone_is_supported()) {
+        fprintf(stderr, "RC DUO WORKER_IO server_identity_or_token=FAIL\n");
+        atomic_store(&gRCDuoWorkerServerExited, YES);
+        return;
+    }
+    int init = krw_init(nil);
+    if (init != KRWStatusOK) {
+        fprintf(stderr,
+            "RC DUO WORKER_IO server_init=%d error=%s\n",
+            init, krw_last_error().UTF8String ?: "none");
+        atomic_store(&gRCDuoWorkerServerExited, YES);
+        return;
+    }
+    KRWInfo info = krw_info();
+    int listener = socket(AF_INET, SOCK_STREAM, 0);
+    if (listener < 0) {
+        fprintf(stderr, "RC DUO WORKER_IO socket_errno=%d\n", errno);
+        atomic_store(&gRCDuoWorkerServerExited, YES);
+        return;
+    }
+    int reuse = 1;
+    setsockopt(listener, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof(reuse));
+    struct sockaddr_in address = RCIOAddress();
+    if (bind(listener, (struct sockaddr *)&address, sizeof(address)) < 0 ||
+        listen(listener, 1) < 0) {
+        fprintf(stderr, "RC DUO WORKER_IO bind_errno=%d\n", errno);
+        close(listener);
+        atomic_store(&gRCDuoWorkerServerExited, YES);
+        return;
+    }
+    fprintf(stderr,
+        "RC DUO WORKER_IO ready=1 pid=%d slide=0x%016llx\n",
+        getpid(), info.kernelSlide);
+    for (;;) {
+        fd_set set;
+        FD_ZERO(&set);
+        FD_SET(listener, &set);
+        struct timeval wait = {.tv_sec = 600};
+        int selected = select(listener + 1, &set, NULL, NULL, &wait);
+        if (selected < 0) {
+            if (errno == EINTR) continue;
+            fprintf(stderr, "RC DUO WORKER_IO accept_wait=%d errno=%d\n",
+                    selected, errno);
+            break;
+        }
+        if (selected == 0) continue;
+        int client = accept(listener, NULL, NULL);
+        if (client < 0) {
+            if (errno == EINTR) continue;
+            fprintf(stderr, "RC DUO WORKER_IO accept_errno=%d\n", errno);
+            usleep(100000);
+            continue;
+        }
+        // The app can background and krw_deinit() between sessions; refresh
+        // the KRW state per connection so the handshake matches the client.
+        if (!krw_is_ready()) {
+            int reinit = krw_init(nil);
+            if (reinit != KRWStatusOK) {
+                fprintf(stderr,
+                    "RC DUO WORKER_IO reinit=%d error=%s\n",
+                    reinit, krw_last_error().UTF8String ?: "none");
+                close(client);
+                continue;
+            }
+        }
+        info = krw_info();
+        RCIOServeConnection(client, token, info);
+    }
+    close(listener);
+    fprintf(stderr, "RC DUO WORKER_IO server_exit\n");
+    atomic_store(&gRCDuoWorkerServerExited, YES);
 }

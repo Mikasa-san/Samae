@@ -39,7 +39,7 @@ check('"iPhone13,1", "iPhone13,2", "iPhone13,3", "iPhone13,4"' in alias
       "iPhone 12 models alias 24A435/24A437 to the 24A446 RemoteCall target")
 h13 = text(SRC / "Access/Terminus/Engine/Sources/KRW/offsets_24a94425.h")
 check('KRWDuoOffsetsBuildEquals("24A446")' in h13
-      and 'KRWDuoSystemValueEquals("kern.osversion", "24A446")' not in h13,
+      and 'KRWDuoSystemValueEquals("hw.machine", "iPhone13,1") && KRWDuoSystemValueEquals("kern.osversion", "24A446")' not in h13,
       "iPhone 12 Duo target selects through the build alias")
 
 # ---------------------------------------------------------------------------
@@ -147,11 +147,11 @@ rec_m = text(SRC / "Access/Terminus/Tweaks/SamaeTerminusCylinderRecorder.m")
 check("#define CYL_TIDY_DELAY 0.3" in cyl and "#define CYL_SMOOTH_DEPTH 6" in cyl
       and "cyl_roughen(icons)" in cyl,
       "Cylinder defers per-page icon work until after a swipe begins")
-check("static int cyl_find_homes(" in cyl and "cyl_read_grid(" in cyl
+check("int cyl_find_homes(CylHome *homes, int cap)" in cyl and "cyl_read_grid(" in cyl
       and "g->firstCell = at[0]" in cyl and "g->cellPitch = pitch" in cyl,
       "Cylinder finds multiple home views and reads the real cell grid")
-check("bool perIcon, bool tilts" in cyl
-      and "static bool cyl_install(const CylHome *home, NSDictionary *table, double width, bool perIcon, bool tilts" in cyl,
+check("bool perIcon, bool tilts, uint64_t handling)" in cyl
+      and "static bool cyl_install(const CylHome *home, NSArray<NSString *> *effects, NSDictionary *table, const SamaeTerminusCylinderLayout *layout," in cyl,
       "Cylinder installs the page-tilt and grid handling around the new link")
 check("CGPoint firstCell" in rec_h and "CGSize cellPitch" in rec_h
       and "geometry.cellPitch.width" in rec_m and "geometry.firstCell.x" in rec_m,

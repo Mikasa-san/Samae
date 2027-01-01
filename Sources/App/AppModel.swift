@@ -228,6 +228,13 @@ final class AppModel: ObservableObject {
         if SamaeTerminusAccess.shouldUseTerminus { terminusStatus = SamaeTerminusAccess.statusText }
         if carrierPath == nil { carrierPath = Hotd0g.restoreCarrier() }
         if ok { accessEstablished = true }
+        if ok && !SamaePersistentBackups.isPersistent {
+            // The app-container probe may fail before the access route is
+            // ready. Retry once access works, before a tool can create backups.
+            _ = await Task.detached(priority: .utility) {
+                SamaePersistentBackups.prepare()
+            }.value
+        }
         needsCarrier = !accessEstablished && !Hotd0g.isUnsandboxed && !Hotd0g.hasBroadToken
         if SamaeTerminusAccess.isActive && !SamaeTerminusAccess.requiresManualStart {
             // Load the ANE/kernel backend in the background so the first
@@ -863,6 +870,13 @@ final class AppModel: ObservableObject {
 
     func deleteBackup(_ entry: BackupEntry) {
         CardStore.shared.deleteBackup(backupID: entry.id)
+        backups = CardStore.shared.backups()
+    }
+
+    /// The persistent backup links may be created after the first scan (for
+    /// example after the access route becomes ready). Refresh the Wallet
+    /// backup list without running a full Wallet scan.
+    func reloadBackups() {
         backups = CardStore.shared.backups()
     }
 

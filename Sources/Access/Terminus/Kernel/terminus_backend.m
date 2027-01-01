@@ -48,6 +48,7 @@ static bool gTerminusCleanupIncomplete = false;
 // Only a device restart reliably clears the conditions that produce that
 // failure (no freed kernel stacks with a usable frame chain on this boot).
 static bool gTerminusKASLRRestartRequired = false;
+static bool gTerminusBuildNotReady = false;
 static char gTerminusProfileName[64];
 
 // ---- Persistent helper process -------------------------------------------
@@ -62,6 +63,8 @@ static int gTerminusHelperClientFd = -1;
 static bool gTerminusHelperInfoValid = false;
 static uint64_t gTerminusHelperKernelBase = 0;
 static uint64_t gTerminusHelperKernelSlide = 0;
+static uint64_t gTerminusHelperIPDefaultTTL = 0;
+static uint64_t gTerminusHelperIP6DefaultHopLimit = 0;
 static uint64_t gTerminusHelperAllproc = 0;
 static uint64_t gTerminusHelperKernproc = 0;
 static char gTerminusHelperProfile[64];
@@ -81,6 +84,7 @@ typedef enum {
     TerminusHelperOpDuoRead = 11,
     TerminusHelperOpDuoWrite = 12,
     TerminusHelperOpDuoStop = 13,
+    TerminusHelperOpNetworkSysctl = 14,
 } TerminusHelperOp;
 
 typedef struct {
@@ -106,6 +110,14 @@ typedef struct {
     uint64_t kernproc;
     char profile[64];
 } TerminusHelperInfo;
+
+// Added after the original Info response so an existing helper from an older
+// app version can still attach. An older helper rejects this op without
+// closing the connection; the TTL tool then reports unavailable.
+typedef struct {
+    uint64_t ipDefaultTTL;
+    uint64_t ip6DefaultHopLimit;
+} TerminusHelperNetworkSysctl;
 
 typedef struct {
     uint32_t active;
@@ -396,6 +408,13 @@ static bool SamaeTerminusOffsetsSupported(NSString *machine, NSString *build)
         [machine isEqualToString:@"iPad13,17"]) {
         return true;
     }
+    // iPad Pro 13-inch (M5), iPad17,3 / 24A5390f (iPadOS 27.0 beta 4).
+    // Profile verified against the exact kernelcache; carrier plan and
+    // RemoteCall verified on device (PR #357: KASLR, KRW, Cylinder, HUD).
+    if ([build isEqualToString:@"24A5390f"] &&
+        [machine isEqualToString:@"iPad17,3"]) {
+        return true;
+    }
     return false;
 }
 
@@ -579,6 +598,8 @@ int terminus_backend_start(void)
     int status = krw_init(^(NSString *line) {
         TerminusLogger(line);
     });
+    gTerminusBuildNotReady = status != KRWStatusOK &&
+        [krw_last_error() containsString:@"has no confirmed plan"];
     if (status != KRWStatusOK) {
         gTerminusKASLRRestartRequired = krw_last_init_requires_restart();
         if (gTerminusKASLRRestartRequired) {
@@ -625,6 +646,11 @@ bool terminus_backend_needs_restart(void)
             !TerminusDuoCleanupReopenSuffices());
 }
 
+bool terminus_backend_build_not_ready(void)
+{
+    return gTerminusBuildNotReady;
+}
+
 bool terminus_backend_kaslr_restart_required(void)
 {
     return gTerminusKASLRRestartRequired;
@@ -634,7 +660,7 @@ bool terminus_backend_needs_reopen(void)
 {
     if (gTerminusHelperClient || !terminus_backend_target_supported()) return false;
     if (TerminusDuoCleanupRequiresReboot() && !TerminusDuoCleanupReopenSuffices()) return false;
-    return TerminusDuoSessionUsedUp();
+    return TerminusDuoCleanupReopenSuffices() || TerminusDuoSessionUsedUp();
 }
 
 bool terminus_backend_shutdown(void)
@@ -730,6 +756,22 @@ uint64_t terminus_backend_kernel_slide(void)
         return gTerminusHelperInfoValid ? gTerminusHelperKernelSlide : 0;
     if (!terminus_backend_is_active()) return 0;
     return krw_info().kernelSlide;
+}
+
+uint64_t terminus_backend_ip_defttl_address(void)
+{
+    if (gTerminusHelperClient)
+        return gTerminusHelperInfoValid ? gTerminusHelperIPDefaultTTL : 0;
+    if (!terminus_backend_is_active()) return 0;
+    return krw_info().ipDefaultTTL;
+}
+
+uint64_t terminus_backend_ip6_defhlim_address(void)
+{
+    if (gTerminusHelperClient)
+        return gTerminusHelperInfoValid ? gTerminusHelperIP6DefaultHopLimit : 0;
+    if (!terminus_backend_is_active()) return 0;
+    return krw_info().ip6DefaultHopLimit;
 }
 
 // XPF-resolved `kernelSymbol.allproc` (the LIST_HEAD, not its first element)
@@ -1099,6 +1141,15 @@ static bool TerminusHelperClientConnect(void)
         return false;
     }
 
+    TerminusHelperNetworkSysctl network = {0};
+    uint32_t networkSize = (uint32_t)sizeof(network);
+    int networkStatus = TerminusHelperClientRequest(
+        TerminusHelperOpNetworkSysctl, 0, 0, NULL, 0, &network, &networkSize);
+    if (!gTerminusHelperClient) return false;
+    if (networkStatus != KRWStatusOK || networkSize != sizeof(network)) {
+        memset(&network, 0, sizeof(network));
+    }
+
     pthread_mutex_lock(&gTerminusHelperClientLock);
     gTerminusHelperInfoValid = true;
     strlcpy(gTerminusHelperProfile, info.profile,
@@ -1107,6 +1158,8 @@ static bool TerminusHelperClientConnect(void)
             sizeof(gTerminusProfileName));
     gTerminusHelperKernelBase = info.kernelBase;
     gTerminusHelperKernelSlide = info.kernelSlide;
+    gTerminusHelperIPDefaultTTL = network.ipDefaultTTL;
+    gTerminusHelperIP6DefaultHopLimit = network.ip6DefaultHopLimit;
     gTerminusHelperAllproc = info.allproc;
     gTerminusHelperKernproc = info.kernproc;
     atomic_store_explicit(&gTerminusBackendActive, true, memory_order_relaxed);
@@ -1598,6 +1651,21 @@ static void TerminusHelperServeClient(int fd)
                 reply->ok = 1;
                 out = reply;
                 outSize = (uint32_t)sizeof(*reply);
+                break;
+            }
+            case TerminusHelperOpNetworkSysctl: {
+                outSize = (uint32_t)sizeof(TerminusHelperNetworkSysctl);
+                TerminusHelperNetworkSysctl *network =
+                    calloc(1, sizeof(*network));
+                if (!network) {
+                    status = KRWStatusInvalidArgument;
+                    break;
+                }
+                network->ipDefaultTTL =
+                    terminus_backend_ip_defttl_address();
+                network->ip6DefaultHopLimit =
+                    terminus_backend_ip6_defhlim_address();
+                out = network;
                 break;
             }
             default:

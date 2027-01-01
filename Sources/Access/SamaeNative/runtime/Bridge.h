@@ -115,6 +115,7 @@ int  rl_app_icon(NSString *bundle, NSString *path);     // SpringBoard writes th
 int  rl_screenshot(NSString *path);          // SpringBoard writes a PNG of the screen to that path; 0 = written
 int  rl_screenshot_display(NSString *display_name, int width, int height, NSString *path);   // one display (by CADisplay name), size in pixels
 int  rl_screenshot_screen(int index, NSString *path);   // [UIScreen screens][index] (a second built-in display, ...)
+extern __thread const char *rl_refused;           // why the last call was left out (set by the bridge, cleared by who asks)
 uint64_t rl_find_view(const char *class_name);   // the first view of that class in SpringBoard's windows (0 = none)
 NSArray *rl_find_views(const char *class_name); // all of them (at most 64), as proxies
 void rl_dump_views(const char *class_name);  // logs every view of that class in SpringBoard's windows

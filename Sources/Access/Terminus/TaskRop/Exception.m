@@ -94,10 +94,72 @@ static bool excport_gate_blocked_for_caller(const char *what)
     return excport_gate_blocked();
 }
 
+// BEGIN app transition wait
+#ifndef EXCPORT_APP_ROLE
+static int excport_app_role(void)
+{
+    task_category_policy_data_t policy = {0};
+    mach_msg_type_number_t count = TASK_CATEGORY_POLICY_COUNT;
+    boolean_t getDefault = FALSE;
+    if (task_policy_get(mach_task_self(), TASK_CATEGORY_POLICY, (task_policy_t)&policy,
+                        &count, &getDefault) != KERN_SUCCESS) return -1;
+    return policy.role;
+}
+#define EXCPORT_APP_ROLE excport_app_role
+#endif
+static _Atomic uint64_t g_app_transition_ns = 0;
+// iOS lowers the app's role seconds after the app hears that it is in the
+// background (4 s on an iPad Air 5), and touches every thread doing so.
+static _Atomic int g_app_front_role = -1, g_app_seen_role = -1;
+static _Atomic uint64_t g_app_role_changed_ns = 0, g_app_gave_up_ns = 0;
+
+void excport_note_app_transition(void)
+{
+    atomic_store(&g_app_transition_ns, clock_gettime_nsec_np(CLOCK_UPTIME_RAW));
+}
+
+static void excport_note_app_left(void)
+{
+    const int role = EXCPORT_APP_ROLE();
+    atomic_store(&g_app_front_role, role);
+    atomic_store(&g_app_seen_role, role);
+    atomic_store(&g_app_role_changed_ns, 0);
+}
+
+unsigned excport_wait_app_transition_settled(void)
+{
+    const uint64_t start = clock_gettime_nsec_np(CLOCK_UPTIME_RAW), limit = 10 * NSEC_PER_SEC;
+    for (;;) {
+        const uint64_t now = clock_gettime_nsec_np(CLOCK_UPTIME_RAW), last = atomic_load(&g_app_transition_ns);
+        const bool terminating = atomic_load(&g_excport_terminating);
+        const uint64_t settle = (terminating ? 1 : 2) * NSEC_PER_SEC;
+        bool settled = !last || now - last >= settle;
+        if (last && !terminating && atomic_load(&g_excport_backgrounded) && atomic_load(&g_app_gave_up_ns) != last) {
+            const int role = EXCPORT_APP_ROLE();
+            if (role != atomic_exchange(&g_app_seen_role, role) ||
+                (role != atomic_load(&g_app_front_role) && !atomic_load(&g_app_role_changed_ns)))
+                atomic_store(&g_app_role_changed_ns, now);
+            settled = settled && role != atomic_load(&g_app_front_role) &&
+                      now - atomic_load(&g_app_role_changed_ns) >= settle;
+        }
+        // Going back and forth all the time must not hold SpringBoard forever.
+        // Nor must an app that is only covered (Control Center) and keeps its role.
+        if (!settled && now - start >= limit) {
+            atomic_store(&g_app_gave_up_ns, last);
+            settled = true;
+        }
+        if (settled) return (unsigned)((now - start) / NSEC_PER_MSEC);
+        usleep(20000);
+    }
+}
+// END app transition wait
+
 void excport_gate_set_backgrounded(bool backgrounded)
 {
+    excport_note_app_transition();
     if (atomic_exchange(&g_excport_background_live, 0))
         printf("[EXCPORT] gate: background live calls closed (lifecycle change)\n");
+    if (backgrounded && !atomic_load(&g_excport_backgrounded)) excport_note_app_left();
     int prev = atomic_exchange(&g_excport_backgrounded, backgrounded ? 1 : 0);
     if (prev != (backgrounded ? 1 : 0))
         printf("[EXCPORT] gate: backgrounded=%d — own-process exception-port "
@@ -107,6 +169,7 @@ void excport_gate_set_backgrounded(bool backgrounded)
 
 void excport_gate_set_terminating(void)
 {
+    excport_note_app_transition();
     if (!atomic_exchange(&g_excport_terminating, 1))
         printf("[EXCPORT] gate: terminating — own-process exception-port traps "
                "now REFUSED\n");

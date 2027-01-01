@@ -121,7 +121,7 @@
   "runtime_validated": true,
   "schema": 1,
   "source": "unknown source; imported from profiles/terminus/device_profiles/iphone14,3-24a446.json",
-  "status": "candidate imported from Ping-2o/ios-offsets-db (MIT): derived by its CI pipeline, kernel R/W, RemoteCall and Disable App Library confirmed with the upstream Beta 7 build (issue #265)",
+  "status": "candidate imported from Ping-2o/ios-offsets-db (MIT): derived by its CI pipeline, kernel R/W, RemoteCall and Disable App Library confirmed with Samae Beta 7 (issue #265)",
   "template_catalog": {
     "read_h12_template": {
       "sha256": "d877368e572f5f2fb95f4a4597ad199b2cae84e4f7d574418e3272fc045bd20b",

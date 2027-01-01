@@ -5,6 +5,7 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 #import "SamaeTerminusSBCustomizer.h"
+#import "SamaeTerminusCylinderHome.h"
 #import "SamaeTerminusRemoteObjC.h"
 #import "../TaskRop/RemoteCall.h"
 #import <stdio.h>
@@ -1326,6 +1327,78 @@ static void refresh_home_pages(uint64_t mgr)
     }
 }
 
+// The iPhone Duo's inner screen has a layout provider of its own. The pages are
+// the same ones, so their size changes with the outer screen's, but how many
+// columns and rows are drawn does not. In landscape it shows two pages side by
+// side, so the grid stays as it is there instead of being turned around.
+// Returns how many other screens there are, or -1 if one didn't take the grid.
+static int patch_other_screens_grid(uint64_t mainProvider, int cols, int rows,
+                                    int landscapeCols, int landscapeRows, bool hideLabels)
+{
+    CylHome homes[8];
+    const int count = cyl_find_homes(homes, 8);
+    int others = 0;
+    bool ok = true;
+    for (int i = 0; i < count; i++) {
+        uint64_t folderView = homes[i].folderView;
+        uint64_t provider = r_responds(folderView, "listLayoutProvider")
+            ? r_msg2_main(folderView, "listLayoutProvider", 0, 0, 0, 0) : 0;
+        if (!r_is_objc_ptr(provider) || provider == mainProvider ||
+            !r_responds(provider, "layoutForIconLocation:")) continue;
+        others++;
+
+        uint64_t loc = r_cfstr("SBIconLocationRoot");
+        uint64_t layout = loc ? r_msg2_main(provider, "layoutForIconLocation:", loc, 0, 0, 0) : 0;
+        uint64_t cfg = r_is_objc_ptr(layout) ? try_msg0(layout, "layoutConfiguration") : 0;
+        if (!r_is_objc_ptr(cfg) || !r_responds(cfg, "setNumberOfPortraitColumns:") ||
+            !r_responds(cfg, "setNumberOfPortraitRows:")) {
+            printf("[SBC] other screen: no layout to change\n");
+            ok = false;
+            continue;
+        }
+        const uint64_t pCols = r_msg2(cfg, "numberOfPortraitColumns", 0, 0, 0, 0);
+        const uint64_t pRows = r_msg2(cfg, "numberOfPortraitRows", 0, 0, 0, 0);
+        const uint64_t lCols = r_msg2(cfg, "numberOfLandscapeColumns", 0, 0, 0, 0);
+        const uint64_t lRows = r_msg2(cfg, "numberOfLandscapeRows", 0, 0, 0, 0);
+        r_msg2(cfg, "setNumberOfPortraitColumns:", (uint64_t)cols, 0, 0, 0);
+        r_msg2(cfg, "setNumberOfPortraitRows:", (uint64_t)rows, 0, 0, 0);
+        const bool turns = lCols > 0 && lRows > 0, sameTurned = lCols == pCols && lRows == pRows;
+        if (turns) {
+            r_msg2(cfg, "setNumberOfLandscapeColumns:",
+                   (uint64_t)(sameTurned ? cols : landscapeCols), 0, 0, 0);
+            r_msg2(cfg, "setNumberOfLandscapeRows:",
+                   (uint64_t)(sameTurned ? rows : landscapeRows), 0, 0, 0);
+        }
+        const bool took = r_msg2(cfg, "numberOfPortraitColumns", 0, 0, 0, 0) == (uint64_t)cols &&
+                          r_msg2(cfg, "numberOfPortraitRows", 0, 0, 0, 0) == (uint64_t)rows &&
+                          r_last_call_ok();
+        printf("[SBC] other screen: %llux%llu -> %dx%d, landscape %llux%llu%s%s\n",
+               pCols, pRows, cols, rows, lCols, lRows,
+               !turns ? " (doesn't turn)" : sameTurned ? " -> the same" : " -> turned",
+               took ? "" : " (NOT verified)");
+        if (!took) ok = false;
+        if (hideLabels) {
+            if (r_responds(cfg, "setShowsLabels:")) r_msg2(cfg, "setShowsLabels:", 0, 0, 0, 0);
+            set_shows_labels_for_location(provider, "SBIconLocationFolder", false);
+        }
+
+        // Its pages are narrower in landscape. SpringBoard makes the icons fit
+        // as long as this is on, which it is unless something switched it off.
+        uint64_t lists = r_msg2_main_retained(folderView, "iconListViews");
+        const uint64_t pages = r_is_objc_ptr(lists) ? r_msg2(lists, "count", 0, 0, 0, 0) : 0;
+        for (uint64_t p = 0; p < pages && p < 64; p++) {
+            uint64_t page = r_msg2(lists, "objectAtIndex:", p, 0, 0, 0);
+            if (!r_is_objc_ptr(page)) continue;
+            if (r_responds(page, "setAutomaticallyAdjustsLayoutMetricsToFit:"))
+                r_msg2_main(page, "setAutomaticallyAdjustsLayoutMetricsToFit:", 1, 0, 0, 0);
+            if (r_responds(page, "setIconsNeedLayout"))
+                r_msg2_main(page, "setIconsNeedLayout", 0, 0, 0, 0);
+        }
+        if (r_is_objc_ptr(lists)) r_release(lists);
+    }
+    return ok ? others : -1;
+}
+
 // True when at least one lever took the grid: the layout configuration
 // (call completed) or at least one page model (read back).
 static bool SamaeTerminusPatchHomeScreenGrid(uint64_t iconCtrl, int cols, int rows,
@@ -1396,6 +1469,8 @@ static bool SamaeTerminusPatchHomeScreenGrid(uint64_t iconCtrl, int cols, int ro
     }
 
     int pages = patch_homescreen_list_models_v3(mgr, cols, rows);
+    const bool othersOK = patch_other_screens_grid(
+        provider, cols, rows, landscapeCols, landscapeRows, hideLabels) >= 0;
     if (ownLandscape) {
         refresh_home_pages(mgr);
         // A page stores as many icons as the portrait grid holds.
@@ -1406,7 +1481,7 @@ static bool SamaeTerminusPatchHomeScreenGrid(uint64_t iconCtrl, int cols, int ro
     if (pages > 0 && [[NSProcessInfo processInfo] operatingSystemVersion].majorVersion >= 26)
         patch_new_page_grid(mgr, cols, rows);
     if (!providerOK && pages == 0) printf("[SBC] hs: no lever took the new grid\n");
-    return (providerOK || pages > 0) && (!ownLandscape || landscapeOK);
+    return (providerOK || pages > 0) && (!ownLandscape || landscapeOK) && othersOK;
 }
 
 // 1 = capacity confirmed; 0 = this page can't take it (no model, or the

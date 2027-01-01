@@ -1,0 +1,71 @@
+{
+  "addresses": {
+    "bulk_read_ack_control_base": "0xfffffff00aca4118",
+    "bulk_read_ack_data_base": "0xfffffff00ad2e7f0",
+    "bulk_read_control_base": "0xfffffff00aca41e0",
+    "bulk_read_data_base": "0xfffffff00ad2e8ec",
+    "host_vm_info64_control_base": "0xfffffff00aca40f0",
+    "host_vm_info64_data_base": "0xfffffff00ad2e650",
+    "host_vm_info64_size": "0x1a0",
+    "image_size": "0x3edc000",
+    "scratch_base": "0xfffffff00ad6d000",
+    "scratch_size": "0x3000",
+    "static_kernel_base": "0xfffffff00700c000",
+    "text_exec_base": "0xfffffff00a1a0000",
+    "text_exec_probe_size": "0x100000",
+    "trace_ring_base": "0xfffffff00aea7fc8",
+    "trace_ring_counter": "0xfffffff00aebffc8"
+  },
+  "build": "24A435",
+  "chip": "A12Z",
+  "device": "iPad Pro 11-inch (2nd generation) Wi-Fi + Cellular",
+  "evidence": {
+    "allproc": "0xfffffff00ad29230",
+    "allproc_source": "XPF kernelSymbol.allproc on exact iPad8,10 24A435 kernelcache (sha256 3cf759d1d5aff7baa58162e8373d979e857305d01b0aaba9588a673c231bfc36) confirmed by lara extra_db_offsets.allproc",
+    "hwx_cpu_subtype": 1,
+    "remote_call_offsets": "Samae/terminus/sources/krw/offsets_24a94425.h (KRWDuoRemoteCallTarget24A435iPad8_9)"
+  },
+  "firmware": {
+    "ipsw_url": "https://updates.cdn-apple.com/2026FallFCS/220743cd-e67b-44da-a3a3-f18bd30e5a59/iPad_Pro_A12X_A12Z_27.0_24A435_Restore.ipsw"
+  },
+  "hwx_cpu_subtype": 1,
+  "identifier": "ipad8,10-24A435",
+  "kernel_sha256": "3cf759d1d5aff7baa58162e8373d979e857305d01b0aaba9588a673c231bfc36",
+  "machine": "iPad8,10",
+  "remotecall": "KRWDuoRemoteCallTarget24A435iPad8_9",
+  "runtime_validated": false,
+  "schema": 1,
+  "source": "Derived 2026-12-30 from exact iPad8,10 24A435 kernelcache (sha256 3cf759d1d5aff7baa58162e8373d979e857305d01b0aaba9588a673c231bfc36) via rcfinder (ref 24A446iPad12_1) with XPF/lara allproc cross-check",
+  "status": "offsets derived offline from exact iPad8,10 24A435 kernelcache (rcfinder + XPF/lara allproc); ANE carrier plan unsupported; not run on hardware",
+  "templates": [
+    {
+      "name": "read_template",
+      "sha256": "40105d616b233d7cc629b5ab58f213d419ae00c2840d3d5771ce337b08cb1e24",
+      "size": 65536
+    },
+    {
+      "name": "write_max_template",
+      "sha256": "e42142a4703dc6f575eda8ce3b3044a77a4b35b51b22a731455c3585d188e280",
+      "size": 81920
+    },
+    {
+      "name": "write_exact6_template",
+      "sha256": "8c176a4379c7c7ad30558ba5452c3f1f573f7b3bb430ddff48ae14a08cc8b636",
+      "size": 81920
+    },
+    {
+      "name": "zero_template",
+      "sha256": "2b75edc7f48c90260ede274c2934d835d4e3f9b918fd11e82a9aca9c5af44d63",
+      "size": 65536
+    }
+  ],
+  "templates_validated": false,
+  "terminus_plan": {
+    "carrier": null,
+    "geometry_class": "redirect",
+    "plan_supported": false,
+    "unsupported_reasons": [
+      "A12X/A12Z ANE HWX subtype 1 has no supported ANE carrier plan"
+    ]
+  }
+}

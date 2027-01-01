@@ -49,7 +49,7 @@ for match in tool_pattern.finditer(catalog):
 
 check(len(tools) == catalog.count("ToolDef(icon:"),
       "all ToolDef entries were readable by the audit")
-check(len(tools) == 39, "the Tools catalog has 39 entries")
+check(len(tools) == 37, "the Tools catalog has 37 entries after removing duplicate source and hidden-settings screens")
 
 by_group = defaultdict(list)
 for group, title, icon, detail in tools:

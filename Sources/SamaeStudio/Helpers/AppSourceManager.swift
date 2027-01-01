@@ -176,6 +176,14 @@ final class AppSourceManager: ObservableObject {
 
     func openInSigningClient(_ client: SigningClientTarget, onFallbackCopied: @escaping (String) -> Void) {
         let sourceURL = client.usesESignFormat ? activeESignRepoURL : activeAltStoreRepoURL
+        Self.addToSigningClient(client, sourceURL: sourceURL,
+                                onFallbackCopied: onFallbackCopied)
+    }
+
+    /// Adds any app source URL (not only Samae's) to a signing tool. Used by
+    /// the unified Sources screen for companion app sources.
+    static func addToSigningClient(_ client: SigningClientTarget, sourceURL: String,
+                                   onFallbackCopied: @escaping (String) -> Void) {
         UIPasteboard.general.string = sourceURL
         SamaeHaptics.selection()
         guard let deepURL = client.deepLinkURL(for: sourceURL) else { onFallbackCopied(sourceURL); return }

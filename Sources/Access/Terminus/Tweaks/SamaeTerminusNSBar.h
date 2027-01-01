@@ -17,7 +17,8 @@ typedef enum {
     NSBarPositionCenter = 4
 } NSBarPosition;
 
-bool SamaeTerminusNSBarApplyInSession(NSBarPosition position);
+// transparent: text with a soft shadow instead of the black pill.
+bool SamaeTerminusNSBarApplyInSession(NSBarPosition position, bool transparent);
 bool SamaeTerminusNSBarStopInSession(void);
 void SamaeTerminusNSBarForgetRemoteState(void);
 

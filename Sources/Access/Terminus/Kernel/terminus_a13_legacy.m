@@ -1525,6 +1525,7 @@ static rc_session gTerminusLegacySession;
 static BOOL gTerminusLegacyActive;
 static BOOL gTerminusLegacyFlagsSaved;
 static BOOL gTerminusLegacyUnsafe;
+static BOOL gTerminusLegacyUsed;
 static BOOL gTerminusLegacyActionClearFailed;
 static uint64_t gTerminusLegacyTargetThread;
 static uint64_t gTerminusLegacyTargetTro;
@@ -1640,9 +1641,17 @@ bool TerminusA13LegacyNeedsRestart(void) {
            rc_session_unsafe();
 }
 
+bool TerminusA13LegacySessionUsed(void) {
+    return gTerminusLegacyUsed;
+}
+
 bool TerminusA13LegacySessionStartForProcess(NSString *processName,
                                              NSString **error) {
     if (gTerminusLegacyActive) return true;
+    if (gTerminusLegacyUsed) {
+        if (error) *error = @"This A13 build allows one Legacy RemoteCall session per Samae launch. Reopen Samae before another tweak.";
+        return false;
+    }
     if (!TerminusA13LegacySessionSupported()) {
         if (error) *error = @"A13 Legacy RemoteCall is not available";
         return false;
@@ -1754,6 +1763,11 @@ bool TerminusA13LegacySessionStartForProcess(NSString *processName,
            steadySocket ? "socket" : "ane");
     gTerminusLegacyUnsafe = NO;
     gTerminusLegacyActionClearFailed = NO;
+    // The A13 Legacy carrier cannot install a second exception-port session in
+    // the same app launch; the second attempt fails inside the action install
+    // and can leave a parked handler behind. Refuse it before touching the
+    // kernel instead of letting a later tweak fail half-way.
+    gTerminusLegacyUsed = YES;
     return true;
 }
 

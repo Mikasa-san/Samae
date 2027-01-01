@@ -15,6 +15,9 @@
 
 #define R_TIMEOUT 5
 
+// Where the function or, with `data`, the variable `name` is in the remote
+// process. `bundleID`: the framework it is in, for when dlsym can't be used.
+uint64_t r_symbol(const char *name, const char *bundleID, bool data);
 uint64_t r_alloc_str(const char *s);
 void     r_free(uint64_t ptr);
 uint64_t r_sel(const char *name);

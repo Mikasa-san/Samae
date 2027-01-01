@@ -91,7 +91,7 @@ check("krw_ext.h" not in kernel and "sandbox_token.h" not in kernel
 hook_m = text(RUNTIME / "Hook.m")
 inject_m = text(RUNTIME / "Inject.m")
 pump_m = text(RUNTIME / "Pump.m")
-check('#define SAMAENATIVE_RUNTIME_VERSION @"2.1.2"' in text(RUNTIME / "SamaeNativeBundle.h")
+check('#define SAMAENATIVE_RUNTIME_VERSION @"2.3.2"' in text(RUNTIME / "SamaeNativeBundle.h")
       and "DM_HELD" in hook_m and "gate_returns();" in hook_m
       and "char cname[64], sel[768], types[224]" in hook_m
       and "g_lost" in hook_m and "SpringBoard ran on by itself during a call" in hook_m
@@ -143,7 +143,7 @@ check(not (NATIVE / "SamaeJinSBNative.h").exists()
       and not (NATIVE / "runtime/JinSBFramework.m").exists(),
       "old JinSB file names are removed")
 for symbol in ("SamaeNativeRuntimeCreateViewController",
-               "SamaeNativeRuntimeCreateSourcesViewController",
+               "SamaeNativeRuntimeCreateSourcesBrowserViewController",
                "SamaeNativeRuntimeReady", "SamaeNativeRuntimePrepare",
                "SamaeNativeRuntimeApplicationWillTerminate"):
     check(symbol + "(" in facade_h and symbol in facade_m,
@@ -160,7 +160,7 @@ check("g_rl_ready" in facade_m and "rl_hooks_remove_all()" in facade_m
       and "SamaeTerminusReleaseKernelSession()" in facade_m,
       "termination removes hooks and releases any open Terminus session")
 check("SamaeNativeRuntimeCreateViewController" in tool
-      and "SamaeNativeRuntimeCreateSourcesViewController" in sources_tool,
+      and "SamaeNativeRuntimeCreateSourcesBrowserViewController" in sources_tool,
       "the Swift tools call the renamed facade")
 check("#import \"SamaeNative/SamaeNativeRuntime.h\"" in bridge,
       "Swift sees the renamed facade through the bridging header")
@@ -215,9 +215,9 @@ check("sources_add(" in sources_h and "sources_install(" in sources_h
 check("script_start_all" in script_m and "script_start(" in script_m
       and "rl_hook_generic" in script_m and "rl_hook_orig" in script_m,
       "installed JavaScript runs through the native hook bridge")
-check("SamaeNativeRuntimeCreateSourcesViewController" in sources_tool
-      and "Open Sources" in sources_tool and "source_template" in sources_tool,
-      "Tweak Sources opens the native source manager")
+check("SamaeNativeRuntimeCreateSourcesBrowserViewController" in sources_tool
+      and "Browsing-only" in sources_tool,
+      "the native source screen is a read-only browser of the unified source list")
 check("Run downloaded JavaScript tweaks" not in live_tool
       and "Run downloaded JavaScript tweaks" not in model
       and "Samae Native Runtime" in live_tool,
@@ -281,7 +281,7 @@ with tempfile.TemporaryDirectory() as td:
           "source_template builds with the Samae source tool")
 
 # Attribution.
-check("Runtime version: 2.1.2" in notice
+check("Runtime version: 2.3.2" in notice
       and "d3cc88e297a71fb51b4ffc5b0598dc52fc951335" in notice
       and "e5b08a5b7e52368f196d3ebe6562ae5fcfd608a0" in notice
       and "Prior baseline: tag 2.0 (83559cc" in notice
@@ -291,7 +291,7 @@ check("Runtime version: 2.1.2" in notice
       and "Atria: GPL-3.0" in notice
       and "Facebook Plus Lite" in notice
       and "SamaeNativeRuntime" in notice,
-      "the JinSB notice records the 2.1.2 single-engine integration and permission")
+      "the JinSB notice records the 2.3.2 single-engine integration and permission")
 check("JinSB native runtime, source format and tweaks" in notices
       and "Sources/Access/SamaeNative" in notices
       and "not copied" in notices
@@ -341,11 +341,11 @@ prior = next(v for v in changelog["versions"] if v["version"] == "3.8.8")
 check("JinSB 1.0.14" in json.dumps(prior, ensure_ascii=False)
       and "Samae Native Runtime" in json.dumps(prior, ensure_ascii=False),
       "3.8.8 still lists its JinSB 1.0.14 runtime fix")
-check("## 3.9.4" in text(ROOT / "CHANGELOG.md")
-      and "source-3.9.4-blue" in readme
-      and "What’s new in 3.9.4" in readme
-      and 'MARKETING_VERSION: "3.9.4"' in project
-      and 'CURRENT_PROJECT_VERSION: "39"' in project,
-      "source version is 3.9.4 (39)")
+check("## 3.9.7" in text(ROOT / "CHANGELOG.md")
+      and "source-3.9.7-blue" in readme
+      and "What’s new in 3.9.7" in readme
+      and 'MARKETING_VERSION: "3.9.7"' in project
+      and 'CURRENT_PROJECT_VERSION: "42"' in project,
+      "source version is 3.9.7 (42)")
 
 raise SystemExit(0 if ok else 1)

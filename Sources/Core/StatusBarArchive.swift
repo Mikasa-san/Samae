@@ -292,6 +292,9 @@ enum StatusBarArchive {
         if config.breadcrumbOn && !config.breadcrumb.isEmpty {
             dataPairs.append(("backNavigationEntry", .uid(addStringEntry(config.breadcrumb))))
         }
+        if config.hideAirplane {
+            dataPairs.append(("airplaneModeEntry", .uid(addDisabledEntry())))
+        }
         if config.hideVPN {
             dataPairs.append(("vpnEntry", .uid(addDisabledEntry())))
         }
@@ -397,6 +400,7 @@ enum StatusBarArchive {
         "locationEntry": "STStatusBarDataLocationEntry",
         "rotationLockEntry": "STStatusBarDataEntry",
         "alarmEntry": "STStatusBarDataEntry",
+        "airplaneModeEntry": "STStatusBarDataEntry",
         "ringerSilenceEntry": "STStatusBarDataBoolEntry",
         "quietModeEntry": "STStatusBarDataQuietModeEntry",
         "bluetoothEntry": "STStatusBarDataBluetoothEntry",

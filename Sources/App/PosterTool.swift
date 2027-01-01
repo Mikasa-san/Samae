@@ -296,8 +296,7 @@ struct TendiesBrowser: View {
     @AppStorage("Samae.wallpaperSort") private var sortRaw = WallpaperSort.featured.rawValue
     @AppStorage("Samae.animateWallpaperPreviews") private var animatePreviews = true
     @State private var importError: String?
-    @State private var showSource = false
-    @State private var sourceDraft = ""
+    @State private var showingSources = false
 
     private var category: WallpaperCategory { WallpaperCategory(rawValue: categoryRaw) ?? .all }
     private var sort: WallpaperSort { WallpaperSort(rawValue: sortRaw) ?? .featured }
@@ -334,9 +333,9 @@ struct TendiesBrowser: View {
                             }
                             .disabled(vm.loading || !vm.hasSource)
                             Button {
-                                openSourceEditor()
+                                showingSources = true
                             } label: {
-                                Label(L("Wallpaper Source\u{2026}"), systemImage: "link")
+                                Label(L("Sources\u{2026}"), systemImage: "link")
                             }
                             .disabled(vm.loading)
                         } label: {
@@ -354,27 +353,11 @@ struct TendiesBrowser: View {
         )) {
             Button(L("OK"), role: .cancel) {}
         } message: { Text(importError ?? "") }
-        .background(
-            Color.clear.alert(L("Wallpaper Source"), isPresented: $showSource) {
-                TextField(L("Repository JSON URL"), text: $sourceDraft)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                Button(L("Load")) {
-                    if sourceDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                        vm.clearSource()
-                    } else {
-                        vm.repoURL = sourceDraft
-                        Task { await vm.load() }
-                    }
-                }
-                if vm.hasSource {
-                    Button(L("Remove source"), role: .destructive) { vm.clearSource() }
-                }
-                Button(L("Cancel"), role: .cancel) {}
-            } message: {
-                Text(L("Enter a URL for a JSON feed in the Nugget-Wallpapers format."))
-            }
-        )
+        .sheet(isPresented: $showingSources, onDismiss: {
+            vm.refreshSourceFromDefaults()
+        }) {
+            NavigationStack { SourcesView() }
+        }
     }
 
     // MARK: Content
@@ -387,7 +370,7 @@ struct TendiesBrowser: View {
             } description: {
                 Text(L("Use a custom feed here. Built-in catalogues are available in Cloud."))
             } actions: {
-                Button(L("Add source")) { openSourceEditor() }
+                Button(L("Add source")) { showingSources = true }
                     .buttonStyle(SamaeActionStyle(prominent: true))
             }
         } else if vm.loading && vm.wallpapers.isEmpty {
@@ -591,7 +574,7 @@ struct TendiesBrowser: View {
             HStack {
                 Button(L("Try Again")) { Task { await vm.load() } }
                     .buttonStyle(SamaeActionStyle(prominent: true))
-                Button(L("Edit source")) { openSourceEditor() }
+                Button(L("Edit source")) { showingSources = true }
                     .buttonStyle(SamaeActionStyle())
             }
         }
@@ -600,11 +583,6 @@ struct TendiesBrowser: View {
     }
 
     // MARK: Actions
-
-    private func openSourceEditor() {
-        sourceDraft = vm.repoURL
-        showSource = true
-    }
 
     private func toggle(_ wallpaper: Tendies, added: Bool) async {
         if added {

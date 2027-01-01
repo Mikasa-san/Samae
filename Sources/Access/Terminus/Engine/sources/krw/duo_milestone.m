@@ -7,6 +7,7 @@
 #import "krw_private.h"
 #import "rc_layout.h"
 #import "../../../Kernel/terminus_backend.h"
+#import "../../../TaskRop/Exception.h"
 
 #import "offsets_24a94425.h"
 
@@ -138,6 +139,17 @@ BOOL TerminusDuoCleanupReopenSuffices(void) {
  * 0x43b4d965fc689380 -> 39-bit 0xffffffe5fc689380 (valid), 42-bit 0x165fc689380. */
 static BOOL RCIsOldKernelVALayout(void) {
     KRWDuoRemoteCallTarget target = KRWDuoRemoteCallCurrentTarget();
+    /* FULL-MATRIX-VA39 begin */
+    if (target == KRWDuoRemoteCallTarget24A435iPad13_1 || target == KRWDuoRemoteCallTarget24A435iPad13_18 || target == KRWDuoRemoteCallTarget24A435iPad14_1 || target == KRWDuoRemoteCallTarget24A435iPad15_3 || target == KRWDuoRemoteCallTarget24A435iPad15_7
+        || target == KRWDuoRemoteCallTarget24A435iPad15_8 || target == KRWDuoRemoteCallTarget24A435iPad16_1 || target == KRWDuoRemoteCallTarget24B115A13iPhone12_1 || target == KRWDuoRemoteCallTarget24B115A13iPhone12_3 || target == KRWDuoRemoteCallTarget24B115A13iPhone12_8
+        || target == KRWDuoRemoteCallTarget24B115iPad12_1 || target == KRWDuoRemoteCallTarget24B115iPad13_1 || target == KRWDuoRemoteCallTarget24B115iPad13_18 || target == KRWDuoRemoteCallTarget24B115iPad14_1 || target == KRWDuoRemoteCallTarget24B115iPad15_3
+        || target == KRWDuoRemoteCallTarget24B115iPad15_7 || target == KRWDuoRemoteCallTarget24B115iPad15_8 || target == KRWDuoRemoteCallTarget24B115iPad16_1 || target == KRWDuoRemoteCallTarget24B115iPhone13_1 || target == KRWDuoRemoteCallTarget24B115iPhone14_2
+        || target == KRWDuoRemoteCallTarget24B115iPhone14_6 || target == KRWDuoRemoteCallTarget24B115iPhone14_7 || target == KRWDuoRemoteCallTarget24B115iPhone15_2 || target == KRWDuoRemoteCallTarget24B115iPhone15_4 || target == KRWDuoRemoteCallTarget24B115iPhone17_3
+        || target == KRWDuoRemoteCallTarget24B115iPhone17_5) return YES;
+    /* FULL-MATRIX-VA39 end */
+    /* FINAL-GAPS-VA39 begin */
+    if (target == KRWDuoRemoteCallTarget24A435iPad12_1 || target == KRWDuoRemoteCallTarget24A435iPad8_9 || target == KRWDuoRemoteCallTarget24B115iPad8_9) return YES;
+    /* FINAL-GAPS-VA39 end */
     /* iPhone17,5 from Terminus PR #13, iPhone14,2 from PR #22: both are
      * 39-bit 0xfffffff... kernels like iPhone16,2. */
     return target == KRWDuoRemoteCallTarget24A446H18Phone16 ||
@@ -739,11 +751,11 @@ static BOOL RCIsKernelPointer(uint64_t value) {
 /* iPhone18,x / iPhone19,x and iPad17,x+ tag kernel heap memory (MTE).
  * The iPad Air 5 M1 is 42-bit but not MTE; its proven RemoteCall path keeps
  * the non-MTE pointer policy and must not restore the four-bit heap tag. */
+extern bool gKernelUsesMTE;
 static BOOL RCKernelUsesMTE(void) {
-    if (KRWDuoRemoteCallCurrentTarget() ==
-            KRWDuoRemoteCallTarget24A446M1) {
-        return NO;
-    }
+    /* Match device_has_mte() (gKernelUsesMTE): every M1 iPad is 42-bit and
+     * non-MTE, not just the shared Air 5 M1 target. */
+    if (!gKernelUsesMTE) return NO;
     return RCResolvedVABits() == 42;
 }
 
@@ -920,7 +932,35 @@ static void RCDeriveProcTaskOffset(uint64_t proc) {
     /* iPhone14,2 (Terminus PR #22), iPhone15,4 (PR #51), the iPhone 14 Pro
      * models and the A14/H13 row also ship proc_task = 0. */
     KRWDuoRemoteCallTarget target = KRWDuoRemoteCallCurrentTarget();
-    if ((target != KRWDuoRemoteCallTarget24A446H18Phone16 &&
+    if ((/* FULL-MATRIX-PT begin */
+             target != KRWDuoRemoteCallTarget24A435iPad13_1 &&
+             target != KRWDuoRemoteCallTarget24A435iPad13_10 &&
+             target != KRWDuoRemoteCallTarget24A435iPad13_16 &&
+             target != KRWDuoRemoteCallTarget24A435iPad13_18 &&
+             target != KRWDuoRemoteCallTarget24A435iPad14_1 &&
+             target != KRWDuoRemoteCallTarget24A435iPad14_10 &&
+             target != KRWDuoRemoteCallTarget24A435iPad14_3 &&
+             target != KRWDuoRemoteCallTarget24A435iPad15_3 &&
+             target != KRWDuoRemoteCallTarget24A435iPad15_7 &&
+             target != KRWDuoRemoteCallTarget24A435iPad15_8 &&
+             target != KRWDuoRemoteCallTarget24B115iPad13_1 &&
+             target != KRWDuoRemoteCallTarget24B115iPad13_10 &&
+             target != KRWDuoRemoteCallTarget24B115iPad13_16 &&
+             target != KRWDuoRemoteCallTarget24B115iPad13_18 &&
+             target != KRWDuoRemoteCallTarget24B115iPad14_1 &&
+             target != KRWDuoRemoteCallTarget24B115iPad14_10 &&
+             target != KRWDuoRemoteCallTarget24B115iPad14_3 &&
+             target != KRWDuoRemoteCallTarget24B115iPad15_3 &&
+             target != KRWDuoRemoteCallTarget24B115iPad15_7 &&
+             target != KRWDuoRemoteCallTarget24B115iPad15_8 &&
+             target != KRWDuoRemoteCallTarget24B115iPhone13_1 &&
+             target != KRWDuoRemoteCallTarget24B115iPhone14_2 &&
+             target != KRWDuoRemoteCallTarget24B115iPhone14_6 &&
+             target != KRWDuoRemoteCallTarget24B115iPhone14_7 &&
+             target != KRWDuoRemoteCallTarget24B115iPhone15_2 &&
+             target != KRWDuoRemoteCallTarget24B115iPhone15_4 &&
+             /* FULL-MATRIX-PT end */
+             target != KRWDuoRemoteCallTarget24A446H18Phone16 &&
          target != KRWDuoRemoteCallTarget24A446H18Phone14 &&
          target != KRWDuoRemoteCallTarget24A446Phone15 &&
          target != KRWDuoRemoteCallTarget24A446Phone14Pro &&
@@ -7342,7 +7382,14 @@ static BOOL RCSetExceptionPortWithTRODance(
             dummyMutex]);
         goto cleanup;
     }
+    // From the owner store to the wake, iOS must not touch the dummy either. It
+    // does when the app changes state (watchdog restart when leaving Cyanide
+    // during a disconnect), so let such a change pass first.
+    unsigned settledMs = excport_wait_app_transition_settled();
     if (!RCDuoHideDummyFromAccounting(dummyThread, logger, error)) goto cleanup;
+    settledMs += excport_wait_app_transition_settled();
+    if (settledMs >= 20)
+        printf("[TERMINUS] waited %u ms for the app switch to settle\n", settledMs);
     RCLog(logger,
         @"RC DUO ARM owner=dedicated-wake-thread thread=0x%016llx ctid=0x%x rpc_thread_separated=1",
         wakeThread, ownerCtid);

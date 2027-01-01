@@ -61,8 +61,8 @@ FOUNDATION_EXPORT BOOL SamaeTerminusRetryPendingDaemonDirRestore(
 
 /// Additional Terminus SpringBoard RemoteCall actions. These reuse the live
 /// Terminus backend and open a SpringBoard session for the action, releasing it
-/// when the action finishes. A later tweak needs a fresh app process because
-/// Terminus's Duo worker accepts one session per process.
+/// when the action finishes. A later tweak opens its own session; the Duo
+/// worker keeps serving them until this app process exits.
 FOUNDATION_EXPORT BOOL SamaeTerminusSetStatusBarTimeFormat(
     NSString *format, NSString * _Nullable * _Nullable error);
 /// Same as above, with an opt-in one-second SpringBoard timer when the format
@@ -74,6 +74,12 @@ FOUNDATION_EXPORT BOOL SamaeTerminusSetStatusBarTimeFormatLive(
 /// already-running SpringBoard process and is only available on Terminus.
 FOUNDATION_EXPORT BOOL SamaeTerminusPublishStatusBarLiveArchive(
     NSString * _Nullable archivePath, NSString * _Nullable * _Nullable error);
+/// Publishes archive bytes that Samae already built. This variant does not ask
+/// SpringBoard to read the file again, so it cannot race SpringBoard's own
+/// StatusBarOverrides.archive writer. `archiveData` must be non-empty; pass a
+/// nil archivePath to the function above to clear the live domain.
+FOUNDATION_EXPORT BOOL SamaeTerminusPublishStatusBarLiveArchiveData(
+    NSData *archiveData, NSString * _Nullable * _Nullable error);
 FOUNDATION_EXPORT BOOL SamaeTerminusSetHomeScreenGrid(
     NSInteger columns, NSInteger rows, NSString * _Nullable * _Nullable error);
 FOUNDATION_EXPORT BOOL SamaeTerminusEnableUpsideDown(
@@ -96,6 +102,17 @@ FOUNDATION_EXPORT BOOL SamaeTerminusApplyAppSwitcherGrid(
     BOOL enable, NSString * _Nullable * _Nullable error);
 FOUNDATION_EXPORT BOOL SamaeTerminusApplyFloatingDock(
     BOOL enable, NSString * _Nullable * _Nullable error);
+/// iPad Dock plus its recent-apps/App Library options in one SpringBoard
+/// session. optionsEnabled applies the options after the Dock is built.
+FOUNDATION_EXPORT BOOL SamaeTerminusApplyFloatingDockWithOptions(
+    BOOL enable, long recentsCount, BOOL showRecents, BOOL showLibrary,
+    BOOL optionsEnabled, NSString * _Nullable * _Nullable error);
+/// Applies or stops the recent-apps options without rebuilding the Dock.
+FOUNDATION_EXPORT BOOL SamaeTerminusApplyDockRecents(
+    long recentsCount, BOOL showRecents, BOOL showLibrary,
+    NSString * _Nullable * _Nullable error);
+FOUNDATION_EXPORT BOOL SamaeTerminusStopDockRecents(
+    NSString * _Nullable * _Nullable error);
 FOUNDATION_EXPORT BOOL SamaeTerminusApplyLockedPreviews(
     BOOL enable, NSString * _Nullable * _Nullable error);
 FOUNDATION_EXPORT BOOL SamaeTerminusApplyStatBar(
@@ -104,8 +121,20 @@ FOUNDATION_EXPORT BOOL SamaeTerminusApplyStatBar(
 FOUNDATION_EXPORT BOOL SamaeTerminusStopStatBar(
     NSString * _Nullable * _Nullable error);
 FOUNDATION_EXPORT BOOL SamaeTerminusApplyNSBar(
-    NSInteger position, NSString * _Nullable * _Nullable error);
+    NSInteger position, BOOL transparent, NSString * _Nullable * _Nullable error);
 FOUNDATION_EXPORT BOOL SamaeTerminusStopNSBar(
+    NSString * _Nullable * _Nullable error);
+
+/// Personal Hotspot TTL: XNU's default IPv4 TTL (ip_defttl) and IPv6 Hop
+/// Limit (ip6_defhlim). The addresses come from the exact kernelcache's
+/// sysctl table; zero when it could not identify both unambiguously.
+FOUNDATION_EXPORT BOOL SamaeTerminusHotspotTTLResolved(void);
+FOUNDATION_EXPORT BOOL SamaeTerminusHotspotTTLRead(
+    int32_t * _Nullable ttl, int32_t * _Nullable hopLimit);
+/// Sets both to target (1 to 255), then reads both back. The out values
+/// report what was read back even when the write is incomplete.
+FOUNDATION_EXPORT BOOL SamaeTerminusApplyHotspotTTL(
+    int32_t target, int32_t * _Nullable ttlOut, int32_t * _Nullable hopLimitOut,
     NSString * _Nullable * _Nullable error);
 FOUNDATION_EXPORT BOOL SamaeTerminusApplyHideHomeBar(
     BOOL enable, NSString * _Nullable * _Nullable error);
@@ -162,10 +191,23 @@ FOUNDATION_EXPORT NSArray<NSString *> *SamaeTerminusCylinderEffectNames(void);
 FOUNDATION_EXPORT NSString *SamaeTerminusCylinderAuthorForEffect(NSString *effect);
 /// Bakes and installs one effect (or a newline-separated combination) on the
 /// Home Screen. It persists in SpringBoard until removed or SpringBoard
-/// restarts. Uses the launch's one SpringBoard session.
+/// restarts. Opens a SpringBoard session for the action.
 FOUNDATION_EXPORT BOOL SamaeTerminusApplyCylinder(
     NSString *effect, NSString * _Nullable * _Nullable error);
 FOUNDATION_EXPORT BOOL SamaeTerminusStopCylinder(
+    NSString * _Nullable * _Nullable error);
+
+/// Applies a SnowBoard-style theme from a folder of PNG icons named by bundle
+/// identifier (common icon names and aliases are resolved) by subclassing
+/// SpringBoard's icon objects in memory. Every app with a matching icon is
+/// covered, including Phone and Settings. One SpringBoard session; a respring
+/// restores the stock icons. When `hideLabels` is true the theme's HideLabels
+/// option is applied in that same session.
+FOUNDATION_EXPORT BOOL SamaeTerminusApplySnowBoardTheme(
+    NSString *folderPath, BOOL hideLabels,
+    NSString * _Nullable * _Nullable error);
+/// Gives every icon its stock image back.
+FOUNDATION_EXPORT BOOL SamaeTerminusRestoreStockIcons(
     NSString * _Nullable * _Nullable error);
 
 /// Keeps one SpringBoard Duo session open and refreshes the selected live
@@ -177,7 +219,7 @@ FOUNDATION_EXPORT BOOL SamaeTerminusLiveTweaksHealthy(void);
 FOUNDATION_EXPORT BOOL SamaeTerminusStartLiveTweaks(
     BOOL statBar, BOOL statCelsius, BOOL statNetwork, BOOL statCPU,
     BOOL statLabels, BOOL statNetworkOnly,
-    BOOL nsBar, NSInteger nsBarPosition, BOOL niceBar,
+    BOOL nsBar, NSInteger nsBarPosition, BOOL nsBarTransparent, BOOL niceBar,
     NSString * _Nullable * _Nullable error);
 FOUNDATION_EXPORT void SamaeTerminusStopLiveTweaks(void);
 
@@ -187,8 +229,27 @@ FOUNDATION_EXPORT void SamaeTerminusStopLiveTweaks(void);
 FOUNDATION_EXPORT BOOL SamaeTerminusApplyOneShotTweaks(
     BOOL disableAppLibrary, BOOL disableIconFlyIn, BOOL hideNewAppDots,
     BOOL zeroWakeAnimation, BOOL zeroBacklightFade, BOOL doubleTapToLock,
-    BOOL hideDockBackground, BOOL hidePageDots,
+    BOOL hideDockBackground, BOOL hidePageDots, BOOL hidePageDotsEmpty,
+    BOOL disableTodayView, BOOL circleIconsEnabled, long circleIconsRoundness,
     BOOL dragCoefficientEnabled, double dragCoefficient,
+    NSString * _Nullable * _Nullable error);
+
+/// Rounds Home Screen and Dock icons, in a SpringBoard session. Roundness is
+/// 60 to 100 percent; 100 is a full circle.
+FOUNDATION_EXPORT BOOL SamaeTerminusApplyCircleIcons(
+    long roundness, NSString * _Nullable * _Nullable error);
+FOUNDATION_EXPORT BOOL SamaeTerminusStopCircleIcons(
+    NSString * _Nullable * _Nullable error);
+
+/// Icon Layout Backup. Save and watch installs SpringBoard's own layout saver;
+/// the saved layout can then be restored after a respring or restart.
+FOUNDATION_EXPORT BOOL SamaeTerminusIconLayoutBackupSaveAndWatch(
+    NSString * _Nullable * _Nullable error);
+FOUNDATION_EXPORT BOOL SamaeTerminusIconLayoutBackupRestore(
+    NSString * _Nullable * _Nullable error);
+FOUNDATION_EXPORT BOOL SamaeTerminusIconLayoutBackupRestorePrevious(
+    NSString * _Nullable * _Nullable error);
+FOUNDATION_EXPORT BOOL SamaeTerminusIconLayoutBackupStop(
     NSString * _Nullable * _Nullable error);
 
 /// Undoes every one-shot tweak that still has a journal entry in SpringBoard.
@@ -213,6 +274,10 @@ FOUNDATION_EXPORT void SamaeTerminusPrepareLayoutExtras(void);
 /// True while this process has a live Terminus kernel/ANE session or a
 /// SpringBoard RemoteCall session that depends on it.
 FOUNDATION_EXPORT BOOL SamaeTerminusKernelSessionActive(void);
+/// True when another SpringBoard or target-process session can be opened in
+/// this app process. The Duo route usually allows it; the A13 Legacy route
+/// allows only one session per launch, so the UI can tell the user to reopen.
+FOUNDATION_EXPORT BOOL SamaeTerminusSessionReuseSupported(void);
 
 /// Stop SpringBoard's Terminus session and release the ANE/KRW socket carrier.
 /// The socket queue must be restored before iOS suspends or terminates Samae,

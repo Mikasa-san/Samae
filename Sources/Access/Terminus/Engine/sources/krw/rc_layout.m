@@ -48,13 +48,14 @@ static BOOL RCFail(NSString **error, NSString *message)
     return NO;
 }
 
-/* Every 42-bit kernel except the iPad Air 5 M1 tags heap pointers for MTE.
- * M1 top bits are PAC/sign bits; restoring bits 59:56 turns a valid kernel
- * pointer into a non-canonical address that cannot be read. */
+extern bool gKernelUsesMTE;
+/* Cyanide's single hardware MTE flag (device_has_mte()). Using it instead of a
+ * partial list of non-MTE target enums keeps every non-MTE 42-bit kernel (all
+ * M1 iPads, not just Air 5) on canonical pointers in RCPointerForAccess while
+ * true MTE devices keep their tags, and leaves this file machine-independent. */
 static BOOL RCKernelUsesMTE(void)
 {
-    return KRWDuoRemoteCallCurrentTarget() !=
-        KRWDuoRemoteCallTarget24A446M1;
+    return gKernelUsesMTE;
 }
 
 static BOOL RCRead(uint64_t address, void *output, size_t size)

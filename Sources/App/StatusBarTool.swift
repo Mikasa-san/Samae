@@ -102,6 +102,7 @@ struct StatusBarTool: View {
 
             if model.usesArchive {
                 Section(L("Hide Icons")) {
+                    Toggle(L("Hide Airplane Mode"), isOn: $model.config.hideAirplane)
                     Toggle(L("Hide VPN"), isOn: $model.config.hideVPN)
                     Toggle(L("Hide Location"), isOn: $model.config.hideLocation)
                     Toggle(L("Hide Rotation Lock"), isOn: $model.config.hideRotationLock)

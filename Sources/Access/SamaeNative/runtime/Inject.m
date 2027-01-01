@@ -40,7 +40,7 @@
 extern void app_log(const char *line);
 #ifdef RL_APP_ENGINE
 int inject_target_phase2(void);
-static int app_channel_rest(void); static void *armed_rest(void *unused);
+static int app_channel_rest(void), keyboard_channel_rest(void); static void *armed_rest(void *unused);
 #endif
 extern kern_return_t bootstrap_look_up(mach_port_t bp, const char *name, mach_port_t *sp);
 #include <mach-o/loader.h>
@@ -167,7 +167,7 @@ uint32_t inj_state_flags(uint32_t flags) { return g_nopac ? flags : flags & 0xff
 NSString *inj_target_bundle(void) { return g_tbid; }
 int inj_target_alive(void) { extern uint64_t g_inj_sbpid; return !g_inj_sbpid || !kill((pid_t)g_inj_sbpid, 0) || errno != ESRCH; }
 void inject_set_target(NSString *executable, NSString *bundle, NSString *container, int arm64e) {
-    g_target = [executable copy]; g_tbid = [bundle copy]; g_tdir = [container copy]; g_nopac = !arm64e; g_live = 0; g_ncand = 0;
+    g_target = [executable copy]; g_tbid = [bundle copy]; g_tdir = [container copy]; g_nopac = !arm64e; g_live = arm64e == 2; g_ncand = 0;
 }
 uint64_t inj_sign(int op, uint64_t val, uint64_t mod) {
     if (g_nopac) return val;
@@ -270,6 +270,7 @@ typedef struct { mach_port_t port; uint32_t mask, behavior; kern_return_t kr; vo
 static void *swap_helper(void *p) { swap_arg *a = p; while (!a->go) usleep(1000);
     if (a->go > 0) a->kr = thread_set_exception_ports(g_dport, a->mask, a->port, a->behavior, ARM_THREAD_STATE64); a->done = 1; return NULL; }
 // installs (port, behavior) for the exceptions in `mask` on the kernel thread whose thread_ro is tro
+static char g_tshared[160];       // where the target can open a file of this app
 static int swap_ports_held(uint64_t tro, uint32_t mask, mach_port_t port, uint32_t behavior) {
     dmutex m; uint64_t D_tro = k64(g_D + O->i_th_tro); if (dm_read(&m)) return -1;
     CHECK(m.lo == 0 && m.tsid == 0, "dummy mutex busy (%x %x)", m.lo, m.tsid);
@@ -615,7 +616,7 @@ static int bootstrap_main(void) {
     // the walk is repeated for up to a minute before the bootstrap gives up.
     for (int attempt = 0; attempt < (g_target ? 3 : 31); attempt++) {
         uint32_t stop = 0; int hops = 0; nth = 0; th = k64(SBT + O->i_task_threads);
-        while (th && th != SBT + O->i_task_threads && nth < 8) {
+        while (th && th != SBT + O->i_task_threads && nth < (g_live ? 1 : 8)) {       // (a process that is running, g_live: only its main thread, which is there as long as the process)
             CHECK(kp_ok(th), "thread list link 0x%llx", th);
             if (kr(th + LO, tw[nth], WIN)) return -1; const uint8_t *m = tw[nth] + (O->i_th_mutex - LO);
             if (g_target && ((th ^ (SBT + O->i_task_threads)) & 0xffffffffffull) == 0) break;
@@ -633,12 +634,12 @@ static int bootstrap_main(void) {
                 if (((tr[0] ^ th) & 0xffffffffffull) != 0 || !mine) { L(@"[INJ] thread 0x%llx is not one of the target's - walk ends", th); break; } }
             ths[nth] = th; tros[nth] = *(uint64_t *)(tw[nth] + (O->i_th_tro - LO)); th = *(uint64_t *)(tw[nth] + (O->i_th_tro - 0x10 - LO)); nth++;
         }
-        if (nth >= (g_target ? 2 : 3)) break;
+        if (nth >= (g_live ? 1 : g_target ? 2 : 3)) break;
         if (!g_target && attempt == 0) L(@"[INJ] a thread of another kind stands among SpringBoard's first ones: waiting a few seconds for it to go, please keep the app open");
         if (g_target || attempt % 5 == 4) L(@"[INJ] SpringBoard thread list: %d regular thread(s), then one with flags word 0x%08x - waiting (%d)", nth, stop, attempt + 1);
         if (attempt < (g_target ? 2 : 30)) sleep(2);
     }
-    CHECK(nth >= (g_target ? 2 : 3), "SpringBoard thread list (%d regular threads)", nth);
+    CHECK(nth >= (g_live ? 1 : g_target ? 2 : 3), "SpringBoard thread list (%d regular threads)", nth);
     if (kr(ths[0] + O->i_th_jop - 8, q, 0x18)) return -1; uint64_t jop = q[1];
     STEP("own task 0x%llx; SpringBoard task 0x%llx, %d regular threads, key selector 0x%llx", g_task, SBT, nth, jop);
 
@@ -679,7 +680,11 @@ static int bootstrap_main(void) {
     uint64_t X = 0, X_tro = 0; static uint8_t snap[8][WIN]; int usable[8] = {0}, nus = 0;
     // target mode: the target sleeps in the background (suspended: AST_APC, 0x20, is pending on its threads) and the main
     // thread is the one sure to run when the app is opened again
-    const uint32_t apc = g_target ? 0x60 : 0;        // seen on every sleeping thread of a suspended app: 0x60
+    // 0x60: seen on every sleeping thread of a suspended app. 0x800000 is AST_DEBUG_ASSERT: only debug kernels act on it and
+    // clear it, so on a phone it stays on a thread for good (InputUI's main thread, issue #108).
+    const uint32_t apc = g_target ? 0x800060 : 0;
+    for (int k = 0; k < 50 && g_live; k++) { const uint8_t *m = tw[0] + (O->i_th_mutex - LO); if (!(*(uint32_t *)(m - 4) & ~apc) && !*(uint32_t *)(m + 4)) break;      // busy just now
+        usleep(100000); if (kr(ths[0] + LO, tw[0], WIN)) return -1; }
     for (int i = g_target ? 0 : 1; i < nth; i++) { const uint8_t *m = tw[i] + (O->i_th_mutex - LO), *info = tw[i] + 0x20; static const uint8_t z[24];
         usable[i] = !memcmp(info, z, 24) && !(*(uint32_t *)(m - 4) & ~apc) && !*(uint32_t *)(m + 4) && !*(uint64_t *)(m + 8) && (*(uint32_t *)m >> 24) == 0x22 ? 2 : 0; nus += usable[i] != 0; }
     if (g_target) for (int i = 0; i < nth; i++) { const uint8_t *m = tw[i] + (O->i_th_mutex - LO), *info = tw[i] + 0x20; NSMutableString *h = [NSMutableString string];
@@ -689,7 +694,7 @@ static int bootstrap_main(void) {
     if (g_target && !g_live) {       // the first three that can take it; the app stands still (AppInject.m), so none of them ends meanwhile
         for (int i = 1; i < nth && g_ncand < 3; i++) if (usable[i] == 2) { if (!X) { X = ths[i]; X_tro = tros[i]; } g_candX[g_ncand] = ths[i]; g_candT[g_ncand++] = tros[i]; }
         CHECK(X, "no thread of the target can take the single AST write right now - close and reopen the target, then try again"); }
-    const int s0 = g_live ? 0 : 1;
+    const int s0 = g_live ? 0 : 1; if (g_live && usable[0]) { X = ths[0]; X_tro = tros[0]; }
     for (int i = s0; i < nth && !X && (!g_target || g_live); i++) if (usable[i] && kr(ths[i] + 0x80, snap[i], WIN)) return -1;
     for (int round = 0; round < 25 && !X; round++) {
         usleep(700000); int pick = 0;
@@ -719,6 +724,7 @@ static int bootstrap_main(void) {
       if (kr(lo, w, WIN)) return -1; const uint8_t *m = w + (M - lo);
       int quiet = !memcmp(w + 0x20, z, 24) && !(*(uint32_t *)(m - 4) & ~apc) && !*(uint32_t *)(m + 4);
       if (!quiet && g_target && !g_live) { L(@"[INJ] target thread 0x%llx is awake: left out", X); continue; }        // nothing was written to it but its exception ports, which go back later
+      for (int k = 0; k < 50 && !quiet && g_live; k++) { usleep(60000); if (kr(lo, w, WIN)) return -1; quiet = !memcmp(w + 0x20, z, 24) && !(*(uint32_t *)(m - 4) & ~apc) && !*(uint32_t *)(m + 4); }
       CHECK(quiet, "thread changed meanwhile");
       if (kw("exception info", E, 23) || kw("exception code", E + 8, 0xE000000000dbba00ull)) return -1;
       uint64_t a8[2]; if (kr(M - 8, a8, 16)) return -1;
@@ -746,6 +752,13 @@ static int bootstrap_main(void) {
         uint64_t m[8] = { 0, 0x4000, 3, 0x1002, ~0ull, 0 }; uint64_t A = 0; if (slow_call(pump_sym("mmap"), m, &A) || !A || A == ~0ull) break;
         if (g_target) {       // the shared file lies in the target's own container (its sandbox lets it open nothing else)
             char pth[192] = {0}; snprintf(pth, sizeof pth - 8, "%s/tmp/rl", g_tdir.fileSystemRepresentation); int bad = 0;
+            if (g_live) { static const char *const at[] = { "%s/tmp", "%s/Library/Caches", "%s/Library", "%s/Documents", "/private/var/tmp", "/private/var/mobile/Library/Caches", "/private/var/mobile/Library/Caches/com.apple.keyboards", "/private/var/mobile/Library/Keyboard", "/private/var/mobile/Library/TextInput" };
+                for (int c = 0; c < 9 && !g_tshared[0]; c++) { char dir[160]; snprintf(dir, sizeof dir, at[c], g_tdir.fileSystemRepresentation); memset(pth, 0, sizeof pth); snprintf(pth, sizeof pth - 8, "%s/rk%d", dir, getpid() % 10);
+                    int fd = open(pth, O_RDWR | O_CREAT, 0666); if (fd < 0) { L(@"[INJ]   %s: errno %d here", dir, errno); continue; } fchmod(fd, 0666); ftruncate(fd, 0x4000); close(fd);
+                    for (size_t i = 0; i <= strlen(pth) && !bad; i += 4) { uint32_t v; memcpy(&v, pth + i, 4); uint64_t ww[8] = { A + i, v, 1 }; bad = slow_call(pump_sym("wmemset"), ww, &r); } if (bad) break;
+                    uint64_t oa[8] = { A, O_RDWR }, fdr = 0; if ((bad = slow_call(pump_sym("open"), oa, &fdr))) break; L(@"[INJ]   %s: the target %s it", dir, (int)fdr >= 0 ? "opens" : "may not open");
+                    if ((int)fdr >= 0) { uint64_t ca[8] = { fdr }; slow_call(pump_sym("close"), ca, &r); strlcpy(g_tshared, dir, sizeof g_tshared); } unlink(pth); }
+                if (!g_tshared[0] || bad) { L(@"[INJ] no place for the shared file"); break; } memset(pth, 0, sizeof pth); snprintf(pth, sizeof pth - 8, "%s/rk", g_tshared); }
             for (size_t i = 0; i <= strlen(pth) && !bad; i += 4) { uint32_t v; memcpy(&v, pth + i, 4); uint64_t ww[8] = { A + i, v, 1 }; bad = slow_call(pump_sym("wmemset"), ww, &r); }
             if (bad || pump_local_create(&g_pumpA, pth, "main")) break;
         } else {
@@ -759,6 +772,9 @@ static int bootstrap_main(void) {
     } while (0);
     int rr = slow_restore(); STEP("pump on the main queue %s (%d slow calls); borrowed thread %s", rc ? "FAILED" : "works", g_slow, rr ? "NOT restored" : "restored");
     if (rc || rr) return -1;
+#ifdef RL_APP_ENGINE
+    if (g_live) return keyboard_channel_rest();
+#endif
     if (g_target) return target_alert();
 
     // pump B on a background queue, built through pump A
@@ -828,7 +844,20 @@ static int app_channel_rest(void) {
     CHECK(!k1 && !k2 && !k3 && name, "exception port in the target (0x%x 0x%x 0x%x)", k1, k2, k3);
     g_inj_excname = name; STEP("exception port of the target stands (%d of %u threads cleared)", back, n); g_inj_ready = 1; return 0;
 }
-int inject_app_channel(void) { return inject_target_phase2(); }
+// The keyboard's process belongs to iOS: like SpringBoard it may not set exception ports itself, nor see the one this app has
+// set (KERN_DENIED), and none of its services is open to apps. So there are calls but no hooks: what is to happen again when
+// a keyboard comes up is left there as invocations (KeyboardStyle.m).
+static int keyboard_channel_rest(void) {
+    Pump *p = &g_pumpA; uint64_t pid = pump_call(p, pump_fn("getpid"), 0); CHECK(pid == g_inj_sbpid && (uint32_t)pump_call(p, pump_fn("pthread_main_np"), 0) == 1, "main queue channel (pid %llu)", pid);
+    uint64_t dq = pump_call(p, pump_fn("dispatch_queue_create"), 2, pump_cstr(p, "rl.pump.b"), 0ull); CHECK(dq, "queue");
+    static char pth[256]; snprintf(pth, sizeof pth, "%s/rj", g_tshared);
+    if (pump_local_create(&g_pumpB, pth, "background") || pump_build(&g_pumpB, pump_caller_fast, p, pump_cstr(p, pth), dq)) return -1;
+    CHECK(pump_call(&g_pumpB, pump_fn("getpid"), 0) == g_inj_sbpid && (uint32_t)pump_call(&g_pumpB, pump_fn("pthread_main_np"), 0) == 0, "second pump");
+    g_inj_main_thread_port = (uint32_t)pump_call(p, pump_fn("mach_thread_self"), 0); STEP("second pump works; main thread port 0x%llx", g_inj_main_thread_port);
+    unlink(g_pumpA.path); unlink(g_pumpB.path);          // both sides have them mapped
+    g_inj_ready = 1; return 0;
+}
+int inject_app_channel(void) { return g_live ? (g_inj_ready ? 0 : -1) : inject_target_phase2(); }
 #endif
 
 // Target mode, second part: runs after the kernel session has ended (no kernel access; this app may be in the background).

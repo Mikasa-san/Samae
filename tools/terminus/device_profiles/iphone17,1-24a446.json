@@ -49,7 +49,7 @@
     "bulk_flavor_5_count": 12,
     "host_stats_variant": "umull",
     "ipsw_base_derivation": "OffsetFinder2 from kernelcache.raw; H17 carrier plan matches the device-validated iPhone17,5 / 24A446 route",
-    "runtime_status": "Terminus KRW proof and acknowledged bulk session passed on a physical iPhone17,1 with the bounded squeeze hold; upstream Terminus's H17 RemoteCall route has not yet been run on this phone"
+    "runtime_status": "Terminus KRW proof and acknowledged bulk session passed on a physical iPhone17,1 with the bounded squeeze hold; Samae's H17 RemoteCall route has not yet been run on this phone"
   },
   "remote_call": {
     "target": "KRWDuoRemoteCallTarget24A446H17Phone17_1",

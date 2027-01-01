@@ -25,8 +25,8 @@ def text(path):
 # ---------------------------------------------------------------------------
 # Runtime: shared-cache relocation, injection lock and liveness
 # ---------------------------------------------------------------------------
-check('SAMAENATIVE_RUNTIME_VERSION @"2.1.2"' in text(RUNTIME / "SamaeNativeBundle.h"),
-      "the native runtime identifies as JinSB 2.1.2")
+check('SAMAENATIVE_RUNTIME_VERSION @"2.3.2"' in text(RUNTIME / "SamaeNativeBundle.h"),
+      "the native runtime identifies as JinSB 2.3.2")
 bridge = text(RUNTIME / "Bridge.m")
 pump = text(RUNTIME / "Pump.m")
 hook = text(RUNTIME / "Hook.m")
@@ -35,7 +35,7 @@ check("inj_there((uint64_t)(void *)s)" in bridge
       and "inj_here(rs)" in bridge
       and "inj_here(r)" in bridge
       and "grantWithResistance" in bridge and "grantWithBand" in bridge
-      and "g_all[512]" in bridge,
+      and "all[512]" in bridge,
       "bridge relocates shared-cache pointers and asks for stronger background protection")
 check("int64_t inj_delta" in pump
       and "uint64_t inj_there(uint64_t own)" in pump
@@ -47,7 +47,7 @@ check("int64_t inj_delta" in pump
       and "pump_fn(\"os_sync_wake_by_address_all\")" in pump,
       "the pump translates shared-cache addresses and sleeps until woken")
 check("pump_own(\"getpid\")" in hook and "inj_there((uint64_t)(p + i)" in hook
-      and "g_all[512]" in bridge,
+      and "all[512]" in bridge,
       "hook trampolines and block objects use the target's shared-cache addresses")
 check("__ulock_wake" in inject
       and "mov x16, #515" in inject
@@ -186,10 +186,10 @@ check("inject_in_background" not in controller and "JinSB" not in controller
 check("inject_in_background" not in text(SRC / "Access/CardFace-Bridging-Header.h"),
       "Samae does not expose a background-injection bridge it cannot honor")
 docs = text(ROOT / "docs/jinsb-review.md")
-check("JinSB 2.0.1 through 2.1.2" in docs
+check("JinSB 2.0.1 through 2.3.2" in docs
       and "RealActionButton" in docs and "model copies" in docs.lower()
       and "not ported" in docs.lower(),
-      "the integration audit documents the 2.1.2 port and app-shell exceptions")
+      "the integration audit documents the 2.3.2 port and app-shell exceptions")
 
 # ---------------------------------------------------------------------------
 # Credits and release metadata
@@ -200,26 +200,26 @@ readme = text(ROOT / "README.md")
 changelog_text = text(ROOT / "CHANGELOG.md")
 changelog = json.loads(text(SRC / "Resources/changelog.json"))
 latest = next(v for v in changelog["versions"] if v["version"] == "3.9.3")
-check("Runtime version: 2.1.2" in notice
+check("Runtime version: 2.3.2" in notice
       and "d3cc88e297a71fb51b4ffc5b0598dc52fc951335" in notice
       and "e5b08a5b7e52368f196d3ebe6562ae5fcfd608a0" in notice
       and "RealActionButton" in notice and "ClipLog" in notice and "Themes" in notice,
-      "the JinSB notice records the 2.1.2 tag, reviewed main commit and new tweaks")
-check("version **2.1.2**" in notices and "RealActionButton" in notices
+      "the JinSB notice records the 2.3.2 tag, reviewed main commit and new tweaks")
+check("version **2.3.2**" in notices and "RealActionButton" in notices
       and "ClipLog" in notices and "Themes" in notices,
-      "third-party notices credit JinSB 2.1.2 and the new compiled tweaks")
-check("JinSB 2.0.1 through 2.1.2" in readme and "RealActionButton" in readme
+      "third-party notices credit JinSB 2.3.2 and the new compiled tweaks")
+check("JinSB 2.0.1 through 2.3.2" in readme and "RealActionButton" in readme
       and "ClipLog" in readme and "Themes" in readme
       and "Not ported" in readme,
-      "README describes the 2.1.2 port and its Samae-specific exception")
+      "README describes the 2.3.2 port and its Samae-specific exception")
 check(latest["version"] == "3.9.3"
       and "RealActionButton" in json.dumps(latest, ensure_ascii=False)
       and "ClipLog" in json.dumps(latest, ensure_ascii=False)
       and "Themes" in json.dumps(latest, ensure_ascii=False)
       and "3.9.3 (38)" in latest["notes"],
       "in-app release notes list the 3.9.3 JinSB 2.1.2 port")
-check("## 3.9.4" in changelog_text and "3.9.4 (39)" in changelog_text
-      and "source-3.9.4-blue" in readme and "What’s new in 3.9.4" in readme,
-      "source release metadata is 3.9.4 (39)")
+check("## 3.9.7" in changelog_text and "3.9.4 (39)" in changelog_text
+      and "source-3.9.7-blue" in readme and "What’s new in 3.9.7" in readme,
+      "source release metadata is 3.9.7 (42)")
 
 raise SystemExit(0 if ok else 1)

@@ -545,9 +545,9 @@ static size_t sq_app_margin = SQ_APP_MARGIN;
 /* The iPhone 16 (iPhone17,3) was killed at 5.7 GiB on 24B156, and recovered
  * the slide in 1.0 s with 2560 MiB held (upstream issue #92). */
 #define SQ_A18_HOLD (2560ull << 20)
-/* Every other phone with 8 GB: upstream's bound (Terminus #60). Phones with
- * more memory keep filling to the margin; an iPhone 18 Pro Max recovers the
- * slide with 6 GiB held. */
+/* Every phone with 8 GB, plus larger-memory iPads: upstream's bound
+ * (Terminus #60). Other phones keep filling to the margin; an iPhone 18 Pro
+ * Max recovers the slide with 6 GiB held. */
 #define SQ_HOLD_MAX (5ull << 30)
 #define SQ_8GB_RAM (8ull << 30)
 #define SQ_EMERGENCY_RELEASE_CHUNKS 16
@@ -651,8 +651,13 @@ static void squeeze_policy(const char *machine, uint64_t ram, size_t avail,
 		   strcmp(machine, "iPhone17,5") == 0) {
 		*margin = SQ_CAPPED_MARGIN;
 		*cap = SQ_A18_HOLD;
-	} else if (ram && ram <= SQ_8GB_RAM && avail > SQ_HOLD_MAX &&
-		   avail - SQ_HOLD_MAX > SQ_APP_MARGIN) {
+	} else if (((ram && ram <= SQ_8GB_RAM) ||
+		    strncmp(machine, "iPad", 4) == 0) &&
+		   avail > SQ_HOLD_MAX && avail - SQ_HOLD_MAX > SQ_APP_MARGIN) {
+		/* iPads too: a 12 GB iPad Pro (M5, iPad17,1, issue #304) has ~12 GB
+		 * of process allowance and gets vm-compressor-space-shortage jetsam
+		 * at ~9.7 GB held when left uncapped. 5 GiB hold with the 5 GiB
+		 * margin pattern also passed KRW on iPad17,4 (Terminus PR #67). */
 		*margin = avail - SQ_HOLD_MAX;
 	}
 }

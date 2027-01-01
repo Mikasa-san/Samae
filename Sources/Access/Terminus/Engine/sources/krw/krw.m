@@ -181,6 +181,8 @@ static NSDictionary<NSString *, NSNumber *> *KernelLayoutRecord(
         @"socket_aperture_count": @(layout->socketApertureCountPointer),
         @"socket_aperture_table": @(layout->socketApertureTablePointer),
         @"socket_debug": @(layout->socketDebug),
+        @"ip_default_ttl": @(layout->ipDefaultTTL),
+        @"ip6_default_hop_limit": @(layout->ip6DefaultHopLimit),
         @"remotecall_lock_return": @(layout->remoteCallTROLockReturn),
         @"remotecall_spill_from_fp": @(layout->remoteCallTROSpillFromFP),
         @"remotecall_thread_mutex": @(layout->remoteCallThreadMutexOffset),
@@ -255,6 +257,10 @@ static BOOL KernelLayoutFromRecord(NSDictionary *record,
         KernelLayoutValue(record, @"socket_aperture_table",
                           &layout->socketApertureTablePointer) &&
         KernelLayoutValue(record, @"socket_debug", &layout->socketDebug) &&
+        KernelLayoutValue(record, @"ip_default_ttl",
+                          &layout->ipDefaultTTL) &&
+        KernelLayoutValue(record, @"ip6_default_hop_limit",
+                          &layout->ip6DefaultHopLimit) &&
         KernelLayoutValue(record, @"remotecall_lock_return",
                           &layout->remoteCallTROLockReturn) &&
         KernelLayoutValue(record, @"remotecall_spill_from_fp",
@@ -497,6 +503,15 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         // kernelcache.release.iphone12b (Revealer-team/Terminus #62).
         imageBuild = @"24B119";
     }
+    if (([machine isEqualToString:@"iPhone19,2"] ||
+         [machine isEqualToString:@"iPhone19,3"] ||
+         [machine isEqualToString:@"iPhone19,7"]) &&
+        ([build isEqualToString:@"24A427"] || [build isEqualToString:@"24A8428"])) {
+        // 24A427 and 24A8428 are factory/carrier build labels with the exact
+        // 24A446 T8160 kernel compile (same kern.version timestamp and xnu tag)
+        // and no public image of their own in appledb (#312, #2, #218).
+        imageBuild = @"24A446";
+    }
     if ([machine isEqualToString:@"iPhone19,4"] &&
         [build isEqualToString:@"24A94232"]) {
         // 24A94232 is the factory-preinstalled 27.1 build. It has no public
@@ -554,7 +569,7 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         return;
     }
     NSMutableDictionary<NSString *, id> *record = [@{
-        @"schema": @4,
+        @"schema": @5,
         @"machine": machine,
         @"build": build,
         @"slide": @(slide),
@@ -765,7 +780,7 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     uint64_t base = 0;
     BOOL haveSlide = NO;
     KRWKernelLayout cachedLayout = {0};
-    if ([cached[@"schema"] unsignedIntValue] == 4 &&
+    if ([cached[@"schema"] unsignedIntValue] == 5 &&
         [cached[@"machine"] isEqualToString:machine] &&
         [cached[@"build"] isEqualToString:build] &&
         BootBindingMatches(cached, binding) &&
@@ -860,6 +875,39 @@ static void KSLideLogToContext(void *opaque, const char *message) {
         if (!KRWTargetConfigure(&result.kernelLayout, hwxCPUSubtype,
                                 &_target,
                                 &targetError)) {
+            // Diagnostic dump for unsupported carrier combinations (e.g. A13
+            // subtype 3 on redirect planes): storeSlide: is not reached on this
+            // path, so surface the derived layout in the shareable run log.
+            // Read-only log lines; execution fails at the same clean point.
+            const KRWKernelLayout *dl = &result.kernelLayout;
+            [self emit:[NSString stringWithFormat:
+                @"DERIVED-LAYOUT machine=%@ build=%@ subtype=%u slide=0x%llx base=0x%llx",
+                machine, build, hwxCPUSubtype,
+                (unsigned long long)slide, (unsigned long long)base]];
+            [self emit:[NSString stringWithFormat:
+                @"DERIVED-LAYOUT planes read=%u,%u write=%u,%u link=0x%x aneGen=%u",
+                dl->readSinkLowPlane, dl->readSinkHighPlane,
+                dl->writeLowPlane, dl->writeHighPlane,
+                dl->readPostObjectLinkOffset, dl->aneGeneration]];
+            [self emit:[NSString stringWithFormat:
+                @"DERIVED-LAYOUT bulk ctrl=0x%llx data=0x%llx ack_ctrl=0x%llx ack_data=0x%llx",
+                (unsigned long long)dl->bulkReadControlBase,
+                (unsigned long long)dl->bulkReadDataBase,
+                (unsigned long long)dl->bulkReadAckControlBase,
+                (unsigned long long)dl->bulkReadAckDataBase]];
+            [self emit:[NSString stringWithFormat:
+                @"DERIVED-LAYOUT socket pidhash=0x%llx cnt=0x%llx tbl=0x%llx dbg=0x%llx",
+                (unsigned long long)dl->socketPIDHashDescriptor,
+                (unsigned long long)dl->socketApertureCountPointer,
+                (unsigned long long)dl->socketApertureTablePointer,
+                (unsigned long long)dl->socketDebug]];
+            [self emit:[NSString stringWithFormat:
+                @"DERIVED-LAYOUT scratch=0x%llx trace=0x%llx cnt=0x%llx vmctrl=0x%llx vmdata=0x%llx",
+                (unsigned long long)dl->scratchBase,
+                (unsigned long long)dl->traceRingBase,
+                (unsigned long long)dl->traceRingCounter,
+                (unsigned long long)dl->hostVMInfo64ControlBase,
+                (unsigned long long)dl->hostVMInfo64DataBase]];
             return [self fail:[NSString stringWithFormat:
                 @"kernelcache target derivation failed: %@",
                 targetError ?: @"unknown derived target failure"]

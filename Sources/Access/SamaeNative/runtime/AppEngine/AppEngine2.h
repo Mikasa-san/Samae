@@ -158,6 +158,7 @@
 #define rl_raw ae2_rl_raw
 #define rl_raw2 ae2_rl_raw2
 #define rl_raw_conv ae2_rl_raw_conv
+#define rl_refused ae2_rl_refused
 #define rl_release_later ae2_rl_release_later
 #define rl_release_owned ae2_rl_release_owned
 #define rl_remote_class ae2_rl_remote_class

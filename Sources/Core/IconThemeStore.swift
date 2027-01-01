@@ -331,8 +331,11 @@ final class IconThemeStore {
             throw IconThemeError.io(L("Restore the existing WebClip icon for this app before switching it to a Terminus real icon."))
         }
 
+        // Replace the dark and tinted-ready appearance with the same theme
+        // image too. Apps that ship a dark AppIcon otherwise stay stock in
+        // dark mode (the variant only worked in light mode).
         let feedback = SamaeTerminusAppIconApply.apply(
-            bundleID: bundleID, light: cgImage, dark: nil)
+            bundleID: bundleID, light: cgImage, dark: cgImage)
         guard feedback.kind == .success else {
             throw IconThemeError.io(Self.feedbackMessage(feedback))
         }

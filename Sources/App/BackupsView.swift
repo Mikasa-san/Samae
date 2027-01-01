@@ -13,6 +13,7 @@ struct BackupsView: View {
     @EnvironmentObject private var tones: ToneModel
     @State private var confirmRestore: BackupEntry?
     @State private var confirmDelete: BackupEntry?
+    @State private var persistentStorage = SamaePersistentBackups.isPersistent
     @AppStorage(AppThemeStore.key) private var themeID = "default"
 
     private var systemBackupCount: Int {
@@ -28,6 +29,21 @@ struct BackupsView: View {
                         .monospacedDigit()
                 } footer: {
                     Text(L("Choose a saved original to restore it. Additional backups can be managed in the tools that created them."))
+                }
+                .themedCard()
+            }
+
+            if persistentStorage {
+                Section {
+                    LabeledContent(L("Location"), value: L("Persistent"))
+                    Text(SamaePersistentBackups.rootURL.path)
+                        .font(.system(.caption, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                        .textSelection(.enabled)
+                } header: {
+                    Text(L("Backup Storage"))
+                } footer: {
+                    Text(L("Backups are kept outside the app. Deleting and reinstalling Samae keeps them here."))
                 }
                 .themedCard()
             }
@@ -104,6 +120,15 @@ struct BackupsView: View {
         }
         .navigationTitle(L("Backups"))
         .themedScreenBackground(themeID)
+        .task {
+            if !SamaePersistentBackups.isPersistent {
+                _ = await model.ensureAccessReady()
+            }
+            persistentStorage = await Task.detached(priority: .utility) {
+                SamaePersistentBackups.prepare()
+            }.value
+            model.reloadBackups()
+        }
         .confirmationDialog(L("Delete this backup?"), isPresented: Binding(
             get: { confirmDelete != nil },
             set: { if !$0 { confirmDelete = nil } }

@@ -86,7 +86,7 @@
   "machine": "iPhone18,4",
   "notes": [
     "From Terminus PR #48 by @dai-1228. The PR gives the zero store as 0xfffffe0008c498ec; in Apple's kernelcache it is at 0xfffffe0008c498f4. No profile value depends on it.",
-    "Checked in upstream Terminus on Apple's exact kernelcache: Terminus target_profile.py gives the same kernel addresses. All 2354422 kernel __TEXT_EXEC instructions match iPhone18,2 / 24A446 except ADRP page addresses, and the ANE driver code matches apart from addresses.",
+    "Checked in Samae on Apple's exact kernelcache: Terminus target_profile.py gives the same kernel addresses. All 2354422 kernel __TEXT_EXEC instructions match iPhone18,2 / 24A446 except ADRP page addresses, and the ANE driver code matches apart from addresses.",
     "RemoteCall target KRWDuoRemoteCallTarget24A446H18Air: allproc 0xfffffe000b7f8840 and platform_task_policy 0xfffffe0007ea5600 confirmed in the kernelcache; pid_hash_descriptor 0xfffffe000b8af618 agrees between Cheese333334/terminus-iphone-air and Ping-2o/ios-offsets-db."
   ],
   "runtime_validated": true,
@@ -97,6 +97,6 @@
     "proof": "KRW PROOF PASS total_ms=128203"
   },
   "schema": 1,
-  "status": "community-submitted; KRW proof reported on a physical iPhone Air by the author (Terminus PR #48); SpringBoard demo reported by Cheese333334/terminus-iphone-air; not run on a device",
+  "status": "community-submitted; KRW proof reported on a physical iPhone Air by the author (Terminus PR #48); SpringBoard demo reported by Cheese333334/terminus-iphone-air; not run with Samae",
   "templates_validated": true
 }

@@ -6,7 +6,7 @@
   "device": "iPhone 16",
   "chip": "A18",
   "hwx_cpu_subtype": 9,
-  "source": "Terminus PR #30; scratch from the iPhone17,1 / 24A446 row (upstream PR #10)",
+  "source": "Terminus PR #30; scratch from the iPhone17,1 / 24A446 row (Samae PR #10)",
   "addresses": {
     "static_kernel_base": "0xfffffff00700c000",
     "image_size": "0x4994000",
@@ -25,7 +25,7 @@
     {
       "name": "read_s9_template",
       "sha256": "87ded250e2962d0ca0831c8c9eb0a189481e6522b9f509feba7fcc4625a0ad91",
-      "note": "byte-identical to upstream Terminus's existing read_s9_template.hwx"
+      "note": "byte-identical to Samae's existing read_s9_template.hwx"
     },
     {
       "name": "zero_s9_h18",

@@ -53,7 +53,7 @@
   ],
   "runtime_validated": false,
   "schema": 1,
-  "status": "community-submitted; offsets-verified, on-device validation pending (Terminus PR #37); not run on a device. RemoteCall target added from the exact kernelcache; not hardware-tested.",
+  "status": "community-submitted; offsets-verified, on-device validation pending (Terminus PR #37); not run with Samae. RemoteCall target added from the exact kernelcache; not hardware-tested.",
   "templates_validated": false,
   "remotecall": "KRWDuoRemoteCallTarget24B156A16Pro"
 }

@@ -78,10 +78,15 @@ bool terminus_backend_needs_restart(void);
 // same way; the user should restart the device first.
 bool terminus_backend_kaslr_restart_required(void);
 
-// True when this process has used its one SpringBoard session: the next one
-// needs a new Terminus process, not a device restart. False while that session
-// is open, and when it ended in a way that does need a restart.
+// True when the next SpringBoard session needs a new Samae process, not a
+// device restart: either the in-process worker has exited, or a retained
+// handler only needs a reopen. False while a session is open, and when the
+// cleanup needs a restart.
 bool terminus_backend_needs_reopen(void);
+
+// The last start stopped because this model and iOS build have no confirmed
+// kernel plan. Trying again gives the same result.
+bool terminus_backend_build_not_ready(void);
 
 // Tear the primitive down and restore the carrier's kernel state. Returns
 // true when Terminus reported a clean teardown.
@@ -106,6 +111,12 @@ const char *terminus_backend_profile_name(void);
 // so kexploit_opa334.m uses this address directly after probing it.
 uint64_t terminus_backend_kernel_base(void);
 uint64_t terminus_backend_kernel_slide(void);
+
+// Runtime addresses of XNU's default IPv4 TTL and IPv6 hop-limit globals for
+// the active target. Resolved from the exact kernelcache's sysctl_oid table;
+// zero when the lookup was absent or ambiguous.
+uint64_t terminus_backend_ip_defttl_address(void);
+uint64_t terminus_backend_ip6_defhlim_address(void);
 
 // Runtime address of the kernel's allproc list head for the current Terminus
 // profile, or 0 when the profile has no recorded address. Used as the

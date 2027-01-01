@@ -49,6 +49,13 @@ void reply_with_state(ExceptionMessage *exc, arm_thread_state64_internal *state)
 // excport_op_begin/end.
 void excport_gate_set_backgrounded(bool backgrounded);
 void excport_gate_set_terminating(void);
+// iOS changes the policy of all our threads when the app becomes active or
+// inactive, moves to or from the background, or ends. While Duo's handoff has
+// the lock of one of our threads, that hangs the whole device. So the handoff
+// waits here first, until the last such change is 2 s old (1 s while the app
+// ends, which iOS doesn't let it delay for long). Returns the ms it waited.
+void excport_note_app_transition(void);
+unsigned excport_wait_app_transition_settled(void);
 // Round 55: lets live-tweak calls through while backgrounded, for the steady
 // kept-alive state only (see Exception.m). Cleared by every
 // excport_gate_set_backgrounded() and ignored while not backgrounded.

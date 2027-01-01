@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "community-submitted; author reports kernel R/W and animated overlay on a physical iPhone 15 Pro (Terminus PR #33); not run on a device",
+  "status": "community-submitted; author reports kernel R/W and animated overlay on a physical iPhone 15 Pro (Terminus PR #33); not run with Samae",
   "machine": "iPhone16,1",
   "build": "24A446",
   "kernel_sha256": "71d3232aff357cf0e26d7252230cbcbc366b1f48d902de3d7fa5c13feea6f243",

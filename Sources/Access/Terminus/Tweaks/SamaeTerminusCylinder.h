@@ -29,6 +29,11 @@ NSString *SamaeTerminusCylinderEffectSummary(NSString *setting);
 // Both need an open SpringBoard session.
 bool SamaeTerminusCylinderApplyInSession(NSString *setting);
 bool SamaeTerminusCylinderStopInSession(void);
+// The inner home screen of an iPhone Duo turns with the phone, and has other places
+// for its icons then. After a turn, this makes the effect that is on for the new
+// orientation too and leaves the other one's. Does nothing if both have it.
+bool SamaeTerminusCylinderFitTurnedInSession(void);
+bool SamaeTerminusCylinderMayTurn(void);      // whether there is any need to call that
 void SamaeTerminusCylinderForgetRemoteState(void);
 
 #endif /* SamaeTerminusCylinder_h */

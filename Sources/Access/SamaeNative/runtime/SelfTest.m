@@ -49,8 +49,35 @@ static void hook_test(void) {
     rl_log(@"[TEST] hooked pass: same object %d, label text \"%@\"", same, lt);
 }
 
+// views come and go on the main thread while they are searched (#99: SpringBoard ended on an index past the end)
+@interface RLRaceView : UIView
+@end
+@implementation RLRaceView
+@end
+static void race_test(void) {
+    __block UIView *box; __block NSTimer *timer; NSMutableArray<UIView *> *all = [NSMutableArray array];
+    dispatch_sync(dispatch_get_main_queue(), ^{
+        UIWindow *w = nil; for (UIWindowScene *sc in UIApplication.sharedApplication.connectedScenes) if ([sc isKindOfClass:UIWindowScene.class]) w = w ?: sc.windows.firstObject;
+        box = [UIView new]; box.hidden = YES; [w addSubview:box]; for (int i = 0; i < 12; i++) { UIView *v = [RLRaceView new]; [all addObject:v]; [box addSubview:v]; }
+        timer = [NSTimer timerWithTimeInterval:0.001 repeats:YES block:^(NSTimer *t) {
+            UIView *v = all[arc4random_uniform((uint32_t)all.count)], *o = all[arc4random_uniform((uint32_t)all.count)]; NSInteger n = box.subviews.count;
+            switch (arc4random_uniform(8)) {
+                case 0: [box insertSubview:v atIndex:0]; break;
+                case 1: if (v.superview == box) [box bringSubviewToFront:v]; break;
+                case 2: if (v.superview == box) [box sendSubviewToBack:v]; break;
+                case 3: if (n > 1) [box exchangeSubviewAtIndex:0 withSubviewAtIndex:n - 1]; break;
+                case 4: @autoreleasepool { UIView *in = [UIView new]; [box addSubview:in]; [in addSubview:v]; if (o != v) [in addSubview:o]; } break;      // into a view of its own
+                case 5: @autoreleasepool { for (UIView *in in box.subviews) if (![in isKindOfClass:RLRaceView.class]) { [in removeFromSuperview]; break; } } break;     // that view goes, with what is in it
+                default: if (v.superview) [v removeFromSuperview]; else [box addSubview:v]; } }];
+        [NSRunLoop.mainRunLoop addTimer:timer forMode:NSRunLoopCommonModes]; });
+    double t0 = CFAbsoluteTimeGetCurrent(); int turns = 0; unsigned long most = 0, least = 99;
+    while (CFAbsoluteTimeGetCurrent() - t0 < 5) @autoreleasepool { unsigned long n = rl_find_views("RLRaceView").count; most = MAX(most, n); least = MIN(least, n); turns++; }
+    dispatch_sync(dispatch_get_main_queue(), ^{ [timer invalidate]; [box removeFromSuperview]; });
+    rl_log(@"[TEST] ok   views searched %d times while they come and go: %lu to %lu found, %.1f ms each", turns, least, most, (CFAbsoluteTimeGetCurrent() - t0) * 1000 / MAX(1, turns));
+}
+
 void rl_selftest(void) {
-    if (g_inj_local) { extern int inj_signer_selftest(void); inj_signer_selftest(); hook_test(); }
+    if (g_inj_local) { extern int inj_signer_selftest(void); inj_signer_selftest(); hook_test(); race_test(); }
     @autoreleasepool {
         double t0 = CFAbsoluteTimeGetCurrent(); for (int i = 0; i < 200; i++) rl_c("getpid", 0);
         rl_log(@"[TEST] 200 calls on the main queue: %.1f ms each", (CFAbsoluteTimeGetCurrent() - t0) * 5);

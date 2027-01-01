@@ -10,6 +10,7 @@
 
 #import "SamaeTerminusTweaks.h"
 #import "SamaeTerminusBridge.h"
+#import <UIKit/UIKit.h>
 
 #import "Kernel/terminus_backend.h"
 #import "Kernel/terminus_a13_legacy.h"
@@ -24,6 +25,7 @@
 #import "Tweaks/SamaeTerminusSBCustomizer.h"
 #import "Tweaks/SamaeTerminusAppSwitcherGrid.h"
 #import "Tweaks/SamaeTerminusIPadDock.h"
+#import "Tweaks/SamaeTerminusDockRecents.h"
 #import "Tweaks/SamaeTerminusLockedPreviews.h"
 #import "Tweaks/SamaeTerminusStatBar.h"
 #import "Tweaks/SamaeTerminusNSBar.h"
@@ -38,6 +40,9 @@
 #import "Tweaks/SamaeTerminusCarrierAlias.h"
 #import "Tweaks/SamaeTerminusFastLockX.h"
 #import "Tweaks/SamaeTerminusCylinder.h"
+#import "Tweaks/SamaeTerminusIconThemer.h"
+#import "Tweaks/SamaeTerminusCircleIcons.h"
+#import "Tweaks/SamaeTerminusIconLayoutBackup.h"
 #import "SamaeTerminusAppDecrypt.h"
 
 #import <fcntl.h>
@@ -81,6 +86,7 @@ static BOOL gSamaeLiveStatLabels = NO;
 static BOOL gSamaeLiveStatNetworkOnly = NO;
 static BOOL gSamaeLiveNSBar = NO;
 static NSInteger gSamaeLiveNSBarPosition = 0;
+static BOOL gSamaeLiveNSBarTransparent = NO;
 static BOOL gSamaeLiveNiceBar = NO;
 
 static void SetError(NSString **error, NSString *message) {
@@ -137,7 +143,10 @@ static BOOL EnsureDuoSpringBoardSession(NSString **error) {
     return YES;
 }
 
+static BOOL SessionSlotAvailable(NSString **error);
+
 static RemoteCall *OpenSpringBoardCall(NSString **error) {
+    if (!SessionSlotAvailable(error)) return nil;
     if (terminus_backend_file_tools_only()) {
         SetError(error, @"SpringBoard tweaks are not available on iOS 27 beta "
             @"builds. Terminus still provides file access.");
@@ -170,6 +179,25 @@ BOOL SamaeTerminusKernelSessionActive(void) {
            TerminusA13LegacySessionActive();
 }
 
+BOOL SamaeTerminusSessionReuseSupported(void) {
+    if (TerminusA13LegacyDevice()) {
+        return !TerminusA13LegacySessionActive() &&
+               !TerminusA13LegacySessionUsed();
+    }
+    if (TerminusDuoRemoteCallSupported()) return !TerminusDuoSessionUsedUp();
+    return YES;
+}
+
+// The A13 Legacy carrier cannot install a second exception-port session in the
+// same app launch. Refuse before the kernel write instead of failing half-way.
+static BOOL SessionSlotAvailable(NSString **error) {
+    if (TerminusA13LegacyDevice() && TerminusA13LegacySessionUsed()) {
+        SetError(error, @"This A13 build allows one SpringBoard or target-process session per Samae launch. Reopen Samae before another tweak.");
+        return NO;
+    }
+    return YES;
+}
+
 void SamaeTerminusReleaseKernelSession(void) {
     if (atomic_load(&gSamaeLiveActive)) {
         SamaeTerminusStopLiveTweaks();
@@ -196,9 +224,9 @@ void SamaeTerminusReleaseKernelSession(void) {
 
 static BOOL RunSpringBoardAction(BOOL hideLabels, NSInteger count,
                                  NSString **error) {
+    if (!SessionSlotAvailable(error)) return NO;
     if (TerminusDuoRemoteCallSupported() && TerminusDuoSessionUsedUp()) {
-        SetError(error, @"Reopen Samae to run another SpringBoard tweak. "
-            @"Terminus releases its SpringBoard session after each action.");
+        SetError(error, @"The SpringBoard worker has exited, so reopen Samae before another SpringBoard tweak.");
         return NO;
     }
     if (!BeginSession(error)) return NO;
@@ -241,9 +269,9 @@ BOOL SamaeTerminusHideIconLabels(NSString **error) {
 
 static BOOL RunSpringBoardHandler(int (^handler)(RemoteCall *proc),
                                   NSString **error) {
+    if (!SessionSlotAvailable(error)) return NO;
     if (TerminusDuoRemoteCallSupported() && TerminusDuoSessionUsedUp()) {
-        SetError(error, @"Reopen Samae to run another SpringBoard tweak. "
-            @"Terminus releases its SpringBoard session after each action.");
+        SetError(error, @"The SpringBoard worker has exited, so reopen Samae before another SpringBoard tweak.");
         return NO;
     }
     if (!BeginSession(error)) return NO;
@@ -283,18 +311,22 @@ BOOL SamaeTerminusSetStatusBarTimeFormatLive(NSString *format, BOOL liveSeconds,
     }, error);
 }
 
-BOOL SamaeTerminusPublishStatusBarLiveArchive(NSString *archivePath,
-                                              NSString **error) {
-    NSString *path = [archivePath copy];
+/// SpringBoard's own status-bar archiver also writes this file. Feeding it
+/// bytes that Samae already built avoids a race where the file is replaced
+/// between the verified write and SpringBoard's read, and avoids relying on
+/// SpringBoard's sandbox view of the path at all.
+static BOOL PublishStatusBarLiveArchiveData(NSData *archiveData,
+                                            NSString **error) {
+    NSData *payloadData = [archiveData copy];
     __block NSString *failure = nil;
     BOOL ran = RunSpringBoardHandler(^int(RemoteCall *proc) {
         uint64_t pubClass = remote_getClass(proc, "STStatusBarOverridesStatusDomainPublisher");
         uint64_t appClass = remote_getClass(proc, "UIApplication");
-        uint64_t dataClass = remote_getClass(proc, "NSData");
+        uint64_t mutableDataClass = remote_getClass(proc, "NSMutableData");
         uint64_t unarchiverClass = remote_getClass(proc, "NSKeyedUnarchiver");
         uint64_t recordClass = remote_getClass(
             proc, "_SBSystemStatusStatusBarOverridesArchiveRecord");
-        if (!pubClass || !appClass || !dataClass || !unarchiverClass || !recordClass) {
+        if (!pubClass || !appClass || !mutableDataClass || !unarchiverClass || !recordClass) {
             failure = @"The status-bar-overrides SystemStatus classes are unavailable.";
             return -1;
         }
@@ -327,49 +359,92 @@ BOOL SamaeTerminusPublishStatusBarLiveArchive(NSString *archivePath,
             return -1;
         }
 
-        uint64_t payload = emptyData;
-        if (path.length > 0) {
-            uint64_t pathString = remote_NSString(proc, path.UTF8String);
-            uint64_t data = remote_msg(
-                proc, dataClass, remote_sel(proc, "dataWithContentsOfFile:"),
-                pathString, 0, 0, 0);
-            if (pathString) RemoteArbCall(proc, CFRelease, pathString);
-            if (!data) {
-                failure = @"SpringBoard could not read StatusBarOverrides.archive.";
+        uint64_t releaseSelector = remote_sel(proc, "release");
+        uint64_t mutableData = remote_msg(
+            proc, emptyData, remote_sel(proc, "mutableCopy"), 0, 0, 0, 0);
+        if (!mutableData || !releaseSelector) {
+            failure = @"The status-bar domain data could not be prepared.";
+            return -1;
+        }
+
+        if (payloadData.length > 0) {
+            // Allocate an owned buffer inside SpringBoard, copy the archive in
+            // once, and decode it there. Ownership matters: the target thread is
+            // held across these calls, but the objects must still not depend on
+            // an autorelease pool that SpringBoard can drain between them.
+            uint64_t allocated = remote_msg(
+                proc, mutableDataClass, remote_sel(proc, "alloc"), 0, 0, 0, 0);
+            uint64_t data = allocated ? remote_msg(
+                proc, allocated, remote_sel(proc, "initWithLength:"),
+                payloadData.length, 0, 0, 0) : 0;
+            uint64_t bytes = data ? remote_msg(
+                proc, data, remote_sel(proc, "mutableBytes"), 0, 0, 0, 0) : 0;
+            if (!data || !bytes ||
+                !remote_write(bytes, payloadData.bytes, payloadData.length)) {
+                if (data) remote_msg(proc, data, releaseSelector, 0, 0, 0, 0);
+                remote_msg(proc, mutableData, releaseSelector, 0, 0, 0, 0);
+                failure = @"SpringBoard could not receive StatusBarOverrides.archive.";
                 return -1;
             }
-
             uint64_t record = remote_msg(
                 proc, unarchiverClass,
                 remote_sel(proc, "unarchivedObjectOfClass:fromData:error:"),
                 recordClass, data, 0, 0);
             if (!record) {
+                remote_msg(proc, data, releaseSelector, 0, 0, 0, 0);
+                remote_msg(proc, mutableData, releaseSelector, 0, 0, 0, 0);
                 failure = @"SpringBoard could not decode StatusBarOverrides.archive.";
                 return -1;
             }
-
-            uint64_t mutableData = remote_msg(
-                proc, emptyData, remote_sel(proc, "mutableCopy"), 0, 0, 0, 0);
+            uint64_t retainedRecord = remote_msg(
+                proc, record, remote_sel(proc, "retain"), 0, 0, 0, 0);
+            if (retainedRecord) record = retainedRecord;
             uint64_t applySelector = remote_sel(
                 proc, "_sbApplySystemStatusStatusBarOverridesArchiveRecord:");
-            if (!mutableData || !applySelector) {
-                failure = @"The status-bar domain data could not be prepared.";
+            if (!applySelector) {
+                if (retainedRecord) remote_msg(proc, retainedRecord, releaseSelector, 0, 0, 0, 0);
+                remote_msg(proc, data, releaseSelector, 0, 0, 0, 0);
+                remote_msg(proc, mutableData, releaseSelector, 0, 0, 0, 0);
+                failure = @"The status-bar domain record could not be applied.";
                 return -1;
             }
             remote_msg(proc, mutableData, applySelector, record, 0, 0, 0);
-            payload = mutableData;
+            if (retainedRecord) remote_msg(proc, retainedRecord, releaseSelector, 0, 0, 0, 0);
+            remote_msg(proc, data, releaseSelector, 0, 0, 0, 0);
         }
 
         uint64_t setSelector = remote_sel(proc, "setData:");
         if (!setSelector) {
+            remote_msg(proc, mutableData, releaseSelector, 0, 0, 0, 0);
             failure = @"The status-bar-overrides publisher cannot set data.";
             return -1;
         }
-        remote_msg(proc, publisher, setSelector, payload, 0, 0, 0);
+        remote_msg(proc, publisher, setSelector, mutableData, 0, 0, 0);
+        remote_msg(proc, mutableData, releaseSelector, 0, 0, 0, 0);
         return 0;
     }, error);
     if (!ran && failure.length) SetError(error, failure);
     return ran;
+}
+
+BOOL SamaeTerminusPublishStatusBarLiveArchive(NSString *archivePath,
+                                              NSString **error) {
+    if (!archivePath.length) return PublishStatusBarLiveArchiveData(nil, error);
+    NSData *data = [NSData dataWithContentsOfFile:archivePath];
+    if (!data.length) {
+        SetError(error, @"Could not read StatusBarOverrides.archive.");
+        return NO;
+    }
+    return PublishStatusBarLiveArchiveData(data, error);
+}
+
+BOOL SamaeTerminusPublishStatusBarLiveArchiveData(NSData *archiveData,
+                                                  NSString **error) {
+    if (!archiveData.length) {
+        SetError(error, @"The status-bar archive data is empty.");
+        return NO;
+    }
+    return PublishStatusBarLiveArchiveData(archiveData, error);
 }
 
 BOOL SamaeTerminusSetHomeScreenGrid(NSInteger columns, NSInteger rows,
@@ -902,19 +977,22 @@ BOOL SamaeTerminusWriteDaemonPlist(NSDictionary<NSString *, id> *plist,
 
 // MARK: - Terminus SpringBoard tweaks
 
-static BOOL RunSpringBoardSession(BOOL (^work)(void), NSString **error) {
+static BOOL RunSpringBoardSessionWithProc(BOOL (^work)(RemoteCall *proc),
+                                          NSString **error) {
     if (terminus_backend_file_tools_only()) {
         SetError(error, @"SpringBoard tweaks are not available on iOS 27 beta "
             @"builds. Terminus still provides file access.");
         return NO;
     }
+    if (!SessionSlotAvailable(error)) return NO;
     if (!BeginSession(error)) return NO;
     if (TerminusDuoRemoteCallSupported()) {
         if (!EnsureDuoSpringBoardSession(error)) {
             EndSession();
             return NO;
         }
-        BOOL ok = work();
+        RemoteCall *proc = [RemoteCall duoSessionCall];
+        BOOL ok = work(proc);
         TerminusDuoGeneralSessionStop();
         EndSession();
         if (!ok) SetError(error, @"SpringBoard did not accept the tweak.");
@@ -931,14 +1009,22 @@ static BOOL RunSpringBoardSession(BOOL (^work)(void), NSString **error) {
             reason ?: "unknown"]);
         return NO;
     }
+    RemoteCall *proc = [[RemoteCall alloc] initWithWrappedSession:session];
     __block BOOL ok = NO;
     remote_call_with_session(session, ^{
-        ok = work();
+        ok = work(proc);
     });
     (void)[session destroyRemoteCall];
     EndSession();
     if (!ok) SetError(error, @"SpringBoard did not accept the tweak.");
     return ok;
+}
+
+static BOOL RunSpringBoardSession(BOOL (^work)(void), NSString **error) {
+    return RunSpringBoardSessionWithProc(^BOOL(RemoteCall *proc) {
+        (void)proc;
+        return work();
+    }, error);
 }
 
 // Cylinder bakes its keyframes in this process while SpringBoard is parked.
@@ -950,6 +1036,7 @@ static BOOL RunCylinderSession(BOOL (^work)(void), NSString **error) {
             @"builds. Terminus still provides file access.");
         return NO;
     }
+    if (!SessionSlotAvailable(error)) return NO;
     if (!BeginSession(error)) return NO;
     if (TerminusDuoRemoteCallSupported()) {
         if (!EnsureDuoSpringBoardSession(error)) {
@@ -1057,16 +1144,84 @@ NSString *SamaeTerminusCylinderAuthorForEffect(NSString *effect) {
     return SamaeTerminusCylinderEffectAuthor(effect);
 }
 
+static _Atomic(BOOL) gSamaeCylinderApplied = NO;
+static _Atomic(unsigned) gSamaeCylinderTurnGeneration = 0;
+static dispatch_once_t gSamaeCylinderTurnOnce;
+
+// The Duo's inner Home Screen turns with the phone. When the effect has been
+// made for one width, turn it into the other after the phone settles. The
+// effect stays applied and each turn opens its own (short) SpringBoard
+// session, so Live Tweaks and other tweaks are left alone.
+static void SamaeTerminusCylinderWatchTurns(void) {
+    dispatch_once(&gSamaeCylinderTurnOnce, ^{
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [UIDevice.currentDevice beginGeneratingDeviceOrientationNotifications];
+            [NSNotificationCenter.defaultCenter
+                addObserverForName:UIDeviceOrientationDidChangeNotification
+                            object:nil
+                             queue:NSOperationQueue.mainQueue
+                        usingBlock:^(__unused NSNotification *note) {
+                const unsigned turn =
+                    atomic_fetch_add(&gSamaeCylinderTurnGeneration, 1) + 1;
+                dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC),
+                               dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+                    if (!atomic_load(&gSamaeCylinderApplied)) return;
+                    if (turn != atomic_load(&gSamaeCylinderTurnGeneration)) return;
+                    if (atomic_load(&gSamaeLiveActive)) return;
+                    if (!SamaeTerminusCylinderMayTurn()) return;
+                    if (TerminusDuoSessionUsedUp()) return;
+                    NSString *turnError = nil;
+                    const BOOL ok = RunCylinderSession(^BOOL {
+                        return SamaeTerminusCylinderFitTurnedInSession();
+                    }, &turnError);
+                    printf("[CYLINDER] refit after turning: %s%s%s\n",
+                           ok ? "ok" : "failed",
+                           turnError ? " - " : "",
+                           turnError ? turnError.UTF8String : "");
+                });
+            }];
+        });
+    });
+}
+
 BOOL SamaeTerminusApplyCylinder(NSString *effect, NSString **error) {
     NSString *setting = [effect copy] ?: @"";
-    return RunCylinderSession(^BOOL {
+    const BOOL ok = RunCylinderSession(^BOOL {
         return SamaeTerminusCylinderApplyInSession(setting);
     }, error);
+    if (ok) {
+        const BOOL mayTurn = SamaeTerminusCylinderMayTurn();
+        atomic_store(&gSamaeCylinderApplied, mayTurn);
+        if (mayTurn) SamaeTerminusCylinderWatchTurns();
+    } else {
+        atomic_store(&gSamaeCylinderApplied, NO);
+    }
+    return ok;
 }
 
 BOOL SamaeTerminusStopCylinder(NSString **error) {
-    return RunCylinderSession(^BOOL {
+    const BOOL ok = RunCylinderSession(^BOOL {
         return SamaeTerminusCylinderStopInSession();
+    }, error);
+    atomic_store(&gSamaeCylinderApplied, NO);
+    return ok;
+}
+
+BOOL SamaeTerminusApplySnowBoardTheme(NSString *folderPath, BOOL hideLabels,
+                                      NSString **error) {
+    NSString *folder = [folderPath copy] ?: @"";
+    return RunSpringBoardSessionWithProc(^BOOL(RemoteCall *proc) {
+        if (!SamaeTerminusThemerApplyInSession(folder.fileSystemRepresentation))
+            return NO;
+        if (hideLabels && SamaeTerminusSpringBoardHideIconLabels(proc) <= 0)
+            return NO;
+        return YES;
+    }, error);
+}
+
+BOOL SamaeTerminusRestoreStockIcons(NSString **error) {
+    return RunSpringBoardSession(^BOOL {
+        return SamaeTerminusThemerRestoreStockInSession();
     }, error);
 }
 
@@ -1089,10 +1244,49 @@ BOOL SamaeTerminusApplyAppSwitcherGrid(BOOL enable, NSString **error) {
     }, error);
 }
 
-BOOL SamaeTerminusApplyFloatingDock(BOOL enable, NSString **error) {
+BOOL SamaeTerminusApplyFloatingDockWithOptions(
+    BOOL enable, long recentsCount, BOOL showRecents, BOOL showLibrary,
+    BOOL optionsEnabled, NSString **error) {
+    if (recentsCount < SAMAETERMINUS_DOCK_RECENTS_MIN)
+        recentsCount = SAMAETERMINUS_DOCK_RECENTS_MIN;
+    if (recentsCount > SAMAETERMINUS_DOCK_RECENTS_MAX)
+        recentsCount = SAMAETERMINUS_DOCK_RECENTS_MAX;
     return RunSpringBoardSession(^BOOL {
-        return enable ? SamaeTerminusIPadDockApplyInSession()
-                      : SamaeTerminusIPadDockStopInSession();
+        if (enable) {
+            BOOL ok = SamaeTerminusIPadDockApplyInSession();
+            if (ok && optionsEnabled) {
+                ok = SamaeTerminusDockRecentsApplyInSession(
+                    recentsCount, showRecents, showLibrary);
+            }
+            return ok;
+        }
+        if (SamaeTerminusDockRecentsHasState()) {
+            (void)SamaeTerminusDockRecentsStopInSession();
+        }
+        return SamaeTerminusIPadDockStopInSession();
+    }, error);
+}
+
+BOOL SamaeTerminusApplyFloatingDock(BOOL enable, NSString **error) {
+    return SamaeTerminusApplyFloatingDockWithOptions(
+        enable, SAMAETERMINUS_DOCK_RECENTS_DEFAULT, YES, YES, NO, error);
+}
+
+BOOL SamaeTerminusApplyDockRecents(long recentsCount, BOOL showRecents,
+                                   BOOL showLibrary, NSString **error) {
+    if (recentsCount < SAMAETERMINUS_DOCK_RECENTS_MIN)
+        recentsCount = SAMAETERMINUS_DOCK_RECENTS_MIN;
+    if (recentsCount > SAMAETERMINUS_DOCK_RECENTS_MAX)
+        recentsCount = SAMAETERMINUS_DOCK_RECENTS_MAX;
+    return RunSpringBoardSession(^BOOL {
+        return SamaeTerminusDockRecentsApplyInSession(
+            recentsCount, showRecents, showLibrary);
+    }, error);
+}
+
+BOOL SamaeTerminusStopDockRecents(NSString **error) {
+    return RunSpringBoardSession(^BOOL {
+        return SamaeTerminusDockRecentsStopInSession();
     }, error);
 }
 
@@ -1118,7 +1312,7 @@ BOOL SamaeTerminusStopStatBar(NSString **error) {
     }, error);
 }
 
-BOOL SamaeTerminusApplyNSBar(NSInteger position, NSString **error) {
+BOOL SamaeTerminusApplyNSBar(NSInteger position, BOOL transparent, NSString **error) {
     NSBarPosition pos = NSBarPositionTopLeft;
     switch (position) {
         case 1: pos = NSBarPositionBottomLeft; break;
@@ -1128,7 +1322,7 @@ BOOL SamaeTerminusApplyNSBar(NSInteger position, NSString **error) {
         default: break;
     }
     return RunSpringBoardSession(^BOOL {
-        return SamaeTerminusNSBarApplyInSession(pos);
+        return SamaeTerminusNSBarApplyInSession(pos, transparent);
     }, error);
 }
 
@@ -1136,6 +1330,58 @@ BOOL SamaeTerminusStopNSBar(NSString **error) {
     return RunSpringBoardSession(^BOOL {
         return SamaeTerminusNSBarStopInSession();
     }, error);
+}
+
+// MARK: - Hotspot TTL / Hop Limit
+
+BOOL SamaeTerminusHotspotTTLResolved(void) {
+    return terminus_backend_ip_defttl_address() != 0 &&
+           terminus_backend_ip6_defhlim_address() != 0;
+}
+
+BOOL SamaeTerminusHotspotTTLRead(int32_t *ttlOut, int32_t *hopLimitOut) {
+    const uint64_t ttlAddress = terminus_backend_ip_defttl_address();
+    const uint64_t hopAddress = terminus_backend_ip6_defhlim_address();
+    if (!ttlAddress || !hopAddress || !terminus_backend_is_active()) return NO;
+    int32_t ttl = 0, hop = 0;
+    if (terminus_backend_read(ttlAddress, &ttl, sizeof(ttl)) != 0) return NO;
+    if (terminus_backend_read(hopAddress, &hop, sizeof(hop)) != 0) return NO;
+    if (ttlOut) *ttlOut = ttl;
+    if (hopLimitOut) *hopLimitOut = hop;
+    return YES;
+}
+
+BOOL SamaeTerminusApplyHotspotTTL(int32_t target, int32_t *ttlOut,
+                                  int32_t *hopLimitOut, NSString **error) {
+    if (target < 1 || target > 255) {
+        SetError(error, @"The TTL and Hop Limit must be between 1 and 255.");
+        return NO;
+    }
+    const uint64_t ttlAddress = terminus_backend_ip_defttl_address();
+    const uint64_t hopAddress = terminus_backend_ip6_defhlim_address();
+    if (!ttlAddress || !hopAddress) {
+        SetError(error, @"This kernel image did not give both a default IPv4 TTL and a default IPv6 Hop Limit. Nothing was changed.");
+        return NO;
+    }
+    if (!terminus_backend_is_active()) {
+        SetError(error, @"Kernel access is not active.");
+        return NO;
+    }
+    const int ttlWriteRC = terminus_backend_write(ttlAddress, &target, sizeof(target));
+    const int hopWriteRC = terminus_backend_write(hopAddress, &target, sizeof(target));
+    int32_t ttl = -1, hop = -1;
+    const int ttlReadRC = terminus_backend_read(ttlAddress, &ttl, sizeof(ttl));
+    const int hopReadRC = terminus_backend_read(hopAddress, &hop, sizeof(hop));
+    if (ttlOut) *ttlOut = ttl;
+    if (hopLimitOut) *hopLimitOut = hop;
+    if (ttlWriteRC != 0 || hopWriteRC != 0 || ttlReadRC != 0 || hopReadRC != 0 ||
+        ttl != target || hop != target) {
+        SetError(error, [NSString stringWithFormat:
+            @"Could not set both to %d. Read back IPv4 TTL %d and IPv6 Hop Limit %d. Nothing else was changed.",
+            target, ttl, hop]);
+        return NO;
+    }
+    return YES;
 }
 
 BOOL SamaeTerminusApplyHideHomeBar(BOOL enable, NSString **error) {
@@ -1150,6 +1396,9 @@ BOOL SamaeTerminusApplyNiceBarLiteDefault(NSString **error) {
     memset(&cfg, 0, sizeof(cfg));
     cfg.celsius = true;
     cfg.updateMask = UINT32_MAX;
+    // Upstream's defaults registration uses 92% background opacity. Slot
+    // offsets default to zero, which the memset above already provides.
+    cfg.backgroundOpacity = 0.92;
     for (int i = 0; i < NiceBarLiteSlotCount; i++) {
         cfg.slots[i].customText = "";
         cfg.slots[i].timeFormat = "HH:mm";
@@ -1381,11 +1630,16 @@ typedef bool (*SamaeTerminusTweakApplyFunction)(void);
 BOOL SamaeTerminusApplyOneShotTweaks(
     BOOL disableAppLibrary, BOOL disableIconFlyIn, BOOL hideNewAppDots,
     BOOL zeroWakeAnimation, BOOL zeroBacklightFade, BOOL doubleTapToLock,
-    BOOL hideDockBackground, BOOL hidePageDots,
+    BOOL hideDockBackground, BOOL hidePageDots, BOOL hidePageDotsEmpty,
+    BOOL disableTodayView, BOOL circleIconsEnabled, long circleIconsRoundness,
     BOOL dragCoefficientEnabled, double dragCoefficient,
     NSString **error) {
     if (dragCoefficient < 0.01) dragCoefficient = 0.01;
     if (dragCoefficient > 2.0) dragCoefficient = 2.0;
+    if (circleIconsRoundness < SAMAETERMINUS_CIRCLE_ICONS_ROUNDNESS_MIN)
+        circleIconsRoundness = SAMAETERMINUS_CIRCLE_ICONS_ROUNDNESS_MIN;
+    if (circleIconsRoundness > SAMAETERMINUS_CIRCLE_ICONS_ROUNDNESS_MAX)
+        circleIconsRoundness = SAMAETERMINUS_CIRCLE_ICONS_ROUNDNESS_MAX;
     static const struct {
         SamaeTerminusTweak tweak;
         SamaeTerminusTweakApplyFunction apply;
@@ -1397,7 +1651,7 @@ BOOL SamaeTerminusApplyOneShotTweaks(
         { SamaeTerminusTweakBacklightFade, SamaeTerminusTweakZeroBacklightFadeInSession },
         { SamaeTerminusTweakDoubleTapLock, SamaeTerminusTweakDoubleTapToLockInSession },
         { SamaeTerminusTweakDockBackground, SamaeTerminusTweakHideDockBackgroundInSession },
-        { SamaeTerminusTweakPageDots,      SamaeTerminusTweakHidePageDotsInSession },
+        { SamaeTerminusTweakTodayView,    SamaeTerminusTweakDisableTodayViewInSession },
     };
     // Blocks cannot capture C arrays, so keep the selection in a scalar mask.
     uint32_t selectionMask =
@@ -1408,7 +1662,7 @@ BOOL SamaeTerminusApplyOneShotTweaks(
         (zeroBacklightFade ? (1u << 4) : 0u) |
         (doubleTapToLock ? (1u << 5) : 0u) |
         (hideDockBackground ? (1u << 6) : 0u) |
-        (hidePageDots ? (1u << 7) : 0u);
+        (disableTodayView ? (1u << 7) : 0u);
     return RunSpringBoardSession(^BOOL {
         BOOL ok = YES;
         for (NSUInteger i = 0; i < sizeof(tweaks) / sizeof(tweaks[0]); i++) {
@@ -1418,10 +1672,20 @@ BOOL SamaeTerminusApplyOneShotTweaks(
                 if (!SamaeTerminusTweakUndoInSession(tweaks[i].tweak)) ok = NO;
             }
         }
+        if (hidePageDots) {
+            if (!SamaeTerminusTweakHidePageDotsInSession(hidePageDotsEmpty)) ok = NO;
+        } else if (SamaeTerminusTweakUndoPending(SamaeTerminusTweakPageDots)) {
+            if (!SamaeTerminusTweakUndoInSession(SamaeTerminusTweakPageDots)) ok = NO;
+        }
         if (dragCoefficientEnabled) {
             if (!SamaeTerminusDragCoefficientApply(dragCoefficient)) ok = NO;
         } else if (SamaeTerminusTweakUndoPending(SamaeTerminusTweakDragCoefficient)) {
             if (!SamaeTerminusTweakUndoInSession(SamaeTerminusTweakDragCoefficient)) ok = NO;
+        }
+        if (circleIconsEnabled) {
+            if (!SamaeTerminusCircleIconsApplyInSession(circleIconsRoundness)) ok = NO;
+        } else {
+            (void)SamaeTerminusCircleIconsStopInSession();
         }
         return ok;
     }, error);
@@ -1437,7 +1701,48 @@ BOOL SamaeTerminusUndoOneShotTweaks(NSString **error) {
                 ok = NO;
             }
         }
+        (void)SamaeTerminusCircleIconsStopInSession();
         return ok;
+    }, error);
+}
+
+BOOL SamaeTerminusApplyCircleIcons(long roundness, NSString **error) {
+    if (roundness < SAMAETERMINUS_CIRCLE_ICONS_ROUNDNESS_MIN)
+        roundness = SAMAETERMINUS_CIRCLE_ICONS_ROUNDNESS_MIN;
+    if (roundness > SAMAETERMINUS_CIRCLE_ICONS_ROUNDNESS_MAX)
+        roundness = SAMAETERMINUS_CIRCLE_ICONS_ROUNDNESS_MAX;
+    return RunSpringBoardSession(^BOOL {
+        return SamaeTerminusCircleIconsApplyInSession(roundness);
+    }, error);
+}
+
+BOOL SamaeTerminusStopCircleIcons(NSString **error) {
+    return RunSpringBoardSession(^BOOL {
+        return SamaeTerminusCircleIconsStopInSession();
+    }, error);
+}
+
+BOOL SamaeTerminusIconLayoutBackupSaveAndWatch(NSString **error) {
+    return RunSpringBoardSession(^BOOL {
+        return SamaeTerminusIconLayoutBackupSaveAndWatchInSession();
+    }, error);
+}
+
+BOOL SamaeTerminusIconLayoutBackupRestore(NSString **error) {
+    return RunSpringBoardSession(^BOOL {
+        return SamaeTerminusIconLayoutBackupRestoreInSession(false);
+    }, error);
+}
+
+BOOL SamaeTerminusIconLayoutBackupRestorePrevious(NSString **error) {
+    return RunSpringBoardSession(^BOOL {
+        return SamaeTerminusIconLayoutBackupRestoreInSession(true);
+    }, error);
+}
+
+BOOL SamaeTerminusIconLayoutBackupStop(NSString **error) {
+    return RunSpringBoardSession(^BOOL {
+        return SamaeTerminusIconLayoutBackupStopInSession();
     }, error);
 }
 
@@ -1471,6 +1776,8 @@ static NiceBarLiteConfig SamaeTerminusLiveDefaultNiceBarConfig(void) {
     memset(&cfg, 0, sizeof(cfg));
     cfg.celsius = true;
     cfg.updateMask = UINT32_MAX;
+    // Keep live tweaks in step with the default apply path (upstream default).
+    cfg.backgroundOpacity = 0.92;
     for (int i = 0; i < NiceBarLiteSlotCount; i++) {
         cfg.slots[i].customText = "";
         cfg.slots[i].timeFormat = "HH:mm";
@@ -1500,7 +1807,9 @@ static void *SamaeTerminusLiveTweaksLoop(void *argument) {
                 gSamaeLiveStatNetworkOnly);
         }
         if (gSamaeLiveNSBar) {
-            roundOK &= SamaeTerminusNSBarApplyInSession((NSBarPosition)gSamaeLiveNSBarPosition);
+            roundOK &= SamaeTerminusNSBarApplyInSession(
+                (NSBarPosition)gSamaeLiveNSBarPosition,
+                gSamaeLiveNSBarTransparent);
         }
         if (gSamaeLiveNiceBar) {
             NiceBarLiteConfig cfg = SamaeTerminusLiveDefaultNiceBarConfig();
@@ -1537,7 +1846,7 @@ BOOL SamaeTerminusLiveTweaksHealthy(void) {
 BOOL SamaeTerminusStartLiveTweaks(
     BOOL statBar, BOOL statCelsius, BOOL statNetwork, BOOL statCPU,
     BOOL statLabels, BOOL statNetworkOnly,
-    BOOL nsBar, NSInteger nsBarPosition, BOOL niceBar,
+    BOOL nsBar, NSInteger nsBarPosition, BOOL nsBarTransparent, BOOL niceBar,
     NSString **error) {
     if (atomic_load(&gSamaeLiveActive)) {
         SetError(error, @"Live Tweaks mode is already running.");
@@ -1558,7 +1867,7 @@ BOOL SamaeTerminusStartLiveTweaks(
     if (!BeginSession(error)) return NO;
     if (TerminusDuoSessionUsedUp()) {
         EndSession();
-        SetError(error, @"Reopen Samae before starting Live Tweaks. Terminus allows one SpringBoard session per launch.");
+        SetError(error, @"The SpringBoard worker has exited, so reopen Samae before starting Live Tweaks.");
         return NO;
     }
     if (!EnsureDuoSpringBoardSession(error)) {
@@ -1574,6 +1883,7 @@ BOOL SamaeTerminusStartLiveTweaks(
     gSamaeLiveStatNetworkOnly = statNetworkOnly;
     gSamaeLiveNSBar = nsBar;
     gSamaeLiveNSBarPosition = nsBarPosition;
+    gSamaeLiveNSBarTransparent = nsBarTransparent;
     gSamaeLiveNiceBar = niceBar;
     atomic_store(&gSamaeLiveStop, 0);
     atomic_store(&gSamaeLiveFailed, 0);
@@ -1586,7 +1896,8 @@ BOOL SamaeTerminusStartLiveTweaks(
             statCPU, statLabels, statNetworkOnly);
     }
     if (nsBar) {
-        initialOK &= SamaeTerminusNSBarApplyInSession((NSBarPosition)nsBarPosition);
+        initialOK &= SamaeTerminusNSBarApplyInSession(
+            (NSBarPosition)nsBarPosition, nsBarTransparent);
     }
     if (niceBar) {
         NiceBarLiteConfig cfg = SamaeTerminusLiveDefaultNiceBarConfig();

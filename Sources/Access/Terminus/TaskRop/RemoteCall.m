@@ -1411,6 +1411,7 @@ const char *remote_call_init_failure_description(RemoteCallInitFailure failure)
         case RemoteCallInitFailureFirstExceptionTimeout: return "target did not deliver bootstrap exception";
         case RemoteCallInitFailureLifecycleGated: return "lifecycle gate closed (app backgrounded/terminating)";
         case RemoteCallInitFailureHelperWedged: return "tro-dance helper wedged in-kernel earlier this session (fail-closed)";
+        case RemoteCallInitFailureSessionUsed: return "the A13 Legacy session was already used; reopen Samae";
         case RemoteCallInitFailureOther: return "other RemoteCall init failure";
     }
     return "unknown RemoteCall init failure";
@@ -5249,6 +5250,12 @@ int init_remote_call(const char* process, bool useMigFilterBypass) {
     // self-test) gets the same init/destroy contract as the 42-bit Duo path.
     if (process && strcmp(process, "SpringBoard") == 0 &&
         TerminusA13LegacyDevice()) {
+        if (TerminusA13LegacySessionUsed()) {
+            printf("[A13 LEGACY] session already used; reopen Samae\n");
+            log_user("[RC] A13 Legacy already used its one session; reopen Samae.\n");
+            remote_call_note_init_failure(RemoteCallInitFailureSessionUsed, 0);
+            return -1;
+        }
         if (!TerminusA13LegacySessionSupported()) {
             NSString *reason = TerminusA13LegacyNeedsRestart()
                 ? @"A13 Legacy RemoteCall needs a device restart"
@@ -5272,6 +5279,12 @@ int init_remote_call(const char* process, bool useMigFilterBypass) {
     if (process && (strcmp(process, "CarPlay") == 0 ||
                     strcmp(process, "thermalmonitord") == 0) &&
         TerminusA13LegacyDevice()) {
+        if (TerminusA13LegacySessionUsed()) {
+            printf("[A13 LEGACY] session already used; reopen Samae\n");
+            log_user("[RC] A13 Legacy already used its one session; reopen Samae.\n");
+            remote_call_note_init_failure(RemoteCallInitFailureSessionUsed, 0);
+            return -1;
+        }
         if (!TerminusA13LegacySessionSupported()) {
             NSString *reason = TerminusA13LegacyNeedsRestart()
                 ? @"A13 Legacy RemoteCall needs a device restart"

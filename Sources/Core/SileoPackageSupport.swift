@@ -396,7 +396,16 @@ enum SileoPackageStorage {
     static func loadRepositoryURLs() -> [URL] {
         if let data = UserDefaults.standard.data(forKey: repositoriesKey),
            let raw = try? JSONDecoder().decode([String].self, from: data) {
-            return raw.compactMap(SileoPackageIndex.normalizeRepositoryURL)
+            let saved = raw.compactMap(SileoPackageIndex.normalizeRepositoryURL)
+            // The built-in repository is always offered from the unified
+            // Sources screen, so it cannot accidentally disappear after an
+            // older build removed it.
+            if let builtIn = SileoPackageIndex.normalizeRepositoryURL(
+                SileoPackageIndex.defaultRepository),
+               !saved.contains(builtIn) {
+                return [builtIn] + saved
+            }
+            return saved
         }
         return SileoPackageIndex.normalizeRepositoryURL(SileoPackageIndex.defaultRepository).map { [$0] } ?? []
     }

@@ -138,14 +138,14 @@ check((ROOT / "source_template/source.json").is_file()
       and (ROOT / "tools/make_source.py").is_file(),
       "Samae ships source_template, its built-in source and the source builder")
 sources_tool = text(SRC / "App/SamaeNativeSourcesTool.swift")
-check("SamaeNativeRuntimeCreateSourcesViewController" in sources_tool
-      and "Open Sources" in sources_tool and "source_template" in sources_tool,
-      "Tweak Sources opens the native source manager")
+check("SamaeNativeRuntimeCreateSourcesBrowserViewController" in sources_tool
+      and "Browsing-only" in sources_tool,
+      "the native source screen is a read-only browser of the unified source list")
 
 # Tools are registered.
 tools = text(SRC / "App/ToolsView.swift")
 for name in ("SamaeTerminusDeviceTweaksTool", "SamaeTerminusLiveTweaksTool",
-             "SamaeTerminusCylinderTool", "SamaeNativeSourcesTool"):
+             "SamaeTerminusCylinderTool"):
     check(name + "()" in tools, f"Tools tab lists {name}")
 
 # Carrier Alias matching rules, compiled and run on the host.
@@ -170,8 +170,8 @@ hits = [p.name for p in ui_files if brand.search(text(p))]
 check(not hits, "new UI files carry no legacy vendor branding" + (f" ({', '.join(hits)})" if hits else ""))
 
 project = text(ROOT / "project.yml")
-check('MARKETING_VERSION: "3.9.4"' in project and 'CURRENT_PROJECT_VERSION: "39"' in project,
-      "project version is 3.9.4 (39)")
+check('MARKETING_VERSION: "3.9.7"' in project and 'CURRENT_PROJECT_VERSION: "42"' in project,
+      "project version is 3.9.7 (42)")
 changelog = text(ROOT / "CHANGELOG.md")
 check("## 3.6 (" in changelog, "CHANGELOG has the 3.6 entry")
 versions = json.loads(text(SRC / "Resources/changelog.json"))["versions"]

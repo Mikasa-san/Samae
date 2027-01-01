@@ -22,12 +22,12 @@
   "remotecall": "KRWDuoRemoteCallTarget24B156A18Pro",
   "runtime_validated": false,
   "schema": 1,
-  "source": "https://github.com/C4rl0sG/Cyanide-terminus-16-pro-max; kernel SHA-256 and ANE subtype from Ping-2o/ios-offsets-db profiles/terminus/device_profiles/iphone17,2-24b156.json",
-  "status": "community-submitted via the external C4rl0sG fork; unverified \u2014 no device logs or evidence in the fork. RemoteCall target added from the exact kernelcache; not hardware-tested.",
+  "source": "https://github.com/C4rl0sG/Samae-terminus-16-pro-max; kernel SHA-256 and ANE subtype from Ping-2o/ios-offsets-db profiles/terminus/device_profiles/iphone17,2-24b156.json",
+  "status": "community-submitted via the C4rl0sG/Samae-terminus-16-pro-max fork; unverified \u2014 no device logs or evidence in the fork. RemoteCall target added from the exact kernelcache; not hardware-tested.",
   "templates": [
     {
       "name": "read_s9_template",
-      "note": "byte-identical to upstream Terminus's existing read_s9_template.hwx",
+      "note": "byte-identical to Samae's existing read_s9_template.hwx",
       "sha256": "87ded250e2962d0ca0831c8c9eb0a189481e6522b9f509feba7fcc4625a0ad91"
     },
     {

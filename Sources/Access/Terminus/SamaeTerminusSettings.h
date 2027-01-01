@@ -216,7 +216,7 @@ extern NSString * const kSettingsRunNeedsRestartMessage;
 // shows the same Restart action, with the specific failure in the status text.
 extern NSString * const kSettingsRunKASLRFailedMessage;
 
-// Completion message when this process used its one SpringBoard session.
+// Completion message when the SpringBoard worker has exited and cannot serve another session.
 extern NSString * const kSettingsRunNeedsReopenMessage;
 
 // Re-runs the chain in the same mode (full Apply vs pending-only) as the last

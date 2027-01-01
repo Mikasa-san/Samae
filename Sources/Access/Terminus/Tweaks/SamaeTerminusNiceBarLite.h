@@ -52,6 +52,9 @@ typedef struct {
     const char *timeFormat;
     const char *weatherText;
     const char *systemLanguage;
+    // Extra movement for this label, on top of the shared row layout.
+    double xOffset;
+    double yOffset;
 } NiceBarLiteSlotConfig;
 
 typedef struct {
@@ -63,6 +66,8 @@ typedef struct {
     double topYOffset;
     double bottomYOffset;
     double centerXOffset;
+    // Background pill opacity, 0 (fully transparent) to 1 (opaque).
+    double backgroundOpacity;
 } NiceBarLiteConfig;
 
 bool SamaeTerminusNiceBarLiteApplyInSession(NiceBarLiteConfig config);

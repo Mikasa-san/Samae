@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "Terminus kernel R/W validated on a physical iPhone 14 (issue #123); exact 24B156 kernelcache; target profile from target_profile.py; no tweak run on a device yet",
+  "status": "Terminus kernel R/W validated on a physical iPhone 14 (issue #123); exact 24B156 kernelcache; target profile from target_profile.py; no Samae tweak run yet",
   "machine": "iPhone14,7",
   "build": "24B156",
   "device": "iPhone 14",

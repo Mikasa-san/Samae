@@ -65,6 +65,6 @@
     "proof": "KRW_API INIT ready capabilities=0xfef; H18_EXACT_ONLY, H18_MAX_ONLY and H18_ZERO_ONLY passed; KRW_API PROBE PASS; acknowledged bulk session and SpringBoard animation-speed apply passed in Fluidity v3 (same Terminus krw.m core)"
   },
   "schema": 1,
-  "status": "community-submitted; author reports kernel R/W on a physical iPhone Air and SpringBoard animation changes via Fluidity (Terminus PR #38, Fluidity PR #4); RemoteCall target KRWDuoRemoteCallTarget24B156H18Air; not run on a device",
+  "status": "community-submitted; author reports kernel R/W on a physical iPhone Air and SpringBoard animation changes via Fluidity (Terminus PR #38, Fluidity PR #4); RemoteCall target KRWDuoRemoteCallTarget24B156H18Air; not run with Samae",
   "templates_validated": true
 }

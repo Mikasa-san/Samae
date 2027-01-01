@@ -18,6 +18,10 @@ typedef NS_ENUM(NSInteger, KRWStatus) {
 typedef struct {
     uint64_t kernelSlide;
     uint64_t kernelBase;
+    // Runtime addresses of XNU's default IPv4 TTL and IPv6 hop-limit globals.
+    // Zero when the exact kernelcache supplied no unambiguous sysctl nodes.
+    uint64_t ipDefaultTTL;
+    uint64_t ip6DefaultHopLimit;
 } KRWInfo;
 
 // Terminus compatibility. The legacy profile metadata and the older

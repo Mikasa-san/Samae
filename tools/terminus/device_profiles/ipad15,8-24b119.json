@@ -1,0 +1,77 @@
+{
+  "addresses": {
+    "bulk_read_ack_control_base": "0xfffffff00aeec118",
+    "bulk_read_ack_data_base": "0xfffffff00af797f0",
+    "bulk_read_control_base": "0xfffffff00aeec1e0",
+    "bulk_read_data_base": "0xfffffff00af798ec",
+    "host_vm_info64_control_base": "0xfffffff00aeec0f0",
+    "host_vm_info64_data_base": "0xfffffff00af79650",
+    "host_vm_info64_size": "0x1a0",
+    "image_size": "0x40e8000",
+    "scratch_base": "0xfffffff00afb9000",
+    "scratch_size": "0x3000",
+    "static_kernel_base": "0xfffffff00700c000",
+    "text_exec_base": "0xfffffff00a3a0000",
+    "text_exec_probe_size": "0x100000",
+    "trace_ring_base": "0xfffffff00b0b1a08",
+    "trace_ring_counter": "0xfffffff00b0c9a08"
+  },
+  "build": "24B119",
+  "chip": "A16",
+  "device": "iPad (A16) Wi-Fi + Cellular",
+  "evidence": {
+    "allproc": "0xfffffff00af74240",
+    "allproc_source": "XPF kernelSymbol.allproc on exact iPad15,8 24B119 kernelcache (sha256 4bcc88b60f4d62fca70396555738d4a188f01c249a18836a38c053e27d524eed)",
+    "hwx_cpu_subtype": 6,
+    "rcfinder_reference": "24B156iPad15_7",
+    "rcfinder_stats": {
+      "check_by_hand": 14,
+      "fields": 64,
+      "likely": 18,
+      "solid": 19,
+      "unresolved": 13
+    },
+    "remote_call_offsets": "Samae/terminus/sources/krw/offsets_24a94425.h (KRWDuoRemoteCallTarget24B115iPad15_8)"
+  },
+  "firmware": {
+    "ipsw_url": "https://updates.cdn-apple.com/2026FallFCS/9d05d84a-50ed-46d2-bfaa-2347523753af/iPad15,8_27.2_24B119_Restore.ipsw"
+  },
+  "hwx_cpu_subtype": 6,
+  "identifier": "ipad15,8-24B119",
+  "kernel_sha256": "4bcc88b60f4d62fca70396555738d4a188f01c249a18836a38c053e27d524eed",
+  "machine": "iPad15,8",
+  "remotecall": "KRWDuoRemoteCallTarget24B115iPad15_8",
+  "runtime_validated": false,
+  "schema": 1,
+  "source": "Derived 2026-12-30 from exact iPad15,8 24B119 kernelcache (sha256 4bcc88b60f4d62fca70396555738d4a188f01c249a18836a38c053e27d524eed) via rcfinder (ref 24B156iPad15_7) and XPF kernelSymbol.allproc",
+  "status": "candidate derived offline from the exact kernelcache (rcfinder, XPF allproc); admitted only via Experimental mode; not run on hardware",
+  "templates": [
+    {
+      "name": "read_s6_template",
+      "sha256": "51f58675461f9581c129241d1a24dd031802d291e31c96b8470df7eb5407ba9a",
+      "size": 65536
+    },
+    {
+      "name": "write_max_template",
+      "sha256": "e42142a4703dc6f575eda8ce3b3044a77a4b35b51b22a731455c3585d188e280",
+      "size": 81920
+    },
+    {
+      "name": "write_exact6_template",
+      "sha256": "8c176a4379c7c7ad30558ba5452c3f1f573f7b3bb430ddff48ae14a08cc8b636",
+      "size": 81920
+    },
+    {
+      "name": "zero_s6_template",
+      "sha256": "033b23a9b4f4d9cca3fd2621b0ffca87e0aa706f16e91f66a9d2d991206ff931",
+      "size": 65536
+    }
+  ],
+  "templates_validated": false,
+  "terminus_plan": {
+    "carrier": null,
+    "geometry_class": "legacy",
+    "plan_supported": true,
+    "unsupported_reasons": []
+  }
+}

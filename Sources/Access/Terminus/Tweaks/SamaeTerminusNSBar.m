@@ -45,6 +45,7 @@ static uint64_t gNSBarApplyTick = 0;
 static uint64_t gNSBarOverlayWindow = 0;
 static uint64_t gNSBarOverlayLabel = 0;
 static NSBarPosition gNSBarLastPosition = NSBarPositionTopLeft;
+static bool gNSBarLastTransparent = false;
 
 // Cached selectors
 static uint64_t gNSBarSetTextSel = 0;
@@ -288,7 +289,28 @@ static uint64_t SamaeTerminusNSBarOverlayFont(void)
                            NULL, 0);
 }
 
-static void SamaeTerminusNSBarApplyOverlayStyle(uint64_t label)
+// The black pill, or only the text. White text needs its shadow to stay
+// readable on a light wallpaper or app.
+static void SamaeTerminusNSBarApplyBackground(uint64_t label, bool transparent)
+{
+    uint64_t UIColor = r_class("UIColor");
+    uint64_t color = r_is_objc_ptr(UIColor) ? r_msg2_main(UIColor, transparent ? "clearColor" : "blackColor", 0, 0, 0, 0) : 0;
+    if (r_is_objc_ptr(color)) r_msg2_main(label, "setBackgroundColor:", color, 0, 0, 0);
+
+    uint64_t layer = r_msg2_main(label, "layer", 0, 0, 0, 0);
+    if (r_is_objc_ptr(layer)) {
+        float opacity = transparent ? 0.85f : 0.0f;
+        double offset[2] = { 0.0, 0.0 };
+        r_msg2_main(layer, "setMasksToBounds:", transparent ? 0 : 1, 0, 0, 0);
+        r_send_double_main(layer, "setBorderWidth:", transparent ? 0.0 : 0.5);
+        r_send_double_main(layer, "setShadowRadius:", 1.5);
+        r_msg2_main_raw(layer, "setShadowOffset:", offset, sizeof(offset), NULL, 0, NULL, 0, NULL, 0);
+        r_msg2_main_raw(layer, "setShadowOpacity:", &opacity, sizeof(opacity), NULL, 0, NULL, 0, NULL, 0);
+    }
+    gNSBarLastTransparent = transparent;
+}
+
+static void SamaeTerminusNSBarApplyOverlayStyle(uint64_t label, bool transparent)
 {
     if (!r_is_objc_ptr(label)) return;
     SamaeTerminusNSBarMakeLabelClickThrough(label);
@@ -303,16 +325,14 @@ static void SamaeTerminusNSBarApplyOverlayStyle(uint64_t label)
     uint64_t layer = r_msg2_main(label, "layer", 0, 0, 0, 0);
     if (r_is_objc_ptr(layer)) {
         double radius = kNSBarWinH / 2.0;
-        double borderWidth = 0.5;
         r_send_double_main(layer, "setCornerRadius:", radius);
-        r_msg2_main(layer, "setMasksToBounds:", 1, 0, 0, 0);
-        r_send_double_main(layer, "setBorderWidth:", borderWidth);
         uint64_t borderColor = SamaeTerminusNSBarPillBorderColor();
         if (r_is_objc_ptr(borderColor)) {
             uint64_t cgColor = r_msg2_main(borderColor, "CGColor", 0, 0, 0, 0);
             if (cgColor) r_msg2_main(layer, "setBorderColor:", cgColor, 0, 0, 0);
         }
     }
+    SamaeTerminusNSBarApplyBackground(label, transparent);
 }
 
 static bool SamaeTerminusNSBarValidScreenLength(double v)
@@ -477,7 +497,7 @@ static bool SamaeTerminusNSBarApplyOverlayLayout(uint64_t win, uint64_t label, N
     return ok;
 }
 
-static bool SamaeTerminusNSBarInstallOverlay(NSString *text, NSBarPosition position)
+static bool SamaeTerminusNSBarInstallOverlay(NSString *text, NSBarPosition position, bool transparent)
 {
     double start = SamaeTerminusNSBarNowSeconds();
     NSBAR_DEBUG_LOG("[NSBAR][DEBUG][install] start position=%d cachedWindow=0x%llx cachedLabel=0x%llx\n",
@@ -508,6 +528,7 @@ static bool SamaeTerminusNSBarInstallOverlay(NSString *text, NSBarPosition posit
         if (ok) {
             double layoutStart = SamaeTerminusNSBarNowSeconds();
             SamaeTerminusNSBarApplyOverlayLayout(gNSBarOverlayWindow, gNSBarOverlayLabel, position, text);
+            if (transparent != gNSBarLastTransparent) SamaeTerminusNSBarApplyBackground(gNSBarOverlayLabel, transparent);
             gNSBarLastPosition = position;
             if (SamaeTerminusNSBarShouldLogTick())
                 printf("[NSBAR] overlay: fast cached text updated\n");
@@ -573,7 +594,7 @@ static bool SamaeTerminusNSBarInstallOverlay(NSString *text, NSBarPosition posit
             gNSBarLastPosition = position;
             SamaeTerminusNSBarSetTextFast(cachedLabel, textObj);
             SamaeTerminusNSBarMakeWindowClickThrough(cachedWin);
-            SamaeTerminusNSBarApplyOverlayStyle(cachedLabel);
+            SamaeTerminusNSBarApplyOverlayStyle(cachedLabel, transparent);
             SamaeTerminusNSBarApplyOverlayLayout(cachedWin, cachedLabel, position, text);
             r_msg2_main(cachedWin, "setHidden:", 0, 0, 0, 0);
             SamaeTerminusNSBarReleaseRemoteObj(textObj);
@@ -698,16 +719,14 @@ static bool SamaeTerminusNSBarInstallOverlay(NSString *text, NSBarPosition posit
 
     if (r_is_objc_ptr(UIColor)) {
         double labelColorStart = SamaeTerminusNSBarNowSeconds();
-        uint64_t black = r_msg2_main(UIColor, "blackColor", 0, 0, 0, 0);
         uint64_t white = r_msg2_main(UIColor, "whiteColor", 0, 0, 0, 0);
-        if (r_is_objc_ptr(black)) r_msg2_main(label, "setBackgroundColor:", black, 0, 0, 0);
         if (r_is_objc_ptr(white)) r_msg2_main(label, "setTextColor:", white, 0, 0, 0);
-        NSBAR_DEBUG_LOG("[NSBAR][DEBUG][install] label colors black=0x%llx white=0x%llx elapsed=%llums\n",
-                        black, white, SamaeTerminusNSBarElapsedMsSince(labelColorStart));
+        NSBAR_DEBUG_LOG("[NSBAR][DEBUG][install] label color white=0x%llx elapsed=%llums\n",
+                        white, SamaeTerminusNSBarElapsedMsSince(labelColorStart));
     }
 
     double styleStart = SamaeTerminusNSBarNowSeconds();
-    SamaeTerminusNSBarApplyOverlayStyle(label);
+    SamaeTerminusNSBarApplyOverlayStyle(label, transparent);
     NSBAR_DEBUG_LOG("[NSBAR][DEBUG][install] style elapsed=%llums\n",
                     SamaeTerminusNSBarElapsedMsSince(styleStart));
     double clickStart = SamaeTerminusNSBarNowSeconds();
@@ -737,7 +756,7 @@ static bool SamaeTerminusNSBarInstallOverlay(NSString *text, NSBarPosition posit
     return true;
 }
 
-bool SamaeTerminusNSBarApplyInSession(NSBarPosition position)
+bool SamaeTerminusNSBarApplyInSession(NSBarPosition position, bool transparent)
 {
     uint32_t oldSettleUS = r_settle_us(0);
     double start = SamaeTerminusNSBarNowSeconds();
@@ -753,7 +772,7 @@ bool SamaeTerminusNSBarApplyInSession(NSBarPosition position)
     }
 
     double installStart = SamaeTerminusNSBarNowSeconds();
-    bool ok = SamaeTerminusNSBarInstallOverlay(text, position);
+    bool ok = SamaeTerminusNSBarInstallOverlay(text, position, transparent);
     NSBAR_DEBUG_LOG("[NSBAR][DEBUG][apply] install ok=%d elapsed=%llums total=%llums\n",
                     ok ? 1 : 0, SamaeTerminusNSBarElapsedMsSince(installStart),
                     SamaeTerminusNSBarElapsedMsSince(start));

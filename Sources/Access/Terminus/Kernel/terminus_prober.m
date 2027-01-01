@@ -16,6 +16,7 @@
 #import "../Engine/Sources/KRW/kernel_manifest.h"
 #import "../Engine/Sources/KRW/target_profile.h"
 #import "../Engine/Sources/KRW/duo_milestone.h"
+#import "../Engine/Sources/KRW/target.h"
 
 #pragma mark - sysctl helpers
 
@@ -85,6 +86,12 @@ NSString *TerminusProberGenerateDeviceInfo(void) {
          haveSubtype ? [NSString stringWithFormat:@"%u", subtype] : @"?"]);
     add([NSString stringWithFormat:@"ios               : %@ (%@)",
          osRelease, build]);
+    uint32_t aneSubtype = 0;
+    NSString *aneErr = nil;
+    BOOL aneOK = KRWReadANECPUSubtype(&aneSubtype, &aneErr);
+    add([NSString stringWithFormat:@"ane subtype       : %@",
+         aneOK ? [NSString stringWithFormat:@"%u", aneSubtype] :
+                 (aneErr ?: @"unavailable")]);
     add([NSString stringWithFormat:@"kern.version      : %@",
          ProbeSysctlString("kern.version")]);
     add([NSString stringWithFormat:@"kernel-R/W profile: %@",

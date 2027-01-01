@@ -115,15 +115,11 @@ struct ToolsView: View {
             ]),
             ToolGroup(title: "Utilities", tools: []),
         ]
-        // Tweak Sources and Samae Native Runtime both run through the
-        // Terminus/native engine, which is available only on iOS 27.0 through
-        // 27.2.1. Do not advertise either entry on any other iOS version.
+        // Samae Native Runtime runs through the Terminus/native engine, which
+        // is available only on iOS 27.0 through 27.2.1. Do not advertise it on
+        // any other iOS version.
         if SamaeTerminusAccess.isSupported {
-            let nativeGroup = ToolGroup(title: "Tweaks & Sources", tools: [
-                ToolDef(icon: "tray.and.arrow.down.fill", tint: .indigo,
-                        title: L("Tweak Sources"),
-                        detail: L("Native JavaScript sources in the Samae source format"),
-                        destination: AnyView(SamaeNativeSourcesTool())),
+            let nativeGroup = ToolGroup(title: "Native Tweaks", tools: [
                 ToolDef(icon: "bolt.fill", tint: .pink,
                         title: L("Samae Native Runtime"),
                         detail: L("Opt-in native hooks: SpringBoard and app tweaks"),
@@ -165,10 +161,6 @@ struct ToolsView: View {
                     ToolDef(icon: "wand.and.stars", tint: .orange,
                             title: L("One-Shot Tweaks"), detail: L("App Library, dots, wake, layout and animation speed"),
                             destination: AnyView(SamaeTerminusOneShotTool())),
-                    ToolDef(icon: "slider.horizontal.3", tint: .gray,
-                            title: L("Hidden SpringBoard Settings"),
-                            detail: L("SpringBoard plists and hidden switches"),
-                            destination: AnyView(SamaeTerminusHiddenSpringBoardTool())),
                 ]),
                 ToolGroup(title: "Terminus Maintenance", tools: [
                     ToolDef(icon: "gearshape.2.fill", tint: .indigo,
@@ -257,9 +249,9 @@ struct ToolsView: View {
                     }
                     HStack {
                         NavigationLink {
-                            AppSourceView()
+                            SourcesView()
                         } label: {
-                            Label(L("App Source & Updates"), systemImage: "arrow.forward")
+                            Label(L("Open Sources"), systemImage: "arrow.forward")
                         }
                         .buttonStyle(SamaeActionStyle(prominent: true))
                         Spacer()

@@ -1,0 +1,35 @@
+{
+  "build": "24B156",
+  "chip": "M5",
+  "device": "iPad Pro 13-inch (M5)",
+  "evidence": {
+    "allproc": "0xfffffe000b96d000",
+    "hwx_cpu_subtype": 9,
+    "notes": [
+      "Kernelcache.release.iPad17,1_2_3_4 is shared byte-for-byte by iPad17,1/17,2/17,3/17,4 on 24B156; ANE subtype 9.",
+      "Beta 9 derives subtype 9 with the two-map kZeroRedirect plan (target.m), not the S9 template flagged in upstream PR #67.",
+      "Unverified on hardware; offered only via Experimental mode."
+    ],
+    "provenance": "Exact iPad17,4 24B156 kernelcache is kernelcache.release.iPad17,1_2_3_4 (sha256 26766ede824116440f25d3f21392e6a2882a02927643b9abdd7bf92215de2da4), byte-identical to iPad17,1 24B156; also requested in Revealer-team/Terminus PR #67",
+    "remote_call_offsets": "Samae/terminus/sources/krw/offsets_24a94425.h (KRWDuoRemoteCallTarget24B156iPad17_1)",
+    "shared_kernelcache_with": "iPad17,1-24B156"
+  },
+  "firmware": {
+    "version": "27.2.1"
+  },
+  "hwx_cpu_subtype": 9,
+  "kernel_sha256": "26766ede824116440f25d3f21392e6a2882a02927643b9abdd7bf92215de2da4",
+  "machine": "iPad17,4",
+  "remotecall": "KRWDuoRemoteCallTarget24B156iPad17_1",
+  "runtime_validated": false,
+  "schema": 1,
+  "source": "Exact iPad17,4 24B156 kernelcache is kernelcache.release.iPad17,1_2_3_4 (sha256 26766ede824116440f25d3f21392e6a2882a02927643b9abdd7bf92215de2da4), byte-identical to iPad17,1 24B156; also requested in Revealer-team/Terminus PR #67",
+  "status": "candidate sharing exact kernelcache with iPad17,1 24B156; admitted only via Experimental mode; not run on hardware",
+  "templates_validated": false,
+  "terminus_plan": {
+    "carrier": null,
+    "geometry_class": "legacy",
+    "plan_supported": true,
+    "unsupported_reasons": []
+  }
+}

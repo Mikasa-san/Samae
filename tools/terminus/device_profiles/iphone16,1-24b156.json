@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "existing exact target profile; RemoteCall target added from the exact kernelcache; a tester ran tweaks with the upstream Beta 7 build (issue #49)",
+  "status": "existing exact target profile; RemoteCall target added from the exact kernelcache; a tester ran tweaks with Samae Beta 7 (issue #49)",
   "machine": "iPhone16,1",
   "build": "24B156",
   "device": "iPhone 15 Pro",

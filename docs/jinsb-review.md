@@ -1,8 +1,45 @@
 # JinSB integration and Samae Native Runtime
 
 Initially reviewed [34306/jinsb](https://github.com/34306/jinsb) at tag **1.0.13**
-(`6a774cb`); the native runtime is now updated through version **2.1.2** (tag `d3cc88e`) and its two later main commits (`e5b08a5`). The project describes iOS 27.0–27.2.1 and the betas from
+(`6a774cb`); the native runtime is now updated through version **2.3.2** (tag `f1e25e5`). The project describes iOS 27.0–27.2.1 and the betas from
 27.0 beta 3 to 27.2.
+
+## JinSB 2.0.1 through 2.3.2: the current native runtime
+
+The native runtime has followed JinSB through its **2.3.2** tag
+(`f1e25e5ee4fb78f3885a9bccd2a8663400762269`). The earlier 2.0.1-2.1.2 port is
+recorded below; later tags added:
+
+- **2.2** (`7f29777`): the standalone app fetches its kernelcache again when
+  iOS has emptied the caches. Not copied: Samae's Terminus engine downloads
+  the exact kernelcache before it opens a session, so the runtime has no
+  kernelcache of its own to refresh. `make_fat.sh` dropping debug symbols is
+  a build-script change for JinSB's own app and is not used here.
+- **2.2.1** (`b112d9c`): the runtime reads SpringBoard's view lists from a
+  copy taken in one turn, so a list changing during the walk cannot corrupt
+  it. `Bridge.m` now uses the renamed `walk_t.all` array.
+- **2.2.2** (`6cf0d4d`): layout constraints iOS would refuse are left out
+  instead of raising an exception.
+- **2.3.0** (`31eaece`): two new native tweaks. **Fonts** replaces
+  SpringBoard's font with another font iOS has or a font the user imports into
+  `On My iPhone > Samae > Fonts`. **KeyboardStyle** gives the keyboard a black
+  background, a picture behind the keys, or a colour in every app; pictures are
+  imported into `On My iPhone > Samae > Keyboard`. The runtime gains `Fonts.m`,
+  `KeyboardStyle.m`, their tweak assemblies, InputUI injection for the
+  keyboard, and the two preference schemas. Both are compiled into the Samae
+  app and listed in the runtime's Tweaks tab.
+- **2.3.1** (`7da18b5`): KeyboardStyle accepts a keyboard process whose
+  thread carries a debug flag.
+- **2.3.2** (`f1e25e5`): KeyboardStyle's keys work again with a picture or
+  colour, and the picture also covers the row of suggestions.
+
+Samae changes for this port: the Fonts assembly calls the Samae-named
+`samae_font` helper, and the generated assembly no longer links
+CydiaSubstrate (the runtime's own `Hook.m` supplies the API), as with the
+other compiled tweaks. Not copied: JinSB's kernelcache refetch, the
+`make_fat.sh` symbol change, and JinSB's standalone app shell. Samae keeps its
+single Terminus engine, its own app shell and its native-runtime selection
+flow.
 
 ## 3.8.7: one Terminus, Samae naming, native sources
 
@@ -231,6 +268,7 @@ now been adopted on top of Samae's newer engine.
 | Native runtime / hooks | Adapted into the app and running on Samae's single Terminus engine. |
 | Apps / tweaks inside apps | Added in 3.9.0: the runtime's Apps tab injects app-target engines into Facebook, YouTube, X and TikTok. |
 | MilkyWay, Atria, DuoMirror, Dock5, 2nd, NetHUD, RealActionButton, ClipLog, Themes | Included as native tweaks; enabled from the Samae Native Runtime panel. |
+| Fonts, KeyboardStyle | Added from JinSB 2.3.2; compile into the app and are enabled from the runtime's Tweaks tab. |
 | App-wide inject on launch / background `Inject` Shortcut | Not ported; Samae native mode is explicit per run. Its runtime Settings offers inject-when-runtime-opens and Return to Home Screen. |
 | `always()` / `filter()` | Added in 3.9.0; `filter()` runs in app targets, `always()` works on every thread. |
 | App tweaks | Facebook Plus Lite, YouTube Lite, X Lite and TikTok Lite are installed from the Samae default source. |

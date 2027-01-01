@@ -1,0 +1,77 @@
+{
+  "addresses": {
+    "bulk_read_ack_control_base": "0xfffffff00acec118",
+    "bulk_read_ack_data_base": "0xfffffff00ad7a7f0",
+    "bulk_read_control_base": "0xfffffff00acec1e0",
+    "bulk_read_data_base": "0xfffffff00ad7a8ec",
+    "host_vm_info64_control_base": "0xfffffff00acec0f0",
+    "host_vm_info64_data_base": "0xfffffff00ad7a650",
+    "host_vm_info64_size": "0x1a0",
+    "image_size": "0x3ef8000",
+    "scratch_base": "0xfffffff00aed6280",
+    "scratch_size": "0x3000",
+    "static_kernel_base": "0xfffffff00700c000",
+    "text_exec_base": "0xfffffff00a194000",
+    "text_exec_probe_size": "0x100000",
+    "trace_ring_base": "0xfffffff00aec1280",
+    "trace_ring_counter": "0xfffffff00aed9280"
+  },
+  "build": "24B115",
+  "chip": "A14",
+  "device": "iPhone 12 Pro Max",
+  "evidence": {
+    "allproc": "0xfffffff00ad74640",
+    "allproc_source": "XPF kernelSymbol.allproc on exact iPhone13,4 24B115 kernelcache (sha256 5562f67a5ba0a119cd03eff099887078f8e9eb64e052ef9dc7c0abd8c4cab303)",
+    "hwx_cpu_subtype": 4,
+    "rcfinder_reference": "24B156iPad13_18",
+    "rcfinder_stats": {
+      "check_by_hand": 13,
+      "fields": 64,
+      "likely": 17,
+      "solid": 21,
+      "unresolved": 13
+    },
+    "remote_call_offsets": "Samae/terminus/sources/krw/offsets_24a94425.h (KRWDuoRemoteCallTarget24B115iPhone13_1)"
+  },
+  "firmware": {
+    "ipsw_url": "https://updates.cdn-apple.com/2026FallFCS/b95321b8-be75-49ed-ab1b-8c5c0ba33100/iPhone13,4_27.2_24B115_Restore.ipsw"
+  },
+  "hwx_cpu_subtype": 4,
+  "identifier": "iphone13,4-24B115",
+  "kernel_sha256": "5562f67a5ba0a119cd03eff099887078f8e9eb64e052ef9dc7c0abd8c4cab303",
+  "machine": "iPhone13,4",
+  "remotecall": "KRWDuoRemoteCallTarget24B115iPhone13_1",
+  "runtime_validated": false,
+  "schema": 1,
+  "source": "Derived 2026-12-30 from exact iPhone13,4 24B115 kernelcache (sha256 5562f67a5ba0a119cd03eff099887078f8e9eb64e052ef9dc7c0abd8c4cab303) via rcfinder (ref 24B156iPad13_18) and XPF kernelSymbol.allproc",
+  "status": "candidate derived offline from the exact kernelcache (rcfinder, XPF allproc); admitted only via Experimental mode; not run on hardware",
+  "templates": [
+    {
+      "name": "read_s4_template",
+      "sha256": "33c2fa3e3ec07e7edb7c69f44db9980f0ce341d915b0d82d60f5d037522973a0",
+      "size": 65536
+    },
+    {
+      "name": "write_max_template",
+      "sha256": "e42142a4703dc6f575eda8ce3b3044a77a4b35b51b22a731455c3585d188e280",
+      "size": 81920
+    },
+    {
+      "name": "write_exact6_template",
+      "sha256": "8c176a4379c7c7ad30558ba5452c3f1f573f7b3bb430ddff48ae14a08cc8b636",
+      "size": 81920
+    },
+    {
+      "name": "zero_s4_template",
+      "sha256": "6c23e162d4ac06c92fb962f164aa2db35feaef1a6814e0fc3d024ea2a00fdb0a",
+      "size": 65536
+    }
+  ],
+  "templates_validated": false,
+  "terminus_plan": {
+    "carrier": null,
+    "geometry_class": "legacy",
+    "plan_supported": true,
+    "unsupported_reasons": []
+  }
+}

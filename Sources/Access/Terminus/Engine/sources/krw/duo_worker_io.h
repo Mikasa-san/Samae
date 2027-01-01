@@ -95,3 +95,6 @@ void RCDuoWorkerIOClose(RCDuoWorkerIO *io);
 /// the explicit --rc-token argument.
 void RCDuoWorkerIOPrepareLocalToken(void);
 void RCDuoWorkerIOServer(void);
+/// YES once the in-process worker has exited (for example, the listener could
+/// not be created). A worker that is still starting up has not exited.
+BOOL RCDuoWorkerIOServerExited(void);

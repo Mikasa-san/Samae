@@ -367,9 +367,9 @@ struct SettingsView: View {
                         ToolRow(icon: "sparkles", tint: .purple, title: L("What’s New"), detail: release.title)
                     }
                 }
-                NavigationLink { AppSourceView() } label: {
-                    ToolRow(icon: "shippingbox.fill", tint: .blue, title: L("App Source & Updates"),
-                            detail: L("Subscribe in a signing tool for 1-tap updates"))
+                NavigationLink { SourcesView() } label: {
+                    ToolRow(icon: "shippingbox.fill", tint: .blue, title: L("Sources"),
+                            detail: L("App, tweak, theme and wallpaper repositories"))
                 }
             } header: {
                 Text(L("Updates"))

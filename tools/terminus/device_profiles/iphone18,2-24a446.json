@@ -45,6 +45,6 @@
   "not_validated": [
     "No on-device krw_init/proof run yet.",
     "The zero carrier is zero_h18_template with the header subtype retargeted from 11 to 10 (zero_h18_s10_template). The H18 prompt/parser geometry is assumed from the shared H16 ANE kext; only the two parser function frames above were compared statically.",
-    "Upstream Terminus RemoteCall/JOP/TH_IN_MACH_EXCEPTION handling has not been exercised on this build."
+    "Samae RemoteCall/JOP/TH_IN_MACH_EXCEPTION handling has not been exercised on this build."
   ]
 }

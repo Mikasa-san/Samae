@@ -54,6 +54,7 @@ typedef enum {
     // can fail FAST (no 3-attempt retry storm — every arm would be refused)
     // and surface a "restart the app" message instead of "try again".
     RemoteCallInitFailureHelperWedged,
+    RemoteCallInitFailureSessionUsed,
     RemoteCallInitFailureOther,
 } RemoteCallInitFailure;
 

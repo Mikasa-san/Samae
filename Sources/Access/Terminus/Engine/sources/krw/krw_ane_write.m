@@ -664,7 +664,7 @@ static BOOL UsesH12Carrier(const KRWTarget *target) {
         // A two-map load can return before the final mapped store is visible.
         // Its bounded completion window does not apply to the synchronous
         // H12 post-store reject.
-        if (_target.zeroMapCount == 2) {
+        if (_target.zeroMapCount == 2 || _target.acceptsCompletedLoad) {
             SamaeTerminusStoreTimingSettleAsyncStores(1200);
         }
         return YES;
@@ -759,7 +759,7 @@ static BOOL UsesH12Carrier(const KRWTarget *target) {
     // carrier started, so d395a8 treated it as full and attempted to free the
     // forged end pointer.  Let every control store, especially logVector+0x10,
     // become visible before consuming the graph.
-    if (_target.zeroMapCount == 2) {
+    if (_target.zeroMapCount == 2 || _target.acceptsCompletedLoad) {
         SamaeTerminusStoreTimingSettleAsyncStores(1200);
     }
 

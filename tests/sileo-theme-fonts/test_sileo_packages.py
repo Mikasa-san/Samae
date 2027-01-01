@@ -121,14 +121,17 @@ check('static let shared = SileoRepoStore()' in store
 check('savedRecord(for package:' in store and 'savedPackages(for kind:' in store,
       "the store can match a package to its saved download and filter by kind")
 check('SileoRepoBrowser' in browser and 'Import .deb File' in browser
-      and 'Add Sileo Repository' in browser and 'Saved Packages' in browser
+      and 'Manage Sources' in browser and 'Saved Packages' in browser
+      and 'NavigationLink {\n                SourcesView()' in browser
       and 'SamaeTerminusCopyDocumentPicker(types: [SileoDebType.deb]' in browser,
-      "the shared browser adds repositories, imports .deb files and shows saved packages")
+      "the shared browser browses saved packages, imports .deb files and links to the unified Sources screen")
 check('SileoThemeChoiceSheet' in browser and 'result.themes.count > 1' in browser
       and 'onTheme?(theme)' in browser and 'onFonts?(result.fonts)' in browser,
       "multi-theme packages let the user choose; themes and fonts reach their callers")
-check('The siieo.github.io repository is included by default' in browser,
-      "the UI explains the default siieo repository")
+check('The built-in siieo.github.io repository is always included' in browser
+      and 'defaultRepository = "https://siieo.github.io/"' in core
+      and 'if let builtIn = SileoPackageIndex.normalizeRepositoryURL' in core,
+      "the default siieo repository is always kept and explained in the unified source flow")
 
 # SnowBoard Lite.
 check('Sileo Repositories & .deb' in snowboard
@@ -168,17 +171,24 @@ check('05bc7ba7c1c03aa3720e70e3f8754dbc' not in core + store + browser
 # Release metadata.
 changelog_json = json.loads(text(ROOT / "Sources/Resources/changelog.json"))
 latest = changelog_json["versions"][0]
-check(latest["version"] == "3.9.4"
-      and "Sileo" in json.dumps(latest, ensure_ascii=False)
-      and "3.9.4 (39)" in latest["notes"] and latest["items"],
-      "in-app release notes list the 3.9.4 Sileo/package features and build")
-check('MARKETING_VERSION: "3.9.4"' in project
-      and 'CURRENT_PROJECT_VERSION: "39"' in project,
-      "project version is 3.9.4 (39)")
-check("## 3.9.4" in text(ROOT / "CHANGELOG.md")
-      and "source-3.9.4-blue" in text(ROOT / "README.md")
-      and "What’s new in 3.9.4" in text(ROOT / "README.md"),
-      "source release metadata is 3.9.4 (39)")
+sileo = next(v for v in changelog_json["versions"] if v["version"] == "3.9.4")
+previous_port = next(v for v in changelog_json["versions"] if v["version"] == "3.9.5")
+snowboard = next(v for v in changelog_json["versions"] if v["version"] == "3.9.6")
+check(latest["version"] == "3.9.7"
+      and "Sources" in json.dumps(latest, ensure_ascii=False)
+      and "SnowBoard" in json.dumps(snowboard, ensure_ascii=False)
+      and "upstream Terminus" in json.dumps(previous_port, ensure_ascii=False)
+      and sileo["version"] == "3.9.4"
+      and "Sileo" in json.dumps(sileo, ensure_ascii=False)
+      and "3.9.4 (39)" in sileo["notes"] and sileo["items"],
+      "in-app release notes list 3.9.7, keep 3.9.6 SnowBoard and 3.9.5 Terminus notes, and still list the 3.9.4 Sileo/package features")
+check('MARKETING_VERSION: "3.9.7"' in project
+      and 'CURRENT_PROJECT_VERSION: "42"' in project,
+      "project version is 3.9.7 (42)")
+check("## 3.9.7" in text(ROOT / "CHANGELOG.md")
+      and "source-3.9.7-blue" in text(ROOT / "README.md")
+      and "What’s new in 3.9.7" in text(ROOT / "README.md"),
+      "source release metadata is 3.9.7 (42)")
 check((ROOT / "docs/sileo-packages.md").is_file()
       and "zstd" in text(ROOT / "docs/sileo-packages.md")
       and "Documents/Themes" in text(ROOT / "docs/sileo-packages.md"),

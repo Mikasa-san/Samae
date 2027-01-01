@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source": "Upstream Terminus iPad Air 5 M1 port; exact 24A446 iPad13,16_17 kernelcache",
+  "source": "Samae iPad Air 5 M1 port; exact 24A446 iPad13,16_17 kernelcache",
   "machine": "iPad13,17",
   "build": "24A446",
   "device": "iPad Air 5",

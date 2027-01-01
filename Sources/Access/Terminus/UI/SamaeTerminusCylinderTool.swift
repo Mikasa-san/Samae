@@ -43,7 +43,7 @@ final class SamaeTerminusCylinderModel: ObservableObject {
             var error: NSString?
             let ok = SamaeTerminusApplyCylinder(effect, &error)
             return ok
-                ? (true, L("Cylinder is on. Swipe between Home Screen pages. Close and reopen Samae before another Terminus tweak."))
+                ? (true, L("Cylinder is on. Swipe between Home Screen pages."))
                 : (false, (error as String?) ?? "Cylinder could not install the effect on this Home Screen.")
         }
     }
@@ -145,7 +145,9 @@ struct SamaeTerminusCylinderTool: View {
             } header: {
                 Text(L("Page Effect"))
             } footer: {
-                Text(L("Applying or removing consumes this launch’s SpringBoard session. After one action, close and reopen Samae. The effect lasts until removed or SpringBoard restarts; a failed re-apply can remove the old effect."))
+                Text(SamaeTerminusSessionReuseSupported()
+                     ? L("Applying or removing opens its own SpringBoard session, so you can change the effect again without reopening Samae. The effect lasts until removed or SpringBoard restarts; a failed re-apply can remove the old effect.")
+                     : L("Applying or removing uses the one SpringBoard session this A13 build allows per Samae launch. Reopen Samae before changing the effect again. The effect lasts until removed or SpringBoard restarts."))
             }
             .themedCard()
 

@@ -196,14 +196,16 @@ static BOOL KRWSessionWrite(KRWContext *context, uint64_t address,
     // next prime would write statistics into that stale address (observed as
     // an SPTM write fault on M1). Put both back on this target's data buffers
     // before the first prime; the marker can then be safely recovered without
-    // a reboot.
+    // a reboot. Use the exact-write path: on a two-map carrier the composed
+    // zero+max store can still be in flight when the prime runs (seen on the
+    // M5 iPad), and the exact path waits for the final store to settle.
     NSError *prePrimeRestoreError = nil;
-    if (![self composedWrite64AtAddress:control + 0x18
-                                  value:originalData
-                                  error:&prePrimeRestoreError] ||
-        ![self composedWrite64AtAddress:ackControl + 0x18
-                                  value:ackOriginalData
-                                  error:&prePrimeRestoreError]) {
+    if (![self write64ExactAtAddress:control + 0x18
+                               value:originalData
+                               error:&prePrimeRestoreError] ||
+        ![self write64ExactAtAddress:ackControl + 0x18
+                               value:ackOriginalData
+                               error:&prePrimeRestoreError]) {
         return [self fail:[NSString stringWithFormat:
             @"bulk pre-prime output pointer restore failed: %@",
             prePrimeRestoreError.localizedDescription ?: @"unknown"]
@@ -1002,7 +1004,8 @@ static BOOL KRWSessionWrite(KRWContext *context, uint64_t address,
                                                 value:_bulk.ackOriginalData
                                            loadResult:&ackRestoreMax
                                                 error:&restoreError];
-            if (ackRestored && _target.zeroMapCount == 2) {
+            if (ackRestored && (_target.zeroMapCount == 2 ||
+                _target.acceptsCompletedLoad)) {
                 // This cache cannot acknowledge its own pointer. Only H18's
                 // asynchronous carrier needs the measured visibility bound.
                 SamaeTerminusStoreTimingSettleAsyncStores(1200);

@@ -6,7 +6,8 @@ maintainer scripts.
 
 ## Adding a repository
 
-Open one of these screens and choose the Sileo browser:
+Open **Settings → Sources** and tap **Add Source**, then choose **Themes and
+fonts (.deb)**. The same repository list is available from the Sileo browsers:
 
 - **SnowBoard Lite → Sileo Repositories & .deb**
 - **Icon Themes → Browse Sileo theme packages**
@@ -14,8 +15,10 @@ Open one of these screens and choose the Sileo browser:
   for a local `.deb`
 
 Enter the repository root, for example `https://siieo.github.io/`. The
-`siieo.github.io` repository is included by default. A repository list and the
-downloaded-package records are saved in the app's defaults.
+`siieo.github.io` repository is always included. The Sileo browsers keep their
+**Manage Sources** link, which opens the same Sources screen; they no longer
+have a separate add or swipe-to-delete repository control. A repository list
+and the downloaded-package records are saved in the app's defaults.
 
 Samae reads the repository's `Packages` index, trying xz, gzip, bzip2, lzma and
 then the uncompressed file. Only packages whose Section is a theme or font

@@ -48,15 +48,12 @@ check('SBTweak(key: "SBIconVisibility"' not in software
       and 'SBTweak(key: "SBIconVisibility"' not in statusbar,
       "no SpringBoard entry still uses the old shared plain identifier")
 
-# The Hidden SpringBoard Settings page must not repeat keys the central catalog
-# already exposes. These two are the unique remainder.
+# Hidden SpringBoard Settings was removed: its two quick switches duplicated
+# System Tweaks and are no longer exposed anywhere.
 hidden_path = SRC / "Access/Terminus/UI/SamaeTerminusHiddenSpringBoardTool.swift"
-hidden = text(hidden_path)
-hidden_keys = re.findall(r'key: "([^"]+)"', hidden)
-check(hidden_keys == ["DebugModeEnabled", "ReduceMotionEnabled"],
-      "Hidden SpringBoard Settings only contains the non-catalog quick switches")
-check(not (set(hidden_keys) & set(keys)),
-      "hidden quick switches do not overlap the central SpringBoard catalog")
+check(not hidden_path.exists()
+      and "SamaeTerminusHiddenSpringBoardTool" not in text(SRC / "App/ToolsView.swift"),
+      "Hidden SpringBoard Settings and its Tools entry are removed")
 
 removed = [
     "BKDigitizerVisualizeTouches", "UIStatusBarShowBuildVersion", "MetalForceHudEnabled",
@@ -65,12 +62,11 @@ removed = [
 ]
 for key in removed:
     check(key in keys, f"{key} remains available in the central System Tweaks catalog")
-    check(f'"{key}"' not in hidden, f"{key} is not repeated in Hidden SpringBoard Settings")
 
 # Release metadata.
 project = text(ROOT / "project.yml")
-check('MARKETING_VERSION: "3.9.4"' in project and 'CURRENT_PROJECT_VERSION: "39"' in project,
-      "project version is 3.9.4 (39)")
+check('MARKETING_VERSION: "3.9.7"' in project and 'CURRENT_PROJECT_VERSION: "42"' in project,
+      "project version is 3.9.7 (42)")
 changelog = text(ROOT / "CHANGELOG.md")
 check("## 3.7.2 (" in changelog, "CHANGELOG has the 3.7.2 entry")
 versions = json.loads(text(SRC / "Resources/changelog.json"))["versions"]

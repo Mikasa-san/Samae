@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "same A14 kernelcache as iPhone13,2/13,3 / 24A446; target profile and PID-hash-only RemoteCall shared; ANE plan from target.m (subtype 4); a tester ran Disable App Library with the upstream Beta 7 build (issue #269)",
+  "status": "same A14 kernelcache as iPhone13,2/13,3 / 24A446; target profile and PID-hash-only RemoteCall shared; ANE plan from target.m (subtype 4); a tester ran Disable App Library with Samae Beta 7 (issue #269)",
   "machine": "iPhone13,1",
   "build": "24A446",
   "device": "iPhone 12 mini",

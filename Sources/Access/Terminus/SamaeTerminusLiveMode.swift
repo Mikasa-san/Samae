@@ -37,7 +37,8 @@ final class SamaeTerminusLiveMode: ObservableObject {
     /// app is active.
     func start(statBar: Bool, statCelsius: Bool, statNetwork: Bool,
                statCPU: Bool, statLabels: Bool, statNetworkOnly: Bool,
-               nsBar: Bool, nsBarPosition: Int, niceBar: Bool) async -> (Bool, String) {
+               nsBar: Bool, nsBarPosition: Int, nsBarTransparent: Bool,
+               niceBar: Bool) async -> (Bool, String) {
         if isActive { return (true, L("Live Tweaks is already running.")) }
         guard SamaeTerminusLiveTweaksSupported() else {
             return (false, L("Live Tweaks requires the local Duo SpringBoard session and its main-run-loop pump."))
@@ -49,7 +50,7 @@ final class SamaeTerminusLiveMode: ObservableObject {
             var error: NSString?
             let ok = SamaeTerminusStartLiveTweaks(
                 statBar, statCelsius, statNetwork, statCPU, statLabels, statNetworkOnly,
-                nsBar, nsBarPosition, niceBar, &error)
+                nsBar, nsBarPosition, nsBarTransparent, niceBar, &error)
             return (ok, error)
         }.value
         guard outcome.0 else {

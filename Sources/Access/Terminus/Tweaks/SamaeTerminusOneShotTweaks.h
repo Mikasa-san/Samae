@@ -28,7 +28,13 @@ bool SamaeTerminusTweakHideNewAppDotsInSession(void);
 bool SamaeTerminusTweakHideDockBackgroundInSession(void);
 // No page dots on the Home Screen, until the next respring. Only the dots: the
 // control around them stays, because the Search button's tap goes through it.
-bool SamaeTerminusTweakHidePageDotsInSession(void);
+// showSlider keeps the empty slider visible, as SpringBoard does while editing.
+bool SamaeTerminusTweakHidePageDotsInSession(bool showSlider);
+// No Today View (widgets) page left of the first Home Screen page, until the
+// next respring. The Lock Screen's own one stays.
+bool SamaeTerminusTweakDisableTodayViewInSession(void);
+// The Home Screen pages have moved by one because of it since the last call.
+bool SamaeTerminusTweakTodayViewMovedPages(void);
 
 // Extends the lock-screen idle timer (the short "dim then sleep" countdown
 // that is separate from Settings > Auto-Lock) to the given number of seconds.
@@ -54,6 +60,7 @@ typedef enum {
     SamaeTerminusTweakDragCoefficient,
     SamaeTerminusTweakDockBackground,
     SamaeTerminusTweakPageDots,
+    SamaeTerminusTweakTodayView,
     SamaeTerminusTweakCount
 } SamaeTerminusTweak;
 

@@ -168,8 +168,10 @@ static void show_error(UIViewController *from, NSString *title, NSString *messag
 @implementation SourcesViewController { NSArray<NSDictionary *> *_sources; }
 - (instancetype)init { return [super initWithStyle:UITableViewStyleInsetGrouped]; }
 - (void)viewDidLoad {
-    [super viewDidLoad]; self.title = T(@"Sources"); [self.tableView registerClass:SourceCell.class forCellReuseIdentifier:@"s"]; self.tableView.rowHeight = UITableViewAutomaticDimension; self.tableView.estimatedRowHeight = 76;
-    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemAdd target:self action:@selector(add)];
+    [super viewDidLoad]; self.title = self.readOnly ? T(@"Native Tweaks") : T(@"Sources"); [self.tableView registerClass:SourceCell.class forCellReuseIdentifier:@"s"]; self.tableView.rowHeight = UITableViewAutomaticDimension; self.tableView.estimatedRowHeight = 76;
+    if (!self.readOnly) {
+        self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemAdd target:self action:@selector(add)];
+    }
     self.refreshControl = [UIRefreshControl new]; [self.refreshControl addTarget:self action:@selector(refresh) forControlEvents:UIControlEventValueChanged];
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(reload) name:SourcesChanged object:nil]; [self reload];
     sources_refresh(nil);
@@ -197,7 +199,11 @@ static void show_error(UIViewController *from, NSString *title, NSString *messag
     [self presentViewController:a animated:YES completion:nil];
 }
 - (NSInteger)tableView:(UITableView *)tv numberOfRowsInSection:(NSInteger)s { return _sources.count; }
-- (NSString *)tableView:(UITableView *)tv titleForFooterInSection:(NSInteger)s { return T(@"Pull down to check the sources again. Swipe a source to remove it; its installed tweaks stay."); }
+- (NSString *)tableView:(UITableView *)tv titleForFooterInSection:(NSInteger)s {
+    return self.readOnly
+        ? T(@"Pull down to check the sources again. Sources are managed in Samae Settings > Sources.")
+        : T(@"Pull down to check the sources again. Swipe a source to remove it; its installed tweaks stay.");
+}
 - (UITableViewCell *)tableView:(UITableView *)tv cellForRowAtIndexPath:(NSIndexPath *)ip {
     NSDictionary *s = _sources[ip.row]; SourceCell *cell = [tv dequeueReusableCellWithIdentifier:@"s" forIndexPath:ip]; BOOL own = [s[@"url"] isEqualToString:kDefaultSourceURL];
     cell.title.text = s[@"name"]; cell.line1.text = own ? T(@"Built in") : s[@"url"]; NSUInteger n = [s[@"packages"] count];
@@ -207,7 +213,7 @@ static void show_error(UIViewController *from, NSString *title, NSString *messag
 - (void)tableView:(UITableView *)tv didSelectRowAtIndexPath:(NSIndexPath *)ip {
     [tv deselectRowAtIndexPath:ip animated:YES]; [self.navigationController pushViewController:[[PackagesViewController alloc] initWithURL:_sources[ip.row][@"url"]] animated:YES];
 }
-- (BOOL)tableView:(UITableView *)tv canEditRowAtIndexPath:(NSIndexPath *)ip { return ![_sources[ip.row][@"url"] isEqualToString:kDefaultSourceURL]; }
+- (BOOL)tableView:(UITableView *)tv canEditRowAtIndexPath:(NSIndexPath *)ip { return !self.readOnly && ![_sources[ip.row][@"url"] isEqualToString:kDefaultSourceURL]; }
 - (UISwipeActionsConfiguration *)tableView:(UITableView *)tv trailingSwipeActionsConfigurationForRowAtIndexPath:(NSIndexPath *)ip {
     NSString *url = _sources[ip.row][@"url"]; if ([url isEqualToString:kDefaultSourceURL]) return nil;
     return [UISwipeActionsConfiguration configurationWithActions:@[[UIContextualAction contextualActionWithStyle:UIContextualActionStyleDestructive title:T(@"Remove") handler:^(UIContextualAction *a, UIView *v, void (^done)(BOOL)) { sources_remove(url); done(YES); }]]];

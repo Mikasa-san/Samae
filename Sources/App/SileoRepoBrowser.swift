@@ -26,8 +26,6 @@ struct SileoRepoBrowser: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(AppThemeStore.key) private var themeID = "default"
     @State private var query = ""
-    @State private var showingAddRepository = false
-    @State private var newRepositoryURL = ""
     @State private var showingDebPicker = false
     @State private var errorMessage: String?
     @State private var pendingThemes: SileoPackageExtraction?
@@ -82,7 +80,7 @@ struct SileoRepoBrowser: View {
                 }
 
                 savedSection
-                repositoriesSection
+                sourcesSection
 
                 ForEach(store.repositories) { repo in
                     repositoryPackages(repo)
@@ -127,23 +125,6 @@ struct SileoRepoBrowser: View {
                     onTheme?(url)
                     dismiss()
                 }
-            }
-            .alert(L("Add Repository"), isPresented: $showingAddRepository) {
-                TextField("https://example.com/", text: $newRepositoryURL)
-                    .keyboardType(.URL)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                Button(L("Add")) {
-                    let value = newRepositoryURL
-                    Task {
-                        if let message = await store.addRepository(value) {
-                            errorMessage = message
-                        }
-                    }
-                }
-                Button(L("Cancel"), role: .cancel) {}
-            } message: {
-                Text(L("Enter the repository root URL. Samae reads its Packages index."))
             }
             .alert(Brand.name, isPresented: Binding(
                 get: { errorMessage != nil },
@@ -197,49 +178,19 @@ struct SileoRepoBrowser: View {
         }
     }
 
-    private var repositoriesSection: some View {
+    private var sourcesSection: some View {
         Section {
-            ForEach(store.repositories) { repo in
-                HStack(spacing: 10) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(repo.label).font(.headline)
-                        Text(repo.url.absoluteString)
-                            .font(.caption2.monospaced())
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Spacer(minLength: 8)
-                    if repo.isLoading && repo.packages.isEmpty {
-                        ProgressView()
-                    } else if let error = repo.error {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.orange)
-                            .accessibilityLabel(error)
-                    } else {
-                        Text(repo.packages.filter { $0.matches(kind) }.count.formatted())
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .swipeActions {
-                    Button(role: .destructive) {
-                        store.removeRepository(repo.id)
-                    } label: {
-                        Label(L("Delete Repository"), systemImage: "trash")
-                    }
-                }
-            }
-            Button {
-                newRepositoryURL = ""
-                showingAddRepository = true
+            NavigationLink {
+                SourcesView()
             } label: {
-                Label(L("Add Sileo Repository"), systemImage: "plus.circle")
+                ToolRow(icon: "slider.horizontal.3", tint: .indigo,
+                        title: L("Manage Sources"),
+                        detail: L("Add or remove theme and font repositories"))
             }
-            .disabled(store.busyMessage != nil)
         } header: {
-            Text(L("Repositories"))
+            Text(L("Sources"))
         } footer: {
-            Text(L("The siieo.github.io repository is included by default. Add others by their root URL; only theme and font packages are shown."))
+            Text(L("Repositories are managed with your other Samae sources in one place. The built-in siieo.github.io repository is always included."))
         }
         .themedCard()
     }

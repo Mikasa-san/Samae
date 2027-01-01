@@ -526,6 +526,7 @@ struct SamaeTerminusSystemFontTool: View {
     // a search filter for large imported libraries.
     @State private var previewText = SamaeTerminusSystemFontTool.defaultPreviewText
     @State private var fontSearch = ""
+    @State private var applyToAllTargets = false
 
     /// Default per-font preview string (WCPulse's): one line covering a Chinese
     /// word, full-width punctuation, lowercase Latin and digits.
@@ -657,6 +658,10 @@ struct SamaeTerminusSystemFontTool: View {
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     } else {
+                        if target != .emoji {
+                            Toggle(L("Apply to all text targets"), isOn: $applyToAllTargets)
+                                .disabled(isBusy)
+                        }
                         ForEach(filteredLocalFonts) { font in
                             localFontRow(font)
                                 .swipeActions {
@@ -674,7 +679,9 @@ struct SamaeTerminusSystemFontTool: View {
                          ? L("Local Fonts")
                          : L("Local Fonts") + " (\(filteredLocalFonts.count)/\(catalog.localFonts.count))")
                 } footer: {
-                    Text(L("Each row renders the preview text in that font. Select a target above, then tap Apply on any font. Swipe left to delete. Font .deb packages are extracted into this library, and their original .deb files are kept in Samae > Packages."))
+                    Text(applyToAllTargets && target != .emoji
+                         ? L("Apply replaces the Regular, Mono and Italic system fonts with the chosen font, and Chinese too when the font has Chinese glyphs. Emoji stays unchanged. Some targets may be too small; failures are reported after applying.")
+                         : L("Each row renders the preview text in that font. Select a target above, then tap Apply on any font. Swipe left to delete. Font .deb packages are extracted into this library, and their original .deb files are kept in Samae > Packages."))
                 }
                 .themedCard()
 
@@ -798,6 +805,7 @@ struct SamaeTerminusSystemFontTool: View {
             }
         }
         .onChange(of: target) { _ in
+            if target == .emoji { applyToAllTargets = false }
             refreshTargetSizes()
         }
         .onChange(of: model.isTerminusUser) { active in
@@ -1053,7 +1061,11 @@ struct SamaeTerminusSystemFontTool: View {
 
     private func evaluateFit(fontSize: Int64, hasCJK: Bool?) -> FontFitEvaluation {
         let targets: [SamaeTerminusFontTarget]
-        if target == .chinese {
+        if applyToAllTargets && target != .emoji {
+            // Enable the row from the main targets; Mono and Italic are attempted
+            // too and any size failure is reported per target after applying.
+            targets = (hasCJK == true) ? [.regular, .chinese] : [.regular]
+        } else if target == .chinese {
             if hasCJK == false { return .missingChineseForTarget }
             targets = [.chinese]
         } else if target == .regular {
@@ -1254,9 +1266,17 @@ struct SamaeTerminusSystemFontTool: View {
     private static func resolveTargets(
         selectedTarget: SamaeTerminusFontTarget,
         forcedTarget: SamaeTerminusFontTarget?,
-        hasCJK: Bool
+        hasCJK: Bool,
+        allTargets: Bool = false
     ) -> [SamaeTerminusFontTarget] {
         if let forced = forcedTarget { return [forced] }
+        if allTargets && selectedTarget != .emoji {
+            var targets: [SamaeTerminusFontTarget] = [.regular]
+            if hasCJK { targets.append(.chinese) }
+            targets.append(.mono)
+            targets.append(.italic)
+            return targets
+        }
         if selectedTarget == .chinese {
             return hasCJK ? [.chinese] : []
         }
@@ -1309,7 +1329,8 @@ struct SamaeTerminusSystemFontTool: View {
         let targets = Self.resolveTargets(
             selectedTarget: selectedTarget,
             forcedTarget: forcedTarget,
-            hasCJK: readResult.hasCJK
+            hasCJK: readResult.hasCJK,
+            allTargets: applyToAllTargets && forcedTarget == nil && selectedTarget != .emoji
         )
         guard !targets.isEmpty else {
             feedback = ToolOperationFeedback(
@@ -1360,7 +1381,8 @@ struct SamaeTerminusSystemFontTool: View {
 
         refreshTargetSizes()
 
-        let latinOnlyNote: String? = (selectedTarget == .regular && forcedTarget == nil && !readResult.hasCJK)
+        let latinOnlyNote: String? = ((selectedTarget == .regular || applyToAllTargets) &&
+                                      forcedTarget == nil && !readResult.hasCJK)
             ? L("This font has no Chinese glyphs; Chinese stays on its current font.")
             : nil
 

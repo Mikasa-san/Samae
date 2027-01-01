@@ -6,10 +6,11 @@ NS_ASSUME_NONNULL_BEGIN
 /// by the caller; the runtime itself is process-scoped.
 FOUNDATION_EXPORT UIViewController *SamaeNativeRuntimeCreateViewController(void);
 
-/// Standalone source manager used by the Tweak Sources screen. The optional
-/// block runs when the caller's Close button is tapped; the returned navigation
-/// controller is retained by the caller.
-FOUNDATION_EXPORT UIViewController *SamaeNativeRuntimeCreateSourcesViewController(
+/// Browsing-only source list. Add/remove is handled by Samae's Settings >
+/// Sources screen, so this controller hides its add button and swipe actions.
+/// The optional block runs when the caller's Close button is tapped; the
+/// returned navigation controller is retained by the caller.
+FOUNDATION_EXPORT UIViewController *SamaeNativeRuntimeCreateSourcesBrowserViewController(
     void (^ _Nullable onClose)(void));
 
 /// YES once the native runtime has installed its SpringBoard hook channel.

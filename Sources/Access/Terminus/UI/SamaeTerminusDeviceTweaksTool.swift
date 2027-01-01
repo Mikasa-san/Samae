@@ -12,6 +12,8 @@ final class SamaeTerminusDeviceTweaksModel: ObservableObject {
     @Published var busy = false
     @Published var alertMessage: String?
     @Published var status = ""
+    @Published var hotspotTTL: Int32?
+    @Published var hotspotHopLimit: Int32?
 
     private func run(_ operation: @escaping () -> (Bool, String)) async -> Bool {
         guard !busy else { return false }
@@ -42,7 +44,7 @@ final class SamaeTerminusDeviceTweaksModel: ObservableObject {
             var error: NSString?
             let ok = SamaeTerminusApplyCarPlayWithoutSiri(&error)
             return ok
-                ? (true, L("CarPlay now works without Siri until the car disconnects. Close and reopen Samae before another Terminus tweak."))
+                ? (true, L("CarPlay now works without Siri until the car disconnects."))
                 : (false, (error as String?) ?? "CarPlay did not accept the change.")
         }
     }
@@ -53,7 +55,7 @@ final class SamaeTerminusDeviceTweaksModel: ObservableObject {
             var error: NSString?
             let ok = SamaeTerminusApplyPowercuff(level, &error)
             return ok
-                ? (true, L("Powercuff level applied. Close and reopen Samae before another Terminus tweak."))
+                ? (true, L("Powercuff level applied."))
                 : (false, (error as String?) ?? "Powercuff could not be applied.")
         }
     }
@@ -113,6 +115,37 @@ final class SamaeTerminusDeviceTweaksModel: ObservableObject {
                 ? (true, L("FastLockX Lite found the required Lock Screen classes and selectors."))
                 : (false, (error as String?) ?? "FastLockX Lite probe failed.")
         }
+    }
+
+    func refreshHotspotTTL() async {
+        let outcome = await Task.detached(priority: .userInitiated) { () -> (Bool, Int32, Int32) in
+            var ttl: Int32 = 0
+            var hop: Int32 = 0
+            let ok = SamaeTerminusHotspotTTLRead(&ttl, &hop)
+            return (ok, ttl, hop)
+        }.value
+        if outcome.0 {
+            hotspotTTL = outcome.1
+            hotspotHopLimit = outcome.2
+        } else {
+            hotspotTTL = nil
+            hotspotHopLimit = nil
+        }
+    }
+
+    func applyHotspotTTL(_ target: Int32) async -> Bool {
+        let applied = await run {
+            if let errorText = self.ensureTerminus() { return (false, errorText) }
+            var error: NSString?
+            var ttl: Int32 = -1
+            var hop: Int32 = -1
+            let ok = SamaeTerminusApplyHotspotTTL(target, &ttl, &hop, &error)
+            return ok
+                ? (true, L("The default IPv4 TTL and IPv6 Hop Limit are now \(target). A respring keeps them; a restart sets both back to 64."))
+                : (false, (error as String?) ?? "The TTL and Hop Limit could not be changed.")
+        }
+        await refreshHotspotTTL()
+        return applied
     }
 
     func testFastLockX(diagnosticLogging: Bool, retryInterval: Double) async -> Bool {
@@ -329,7 +362,37 @@ struct SamaeTerminusDeviceTweaksTool: View {
             .themedCard()
 
             Section {
-                Text(L("Terminus allows one SpringBoard or target-process session per Samae launch. After applying one of these tweaks, close and reopen Samae before applying another."))
+                if let ttl = model.hotspotTTL, let hop = model.hotspotHopLimit {
+                    LabeledContent(L("Default IPv4 TTL"), value: "\\(ttl)")
+                    LabeledContent(L("Default IPv6 Hop Limit"), value: "\\(hop)")
+                } else {
+                    Text(L("The two values were not read. Kernel access is needed."))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                Button {
+                    Task { _ = await model.applyHotspotTTL(63) }
+                } label: {
+                    Label(L("Set Both to 63"), systemImage: "wifi")
+                }
+                .disabled(model.busy || !app.isTerminusUser)
+                Button(role: .destructive) {
+                    Task { _ = await model.applyHotspotTTL(64) }
+                } label: {
+                    Label(L("Restore Both to 64"), systemImage: "arrow.uturn.backward")
+                }
+                .disabled(model.busy || !app.isTerminusUser)
+            } header: {
+                Text(L("Hotspot TTL / Hop Limit"))
+            } footer: {
+                Text(L("Sets the phone’s own default IPv4 TTL and IPv6 Hop Limit: 63 matches traffic forwarded from a tethered device, and 64 is the stock value. These affect only defaults for locally generated packets; they do not rewrite forwarded tether packets or in-transit ICMP/error packets. Both values are read back after writing. A respring keeps them; a restart resets both to 64."))
+            }
+            .themedCard()
+
+            Section {
+                Text(SamaeTerminusSessionReuseSupported()
+                     ? L("Each action opens the SpringBoard or target-process session it needs. You can apply another without reopening Samae; a target process that ended its own session may need a fresh app launch.")
+                     : L("This A13 build allows one SpringBoard or target-process session per Samae launch. Reopen Samae before applying another tweak."))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -402,6 +465,7 @@ struct SamaeTerminusDeviceTweaksTool: View {
         .onAppear {
             loadCarrierRules()
             refreshSeenCarriers()
+            Task { await model.refreshHotspotTTL() }
         }
     }
 

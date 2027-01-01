@@ -1,8 +1,9 @@
 # Terminus device support
 
 Samae runs the Terminus integration with the applicable fixes and tweaks from
-upstream **Beta 8**, main at `e0576d6` (the Beta 7 base is `43efef8`; the Beta 6
-base is `620b70d`, which includes `test/beta-6-test2` at `599427b` and
+upstream **Beta 11**, main at `6b49e3a` (the Beta 9 base is `15ee928`; the
+Beta 8 base is `e0576d6`; the Beta 7 base is `43efef8`; the Beta 6 base is
+`620b70d`, which includes `test/beta-6-test2` at `599427b` and
 `test/beta-6-test1` at `8fc7264`). Samae keeps its iOS 26 support; App Decrypt is included as a
 Terminus-only Samae tool with the process-backed FairPlay pager path, while
 upstream's remaining app surfaces and the iOS 27-only release floor are not
@@ -30,20 +31,28 @@ Samae therefore keeps the current core rather than importing that rewrite.
   machine/build RemoteCall rows.
 - The generated manifest is `Engine/Sources/KRW/kernel_manifest.h` and
   `Engine/Sources/KRW/target_profile.m` has one identity row per profile.
-  There are **560 profile records** in `tools/terminus/device_profiles/` and
+  There are **897 profile records** in `tools/terminus/device_profiles/` and
   **11 sealed HWX templates** in `Engine/Resources/`. The generated
   [support matrix](../SUPPORT-MATRIX.md) currently classifies:
-  **161** pairs as admitted by default, **11** as Experimental, **383** beta
-  pairs as kernel/file-tools only, and **5** as blocked before a carrier plan.
+  **162** pairs as admitted by default, **323** as Experimental, **383** beta
+  pairs as kernel/file-tools only, and **29** as blocked before a carrier
+  plan. The upstream Beta 10/Beta 11 work added the full iPhone/iPad target
+  matrix, iPhone 18 Pro and iPad mini A20 Pro build support, exact offsets for
+  29 more pairs, the iPad Pro 13-inch (M5) `24A5390f` layout and M5 iPad
+  thread offsets. Most of the added pairs are iPads and are Experimental
+  until the upstream project admits and validates them.
 - **Experimental Terminus.** When a device has a manifest profile with a
   supported ANE plan but is not on the default allowlist, Settings → Access
   offers an opt-in. A run can fail or restart the iPhone; the normal Run
   Terminus confirmation and the A18/M4 manual-start rule still apply.
-- **UI visibility.** Terminus access actions, every Terminus tool group,
-  Tweak Sources and Samae Native Runtime are shown only on iOS **27.0–27.2.1**.
-  On iOS 26 and iOS 27.3+ they are hidden and the app keeps its normal
-  non-Terminus routes. The hard C gate in `Kernel/os_version_gate.h` enforces
-  the same range even if a tool is opened another way.
+- **UI visibility.** Terminus access actions, every Terminus tool group and
+  Samae Native Runtime are shown only on iOS **27.0–27.2.1**. The JinSB native
+  source row and native-tweak add option in Settings → Sources follow the same
+  gate; the Sources screen remains available there for app, `.deb` and
+  wallpaper sources. On iOS 26 and iOS 27.3+ the Terminus and native surfaces
+  are hidden and the app keeps its normal non-Terminus routes. The hard C gate
+  in `Kernel/os_version_gate.h` enforces the same range even if a tool is
+  opened another way.
 - **iPhone 16 family on 27.2 and 27.2.1:** the engine now uses a write method
   that works there and needs less memory while acquiring kernel access.
   iPhone 16 on 27.2.1 uses the corrected two-map zero carrier, and the KASLR
@@ -70,6 +79,13 @@ Samae therefore keeps the current core rather than importing that rewrite.
   iPhone 11: KRW became ready with the socket carrier, the kernel header was
   read and Terminus consumed its sandbox tokens. A failed start now reports
   the engine's actual error.
+- **Hotspot TTL / Hop Limit:** the default IPv4 TTL (`ip_defttl`) and IPv6 Hop
+  Limit (`ip6_defhlim`) addresses are derived from the exact kernelcache's
+  sysctl table. Both must be found unambiguously; otherwise the Device Tweaks
+  section reports that they were not resolved. Writes set both and verify both
+  read-backs. A respring keeps the values and a restart restores 64. The
+  addresses are serialized with the boot-bound layout cache (schema 5) and are
+  also exposed to an older-helper-compatible backend op.
 - **iPhone 11 on 27.2:** build `24B120`, the OTA build, reads the `24B119`
   kernelcache and offsets. **iPhone 16 Pro Max (`iPhone17,2`)** on 27.2 beta 2
   (`24B5089g`) has a runtime-validated RemoteCall target and supports tweaks.
@@ -151,34 +167,46 @@ Samae therefore keeps the current core rather than importing that rewrite.
   named target sessions through the Duo engine where available and the A13
   legacy named-process path on A13; A13 legacy also supports SpringBoard-only
   FastLockX/Carrier Alias.
-- **Tweak Sources:** user-added source addresses serve the Samae
-  `source_template` format (`source.json` plus packages with `script` and
-  `prefs`). The native source manager fetches, validates and caches packages.
-  Installed JavaScript runs through Samae Native Runtime after injection, not
-  through a Terminus RemoteCall session. Third-party source JavaScript runs
-  with the same SpringBoard access as native hooks and should be treated like
-  any other untrusted tweak code. Upstream's single-file local QuickLoader UI
-  is not included.
+- **Native tweak sources:** user-added source addresses in Settings → Sources
+  serve the Samae `source_template` format (`source.json` plus packages with
+  `script` and `prefs`). The native source manager fetches, validates and
+  caches packages. Installed JavaScript runs through Samae Native Runtime after
+  injection, not through a Terminus RemoteCall session. Third-party source
+  JavaScript runs with the same SpringBoard access as native hooks and should
+  be treated like any other untrusted tweak code. The native tweak browser is
+  read-only; adding and removing sources happens in the unified Sources
+  screen. Upstream's single-file local QuickLoader UI is not included.
 - **File-backed tools:** **Real App Icon** (CoreUI `Assets.car` writer),
   **Keyboard Skin**, the patched **System Font** tool, **Lock Screen Clock
-  Font**, **Hidden SpringBoard Settings** and the icon-color sorter use the
-  shared `SamaeTerminusFileBackend`. They use the active Terminus tokens and
-  never start a fresh kernel chain. Live-ticking status-bar seconds are part
-  of the existing SpringBoard RemoteCall tool and are opt-in.
+  Font** and the icon-color sorter use the shared `SamaeTerminusFileBackend`.
+  They use the active Terminus tokens and never start a fresh kernel chain.
+  Live-ticking status-bar seconds are part of the existing SpringBoard
+  RemoteCall tool and are opt-in.
 - **Icon Themes real icons:** the engine searches the user-app containers
   first and `/Applications` and `/System/Applications` as fallbacks, so
   non-removable system apps such as Settings (`com.apple.Preferences`) can be
-  themed. These system-app folders are written through the sealed-volume
-  in-place path. An icon that fails is logged and reported without stopping the
-  rest of the batch; successful records remain restorable.
-- **Samae Native Runtime:** the JinSB 2.1.2 runtime translates shared-cache
+  themed. The real-icon apply path supplies the theme image for the dark
+  appearance too. These system-app folders are written through the
+  sealed-volume in-place path. An icon that fails is logged and reported
+  without stopping the rest of the batch; successful records remain
+  restorable.
+- **SnowBoard Lite themer:** imported `.theme` folders and ZIPs are applied to
+  SpringBoard's live icon views by an in-memory hook-based themer instead of
+  rebuilding `Assets.car`. Phone (`com.apple.mobilephone`), Settings
+  (`com.apple.preferences`) and other system apps with a matching icon are
+  covered; the shared alias map resolves display names such as `Phone.png`
+  and `Settings.png`. The whole theme and its `HideLabels` option use one
+  SpringBoard session, and **Restore Stock Icons** or a respring restores the
+  stock icons. Theme staging is temporary and removed after use.
+- **Samae Native Runtime:** the JinSB 2.3.2 runtime translates shared-cache
   addresses for apps whose system libraries load at another address, sleeps
   its call pump until SpringBoard wakes it, and rests compiled and JavaScript
   timers while the display is off. ANE model copies are purged after each
   kernel session. The native runtime's Log tab offers model cleanup plus
   Inject-when-runtime-opens and Return to Home Screen settings. The standalone
   background `Inject` Shortcuts action is not built because native mode is an
-  explicit per-run choice.
+  explicit per-run choice. JinSB 2.3.2 adds the Fonts and KeyboardStyle native
+  tweaks.
 - The Terminus kernel core is GPL-3.0. The upstream Terminus integration and
   tweak sources are AGPL-3.0-only; see the README credits and the license file
   under `Sources/Access/Terminus/`. The Cylinder engine and Lua runtime notices
@@ -195,9 +223,33 @@ Samae therefore keeps the current core rather than importing that rewrite.
   and call `TerminusDuoGeneralSessionStop` immediately after the action. A Duo
   session holds SpringBoard's main thread between calls; leaving it open
   freezes SpringBoard. The A13 route uses the 39-bit legacy session.
-- Terminus's Duo worker accepts one session per app process. After a static
-  SpringBoard tweak closes its session, reopen Samae before running another
-  SpringBoard tweak. The applied tweak remains in SpringBoard.
+- The Duo worker serves sequential SpringBoard sessions for the life of the app
+  process. After a static SpringBoard tweak closes its session, another tweak,
+  Live Tweaks run or App Decrypt can open its own session without reopening
+  Samae. A worker that exited or was quarantined still needs a fresh app
+  process. The applied tweak remains in SpringBoard. The A13 Legacy route
+  allows one SpringBoard or target-process session per Samae launch; a second
+  attempt is refused before touching the kernel, and the UI says to reopen
+  Samae.
+- **Device validation (3.9.5):** on an iPhone 11 / iOS 27.0.1 (`24A446`),
+  the merged beta-11 engine reached KRW on the socket carrier, read the kernel
+  header and reported the default IPv4 TTL and IPv6 Hop Limit as 64. The
+  Hotspot tool set both to 63 and restored both to 64 with read-backs
+  matching. The Duo sequential-session route and the iPad/iPhone Duo-only
+  tweaks are compile and static checked only because the test device uses the
+  A13 legacy session route.
+- **Device validation (3.9.6):** on the same iPhone 11 / iOS 27.0.1
+  (`24A446`), the SnowBoard Lite themer applied a three-icon theme covering
+  Phone, Settings and Safari in 0.2 s through the alias map. The live
+  status-bar publisher decoded a 1424-byte archive containing Hide Airplane
+  Mode through the new direct-data path; the probe stopped before `setData:`
+  so no live override was left on the device. The A13 gate refused a second
+  session as intended. The Duo route remains compile and static checked only.
+  The A13 Legacy session's teardown currently fails its `write64_exact`
+  machine-flag rollback check and SpringBoard restarted after the themer
+  session, so the in-memory theme did not stay for visual confirmation on this
+  device. This is pre-existing A13 engine behavior, not the themer's class
+  override; the one-session gate keeps it from retrying in the same launch.
 - **One-Shot Tweaks** applies all selected toggles and the optional Drag
   Coefficient in one SpringBoard session. Turning a selection off puts that
   tweak back when its journal entry is still held. **Home Layout Extras**
@@ -206,9 +258,11 @@ Samae therefore keeps the current core rather than importing that rewrite.
   outward and stop before the status bar, the screen edge and the bottom
   labels; the per-page fallback refuses outward movement. A respring restores
   both.
-- The Terminus Extras page adds SBCustomizer, App Switcher Grid, iPad Dock,
-  Locked App Previews, StatBar, NSBar, NiceBar Lite, Hide Home Bar and JIT
-  Enabler. On iOS 27 Hide Home Bar sets the MTLumaDodgePillSettings heights
+- The Terminus Extras page adds SBCustomizer, App Switcher Grid, iPad Dock
+  (with recent-apps options), Locked App Previews, StatBar, NSBar (with a
+  transparent mode), NiceBar Lite, Hide Home Bar and JIT Enabler. NiceBar
+  Lite's engine carries the upstream Dynamic Island geometry, corner radius,
+  offsets and background opacity, while Samae's UI keeps its default layout. On iOS 27 Hide Home Bar sets the MTLumaDodgePillSettings heights
   and relayouts the Lock Screen bar without a respring; it restores both in
   session and otherwise lasts until the next respring.
 - The KASLR search caps iPhone 16/16 Plus/16e at 2560 MB, caps other 8 GB
@@ -237,5 +291,5 @@ Samae therefore keeps the current core rather than importing that rewrite.
   **Test Access** clears that guard (with confirmation on A18/M4); a new app
   build also starts with a clean slate.
 - `tests/terminus-profiles/test_profiles.py` verifies all 11 template hashes,
-  all 560 profile identity rows, the generated manifest, and the generated
+  all 897 profile identity rows, the generated manifest, and the generated
   support matrix.

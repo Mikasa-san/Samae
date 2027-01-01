@@ -91,9 +91,7 @@ static uint64_t lp_find_server(void)
 uint64_t SamaeTerminusLockedPreviewsFindBbserver(void)
 {
     uint64_t serverCls = r_class("BBServer");
-    uint64_t name = r_alloc_str("__BBServerQueue");
-    uint64_t queueSym = name ? r_dlsym_call(R_TIMEOUT, "dlsym", (uint64_t)-2, name, 0, 0, 0, 0, 0, 0) : 0;
-    if (name) r_free(name);
+    uint64_t queueSym = r_symbol("__BBServerQueue", "com.apple.bulletinboard", true);
     if (!r_is_objc_ptr(serverCls) || !queueSym) {
         printf("[LOCKPREV] BBServer class 0x%llx or __BBServerQueue 0x%llx missing\n", serverCls, queueSym);
         return 0;

@@ -2,20 +2,22 @@ Samae Native Runtime - JinSB credit
 ===================================
 
 Source: https://github.com/34306/jinsb
-Runtime version: 2.1.2
-Tag: 2.1.2 (d3cc88e297a71fb51b4ffc5b0598dc52fc951335)
-Reviewed through main: e5b08a5b7e52368f196d3ebe6562ae5fcfd608a0
+Runtime version: 2.3.2
+Tag: 2.3.2 (f1e25e5ee4fb78f3885a9bccd2a8663400762269)
+Reviewed through main: f1e25e5ee4fb78f3885a9bccd2a8663400762269
+Prior baseline: tag 2.1.2 (d3cc88e297a71fb51b4ffc5b0598dc52fc951335), reviewed through main e5b08a5b7e52368f196d3ebe6562ae5fcfd608a0
 Prior baseline: tag 2.0 (83559cc1d66def7ddd465d0cb57798d9bd9bd337)
 Author: 34306 (Little 34306)
 
-Samae uses JinSB 2.1.2's native hook runtime (Inject, Pump, Hook, Bridge,
+Samae uses JinSB 2.3.2's native hook runtime (Inject, Pump, Hook, Bridge,
 TweakRT, RLtweak, the call-pump support and its UI), its app-target engine
 (AppEngine, AppInject and AppsUI) and its native tweaks (MilkyWay, Atria,
-DuoMirror, Dock5, 2nd, NetHUD, RealActionButton, ClipLog and Themes). Samae also uses JinSB's source format,
+DuoMirror, Dock5, 2nd, NetHUD, RealActionButton, ClipLog, Themes, Fonts and
+KeyboardStyle). Samae also uses JinSB's source format,
 source template and built-in JavaScript tweaks (ClearDock, LabelFade,
 NoPageDots, Facebook Plus Lite, YouTube Lite, X Lite and TikTok Lite). These
-are included after the user confirmed permission from the author. Upstream through 2.1.2 declares no explicit licence for the runtime, MilkyWay, DuoMirror,
-NetHUD, 2nd, Dock5, RealActionButton, ClipLog, Themes, the source format or the JavaScript source; this copy is
+are included after the user confirmed permission from the author. Upstream through 2.3.2 declares no explicit licence for the runtime, MilkyWay, DuoMirror,
+NetHUD, 2nd, Dock5, RealActionButton, ClipLog, Themes, Fonts, KeyboardStyle, the source format or the JavaScript source; this copy is
 included on that stated permission and is not a claim that those parts are GPL.
 The derived app tweaks keep the credits and licences stated in their
 package metadata and scripts:
@@ -47,7 +49,12 @@ Local changes for Samae:
   app's Mach-O header, and resources are loaded from Samae's app bundle.
 - The CydiaSubstrate linker option is removed from the generated tweak
   assembly; the runtime's own Hook.m supplies the API. The timer handler is
-  renamed from JinSB's symbol to samae_timer_handler.
+  renamed from JinSB's symbol to samae_timer_handler, and the Fonts tweak's
+  helper is renamed to samae_font to match the Samae-named runtime files.
+- Fonts reads its selection from `On My iPhone > Samae > Fonts` and
+  KeyboardStyle from `On My iPhone > Samae > Keyboard`; JinSB's kernelcache
+  refetch is not copied because Samae's Terminus engine downloads the exact
+  kernelcache before opening a session.
 - JinSB's standalone app-wide inject-on-launch and background Shortcuts
   action are not built. Samae Native mode is an explicit per-run choice; the
   runtime's Settings screen offers inject-when-runtime-opens instead.

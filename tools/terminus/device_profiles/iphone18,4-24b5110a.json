@@ -121,7 +121,7 @@
   "runtime_validated": false,
   "schema": 1,
   "source": "unknown source; imported from profiles/terminus/device_profiles/iphone18,4-24b5110a.json",
-  "status": "candidate imported from Ping-2o/ios-offsets-db (MIT): derived by its CI pipeline, not run on a device",
+  "status": "candidate imported from Ping-2o/ios-offsets-db (MIT): derived by its CI pipeline, not run with Samae",
   "template_catalog": {
     "read_h12_template": {
       "sha256": "d877368e572f5f2fb95f4a4597ad199b2cae84e4f7d574418e3272fc045bd20b",

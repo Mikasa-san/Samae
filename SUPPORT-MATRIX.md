@@ -8,11 +8,10 @@ Generated from the device profiles and the allowlist in `Sources/Access/Terminus
 
 | Status | Device/build pairs | Models |
 | --- | ---: | ---: |
-| Supported | 161 | 36 |
-| Experimental | 11 | 7 |
+| Supported | 162 | 37 |
+| Experimental | 323 | 83 |
 | Beta: file tools | 383 | 34 |
-| Blocked: carrier plan unknown | 1 | 1 |
-| Blocked: no ANE carrier plan | 4 | 4 |
+| Blocked: no ANE carrier plan | 29 | 9 |
 
 Supported means the allowlist admits the pair; check the Tested column for on-device confirmation. Experimental pairs need the opt-in from the "Not Supported" alert and may fail; please send the log. A kernel group is one kernel shared by several models, so a fix for one member of a group covers all of them.
 
@@ -54,7 +53,56 @@ Supported means the allowlist admits the pair; check the Tested column for on-de
 | iPhone 18 Pro Max | iPhone19,7 | A20 Pro | Supported | a67e89ac (2 models) | no |
 | iPhone SE (2020) | iPhone12,8 | A13 | Supported | 1be74162 (1 model) | no |
 | iPhone 14 Plus | iPhone14,8 | A15 | Supported | 0225a7b5 (2 models) | no |
-| iPad Air 5 | iPad13,17 | M1 | Supported | bf2d964f (1 model) | yes |
+| iPad Air 5 | iPad13,17 | M1 | Supported | bf2d964f (2 models) | yes |
+| iPad (9th generation) Wi-Fi | iPad12,1 | A13 | Experimental | be4b5742 (2 models) | no |
+| iPad Air (4th generation) | iPad13,1 | A14 | Experimental | 66379122 (2 models) | no |
+| iPad mini (6th generation) Wi-Fi | iPad14,1 | A15 | Experimental | 1e1bf008 (2 models) | no |
+| iPad mini (A17 Pro) | iPad16,1 | A17 Pro | Experimental | a2c56100 (2 models) | no |
+| iPad Pro 11-inch (M5) | iPad17,1 | M5 | Experimental | 65a477ef (4 models) | no |
+| iPad (9th generation) Wi-Fi + Cellular | iPad12,2 | A13 | Experimental | be4b5742 (2 models) | no |
+| iPad Air (4th generation) Wi-Fi + Cellular | iPad13,2 | A14 | Experimental | 66379122 (2 models) | no |
+| iPad mini (6th generation) Wi-Fi + Cellular | iPad14,2 | A15 | Experimental | 1e1bf008 (2 models) | no |
+| iPad mini (A17 Pro) Wi-Fi + Cellular | iPad16,2 | A17 Pro | Experimental | a2c56100 (2 models) | no |
+| iPad Pro 11-inch Wi-Fi + Cellular (M5) | iPad17,2 | M5 | Experimental | 65a477ef (4 models) | no |
+| iPad Pro 11-inch (4th generation) | iPad14,3 | M2 | Experimental | 72894b15 (4 models) | no |
+| iPad Air 11-inch (M3) | iPad15,3 | M3 | Experimental | 946ff385 (4 models) | no |
+| iPad Pro 11-inch (M4) Wi-Fi | iPad16,3 | M4 | Experimental | e1518e1d (4 models) | no |
+| iPad Pro 13-inch Wi-Fi (M5) | iPad17,3 | M5 | Experimental | 65a477ef (4 models) | no |
+| iPad Pro 11-inch (3rd generation) Wi-Fi | iPad13,4 | M1 | Experimental | d4833e16 (8 models) | no |
+| iPad Pro 11-inch (4th generation) Wi-Fi + Cellular | iPad14,4 | M2 | Experimental | 72894b15 (4 models) | no |
+| iPad Air 11-inch (M3) Wi-Fi + Cellular | iPad15,4 | M3 | Experimental | 946ff385 (4 models) | no |
+| iPad Pro 11-inch (M4) Wi-Fi + Cellular | iPad16,4 | M4 | Experimental | e1518e1d (4 models) | no |
+| iPad Pro 13-inch Wi-Fi + Cellular (M5) | iPad17,4 | M5 | Experimental | 65a477ef (4 models) | no |
+| iPad Pro 11-inch (3rd generation) | iPad13,5 | M1 | Experimental | d4833e16 (8 models) | no |
+| iPad Pro 12.9-inch (6th generation) Wi-Fi | iPad14,5 | M2 | Experimental | 72894b15 (4 models) | no |
+| iPad Air 13-inch (M3) Wi-Fi | iPad15,5 | M3 | Experimental | 946ff385 (4 models) | no |
+| iPad Pro 13-inch (M4) | iPad16,5 | M4 | Experimental | e1518e1d (4 models) | no |
+| iPad Pro 11-inch (3rd generation) Wi-Fi + Cellular | iPad13,6 | M1 | Experimental | d4833e16 (8 models) | no |
+| iPad Pro 12.9-inch (6th generation) Wi-Fi + Cellular | iPad14,6 | M2 | Experimental | 72894b15 (4 models) | no |
+| iPad Air 13-inch (M3) Wi-Fi + Cellular | iPad15,6 | M3 | Experimental | 946ff385 (4 models) | no |
+| iPad Pro 13-inch (M4) Wi-Fi + Cellular | iPad16,6 | M4 | Experimental | e1518e1d (4 models) | no |
+| iPad Pro 11-inch (3rd generation) Wi-Fi + Cellular (1 or 2 TB) | iPad13,7 | M1 | Experimental | d4833e16 (8 models) | no |
+| iPad (A16) Wi-Fi | iPad15,7 | A16 | Experimental | 677f0232 (1 model) | no |
+| iPad Pro 12.9-inch (5th generation) Wi-Fi | iPad13,8 | M1 | Experimental | d4833e16 (8 models) | no |
+| iPad Air 11-inch (M2) Wi-Fi | iPad14,8 | M2 | Experimental | e37dfba3 (2 models) | no |
+| iPad (A16) Wi-Fi + Cellular | iPad15,8 | A16 | Experimental | 727bdcaf (1 model) | no |
+| iPad Air 11-inch (M4) Wi-Fi | iPad16,8 | M4 | Experimental | 5ef030f8 (4 models) | no |
+| iPad Pro 12.9-inch (5th generation) Wi-Fi (1 or 2 TB) | iPad13,9 | M1 | Experimental | d4833e16 (8 models) | no |
+| iPad Air 11-inch (M2) Wi-Fi + Cellular | iPad14,9 | M2 | Experimental | e37dfba3 (2 models) | no |
+| iPad Air 11-inch (M4) Wi-Fi + Cellular | iPad16,9 | M4 | Experimental | 5ef030f8 (4 models) | no |
+| iPad Pro 12.9-inch (5th generation) Wi-Fi + Cellular | iPad13,10 | M1 | Experimental | d4833e16 (8 models) | no |
+| iPad Air 13-inch (M2) Wi-Fi | iPad14,10 | M2 | Experimental | cbc1e547 (2 models) | no |
+| iPad Air 13-inch (M4) Wi-Fi | iPad16,10 | M4 | Experimental | 5ef030f8 (4 models) | no |
+| iPad Pro 12.9-inch (5th generation) Wi-Fi + Cellular (1 or 2 TB) | iPad13,11 | M1 | Experimental | d4833e16 (8 models) | no |
+| iPad Air 13-inch (M2) Wi-Fi + Cellular | iPad14,11 | M2 | Experimental | cbc1e547 (2 models) | no |
+| iPad Air 13-inch (M4) Wi-Fi + Cellular | iPad16,11 | M4 | Experimental | 5ef030f8 (4 models) | no |
+| iPad Air 5 | iPad13,16 | M1 | Experimental | bf2d964f (2 models) | no |
+| iPad (10th generation) Wi-Fi | iPad13,18 | A14 | Experimental | 15587818 (2 models) | no |
+| iPad (10th generation) Wi-Fi + Cellular | iPad13,19 | A14 | Experimental | 15587818 (2 models) | no |
+| iPad Pro 11-inch (2nd generation) Wi-Fi | iPad8,9 | A12Z | Blocked: no ANE carrier plan | b1f88ad4 (4 models) | no |
+| iPad Pro 11-inch (2nd generation) Wi-Fi + Cellular | iPad8,10 | A12Z | Blocked: no ANE carrier plan | b1f88ad4 (4 models) | no |
+| iPad Pro 12.9-inch (4th generation) Wi-Fi | iPad8,11 | A12Z | Blocked: no ANE carrier plan | b1f88ad4 (4 models) | no |
+| iPad Pro 12.9-inch (4th generation) Wi-Fi + Cellular | iPad8,12 | A12Z | Blocked: no ANE carrier plan | b1f88ad4 (4 models) | no |
 
 ### iOS 27.0 RC (`24A435`)
 
@@ -87,13 +135,63 @@ Supported means the allowlist admits the pair; check the Tested column for on-de
 | iPhone SE (3rd generation) | iPhone14,6 | A15 | Supported | 3eff9377 (1 model) | no |
 | iPhone 14 | iPhone14,7 | A15 | Supported | 018e3b06 (2 models) | no |
 | iPhone 14 Plus | iPhone14,8 | A15 | Supported | 018e3b06 (2 models) | no |
+| iPad (9th generation) Wi-Fi | iPad12,1 | A13 | Experimental | 0ad327bd (2 models) | no |
+| iPad Air (4th generation) Wi-Fi | iPad13,1 | A14 | Experimental | 9fb9e942 (2 models) | no |
+| iPad mini (6th generation) Wi-Fi | iPad14,1 | A15 | Experimental | 9f774d45 (2 models) | no |
+| iPad mini (A17 Pro) Wi-Fi | iPad16,1 | A17 Pro | Experimental | 4cad5cf0 (2 models) | no |
+| iPad Pro 11-inch Wi-Fi (M5) | iPad17,1 | M5 | Experimental | 87398eaf (4 models) | no |
+| iPad (9th generation) Wi-Fi + Cellular | iPad12,2 | A13 | Experimental | 0ad327bd (2 models) | no |
+| iPad Air (4th generation) Wi-Fi + Cellular | iPad13,2 | A14 | Experimental | 9fb9e942 (2 models) | no |
+| iPad mini (6th generation) Wi-Fi + Cellular | iPad14,2 | A15 | Experimental | 9f774d45 (2 models) | no |
+| iPad mini (A17 Pro) Wi-Fi + Cellular | iPad16,2 | A17 Pro | Experimental | 4cad5cf0 (2 models) | no |
+| iPad Pro 11-inch Wi-Fi + Cellular (M5) | iPad17,2 | M5 | Experimental | 87398eaf (4 models) | no |
 | iPhone 18 Pro | iPhone19,2 | A20 Pro | Experimental | a67e89ac (2 models) | no |
+| iPad Pro 11-inch (4th generation) Wi-Fi | iPad14,3 | M2 | Experimental | e625763c (4 models) | no |
+| iPad Air 11-inch (M3) Wi-Fi | iPad15,3 | M3 | Experimental | 73f0b171 (4 models) | no |
+| iPad Pro 11-inch (M4) Wi-Fi | iPad16,3 | M4 | Experimental | e93dad04 (4 models) | no |
+| iPad Pro 13-inch Wi-Fi (M5) | iPad17,3 | M5 | Experimental | 87398eaf (4 models) | no |
 | iPhone 18 Pro Max (US) | iPhone19,3 | A20 Pro | Experimental | d453b3c3 (1 model) | no |
+| iPad Pro 11-inch (3rd generation) Wi-Fi | iPad13,4 | M1 | Experimental | 337f389b (8 models) | no |
+| iPad Pro 11-inch (4th generation) Wi-Fi + Cellular | iPad14,4 | M2 | Experimental | e625763c (4 models) | no |
+| iPad Air 11-inch (M3) Wi-Fi + Cellular | iPad15,4 | M3 | Experimental | 73f0b171 (4 models) | no |
+| iPad Pro 11-inch (M4) Wi-Fi + Cellular | iPad16,4 | M4 | Experimental | e93dad04 (4 models) | no |
+| iPad Pro 13-inch Wi-Fi + Cellular (M5) | iPad17,4 | M5 | Experimental | 87398eaf (4 models) | no |
+| iPad Pro 11-inch (3rd generation) Wi-Fi (1 or 2 TB) | iPad13,5 | M1 | Experimental | 337f389b (8 models) | no |
+| iPad Pro 12.9-inch (6th generation) Wi-Fi | iPad14,5 | M2 | Experimental | e625763c (4 models) | no |
+| iPad Air 13-inch (M3) Wi-Fi | iPad15,5 | M3 | Experimental | 73f0b171 (4 models) | no |
+| iPad Pro 13-inch (M4) Wi-Fi | iPad16,5 | M4 | Experimental | e93dad04 (4 models) | no |
+| iPad Pro 11-inch (3rd generation) Wi-Fi + Cellular | iPad13,6 | M1 | Experimental | 337f389b (8 models) | no |
+| iPad Pro 12.9-inch (6th generation) Wi-Fi + Cellular | iPad14,6 | M2 | Experimental | e625763c (4 models) | no |
+| iPad Air 13-inch (M3) Wi-Fi + Cellular | iPad15,6 | M3 | Experimental | 73f0b171 (4 models) | no |
+| iPad Pro 13-inch (M4) Wi-Fi + Cellular | iPad16,6 | M4 | Experimental | e93dad04 (4 models) | no |
+| iPad Pro 11-inch (3rd generation) Wi-Fi + Cellular (1 or 2 TB) | iPad13,7 | M1 | Experimental | 337f389b (8 models) | no |
+| iPad (A16) Wi-Fi | iPad15,7 | A16 | Experimental | d3479eff (1 model) | no |
 | iPhone 18 Pro Max | iPhone19,7 | A20 Pro | Experimental | a67e89ac (2 models) | no |
+| iPad Pro 12.9-inch (5th generation) Wi-Fi | iPad13,8 | M1 | Experimental | 337f389b (8 models) | no |
+| iPad Air 11-inch (M2) | iPad14,8 | M2 | Experimental | 65d43236 (2 models) | no |
+| iPad (A16) Wi-Fi + Cellular | iPad15,8 | A16 | Experimental | baecaaf9 (1 model) | no |
+| iPad Air 11-inch (M4) Wi-Fi | iPad16,8 | M4 | Experimental | 90831799 (4 models) | no |
+| iPad Pro 12.9-inch (5th generation) Wi-Fi (1 or 2 TB) | iPad13,9 | M1 | Experimental | 337f389b (8 models) | no |
+| iPad Air 11-inch (M2) Wi-Fi + Cellular | iPad14,9 | M2 | Experimental | 65d43236 (2 models) | no |
+| iPad Air 11-inch (M4) Wi-Fi + Cellular | iPad16,9 | M4 | Experimental | 90831799 (4 models) | no |
+| iPad Pro 12.9-inch (5th generation) Wi-Fi + Cellular | iPad13,10 | M1 | Experimental | 337f389b (8 models) | no |
+| iPad Air 13-inch (M2) Wi-Fi | iPad14,10 | M2 | Experimental | 66197232 (2 models) | no |
+| iPad Air 13-inch (M4) Wi-Fi | iPad16,10 | M4 | Experimental | 90831799 (4 models) | no |
+| iPad Pro 12.9-inch (5th generation) Wi-Fi + Cellular (1 or 2 TB) | iPad13,11 | M1 | Experimental | 337f389b (8 models) | no |
+| iPad Air 13-inch (M2) Wi-Fi + Cellular | iPad14,11 | M2 | Experimental | 66197232 (2 models) | no |
+| iPad Air 13-inch (M4) Wi-Fi + Cellular | iPad16,11 | M4 | Experimental | 90831799 (4 models) | no |
+| iPad Air (5th generation) Wi-Fi | iPad13,16 | M1 | Experimental | ac886523 (2 models) | no |
+| iPad Air (5th generation) Wi-Fi + Cellular | iPad13,17 | M1 | Experimental | ac886523 (2 models) | no |
+| iPad (10th generation) Wi-Fi | iPad13,18 | A14 | Experimental | 3384d5ab (2 models) | no |
+| iPad (10th generation) Wi-Fi + Cellular | iPad13,19 | A14 | Experimental | 3384d5ab (2 models) | no |
 | iPhone 11 | iPhone12,1 | A13 | Blocked: no ANE carrier plan | fdaf5ccc (1 model) | no |
 | iPhone 11 Pro | iPhone12,3 | A13 | Blocked: no ANE carrier plan | 51876a9d (2 models) | no |
 | iPhone 11 Pro Max | iPhone12,5 | A13 | Blocked: no ANE carrier plan | 51876a9d (2 models) | no |
 | iPhone SE (2020) | iPhone12,8 | A13 | Blocked: no ANE carrier plan | 271414e4 (1 model) | no |
+| iPad Pro 11-inch (2nd generation) Wi-Fi | iPad8,9 | A12Z | Blocked: no ANE carrier plan | 3cf759d1 (4 models) | no |
+| iPad Pro 11-inch (2nd generation) Wi-Fi + Cellular | iPad8,10 | A12Z | Blocked: no ANE carrier plan | 3cf759d1 (4 models) | no |
+| iPad Pro 12.9-inch (4th generation) Wi-Fi | iPad8,11 | A12Z | Blocked: no ANE carrier plan | 3cf759d1 (4 models) | no |
+| iPad Pro 12.9-inch (4th generation) Wi-Fi + Cellular | iPad8,12 | A12Z | Blocked: no ANE carrier plan | 3cf759d1 (4 models) | no |
 
 ### iOS 27.0.1 (`24A446`)
 
@@ -133,7 +231,56 @@ Supported means the allowlist admits the pair; check the Tested column for on-de
 | iPhone 18 Pro Max (non-US) | iPhone19,7 | A20 | Supported | dec73956 (2 models) | no |
 | iPhone SE (2020) | iPhone12,8 | A13 | Supported | db2e20b3 (1 model) | no |
 | iPhone 14 Plus | iPhone14,8 | A15 | Supported | c28f4fc9 (2 models) | no |
-| iPad Air 5 | iPad13,17 | M1 | Supported | a89069cb (1 model) | yes |
+| iPad Air 5 | iPad13,17 | M1 | Supported | a89069cb (2 models) | yes |
+| iPad (9th generation) | iPad12,1 | A13 | Experimental | b05907a1 (2 models) | no |
+| iPad Air (4th generation) Wi-Fi | iPad13,1 | A14 | Experimental | 9264df4d (2 models) | no |
+| iPad mini (6th generation) | iPad14,1 | A15 | Experimental | c9e98916 (2 models) | no |
+| iPad mini (A17 Pro) Wi-Fi | iPad16,1 | A17 Pro | Experimental | 4bc5a005 (2 models) | no |
+| iPad Pro 11-inch (M5) | iPad17,1 | M5 | Experimental | 38e6d9fa (4 models) | no |
+| iPad (9th generation) Wi-Fi + Cellular | iPad12,2 | A13 | Experimental | b05907a1 (2 models) | no |
+| iPad Air (4th generation) Wi-Fi + Cellular | iPad13,2 | A14 | Experimental | 9264df4d (2 models) | no |
+| iPad mini (6th generation) Wi-Fi + Cellular | iPad14,2 | A15 | Experimental | c9e98916 (2 models) | no |
+| iPad mini (A17 Pro) Wi-Fi + Cellular | iPad16,2 | A17 Pro | Experimental | 4bc5a005 (2 models) | no |
+| iPad Pro 11-inch Wi-Fi + Cellular (M5) | iPad17,2 | M5 | Experimental | 38e6d9fa (4 models) | no |
+| iPad Pro 11-inch (4th generation) Wi-Fi | iPad14,3 | M2 | Experimental | 9bb7bb12 (4 models) | no |
+| iPad Air 11-inch (M3) Wi-Fi | iPad15,3 | M3 | Experimental | f1971acf (4 models) | no |
+| iPad Pro 11-inch (M4) | iPad16,3 | M4 | Experimental | c4f690dc (4 models) | no |
+| iPad Pro 13-inch Wi-Fi (M5) | iPad17,3 | M5 | Experimental | 38e6d9fa (4 models) | no |
+| iPad Pro 11-inch (3rd generation) | iPad13,4 | M1 | Experimental | d6715b58 (8 models) | no |
+| iPad Pro 11-inch (4th generation) | iPad14,4 | M2 | Experimental | 9bb7bb12 (4 models) | no |
+| iPad Air 11-inch (M3) Wi-Fi + Cellular | iPad15,4 | M3 | Experimental | f1971acf (4 models) | no |
+| iPad Pro 11-inch (M4) Wi-Fi + Cellular | iPad16,4 | M4 | Experimental | c4f690dc (4 models) | no |
+| iPad Pro 13-inch Wi-Fi + Cellular (M5) | iPad17,4 | M5 | Experimental | 38e6d9fa (4 models) | no |
+| iPad Pro 11-inch (3rd generation) Wi-Fi (1 or 2 TB) | iPad13,5 | M1 | Experimental | d6715b58 (8 models) | no |
+| iPad Pro 12.9-inch (6th generation) | iPad14,5 | M2 | Experimental | 9bb7bb12 (4 models) | no |
+| iPad Air 13-inch (M3) Wi-Fi | iPad15,5 | M3 | Experimental | f1971acf (4 models) | no |
+| iPad Pro 13-inch (M4) Wi-Fi | iPad16,5 | M4 | Experimental | c4f690dc (4 models) | no |
+| iPad Pro 11-inch (3rd generation) | iPad13,6 | M1 | Experimental | d6715b58 (8 models) | no |
+| iPad Pro 12.9-inch (6th generation) Wi-Fi + Cellular | iPad14,6 | M2 | Experimental | 9bb7bb12 (4 models) | no |
+| iPad Air 13-inch (M3) Wi-Fi + Cellular | iPad15,6 | M3 | Experimental | f1971acf (4 models) | no |
+| iPad Pro 13-inch (M4) | iPad16,6 | M4 | Experimental | c4f690dc (4 models) | no |
+| iPad Pro 11-inch (3rd generation) Wi-Fi + Cellular (1 or 2 TB) | iPad13,7 | M1 | Experimental | d6715b58 (8 models) | no |
+| iPad (A16) | iPad15,7 | A16 | Experimental | 1a7a9f4b (1 model) | no |
+| iPad Pro 12.9-inch (5th generation) | iPad13,8 | M1 | Experimental | d6715b58 (8 models) | no |
+| iPad Air 11-inch (M2) | iPad14,8 | M2 | Experimental | cfedf802 (2 models) | no |
+| iPad (A16) Wi-Fi + Cellular | iPad15,8 | A16 | Experimental | 2ce1d35c (1 model) | no |
+| iPad Air 11-inch (M4) Wi-Fi | iPad16,8 | M4 | Experimental | 498ab27f (4 models) | no |
+| iPad Pro 12.9-inch (5th generation) Wi-Fi (1 or 2 TB) | iPad13,9 | M1 | Experimental | d6715b58 (8 models) | no |
+| iPad Air 11-inch (M2) Wi-Fi + Cellular | iPad14,9 | M2 | Experimental | cfedf802 (2 models) | no |
+| iPad Air 11-inch (M4) Wi-Fi + Cellular | iPad16,9 | M4 | Experimental | 498ab27f (4 models) | no |
+| iPad Pro 12.9-inch (5th generation) Wi-Fi + Cellular | iPad13,10 | M1 | Experimental | d6715b58 (8 models) | no |
+| iPad Air 13-inch (M2) Wi-Fi | iPad14,10 | M2 | Experimental | a080ebb3 (2 models) | no |
+| iPad Air 13-inch (M4) Wi-Fi | iPad16,10 | M4 | Experimental | 498ab27f (4 models) | no |
+| iPad Pro 12.9-inch (5th generation) Wi-Fi + Cellular (1 or 2 TB) | iPad13,11 | M1 | Experimental | d6715b58 (8 models) | no |
+| iPad Air 13-inch (M2) Wi-Fi + Cellular | iPad14,11 | M2 | Experimental | a080ebb3 (2 models) | no |
+| iPad Air 13-inch (M4) Wi-Fi + Cellular | iPad16,11 | M4 | Experimental | 498ab27f (4 models) | no |
+| iPad Air 5 | iPad13,16 | M1 | Experimental | a89069cb (2 models) | no |
+| iPad (10th generation) | iPad13,18 | A14 | Experimental | 03c2bad0 (2 models) | no |
+| iPad (10th generation) Wi-Fi + Cellular | iPad13,19 | A14 | Experimental | 03c2bad0 (2 models) | no |
+| iPad Pro 11-inch (2nd generation) Wi-Fi | iPad8,9 | A12Z | Blocked: no ANE carrier plan | ab36a00c (4 models) | no |
+| iPad Pro 11-inch (2nd generation) Wi-Fi + Cellular | iPad8,10 | A12Z | Blocked: no ANE carrier plan | ab36a00c (4 models) | no |
+| iPad Pro 12.9-inch (4th generation) Wi-Fi | iPad8,11 | A12Z | Blocked: no ANE carrier plan | ab36a00c (4 models) | no |
+| iPad Pro 12.9-inch (4th generation) Wi-Fi + Cellular | iPad8,12 | A12Z | Blocked: no ANE carrier plan | ab36a00c (4 models) | no |
 
 ### iOS 27.1 (`24A94232`)
 
@@ -181,10 +328,162 @@ Supported means the allowlist admits the pair; check the Tested column for on-de
 | iPhone 18 Pro Max | iPhone19,7 | A20 | Supported | 1aaf47db (3 models) | no |
 | iPhone SE (2020) | iPhone12,8 | A13 | Supported | 0352db00 (1 model) | no |
 | iPhone 14 Plus | iPhone14,8 | A15 | Supported | c81fb9d2 (2 models) | no |
+| iPad (9th generation) Wi-Fi | iPad12,1 | A13 | Experimental | 250337d4 (2 models) | no |
+| iPad Air (4th generation) | iPad13,1 | A14 | Experimental | 926c7e8e (2 models) | no |
+| iPad mini (6th generation) Wi-Fi | iPad14,1 | A15 | Experimental | b34df4ae (2 models) | no |
+| iPad mini (A17 Pro) Wi-Fi | iPad16,1 | A17 Pro | Experimental | 784cdb7d (2 models) | no |
+| iPad Pro 11-inch Wi-Fi (M5) | iPad17,1 | M5 | Experimental | e5e9b429 (4 models) | no |
 | iPhone 12 mini | iPhone13,1 | A14 | Experimental | 5edba8ba (4 models) | no |
+| iPad (9th generation) Wi-Fi + Cellular | iPad12,2 | A13 | Experimental | 250337d4 (2 models) | no |
+| iPad Air (4th generation) Wi-Fi + Cellular | iPad13,2 | A14 | Experimental | 926c7e8e (2 models) | no |
+| iPad mini (6th generation) Wi-Fi + Cellular | iPad14,2 | A15 | Experimental | b34df4ae (2 models) | no |
+| iPad mini (A17 Pro) Wi-Fi + Cellular | iPad16,2 | A17 Pro | Experimental | 784cdb7d (2 models) | no |
+| iPad Pro 11-inch Wi-Fi + Cellular (M5) | iPad17,2 | M5 | Experimental | e5e9b429 (4 models) | no |
 | iPhone 12 | iPhone13,2 | A14 | Experimental | 5edba8ba (4 models) | no |
+| iPad Pro 11-inch (4th generation) Wi-Fi | iPad14,3 | M2 | Experimental | fecb9b3b (4 models) | no |
+| iPad Air 11-inch (M3) Wi-Fi | iPad15,3 | M3 | Experimental | e8a7c1e7 (4 models) | no |
+| iPad Pro 11-inch (M4) Wi-Fi | iPad16,3 | M4 | Experimental | 5035b45d (4 models) | no |
+| iPad Pro 13-inch Wi-Fi (M5) | iPad17,3 | M5 | Experimental | e5e9b429 (4 models) | no |
 | iPhone 12 Pro | iPhone13,3 | A14 | Experimental | 5edba8ba (4 models) | no |
+| iPad Pro 11-inch (3rd generation) Wi-Fi | iPad13,4 | M1 | Experimental | 3d062cb7 (8 models) | no |
+| iPad Pro 11-inch (4th generation) Wi-Fi + Cellular | iPad14,4 | M2 | Experimental | fecb9b3b (4 models) | no |
+| iPad Air 11-inch (M3) Wi-Fi + Cellular | iPad15,4 | M3 | Experimental | e8a7c1e7 (4 models) | no |
+| iPad Pro 11-inch (M4) Wi-Fi + Cellular | iPad16,4 | M4 | Experimental | 5035b45d (4 models) | no |
+| iPad Pro 13-inch Wi-Fi + Cellular (M5) | iPad17,4 | M5 | Experimental | e5e9b429 (4 models) | no |
 | iPhone 12 Pro Max | iPhone13,4 | A14 | Experimental | 5edba8ba (4 models) | no |
+| iPad Pro 11-inch (3rd generation) Wi-Fi (1 or 2 TB) | iPad13,5 | M1 | Experimental | 3d062cb7 (8 models) | no |
+| iPad Pro 12.9-inch (6th generation) Wi-Fi | iPad14,5 | M2 | Experimental | fecb9b3b (4 models) | no |
+| iPad Air 13-inch (M3) Wi-Fi | iPad15,5 | M3 | Experimental | e8a7c1e7 (4 models) | no |
+| iPad Pro 13-inch (M4) Wi-Fi | iPad16,5 | M4 | Experimental | 5035b45d (4 models) | no |
+| iPad Pro 11-inch (3rd generation) Wi-Fi + Cellular | iPad13,6 | M1 | Experimental | 3d062cb7 (8 models) | no |
+| iPad Pro 12.9-inch (6th generation) Wi-Fi + Cellular | iPad14,6 | M2 | Experimental | fecb9b3b (4 models) | no |
+| iPad Air 13-inch (M3) Wi-Fi + Cellular | iPad15,6 | M3 | Experimental | e8a7c1e7 (4 models) | no |
+| iPad Pro 13-inch (M4) Wi-Fi + Cellular | iPad16,6 | M4 | Experimental | 5035b45d (4 models) | no |
+| iPad Pro 11-inch (3rd generation) Wi-Fi + Cellular (1 or 2 TB) | iPad13,7 | M1 | Experimental | 3d062cb7 (8 models) | no |
+| iPad (A16) | iPad15,7 | A16 | Experimental | 0ed8204d (1 model) | no |
+| iPad Pro 12.9-inch (5th generation) Wi-Fi | iPad13,8 | M1 | Experimental | 3d062cb7 (8 models) | no |
+| iPad Air 11-inch (M2) Wi-Fi | iPad14,8 | M2 | Experimental | 567d330f (2 models) | no |
+| iPad (A16) Wi-Fi + Cellular | iPad15,8 | A16 | Experimental | 4bcc88b6 (1 model) | no |
+| iPad Air 11-inch (M4) Wi-Fi | iPad16,8 | M4 | Experimental | 5454229b (4 models) | no |
+| iPad Pro 12.9-inch (5th generation) Wi-Fi (1 or 2 TB) | iPad13,9 | M1 | Experimental | 3d062cb7 (8 models) | no |
+| iPad Air 11-inch (M2) Wi-Fi + Cellular | iPad14,9 | M2 | Experimental | 567d330f (2 models) | no |
+| iPad Air 11-inch (M4) Wi-Fi + Cellular | iPad16,9 | M4 | Experimental | 5454229b (4 models) | no |
+| iPad Pro 12.9-inch (5th generation) Wi-Fi + Cellular | iPad13,10 | M1 | Experimental | 3d062cb7 (8 models) | no |
+| iPad Air 13-inch (M2) Wi-Fi | iPad14,10 | M2 | Experimental | e7584b45 (2 models) | no |
+| iPad Air 13-inch (M4) Wi-Fi | iPad16,10 | M4 | Experimental | 5454229b (4 models) | no |
+| iPad Pro 12.9-inch (5th generation) Wi-Fi + Cellular (1 or 2 TB) | iPad13,11 | M1 | Experimental | 3d062cb7 (8 models) | no |
+| iPad Air 13-inch (M2) Wi-Fi + Cellular | iPad14,11 | M2 | Experimental | e7584b45 (2 models) | no |
+| iPad Air 13-inch (M4) Wi-Fi + Cellular | iPad16,11 | M4 | Experimental | 5454229b (4 models) | no |
+| iPad Air (5th generation) Wi-Fi | iPad13,16 | M1 | Experimental | febeeaad (2 models) | no |
+| iPad Air (5th generation) Wi-Fi + Cellular | iPad13,17 | M1 | Experimental | febeeaad (2 models) | no |
+| iPad (10th generation) Wi-Fi | iPad13,18 | A14 | Experimental | 412bfafa (2 models) | no |
+| iPad (10th generation) Wi-Fi + Cellular | iPad13,19 | A14 | Experimental | 412bfafa (2 models) | no |
+| iPad Pro 11-inch (2nd generation) Wi-Fi | iPad8,9 | A12Z | Blocked: no ANE carrier plan | ba094e2d (4 models) | no |
+| iPad Pro 11-inch (2nd generation) Wi-Fi + Cellular | iPad8,10 | A12Z | Blocked: no ANE carrier plan | ba094e2d (4 models) | no |
+| iPad Pro 12.9-inch (4th generation) Wi-Fi | iPad8,11 | A12Z | Blocked: no ANE carrier plan | ba094e2d (4 models) | no |
+| iPad Pro 12.9-inch (4th generation) Wi-Fi + Cellular | iPad8,12 | A12Z | Blocked: no ANE carrier plan | ba094e2d (4 models) | no |
+
+### iOS 27.2 (`24B8120`)
+
+| Device | Model | Chip | Status | Kernel group | Tested |
+| --- | --- | --- | --- | --- | --- |
+| iPad mini (A20 Pro) Wi-Fi | iPad19,1 | A20 Pro | Experimental | dfae4cac (2 models) | no |
+| iPad mini (A20 Pro) Wi-Fi + Cellular | iPad19,2 | A20 Pro | Experimental | dfae4cac (2 models) | no |
+
+### iOS 27.2 (`24B91020`)
+
+| Device | Model | Chip | Status | Kernel group | Tested |
+| --- | --- | --- | --- | --- | --- |
+| iPhone Duo | iPhone19,4 | A20 Pro | Experimental | 13f15d95 (1 model) | no |
+
+### iOS 27.2 RC (`24B115`)
+
+| Device | Model | Chip | Status | Kernel group | Tested |
+| --- | --- | --- | --- | --- | --- |
+| iPad (9th generation) Wi-Fi | iPad12,1 | A13 | Experimental | 6c41e147 (2 models) | no |
+| iPad Air (4th generation) Wi-Fi | iPad13,1 | A14 | Experimental | 04463462 (2 models) | no |
+| iPad mini (6th generation) Wi-Fi | iPad14,1 | A15 | Experimental | 76419263 (2 models) | no |
+| iPad mini (A17 Pro) Wi-Fi | iPad16,1 | A17 Pro | Experimental | c5a8ba8f (2 models) | no |
+| iPad Pro 11-inch Wi-Fi (M5) | iPad17,1 | M5 | Experimental | 394b224e (4 models) | no |
+| iPhone 11 | iPhone12,1 | A13 | Experimental | b94f15a2 (1 model) | no |
+| iPhone 12 mini | iPhone13,1 | A14 | Experimental | 5562f67a (4 models) | no |
+| iPhone 15 Pro | iPhone16,1 | A17 Pro | Experimental | acc820ae (2 models) | no |
+| iPhone 16 Pro | iPhone17,1 | A18 Pro | Experimental | 56789572 (3 models) | no |
+| iPhone 17 Pro | iPhone18,1 | A19 Pro | Experimental | 0049f3e0 (2 models) | no |
+| iPad (9th generation) Wi-Fi + Cellular | iPad12,2 | A13 | Experimental | 6c41e147 (2 models) | no |
+| iPad Air (4th generation) Wi-Fi + Cellular | iPad13,2 | A14 | Experimental | 04463462 (2 models) | no |
+| iPad mini (6th generation) Wi-Fi + Cellular | iPad14,2 | A15 | Experimental | 76419263 (2 models) | no |
+| iPad mini (A17 Pro) Wi-Fi + Cellular | iPad16,2 | A17 Pro | Experimental | c5a8ba8f (2 models) | no |
+| iPad Pro 11-inch Wi-Fi + Cellular (M5) | iPad17,2 | M5 | Experimental | 394b224e (4 models) | no |
+| iPhone 12 | iPhone13,2 | A14 | Experimental | 5562f67a (4 models) | no |
+| iPhone 13 Pro | iPhone14,2 | A15 | Experimental | c87e374c (4 models) | no |
+| iPhone 14 Pro | iPhone15,2 | A16 | Experimental | 088f48d4 (2 models) | no |
+| iPhone 15 Pro Max | iPhone16,2 | A17 Pro | Experimental | acc820ae (2 models) | no |
+| iPhone 16 Pro Max | iPhone17,2 | A18 Pro | Experimental | 56789572 (3 models) | no |
+| iPhone 17 Pro Max | iPhone18,2 | A19 Pro | Experimental | 0049f3e0 (2 models) | no |
+| iPhone 18 Pro | iPhone19,2 | A20 Pro | Experimental | bb198b08 (1 model) | no |
+| iPad Pro 11-inch (4th generation) Wi-Fi | iPad14,3 | M2 | Experimental | ddd7c7b8 (4 models) | no |
+| iPad Air 11-inch (M3) Wi-Fi | iPad15,3 | M3 | Experimental | cabc4aff (4 models) | no |
+| iPad Pro 11-inch (M4) Wi-Fi | iPad16,3 | M4 | Experimental | 911bd1f0 (4 models) | no |
+| iPad Pro 13-inch Wi-Fi (M5) | iPad17,3 | M5 | Experimental | 394b224e (4 models) | no |
+| iPhone 11 Pro | iPhone12,3 | A13 | Experimental | 11aea386 (2 models) | no |
+| iPhone 12 Pro | iPhone13,3 | A14 | Experimental | 5562f67a (4 models) | no |
+| iPhone 13 Pro Max | iPhone14,3 | A15 | Experimental | c87e374c (4 models) | no |
+| iPhone 14 Pro Max | iPhone15,3 | A16 | Experimental | 088f48d4 (2 models) | no |
+| iPhone 16 | iPhone17,3 | A18 | Experimental | 7cb4a9ed (1 model) | no |
+| iPhone 17 | iPhone18,3 | A19 | Experimental | a09a7e5d (1 model) | no |
+| iPhone 18 Pro Max (US) | iPhone19,3 | A20 Pro | Experimental | 8c4048e2 (1 model) | no |
+| iPad Pro 11-inch (3rd generation) Wi-Fi | iPad13,4 | M1 | Experimental | 8542512d (8 models) | no |
+| iPad Pro 11-inch (4th generation) Wi-Fi + Cellular | iPad14,4 | M2 | Experimental | ddd7c7b8 (4 models) | no |
+| iPad Air 11-inch (M3) Wi-Fi + Cellular | iPad15,4 | M3 | Experimental | cabc4aff (4 models) | no |
+| iPad Pro 11-inch (M4) Wi-Fi + Cellular | iPad16,4 | M4 | Experimental | 911bd1f0 (4 models) | no |
+| iPad Pro 13-inch Wi-Fi + Cellular (M5) | iPad17,4 | M5 | Experimental | 394b224e (4 models) | no |
+| iPhone 12 Pro Max | iPhone13,4 | A14 | Experimental | 5562f67a (4 models) | no |
+| iPhone 13 mini | iPhone14,4 | A15 | Experimental | c87e374c (4 models) | no |
+| iPhone 15 | iPhone15,4 | A16 | Experimental | d9b2373e (2 models) | no |
+| iPhone 16 Plus | iPhone17,4 | A18 | Experimental | 56789572 (3 models) | no |
+| iPhone Air | iPhone18,4 | A19 Pro | Experimental | 757680bd (1 model) | no |
+| iPad Pro 11-inch (3rd generation) Wi-Fi (1 or 2 TB) | iPad13,5 | M1 | Experimental | 8542512d (8 models) | no |
+| iPad Pro 12.9-inch (6th generation) Wi-Fi | iPad14,5 | M2 | Experimental | ddd7c7b8 (4 models) | no |
+| iPad Air 13-inch (M3) Wi-Fi | iPad15,5 | M3 | Experimental | cabc4aff (4 models) | no |
+| iPad Pro 13-inch (M4) Wi-Fi | iPad16,5 | M4 | Experimental | 911bd1f0 (4 models) | no |
+| iPhone 11 Pro Max | iPhone12,5 | A13 | Experimental | 11aea386 (2 models) | no |
+| iPhone 13 | iPhone14,5 | A15 | Experimental | c87e374c (4 models) | no |
+| iPhone 15 Plus | iPhone15,5 | A16 | Experimental | d9b2373e (2 models) | no |
+| iPhone 16e | iPhone17,5 | A18 | Experimental | cbb31748 (1 model) | no |
+| iPhone 17e | iPhone18,5 | A19 | Experimental | f69e656b (1 model) | no |
+| iPad Pro 11-inch (3rd generation) Wi-Fi + Cellular | iPad13,6 | M1 | Experimental | 8542512d (8 models) | no |
+| iPad Pro 12.9-inch (6th generation) Wi-Fi + Cellular | iPad14,6 | M2 | Experimental | ddd7c7b8 (4 models) | no |
+| iPad Air 13-inch (M3) Wi-Fi + Cellular | iPad15,6 | M3 | Experimental | cabc4aff (4 models) | no |
+| iPad Pro 13-inch (M4) Wi-Fi + Cellular | iPad16,6 | M4 | Experimental | 911bd1f0 (4 models) | no |
+| iPhone SE (3rd generation) | iPhone14,6 | A15 | Experimental | 2d36dcb8 (1 model) | no |
+| iPad Pro 11-inch (3rd generation) Wi-Fi + Cellular (1 or 2 TB) | iPad13,7 | M1 | Experimental | 8542512d (8 models) | no |
+| iPad (A16) Wi-Fi | iPad15,7 | A16 | Experimental | f8a30a87 (1 model) | no |
+| iPhone 14 | iPhone14,7 | A15 | Experimental | 7afbff54 (2 models) | no |
+| iPhone 18 Pro Max (Global) | iPhone19,7 | A20 Pro | Experimental | 25534b6c (1 model) | no |
+| iPad Pro 12.9-inch (5th generation) Wi-Fi | iPad13,8 | M1 | Experimental | 8542512d (8 models) | no |
+| iPad Air 11-inch (M2) Wi-Fi | iPad14,8 | M2 | Experimental | fc6a4550 (2 models) | no |
+| iPad (A16) Wi-Fi + Cellular | iPad15,8 | A16 | Experimental | ebeb909c (1 model) | no |
+| iPad Air 11-inch (M4) Wi-Fi | iPad16,8 | M4 | Experimental | 3f33932e (4 models) | no |
+| iPhone SE (2nd generation) | iPhone12,8 | A13 | Experimental | fe215138 (1 model) | no |
+| iPhone 14 Plus | iPhone14,8 | A15 | Experimental | 7afbff54 (2 models) | no |
+| iPad Pro 12.9-inch (5th generation) Wi-Fi (1 or 2 TB) | iPad13,9 | M1 | Experimental | 8542512d (8 models) | no |
+| iPad Air 11-inch (M2) Wi-Fi + Cellular | iPad14,9 | M2 | Experimental | fc6a4550 (2 models) | no |
+| iPad Air 11-inch (M4) Wi-Fi + Cellular | iPad16,9 | M4 | Experimental | 3f33932e (4 models) | no |
+| iPad Pro 12.9-inch (5th generation) Wi-Fi + Cellular | iPad13,10 | M1 | Experimental | 8542512d (8 models) | no |
+| iPad Air 13-inch (M2) Wi-Fi | iPad14,10 | M2 | Experimental | ef2d1d53 (2 models) | no |
+| iPad Air 13-inch (M4) Wi-Fi | iPad16,10 | M4 | Experimental | 3f33932e (4 models) | no |
+| iPad Pro 12.9-inch (5th generation) Wi-Fi + Cellular (1 or 2 TB) | iPad13,11 | M1 | Experimental | 8542512d (8 models) | no |
+| iPad Air 13-inch (M2) Wi-Fi + Cellular | iPad14,11 | M2 | Experimental | ef2d1d53 (2 models) | no |
+| iPad Air 13-inch (M4) Wi-Fi + Cellular | iPad16,11 | M4 | Experimental | 3f33932e (4 models) | no |
+| iPad Air (5th generation) Wi-Fi | iPad13,16 | M1 | Experimental | 3a36b20e (2 models) | no |
+| iPad Air (5th generation) Wi-Fi + Cellular | iPad13,17 | M1 | Experimental | 3a36b20e (2 models) | no |
+| iPad (10th generation) Wi-Fi | iPad13,18 | A14 | Experimental | 9b30c234 (2 models) | no |
+| iPad (10th generation) Wi-Fi + Cellular | iPad13,19 | A14 | Experimental | 9b30c234 (2 models) | no |
+| iPad Pro 11-inch (2nd generation) Wi-Fi | iPad8,9 | A12Z | Blocked: no ANE carrier plan | 3455f77b (4 models) | no |
+| iPad Pro 11-inch (2nd generation) Wi-Fi + Cellular | iPad8,10 | A12Z | Blocked: no ANE carrier plan | 3455f77b (4 models) | no |
+| iPad Pro 12.9-inch (4th generation) Wi-Fi | iPad8,11 | A12Z | Blocked: no ANE carrier plan | 3455f77b (4 models) | no |
+| iPad Pro 12.9-inch (4th generation) Wi-Fi + Cellular | iPad8,12 | A12Z | Blocked: no ANE carrier plan | 3455f77b (4 models) | no |
 
 ### iOS 27.2.1 (`24B156`)
 
@@ -220,11 +519,67 @@ Supported means the allowlist admits the pair; check the Tested column for on-de
 | iPhone 18 Pro Max | iPhone19,7 | A20 | Supported | 61c13ee6 (3 models) | no |
 | iPhone SE (2020) | iPhone12,8 | A13 | Supported | 5d69eb50 (1 model) | no |
 | iPhone 14 Plus | iPhone14,8 | A15 | Supported | 3bdfeb70 (2 models) | no |
+| iPad (9th generation) | iPad12,1 | A13 | Experimental | 19a5fc8c (2 models) | no |
+| iPad Air (4th generation) Wi-Fi | iPad13,1 | A14 | Experimental | bf127336 (2 models) | no |
+| iPad mini (6th generation) Wi-Fi | iPad14,1 | A15 | Experimental | 7e59e4da (2 models) | no |
+| iPad mini (A17 Pro) | iPad16,1 | A17 Pro | Experimental | a7dc6ed0 (2 models) | no |
+| iPad Pro 11-inch (M5) | iPad17,1 | M5 | Experimental | 26766ede (4 models) | no |
 | iPhone 12 mini | iPhone13,1 | A14 | Experimental | 2f50ac8d (4 models) | no |
+| iPad (9th generation) Wi-Fi + Cellular | iPad12,2 | A13 | Experimental | 19a5fc8c (2 models) | no |
+| iPad Air (4th generation) Wi-Fi + Cellular | iPad13,2 | A14 | Experimental | bf127336 (2 models) | no |
+| iPad mini (6th generation) Wi-Fi + Cellular | iPad14,2 | A15 | Experimental | 7e59e4da (2 models) | no |
+| iPad mini (A17 Pro) Wi-Fi + Cellular | iPad16,2 | A17 Pro | Experimental | a7dc6ed0 (2 models) | no |
+| iPad Pro 11-inch Wi-Fi + Cellular (M5) | iPad17,2 | M5 | Experimental | 26766ede (4 models) | no |
 | iPhone 12 | iPhone13,2 | A14 | Experimental | 2f50ac8d (4 models) | no |
+| iPad Air 11-inch (M3) Wi-Fi | iPad15,3 | M3 | Experimental | cf4d34ab (4 models) | no |
+| iPad Pro 11-inch (M4) | iPad16,3 | M4 | Experimental | 44577280 (4 models) | no |
+| iPad Pro 13-inch Wi-Fi (M5) | iPad17,3 | M5 | Experimental | 26766ede (4 models) | no |
 | iPhone 12 Pro | iPhone13,3 | A14 | Experimental | 2f50ac8d (4 models) | no |
+| iPad Pro 11-inch (3rd generation) Wi-Fi | iPad13,4 | M1 | Experimental | 5b4570a8 (8 models) | no |
+| iPad Pro 11-inch (4th generation) Wi-Fi + Cellular | iPad14,4 | M2 | Experimental | 728da17f (4 models) | no |
+| iPad Air 11-inch (M3) Wi-Fi + Cellular | iPad15,4 | M3 | Experimental | cf4d34ab (4 models) | no |
+| iPad Pro 11-inch (M4) Wi-Fi + Cellular | iPad16,4 | M4 | Experimental | 44577280 (4 models) | no |
+| iPad Pro 13-inch (M5) | iPad17,4 | M5 | Experimental | 26766ede (4 models) | no |
 | iPhone 12 Pro Max | iPhone13,4 | A14 | Experimental | 2f50ac8d (4 models) | no |
-| iPad mini (A17 Pro) | iPad16,1 | A17 Pro | Blocked: carrier plan unknown | a7dc6ed0 (1 model) | no |
+| iPad Pro 11-inch (3rd generation) Wi-Fi (1 or 2 TB) | iPad13,5 | M1 | Experimental | 5b4570a8 (8 models) | no |
+| iPad Pro 12.9-inch (6th generation) Wi-Fi | iPad14,5 | M2 | Experimental | 728da17f (4 models) | no |
+| iPad Air 13-inch (M3) Wi-Fi | iPad15,5 | M3 | Experimental | cf4d34ab (4 models) | no |
+| iPad Pro 13-inch (M4) Wi-Fi | iPad16,5 | M4 | Experimental | 44577280 (4 models) | no |
+| iPad Pro 11-inch (3rd generation) Wi-Fi + Cellular | iPad13,6 | M1 | Experimental | 5b4570a8 (8 models) | no |
+| iPad Pro 12.9-inch (6th generation) Wi-Fi + Cellular | iPad14,6 | M2 | Experimental | 728da17f (4 models) | no |
+| iPad Air 13-inch (M3) Wi-Fi + Cellular | iPad15,6 | M3 | Experimental | cf4d34ab (4 models) | no |
+| iPad Pro 13-inch (M4) Wi-Fi + Cellular | iPad16,6 | M4 | Experimental | 44577280 (4 models) | no |
+| iPad Pro 11-inch (3rd generation) Wi-Fi + Cellular (1 or 2 TB) | iPad13,7 | M1 | Experimental | 5b4570a8 (8 models) | no |
+| iPad (A16) | iPad15,7 | A16 | Experimental | 348c924b (1 model) | no |
+| iPad Pro 12.9-inch (5th generation) Wi-Fi | iPad13,8 | M1 | Experimental | 5b4570a8 (8 models) | no |
+| iPad Air 11-inch (M2) Wi-Fi | iPad14,8 | M2 | Experimental | d20ff07e (2 models) | no |
+| iPad (A16) Wi-Fi + Cellular | iPad15,8 | A16 | Experimental | 4a85e230 (1 model) | no |
+| iPad Air 11-inch (M4) Wi-Fi | iPad16,8 | M4 | Experimental | 1d03338f (4 models) | no |
+| iPad Pro 12.9-inch (5th generation) Wi-Fi (1 or 2 TB) | iPad13,9 | M1 | Experimental | 5b4570a8 (8 models) | no |
+| iPad Air 11-inch (M2) Wi-Fi + Cellular | iPad14,9 | M2 | Experimental | d20ff07e (2 models) | no |
+| iPad Air 11-inch (M4) Wi-Fi + Cellular | iPad16,9 | M4 | Experimental | 1d03338f (4 models) | no |
+| iPad Pro 12.9-inch (5th generation) Wi-Fi + Cellular | iPad13,10 | M1 | Experimental | 5b4570a8 (8 models) | no |
+| iPad Air 13-inch (M2) Wi-Fi | iPad14,10 | M2 | Experimental | 2e4e3038 (2 models) | no |
+| iPad Air 13-inch (M4) Wi-Fi | iPad16,10 | M4 | Experimental | 1d03338f (4 models) | no |
+| iPad Pro 12.9-inch (5th generation) Wi-Fi + Cellular (1 or 2 TB) | iPad13,11 | M1 | Experimental | 5b4570a8 (8 models) | no |
+| iPad Air 13-inch (M2) Wi-Fi + Cellular | iPad14,11 | M2 | Experimental | 2e4e3038 (2 models) | no |
+| iPad Air 13-inch (M4) Wi-Fi + Cellular | iPad16,11 | M4 | Experimental | 1d03338f (4 models) | no |
+| iPad Air (5th generation) Wi-Fi | iPad13,16 | M1 | Experimental | a0809863 (2 models) | no |
+| iPad Air (5th generation) Wi-Fi + Cellular | iPad13,17 | M1 | Experimental | a0809863 (2 models) | no |
+| iPad (10th generation) | iPad13,18 | A14 | Experimental | 932bb799 (2 models) | no |
+| iPad (10th generation) Wi-Fi + Cellular | iPad13,19 | A14 | Experimental | 932bb799 (2 models) | no |
+| iPad Pro 11-inch (4th generation) Wi-Fi | iPad14,3 | M2 | Blocked: no ANE carrier plan | 728da17f (4 models) | no |
+| iPad Pro 11-inch (2nd generation) Wi-Fi | iPad8,9 | A12Z | Blocked: no ANE carrier plan | b07e095a (4 models) | no |
+| iPad Pro 11-inch (2nd generation) Wi-Fi + Cellular | iPad8,10 | A12Z | Blocked: no ANE carrier plan | b07e095a (4 models) | no |
+| iPad Pro 12.9-inch (4th generation) Wi-Fi | iPad8,11 | A12Z | Blocked: no ANE carrier plan | b07e095a (4 models) | no |
+| iPad Pro 12.9-inch (4th generation) Wi-Fi + Cellular | iPad8,12 | A12Z | Blocked: no ANE carrier plan | b07e095a (4 models) | no |
+
+### iOS 27.2.1 (`24B8156`)
+
+| Device | Model | Chip | Status | Kernel group | Tested |
+| --- | --- | --- | --- | --- | --- |
+| iPad mini (A20 Pro) Wi-Fi | iPad19,1 | A20 Pro | Experimental | f04b9aef (2 models) | no |
+| iPad mini (A20 Pro) Wi-Fi + Cellular | iPad19,2 | A20 Pro | Experimental | f04b9aef (2 models) | no |
 
 ### iOS 27.2.1 (`24B91034`)
 
@@ -242,6 +597,7 @@ Kernel access and tools that change files only; tweaks don't work there.
 | `24A5370h` | Beta: file tools | iPhone 11, iPhone 11 Pro, iPhone 11 Pro Max, iPhone 12, iPhone 12 Pro, iPhone 12 Pro Max, iPhone 12 mini, iPhone 13, iPhone 13 Pro, iPhone 13 Pro Max, iPhone 13 mini, iPhone 14, iPhone 14 Plus, iPhone 14 Pro, iPhone 14 Pro Max, iPhone 15, iPhone 15 Plus, iPhone 15 Pro, iPhone 15 Pro Max, iPhone 16, iPhone 16 Plus, iPhone 16 Pro, iPhone 16 Pro Max, iPhone 16e, iPhone 17, iPhone 17 Pro, iPhone 17 Pro Max, iPhone 17e, iPhone Air, iPhone SE (2020), iPhone SE (3rd generation) |
 | `24A5380h` | Beta: file tools | iPhone 11, iPhone 11 Pro, iPhone 11 Pro Max, iPhone 12, iPhone 12 Pro, iPhone 12 Pro Max, iPhone 12 mini, iPhone 13, iPhone 13 Pro, iPhone 13 Pro Max, iPhone 13 mini, iPhone 14, iPhone 14 Plus, iPhone 14 Pro, iPhone 14 Pro Max, iPhone 15, iPhone 15 Plus, iPhone 15 Pro, iPhone 15 Pro Max, iPhone 16, iPhone 16 Plus, iPhone 16 Pro, iPhone 16 Pro Max, iPhone 16e, iPhone 17, iPhone 17 Pro, iPhone 17 Pro Max, iPhone 17e, iPhone Air, iPhone SE (2020), iPhone SE (3rd generation) |
 | `24A5390f` | Beta: file tools | iPhone 11, iPhone 11 Pro, iPhone 11 Pro Max, iPhone 12, iPhone 12 Pro, iPhone 12 Pro Max, iPhone 12 mini, iPhone 13, iPhone 13 Pro, iPhone 13 Pro Max, iPhone 13 mini, iPhone 14, iPhone 14 Plus, iPhone 14 Pro, iPhone 14 Pro Max, iPhone 15, iPhone 15 Plus, iPhone 15 Pro, iPhone 15 Pro Max, iPhone 16, iPhone 16 Plus, iPhone 16 Pro, iPhone 16 Pro Max, iPhone 16e, iPhone 17, iPhone 17 Pro, iPhone 17 Pro Max, iPhone 17e, iPhone Air, iPhone SE (2020), iPhone SE (3rd generation) |
+| `24A5390f` | Supported | iPad17,3 |
 | `24A5408d` | Beta: file tools | iPhone 11, iPhone 11 Pro, iPhone 11 Pro Max, iPhone 12, iPhone 12 Pro, iPhone 12 Pro Max, iPhone 12 mini, iPhone 13, iPhone 13 Pro, iPhone 13 Pro Max, iPhone 13 mini, iPhone 14, iPhone 14 Plus, iPhone 14 Pro, iPhone 14 Pro Max, iPhone 15, iPhone 15 Plus, iPhone 15 Pro, iPhone 15 Pro Max, iPhone 16, iPhone 16 Plus, iPhone 16 Pro, iPhone 16 Pro Max, iPhone 16e, iPhone 17, iPhone 17 Pro, iPhone 17 Pro Max, iPhone 17e, iPhone Air, iPhone SE (2020), iPhone SE (3rd generation) |
 | `24A5418b` | Beta: file tools | iPhone 11, iPhone 11 Pro, iPhone 11 Pro Max, iPhone 12, iPhone 12 Pro, iPhone 12 Pro Max, iPhone 12 mini, iPhone 13, iPhone 13 Pro, iPhone 13 Pro Max, iPhone 13 mini, iPhone 14, iPhone 14 Plus, iPhone 14 Pro, iPhone 14 Pro Max, iPhone 15, iPhone 15 Plus, iPhone 15 Pro, iPhone 15 Pro Max, iPhone 16, iPhone 16 Plus, iPhone 16 Pro, iPhone 16 Pro Max, iPhone 16e, iPhone 17, iPhone 17 Pro, iPhone 17 Pro Max, iPhone 17e, iPhone Air, iPhone SE (2020), iPhone SE (3rd generation) |
 | `24A5424a` | Beta: file tools | iPhone 11, iPhone 11 Pro, iPhone 11 Pro Max, iPhone 12, iPhone 12 Pro, iPhone 12 Pro Max, iPhone 12 mini, iPhone 13, iPhone 13 Pro, iPhone 13 Pro Max, iPhone 13 mini, iPhone 14, iPhone 14 Plus, iPhone 14 Pro, iPhone 14 Pro Max, iPhone 15, iPhone 15 Plus, iPhone 15 Pro, iPhone 15 Pro Max, iPhone 16, iPhone 16 Plus, iPhone 16 Pro, iPhone 16 Pro Max, iPhone 16e, iPhone 17, iPhone 17 Pro, iPhone 17 Pro Max, iPhone 17e, iPhone Air, iPhone SE (2020), iPhone SE (3rd generation) |

@@ -4,9 +4,9 @@
 //  Samae
 //
 //  SnowBoard Lite-style theme import. SnowBoard .theme folders/ZIPs carry
-//  IconBundles PNGs and an IconOptions.plist. Samae applies the icons through
-//  its existing WebClip/IconState icon engine, so it inherits the same
-//  Terminus-aware file access and automatic rollback as Icon Themes.
+//  IconBundles PNGs and an IconOptions.plist. Samae applies them to
+//  SpringBoard's live icon views in one session, so a respring restores the
+//  stock icons and files on disk are never replaced.
 
 import SwiftUI
 import UIKit
@@ -18,6 +18,10 @@ private struct SnowBoardThemeImport {
     let icons: [IconImport]
     let hideLabels: Bool?
     let hasUnsupportedLayoutOptions: Bool
+    /// A flat folder with every PNG in the theme, named as in the theme. The
+    /// SpringBoard themer reads this and resolves bundle IDs and aliases.
+    let themerFolder: URL
+    let stagingDirectory: URL?
 }
 
 private enum SnowBoardThemeLoader {
@@ -53,6 +57,7 @@ private enum SnowBoardThemeLoader {
         defer { if stop { folder.stopAccessingSecurityScopedResource() } }
         do {
             let icons = try icons(from: folder)
+            let staging = try stageThemerIcons(from: folder)
             let optionsURL = iconOptionsURL(in: folder)
             let options = optionsURL.flatMap(readOptions) ?? [:]
             let hide = (options["HideLabels"] as? NSNumber)?.boolValue
@@ -64,7 +69,9 @@ private enum SnowBoardThemeLoader {
                 name: name.isEmpty ? L("SnowBoard Theme") : name,
                 icons: icons,
                 hideLabels: hide,
-                hasUnsupportedLayoutOptions: corner || size))
+                hasUnsupportedLayoutOptions: corner || size,
+                themerFolder: staging,
+                stagingDirectory: staging))
         } catch {
             return .failure(error)
         }
@@ -72,26 +79,29 @@ private enum SnowBoardThemeLoader {
 
     /// SnowBoard's IconBundles format names files
     /// `<bundle-id>-large@2x.png`, `<bundle-id>@3x.png`, or occasionally just
-    /// `icon@2x.png` inside a `<bundle-id>` directory. Samae's generic theme
-    /// scanner only strips one suffix, so SnowBoard imports resolve the
-    /// bundle ID with Terminus's IconBundles rules instead.
+    /// `icon@2x.png` inside a `<bundle-id>` directory. Theme authors also use
+    /// display names such as `Phone.png` and `Settings.png`; the shared
+    /// SnowBoard alias map resolves those to bundle IDs.
     private static func icons(from folder: URL) throws -> [IconImport] {
-        guard let source = iconBundlesDirectory(in: folder) else {
+        let sources = iconBundlesDirectories(in: folder)
+        guard !sources.isEmpty else {
             throw IconThemeError.invalidInput(
                 L("No IconBundles folder or icon PNGs were found in this theme."))
         }
-        let files = (try? fm.contentsOfDirectory(
-            at: source, includingPropertiesForKeys: [.isRegularFileKey],
-            options: [.skipsHiddenFiles])) ?? []
         var seen = Set<String>()
         var icons: [IconImport] = []
-        for file in files where file.pathExtension.lowercased() == "png" {
-            guard let bundleID = bundleID(for: file),
-                  seen.insert(bundleID.lowercased()).inserted,
-                  let png = IconThemeRepo.render(file) else { continue }
-            icons.append(IconImport(id: bundleID,
-                                    title: IconThemeStore.friendlyName(for: bundleID),
-                                    png: png))
+        for source in sources {
+            let files = (try? fm.contentsOfDirectory(
+                at: source, includingPropertiesForKeys: [.isRegularFileKey],
+                options: [.skipsHiddenFiles])) ?? []
+            for file in files where file.pathExtension.lowercased() == "png" {
+                guard let bundleID = bundleID(for: file),
+                      seen.insert(bundleID.lowercased()).inserted,
+                      let png = IconThemeRepo.render(file) else { continue }
+                icons.append(IconImport(id: bundleID,
+                                        title: IconThemeStore.friendlyName(for: bundleID),
+                                        png: png))
+            }
         }
         guard !icons.isEmpty else {
             throw IconThemeError.invalidInput(
@@ -102,34 +112,37 @@ private enum SnowBoardThemeLoader {
         }
     }
 
-    private static func iconBundlesDirectory(in root: URL) -> URL? {
+    private static func iconBundlesDirectories(in root: URL) -> [URL] {
         if root.lastPathComponent.caseInsensitiveCompare("IconBundles") == .orderedSame {
-            return root
+            return [root]
         }
+        var found: [URL] = []
         let direct = root.appendingPathComponent("IconBundles", isDirectory: true)
-        if fm.fileExists(atPath: direct.path) { return direct }
+        if fm.fileExists(atPath: direct.path) { found.append(direct) }
         if let walker = fm.enumerator(
             at: root, includingPropertiesForKeys: [.isDirectoryKey],
             options: [.skipsHiddenFiles]) {
             for case let url as URL in walker {
                 if url.path.contains("/__MACOSX/") { continue }
-                if url.lastPathComponent.caseInsensitiveCompare("IconBundles") == .orderedSame {
-                    return url
+                if url.lastPathComponent.caseInsensitiveCompare("IconBundles") == .orderedSame,
+                   !found.contains(url) {
+                    found.append(url)
                 }
             }
         }
+        if !found.isEmpty { return found }
         // Some older themes put the PNGs directly in the theme folder or in a
         // single subfolder without naming it IconBundles.
-        if hasPNGs(root) { return root }
+        if hasPNGs(root) { return [root] }
         if let walker = fm.enumerator(
             at: root, includingPropertiesForKeys: [.isDirectoryKey],
             options: [.skipsHiddenFiles]) {
             for case let url as URL in walker {
                 if url.path.contains("/__MACOSX/") { continue }
-                if url.hasDirectoryPath, hasPNGs(url) { return url }
+                if url.hasDirectoryPath, hasPNGs(url) { return [url] }
             }
         }
-        return nil
+        return []
     }
 
     private static func hasPNGs(_ directory: URL) -> Bool {
@@ -155,9 +168,54 @@ private enum SnowBoardThemeLoader {
             }
         }
         if IconLayout.validBundleID(base) { return base }
+        // SnowBoard themes also name icons by app display name ("Phone",
+        // "Settings", "AppStore", …) or an Android package name. The shared
+        // alias map handles those and the common size suffixes.
+        var usedAlias = ObjCBool(false)
+        let mapped = SamaeTerminusMappedIconBundleIDs(file.lastPathComponent, &usedAlias)
+        if let mapped = mapped.first, !mapped.isEmpty { return mapped }
         // Generic icon filename inside a bundle-ID folder.
         let parent = file.deletingLastPathComponent().lastPathComponent
         return IconLayout.validBundleID(parent) ? parent : nil
+    }
+
+    /// Copies every PNG of the theme into one flat folder. The SpringBoard
+    /// themer resolves bundle IDs and aliases itself, so the copy keeps the
+    /// original file names. When several sizes share a name, the largest wins.
+    private static func stageThemerIcons(from folder: URL) throws -> URL {
+        let sources = iconBundlesDirectories(in: folder)
+        guard !sources.isEmpty else {
+            throw IconThemeError.invalidInput(
+                L("No IconBundles folder or icon PNGs were found in this theme."))
+        }
+        let root = fm.temporaryDirectory
+            .appendingPathComponent("SamaeSnowBoardThemeStaging", isDirectory: true)
+        try fm.createDirectory(at: root, withIntermediateDirectories: true)
+        let staging = root.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try fm.createDirectory(at: staging, withIntermediateDirectories: true)
+
+        var chosen: [String: URL] = [:]
+        var sizes: [String: Int64] = [:]
+        for source in sources {
+            let files = (try? fm.contentsOfDirectory(
+                at: source, includingPropertiesForKeys: [.fileSizeKey, .isRegularFileKey],
+                options: [.skipsHiddenFiles])) ?? []
+            for file in files where file.pathExtension.lowercased() == "png" {
+                let name = file.lastPathComponent
+                let size = (try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) ?? 0
+                if let previous = sizes[name], previous >= size { continue }
+                chosen[name] = file
+                sizes[name] = size
+            }
+        }
+        guard !chosen.isEmpty else {
+            throw IconThemeError.invalidInput(
+                L("No IconBundles folder or icon PNGs were found in this theme."))
+        }
+        for (name, source) in chosen {
+            try fm.copyItem(at: source, to: staging.appendingPathComponent(name))
+        }
+        return staging
     }
 
     private static func iconOptionsURL(in folder: URL) -> URL? {
@@ -195,6 +253,8 @@ struct SnowBoardThemeTool: View {
     @State private var showSileoBrowser = false
     @State private var savedThemes: [URL] = []
     @State private var previewIcon: IconImport?
+    @State private var applyingTheme = false
+    @State private var didApplyTheme = false
 
     var body: some View {
         List {
@@ -281,18 +341,20 @@ struct SnowBoardThemeTool: View {
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(SamaeActionStyle(prominent: true))
-                    .disabled(working || iconTheme.busy || !app.isTerminusUser)
+                    .disabled(working || applyingTheme || iconTheme.busy || !app.isTerminusUser || !SamaeTerminusSessionReuseSupported())
                 } header: {
                     Text(L("Selected Theme"))
                 } footer: {
-                    Text(theme.hasUnsupportedLayoutOptions
-                        ? L("Icons and HideLabels are applied. Custom corner-radius and icon-size options from IconOptions.plist are not supported by Samae's icon engine.")
-                        : L("Icons are applied to installed apps only. The original app layout stays restorable from Icon Themes."))
+                    Text(!SamaeTerminusSessionReuseSupported()
+                         ? L("This A13 build allows one SpringBoard session per Samae launch. The theme and its HideLabels option stay until SpringBoard restarts; the Legacy session's teardown can restart SpringBoard and reset them. Reopen Samae after the session to try again.")
+                         : (theme.hasUnsupportedLayoutOptions
+                            ? L("Icons and HideLabels are applied through SpringBoard, the way SnowBoard Lite does it. Custom corner-radius and icon-size options from IconOptions.plist are not applied. A respring restores the stock icons.")
+                            : L("Icons and HideLabels are applied through SpringBoard, the way SnowBoard Lite does it. Every app with a matching icon is covered, including Phone and Settings. A respring restores the stock icons.")))
                 }
                 .themedCard()
             }
 
-            if iconTheme.offerRespring {
+            if didApplyTheme || iconTheme.offerRespring {
                 Section {
                     Button {
                         app.respring()
@@ -304,6 +366,22 @@ struct SnowBoardThemeTool: View {
                 }
                 .themedCard()
             }
+
+            Section {
+                Button(role: .destructive) {
+                    restoreStockIcons()
+                } label: {
+                    Label(L("Restore Stock Icons"), systemImage: "arrow.uturn.backward.circle")
+                }
+                .disabled(working || applyingTheme || iconTheme.busy || !app.isTerminusUser || !SamaeTerminusSessionReuseSupported())
+            } header: {
+                Text(L("Stock Icons"))
+            } footer: {
+                Text(SamaeTerminusSessionReuseSupported()
+                     ? L("Brings every app's usual icon back. A respring does the same.")
+                     : L("This A13 build allows one SpringBoard session per Samae launch. Respring or reopen Samae to restore the stock icons."))
+            }
+            .themedCard()
         }
         .navigationTitle(L("SnowBoard Lite"))
         .navigationBarTitleDisplayMode(.inline)
@@ -361,10 +439,13 @@ struct SnowBoardThemeTool: View {
                 BusyOverlay(title: iconTheme.busyTitle, log: iconTheme.log)
             } else if working {
                 BusyOverlay(title: L("Reading SnowBoard theme…"), log: [])
+            } else if applyingTheme {
+                BusyOverlay(title: L("Applying theme…"), log: [])
             }
         }
         .animation(.easeInOut(duration: 0.18), value: iconTheme.busy)
         .onAppear { savedThemes = SileoPackageStorage.themeFolders() }
+        .onDisappear { cleanupStaging() }
         .alert(Brand.name, isPresented: Binding(
             get: { alertMessage != nil },
             set: { if !$0 { alertMessage = nil } }
@@ -408,7 +489,9 @@ struct SnowBoardThemeTool: View {
             }.value
             working = false
             switch result {
-            case .success(let imported): theme = imported
+            case .success(let imported):
+                cleanupStaging()
+                theme = imported
             case .failure(let error): alertMessage = error.localizedDescription
             }
         }
@@ -423,7 +506,9 @@ struct SnowBoardThemeTool: View {
             }.value
             working = false
             switch result {
-            case .success(let imported): theme = imported
+            case .success(let imported):
+                cleanupStaging()
+                theme = imported
             case .failure(let error): alertMessage = error.localizedDescription
             }
         }
@@ -440,23 +525,51 @@ struct SnowBoardThemeTool: View {
     }
 
     private func apply(_ theme: SnowBoardThemeImport) {
-        guard !iconTheme.busy, app.isTerminusUser else { return }
+        guard !working, !applyingTheme, !iconTheme.busy, app.isTerminusUser else { return }
+        applyingTheme = true
+        alertMessage = nil
         Task {
-            let key = IconThemeStore.hideLabelsDefaultsKey
-            let previous = UserDefaults.standard.object(forKey: key) as? Bool
-            if let hideLabels = theme.hideLabels {
-                UserDefaults.standard.set(hideLabels, forKey: key)
-            }
-            await iconTheme.applyBatch(theme.icons, hideOriginal: true)
-            if let previous {
-                UserDefaults.standard.set(previous, forKey: key)
+            let folder = theme.themerFolder.path
+            let hideLabels = theme.hideLabels ?? false
+            let outcome = await Task.detached(priority: .userInitiated) {
+                () -> (Bool, String?) in
+                var error: NSString?
+                let ok = SamaeTerminusApplySnowBoardTheme(folder, hideLabels, &error)
+                return (ok, error as String?)
+            }.value
+            applyingTheme = false
+            if outcome.0 {
+                didApplyTheme = true
+                alertMessage = L("Theme applied. The icons stay until SpringBoard restarts or you restore the stock icons.")
             } else {
-                UserDefaults.standard.removeObject(forKey: key)
-            }
-            if let message = iconTheme.alertMessage {
-                alertMessage = message
-                iconTheme.alertMessage = nil
+                alertMessage = outcome.1 ?? "SpringBoard did not accept the theme."
             }
         }
+    }
+
+    private func restoreStockIcons() {
+        guard !working, !applyingTheme, app.isTerminusUser else { return }
+        applyingTheme = true
+        alertMessage = nil
+        Task {
+            let outcome = await Task.detached(priority: .userInitiated) {
+                () -> (Bool, String?) in
+                var error: NSString?
+                let ok = SamaeTerminusRestoreStockIcons(&error)
+                return (ok, error as String?)
+            }.value
+            applyingTheme = false
+            if outcome.0 {
+                didApplyTheme = false
+                alertMessage = L("The stock icons are back.")
+            } else {
+                alertMessage = outcome.1 ?? "SpringBoard did not restore the stock icons."
+            }
+        }
+    }
+
+    private func cleanupStaging() {
+        guard let staging = theme?.stagingDirectory else { return }
+        try? FileManager.default.removeItem(at: staging)
     }
 }

@@ -5,8 +5,8 @@
 //
 //  One-shot SpringBoard tweaks: the one-shot switches, animation speed
 //  and Home Layout Extras. Selections are kept in AppStorage and applied as a
-//  set in one SpringBoard session. The Terminus Duo worker allows one session
-//  per Samae launch, so a second Apply or Restore needs a fresh app process.
+//  set in one SpringBoard session. The Terminus Duo worker serves sequential
+//  sessions, so a second Apply or Restore can open its own session.
 
 import SwiftUI
 
@@ -42,7 +42,8 @@ final class SamaeTerminusOneShotModel: ObservableObject {
     func applyOneShot(
         disableAppLibrary: Bool, disableIconFlyIn: Bool, hideNewAppDots: Bool,
         zeroWakeAnimation: Bool, zeroBacklightFade: Bool, doubleTapToLock: Bool,
-        hideDockBackground: Bool, hidePageDots: Bool,
+        hideDockBackground: Bool, hidePageDots: Bool, hidePageDotsEmpty: Bool,
+        disableTodayView: Bool, circleIconsEnabled: Bool, circleIconsRoundness: Int,
         dragEnabled: Bool, dragCoefficient: Double
     ) async -> Bool {
         await run {
@@ -51,7 +52,8 @@ final class SamaeTerminusOneShotModel: ObservableObject {
             let ok = SamaeTerminusApplyOneShotTweaks(
                 disableAppLibrary, disableIconFlyIn, hideNewAppDots,
                 zeroWakeAnimation, zeroBacklightFade, doubleTapToLock,
-                hideDockBackground, hidePageDots,
+                hideDockBackground, hidePageDots, hidePageDotsEmpty,
+                disableTodayView, circleIconsEnabled, circleIconsRoundness,
                 dragEnabled, dragCoefficient, &error)
             return ok
                 ? (true, L("One-shot tweaks applied."))
@@ -67,6 +69,50 @@ final class SamaeTerminusOneShotModel: ObservableObject {
             return ok
                 ? (true, L("One-shot tweaks restored."))
                 : (false, (error as String?) ?? "SpringBoard did not restore the tweaks.")
+        }
+    }
+
+    func saveIconLayoutBackup() async -> Bool {
+        await run {
+            if let errorText = self.ensureTerminus() { return (false, errorText) }
+            var error: NSString?
+            let ok = SamaeTerminusIconLayoutBackupSaveAndWatch(&error)
+            return ok
+                ? (true, L("Icon layout saved. It will save again when an app opens or the device locks."))
+                : (false, (error as String?) ?? "SpringBoard did not save the icon layout.")
+        }
+    }
+
+    func restoreIconLayoutBackup() async -> Bool {
+        await run {
+            if let errorText = self.ensureTerminus() { return (false, errorText) }
+            var error: NSString?
+            let ok = SamaeTerminusIconLayoutBackupRestore(&error)
+            return ok
+                ? (true, L("Saved icon layout restored."))
+                : (false, (error as String?) ?? "SpringBoard did not restore the icon layout.")
+        }
+    }
+
+    func restorePreviousIconLayoutBackup() async -> Bool {
+        await run {
+            if let errorText = self.ensureTerminus() { return (false, errorText) }
+            var error: NSString?
+            let ok = SamaeTerminusIconLayoutBackupRestorePrevious(&error)
+            return ok
+                ? (true, L("Icon layout from before the last restore is back."))
+                : (false, (error as String?) ?? "SpringBoard did not restore the previous layout.")
+        }
+    }
+
+    func stopIconLayoutBackup() async -> Bool {
+        await run {
+            if let errorText = self.ensureTerminus() { return (false, errorText) }
+            var error: NSString?
+            let ok = SamaeTerminusIconLayoutBackupStop(&error)
+            return ok
+                ? (true, L("Icon layout saving stopped. The saved files stay."))
+                : (false, (error as String?) ?? "SpringBoard did not stop saving the icon layout.")
         }
     }
 
@@ -118,6 +164,10 @@ struct SamaeTerminusOneShotTool: View {
     @AppStorage("Samae.oneShot.doubleTapToLock") private var doubleTapToLock = false
     @AppStorage("Samae.oneShot.hideDockBackground") private var hideDockBackground = false
     @AppStorage("Samae.oneShot.hidePageDots") private var hidePageDots = false
+    @AppStorage("Samae.oneShot.hidePageDotsEmpty") private var hidePageDotsEmpty = false
+    @AppStorage("Samae.oneShot.disableTodayView") private var disableTodayView = false
+    @AppStorage("Samae.oneShot.circleIconsEnabled") private var circleIconsEnabled = false
+    @AppStorage("Samae.oneShot.circleIconsRoundness") private var circleIconsRoundness = 100
     @AppStorage("Samae.oneShot.dragEnabled") private var dragEnabled = false
     @AppStorage("Samae.oneShot.dragCoefficient") private var dragCoefficient = 0.5
 
@@ -129,6 +179,7 @@ struct SamaeTerminusOneShotTool: View {
     @AppStorage("Samae.oneShot.dockExtraRight") private var dockExtraRight = 0
     @AppStorage("Samae.oneShot.homeScalePercent") private var homeScalePercent = 100
     @AppStorage("Samae.oneShot.dockScalePercent") private var dockScalePercent = 100
+    @State private var confirmIconLayoutRestore = false
 
     var body: some View {
         List {
@@ -155,6 +206,29 @@ struct SamaeTerminusOneShotTool: View {
                 Toggle(L("Hide New App Dots"), isOn: $hideNewAppDots)
                 Toggle(L("Hide Dock Background"), isOn: $hideDockBackground)
                 Toggle(L("Hide Page Dots"), isOn: $hidePageDots)
+                if hidePageDots {
+                    Toggle(L("Keep the empty page slider"), isOn: $hidePageDotsEmpty)
+                }
+                Toggle(L("Disable Today View"), isOn: $disableTodayView)
+                Toggle(L("Circle Icons"), isOn: $circleIconsEnabled)
+                if circleIconsEnabled {
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text(L("Roundness"))
+                            Spacer()
+                            Text("\(circleIconsRoundness)%")
+                                .monospacedDigit()
+                                .foregroundStyle(.secondary)
+                        }
+                        Slider(value: Binding(
+                            get: { Double(circleIconsRoundness) },
+                            set: { circleIconsRoundness = Int($0) }
+                        ), in: 60...100, step: 5)
+                    }
+                    Text(L("100% is a full circle; 60% is only slightly rounder than the usual icon shape."))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
                 Toggle(L("Zero Wake Animation"), isOn: $zeroWakeAnimation)
                 Toggle(L("Zero Backlight Fade"), isOn: $zeroBacklightFade)
                 Toggle(L("Double-Tap to Lock"), isOn: $doubleTapToLock)
@@ -185,6 +259,10 @@ struct SamaeTerminusOneShotTool: View {
                             doubleTapToLock: doubleTapToLock,
                             hideDockBackground: hideDockBackground,
                             hidePageDots: hidePageDots,
+                            hidePageDotsEmpty: hidePageDotsEmpty,
+                            disableTodayView: disableTodayView,
+                            circleIconsEnabled: circleIconsEnabled,
+                            circleIconsRoundness: circleIconsRoundness,
                             dragEnabled: dragEnabled,
                             dragCoefficient: dragCoefficient)
                     }
@@ -195,7 +273,9 @@ struct SamaeTerminusOneShotTool: View {
             } header: {
                 Text(L("SpringBoard One-Shots"))
             } footer: {
-                Text(L("Applied to SpringBoard for this session; a respring resets them. Terminus allows one SpringBoard session per Samae launch, so reopen Samae before another Apply or Restore."))
+                Text(SamaeTerminusSessionReuseSupported()
+                     ? L("Applied to SpringBoard for this session; a respring resets them. You can apply again or restore without reopening Samae.")
+                     : L("Applied to SpringBoard for this session; a respring resets them. This A13 build allows one SpringBoard session per Samae launch, so reopen Samae before another Apply or Restore."))
             }
             .themedCard()
 
@@ -208,6 +288,38 @@ struct SamaeTerminusOneShotTool: View {
                 .disabled(model.busy || !app.isTerminusUser)
             } footer: {
                 Text(L("Puts back every one-shot tweak that is still held in SpringBoard."))
+            }
+            .themedCard()
+
+            Section {
+                Button {
+                    Task { _ = await model.saveIconLayoutBackup() }
+                } label: {
+                    Label(L("Save Layout and Keep Saving"), systemImage: "square.and.arrow.down.on.square")
+                }
+                .disabled(model.busy || !app.isTerminusUser)
+                Button {
+                    confirmIconLayoutRestore = true
+                } label: {
+                    Label(L("Restore Saved Layout"), systemImage: "arrow.uturn.backward.circle")
+                }
+                .disabled(model.busy || !app.isTerminusUser)
+                Button {
+                    Task { _ = await model.restorePreviousIconLayoutBackup() }
+                } label: {
+                    Label(L("Restore Layout From Before the Last Restore"), systemImage: "clock.arrow.circlepath")
+                }
+                .disabled(model.busy || !app.isTerminusUser)
+                Button(role: .destructive) {
+                    Task { _ = await model.stopIconLayoutBackup() }
+                } label: {
+                    Label(L("Stop Saving Layout"), systemImage: "stop.circle")
+                }
+                .disabled(model.busy || !app.isTerminusUser)
+            } header: {
+                Text(L("Icon Layout Backup"))
+            } footer: {
+                Text(L("SpringBoard saves the Home Screen layout to Samae's file when an app opens or the device locks, even if Samae is closed. After a respring or restart, restore the saved layout before applying anything else. The current layout is saved before a restore so it can be brought back. Saving stops after a respring or restart."))
             }
             .themedCard()
 
@@ -260,7 +372,7 @@ struct SamaeTerminusOneShotTool: View {
             } header: {
                 Text(L("Home Layout Extras"))
             } footer: {
-                Text(L("Adds padding around the Home Screen and Dock and scales icons. Negative Home extra values move icons toward the edge; they stop before leaving the screen. A respring restores the stock layout."))
+                Text(L("Adds padding around the Home Screen and Dock and scales icons. Negative Home extra values move icons toward the edge; they stop before leaving the screen. A respring restores the stock layout. If Circle Icons is on, apply it again after changing the layout."))
             }
             .themedCard()
         }
@@ -278,6 +390,14 @@ struct SamaeTerminusOneShotTool: View {
             Button(L("OK")) { model.alertMessage = nil }
         } message: {
             Text(model.alertMessage ?? "")
+        }
+        .alert(L("Restore saved icon layout?"), isPresented: $confirmIconLayoutRestore) {
+            Button(L("Restore"), role: .destructive) {
+                Task { _ = await model.restoreIconLayoutBackup() }
+            }
+            Button(L("Cancel"), role: .cancel) {}
+        } message: {
+            Text(L("The current layout is saved first, so Restore Layout From Before the Last Restore can bring it back."))
         }
     }
 }

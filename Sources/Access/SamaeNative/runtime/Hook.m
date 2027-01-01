@@ -603,6 +603,7 @@ static int dm_call(const char *fn, uint64_t a0, uint64_t a1, uint64_t a2, uint64
     rl_m(g_dm_list, "addObject:", 1, w); rl_release_later(w); return 0;
 }
 static int deadman_setup(void) {
+    if (!g_inj_excname) return -1;
     if (gate_setup()) return -1;
     pthread_mutex_lock(&g_dmlock); if (g_dm_timer) { pthread_mutex_unlock(&g_dmlock); return 0; } int e = -1; Pump *p = &g_pumpB; uint64_t T = p->T;
     do {

@@ -23,6 +23,7 @@ extension StatusBarConfig {
         ("Hide Wi-Fi", \.hideWiFi), ("Hide Cellular", \.hideCellular),
         ("Hide Battery", \.hideBattery), ("Hide Clock", \.hideClock),
         ("Hide Personal Hotspot", \.hideTethering),
+        ("Hide Airplane Mode", \.hideAirplane),
     ]
 
     func validated(archive: Bool) throws -> StatusBarConfig {
@@ -49,6 +50,7 @@ extension StatusBarConfig {
             value.hideBattery = false
             value.hideClock = false
             value.hideTethering = false
+            value.hideAirplane = false
         }
         return value
     }

@@ -1,0 +1,47 @@
+{
+  "build": "24B119",
+  "chip": "A14",
+  "device": "iPad Air (4th generation)",
+  "evidence": {
+    "allproc": "0xfffffff00ae10640",
+    "allproc_source": "XPF kernelSymbol.allproc on exact iPad13,1 24B119 kernelcache (sha256 926c7e8e...)",
+    "hwx_cpu_subtype": 4,
+    "notes": [
+      "Derived offline from the exact Apple kernelcache; ios-offsets-db has no iPad13,1 24B119 entry.",
+      "Unverified on hardware. Offered only through Experimental mode."
+    ],
+    "pid_hash_descriptor": "0x0 (live-resolved at runtime via kernel_layout socketPIDHashDescriptor)",
+    "platform_task_policy": "0x0",
+    "rcfinder_reference": {
+      "build": "24B156",
+      "machine": "iPad13,18",
+      "target": "24B156A14"
+    },
+    "rcfinder_stats": {
+      "check_by_hand": 13,
+      "inherited_or_unresolved": 21,
+      "likely": 8,
+      "solid": 18
+    },
+    "remote_call_offsets": "Samae/terminus/sources/krw/offsets_24a94425.h (KRWDuoRemoteCallTarget24B119iPad13_1)",
+    "tool": "rcfinder + XPF (offline kernelcache analysis)"
+  },
+  "firmware": {
+    "version": "27.2"
+  },
+  "hwx_cpu_subtype": 4,
+  "kernel_sha256": "926c7e8ee58f4787decb307cec35d7e2f1bec07ecabbffe1a60595d3ee20580e",
+  "machine": "iPad13,1",
+  "remotecall": "KRWDuoRemoteCallTarget24B119iPad13_1",
+  "runtime_validated": false,
+  "schema": 1,
+  "source": "Exact iPad13,1 24B119 kernelcache from Apple's iPad13,1_27.2_24B119_Restore.ipsw (kernelcache.release.iPad13,1_2, sha256 926c7e8ee58f4787decb307cec35d7e2f1bec07ecabbffe1a60595d3ee20580e); rcfinder (ref 24B156A14) + XPF kernelSymbol.allproc (issue #316)",
+  "status": "candidate derived offline from the exact iPad13,1 24B119 kernelcache (rcfinder, XPF allproc); admitted only via Experimental mode; not run on hardware",
+  "templates_validated": false,
+  "terminus_plan": {
+    "carrier": null,
+    "geometry_class": "legacy",
+    "plan_supported": true,
+    "unsupported_reasons": []
+  }
+}

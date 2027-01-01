@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "community-submitted; author reports kernel R/W and SpringBoard RemoteCall on a physical iPhone 17 (Terminus PR #34); not run on a device. Uses KRWDuoRemoteCallTarget24B156H18_3; this row has not been hardware-tested on a device.",
+  "status": "community-submitted; author reports kernel R/W and SpringBoard RemoteCall on a physical iPhone 17 (Terminus PR #34); not run with Samae. Uses KRWDuoRemoteCallTarget24B156H18_3; this row has not been hardware-tested in Samae.",
   "machine": "iPhone18,3",
   "build": "24B156",
   "kernel_sha256": "020d4abc0ec98649efa8bf8a1e6ee3226f6bc5292cd0602aadb377d92cd86e8f",
@@ -36,7 +36,7 @@
       92
     ],
     "scratch_derivation": "prelink-tail: final 0x3000 bytes of the outer BootKC writable segment",
-    "remote_call_offsets": "Sources/Access/Terminus/Engine/Sources/KRW/offsets_24a94425.h (KRWDuoRemoteCallTarget24B156H18_3)",
+    "remote_call_offsets": "Samae/terminus/sources/krw/offsets_24a94425.h (KRWDuoRemoteCallTarget24B156H18_3)",
     "task_shared_region_slide_offset": "0x640"
   },
   "runtime_validated": false,

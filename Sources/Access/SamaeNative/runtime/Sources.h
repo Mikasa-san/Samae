@@ -29,4 +29,7 @@ void sources_icon(NSDictionary *item, void (^done)(UIImage *image));           /
 NSArray<NSDictionary *> *sources_prefs_schema(NSString *identifier);            // rows as Prefs.h wants them
 
 @interface SourcesViewController : UITableViewController      // the "Sources" tab
+/// When YES, the source list is for browsing only. Samae's unified Sources
+/// screen owns add/remove so the app has one place to manage sources.
+@property (nonatomic) BOOL readOnly;
 @end

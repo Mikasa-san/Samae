@@ -65,14 +65,30 @@ final class SamaeTerminusExtrasModel: ObservableObject {
         }
     }
 
-    func setFloatingDock(_ enabled: Bool) async -> Bool {
+    func setFloatingDock(_ enabled: Bool, recentsCount: Int, showRecents: Bool,
+                         showLibrary: Bool, optionsTouched: Bool) async -> Bool {
         await run {
             if let errorText = self.ensureTerminus() { return (false, errorText) }
             var error: NSString?
-            let ok = SamaeTerminusApplyFloatingDock(enabled, &error)
+            let ok = SamaeTerminusApplyFloatingDockWithOptions(
+                enabled, recentsCount, showRecents, showLibrary,
+                optionsTouched, &error)
             return ok
                 ? (true, enabled ? L("iPad Dock enabled.") : L("iPad Dock disabled."))
                 : (false, (error as String?) ?? "SpringBoard did not accept iPad Dock.")
+        }
+    }
+
+    func applyDockRecents(recentsCount: Int, showRecents: Bool,
+                          showLibrary: Bool) async -> Bool {
+        await run {
+            if let errorText = self.ensureTerminus() { return (false, errorText) }
+            var error: NSString?
+            let ok = SamaeTerminusApplyDockRecents(
+                recentsCount, showRecents, showLibrary, &error)
+            return ok
+                ? (true, L("iPad Dock options applied."))
+                : (false, (error as String?) ?? "SpringBoard did not accept the iPad Dock options.")
         }
     }
 
@@ -122,11 +138,11 @@ final class SamaeTerminusExtrasModel: ObservableObject {
         }
     }
 
-    func applyNSBar(position: Int) async -> Bool {
+    func applyNSBar(position: Int, transparent: Bool) async -> Bool {
         await run {
             if let errorText = self.ensureTerminus() { return (false, errorText) }
             var error: NSString?
-            let ok = SamaeTerminusApplyNSBar(position, &error)
+            let ok = SamaeTerminusApplyNSBar(position, transparent, &error)
             return ok
                 ? (true, L("NSBar applied."))
                 : (false, (error as String?) ?? "SpringBoard did not accept NSBar.")
@@ -195,6 +211,10 @@ struct SamaeTerminusExtrasTool: View {
 
     @State private var appSwitcherGrid = false
     @State private var floatingDock = false
+    @AppStorage("Samae.extras.dockRecents") private var dockRecents = 3
+    @AppStorage("Samae.extras.dockShowRecents") private var dockShowRecents = true
+    @AppStorage("Samae.extras.dockShowLibrary") private var dockShowLibrary = true
+    @AppStorage("Samae.extras.dockOptionsTouched") private var dockOptionsTouched = false
     @State private var lockedPreviews = false
     @State private var hideHomeBar = false
 
@@ -205,6 +225,7 @@ struct SamaeTerminusExtrasTool: View {
     @State private var statNetworkOnly = false
 
     @State private var nsBarPosition = 2
+    @AppStorage("Samae.extras.nsBarTransparent") private var nsBarTransparent = false
     @State private var jitBundleID = ""
 
     var body: some View {
@@ -268,7 +289,7 @@ struct SamaeTerminusExtrasTool: View {
             } header: {
                 Text(L("SBCustomizer"))
             } footer: {
-                Text(L("Changes SpringBoard's Home Screen for this session; a respring may reset it."))
+                Text(L("Changes SpringBoard's Home Screen for this session; a respring may reset it. If Circle Icons is on, apply it again after changing the grid."))
             }
             .themedCard()
 
@@ -288,11 +309,34 @@ struct SamaeTerminusExtrasTool: View {
                     set: { newValue in
                         floatingDock = newValue
                         Task {
-                            if !(await model.setFloatingDock(newValue)) {
+                            if !(await model.setFloatingDock(
+                                newValue, recentsCount: dockRecents,
+                                showRecents: dockShowRecents,
+                                showLibrary: dockShowLibrary,
+                                optionsTouched: dockOptionsTouched)) {
                                 floatingDock = !newValue
                             }
                         }
                     }))
+                Stepper(value: $dockRecents, in: 1...8) {
+                    LabeledContent(L("Recent apps in the Dock"), value: "\(dockRecents)")
+                }
+                Toggle(L("Show recent apps"), isOn: $dockShowRecents)
+                Toggle(L("Show the App Library button"), isOn: $dockShowLibrary)
+                if floatingDock {
+                    Button {
+                        dockOptionsTouched = true
+                        Task {
+                            _ = await model.applyDockRecents(
+                                recentsCount: dockRecents,
+                                showRecents: dockShowRecents,
+                                showLibrary: dockShowLibrary)
+                        }
+                    } label: {
+                        Label(L("Apply iPad Dock Options"), systemImage: "slider.horizontal.3")
+                    }
+                    .disabled(model.busy || !app.isTerminusUser)
+                }
                 Toggle(L("Locked App Previews"), isOn: Binding(
                     get: { lockedPreviews },
                     set: { newValue in
@@ -361,9 +405,14 @@ struct SamaeTerminusExtrasTool: View {
                     Text(L("Bottom Right")).tag(3)
                     Text(L("Center")).tag(4)
                 }
+                Toggle(L("Transparent background"), isOn: $nsBarTransparent)
                 HStack {
                     Button {
-                        Task { _ = await model.applyNSBar(position: nsBarPosition) }
+                        Task {
+                            _ = await model.applyNSBar(
+                                position: nsBarPosition,
+                                transparent: nsBarTransparent)
+                        }
                     } label: {
                         Label(L("Apply NSBar"), systemImage: "network")
                     }
@@ -437,6 +486,9 @@ struct SamaeTerminusExtrasTool: View {
         } message: {
             Text(model.alertMessage ?? "")
         }
+        .onChange(of: dockRecents) { _ in dockOptionsTouched = true }
+        .onChange(of: dockShowRecents) { _ in dockOptionsTouched = true }
+        .onChange(of: dockShowLibrary) { _ in dockOptionsTouched = true }
     }
 }
 

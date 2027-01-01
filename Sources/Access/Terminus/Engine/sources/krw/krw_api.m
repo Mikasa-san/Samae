@@ -251,6 +251,18 @@ KRWInfo krw_info(void) {
         if (!gContext.primitiveActive) return info;
         info.kernelSlide = gContext.slide;
         info.kernelBase = gContext.runtimeKernelBase;
+        const uint64_t ttl = gContext->_target.ipDefaultTTL;
+        const uint64_t hlim = gContext->_target.ip6DefaultHopLimit;
+        info.ipDefaultTTL = ttl;
+        info.ip6DefaultHopLimit = hlim;
+        if (ttl && __builtin_add_overflow(ttl, gContext.slide,
+                                          &info.ipDefaultTTL)) {
+            info.ipDefaultTTL = 0;
+        }
+        if (hlim && __builtin_add_overflow(hlim, gContext.slide,
+                                           &info.ip6DefaultHopLimit)) {
+            info.ip6DefaultHopLimit = 0;
+        }
         return info;
     } @finally {
         [lock unlock];

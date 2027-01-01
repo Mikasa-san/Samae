@@ -212,7 +212,9 @@ static JSValue *send(JSContext *c, JSValue *target, NSString *name, JSValue *arg
     }
     int family = rl_sel_family(name.UTF8String);
     if (family == 2) CFRetain((__bridge CFTypeRef)obj);                 // init consumes its receiver
+    rl_refused = NULL;
     @try { [inv invokeWithTarget:obj]; } @catch (id e) { fail(c, @"%@: %@", name, e); return nil; }
+    if (rl_refused) { fail(c, @"%@: %s", name, rl_refused); rl_refused = NULL; return nil; }
     const char *rt = skip_qualifiers(sig.methodReturnType); if (*rt == 'v') return [JSValue valueWithUndefinedInContext:c];
     NSMutableData *r = [NSMutableData dataWithLength:MAX(sig.methodReturnLength, 16)]; [inv getReturnValue:r.mutableBytes];
     return to_js(rt, r.bytes, c, *rt == '@' ? family : 0);

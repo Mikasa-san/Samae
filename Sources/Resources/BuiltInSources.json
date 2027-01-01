@@ -1,0 +1,48 @@
+{
+  "sources": [
+    {
+      "id": "samae-app",
+      "name": "Samae",
+      "kind": "app",
+      "purpose": "App updates",
+      "description": "This project's AltStore and ESign source. Add it in a signing tool to get updates.",
+      "url": "https://raw.githubusercontent.com/Mikasa-san/Samae/main/repo/apps.json",
+      "alternateURL": "https://raw.githubusercontent.com/Mikasa-san/Samae/main/repo/esign.json",
+      "website": "https://github.com/Mikasa-san/Samae",
+      "symbol": "shippingbox.fill",
+      "tint": "blue"
+    },
+    {
+      "id": "jinsb-native",
+      "name": "JinSB native tweaks",
+      "kind": "native",
+      "purpose": "Native JavaScript tweaks",
+      "description": "Built-in JinSB-format source: ClearDock, LabelFade, NoPageDots and app tweaks. Add your own JinSB-format sources below.",
+      "url": "samae://default",
+      "website": "https://github.com/34306/jinsb",
+      "symbol": "puzzlepiece.extension.fill",
+      "tint": "indigo"
+    },
+    {
+      "id": "cyanide-terminus",
+      "name": "Cyanide Terminus",
+      "kind": "app",
+      "purpose": "Companion app source",
+      "description": "Upstream Cyanide Terminus app source. Add it in a signing tool to install the companion app.",
+      "url": "https://raw.githubusercontent.com/kolbicz/Cyanide-terminus/main/source.json",
+      "website": "https://github.com/kolbicz/Cyanide-terminus",
+      "symbol": "wrench.and.screwdriver.fill",
+      "tint": "teal"
+    },
+    {
+      "id": "sileo-themes",
+      "name": "siieo.github.io",
+      "kind": "sileo",
+      "purpose": "Themes and fonts (.deb)",
+      "description": "Default theme and font repository. Packages are downloaded as .deb files.",
+      "url": "https://siieo.github.io/",
+      "symbol": "paintpalette.fill",
+      "tint": "pink"
+    }
+  ]
+}

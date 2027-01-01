@@ -91,7 +91,7 @@ enum AppDataReset: String {
             "StatusBarBackup", "PreferenceBackups", "ToneBackups", "ResolutionBackup",
             "ProfileBackups", "SystemActionsBackup", "DialerBackups", "CarPlayWallpaperBackups",
             "Badges/Backups", "IconTheme/Backups", "IconTheme/records.json", "PosterBoardBackups",
-            "LayoutBackups", "ControlCenterBackups"
+            "LayoutBackups", "ControlCenterBackups", "DaemonBackups"
         ]
         try remove(ownedFolder, keeping: self == .keepBackups ? backupPaths : [], fm: fm)
         try remove(documents.appendingPathComponent("CardFace"),
@@ -124,6 +124,12 @@ enum AppDataReset: String {
             }
         }
         try remove(temporary.resolvingSymlinksInPath().appendingPathComponent("SamaeExports"), keeping: [], fm: fm)
+        if self == .everything {
+            SamaePersistentBackups.removePersistentStore()
+        }
+        // Re-create the empty persistent backup links after a full reset so
+        // the next backup is written outside the app container again.
+        _ = SamaePersistentBackups.prepare()
     }
 
     func clearPreferences(_ defaults: UserDefaults) {

@@ -51,6 +51,11 @@ typedef struct {
     uint32_t readSinkHighPlane;
     uint32_t writeLowPlane;
     uint32_t writeHighPlane;
+    // Optional XNU network defaults, resolved from the sysctl_oid table in the
+    // exact kernelcache. Both are unslid addresses of writable int32 globals.
+    // They stay zero when the lookup is unavailable or ambiguous.
+    uint64_t ipDefaultTTL;
+    uint64_t ip6DefaultHopLimit;
 } KRWKernelLayout;
 
 // Parse one decompressed fileset kernelcache. The parser accepts no device or

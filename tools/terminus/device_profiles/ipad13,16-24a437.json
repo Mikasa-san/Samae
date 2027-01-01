@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "source": "Samae iPad Air 5 M1 port: iPad13,16 shares the exact 24A437 iPad13,16_17 kernelcache with validated iPad13,17",
+  "machine": "iPad13,16",
+  "build": "24A437",
+  "device": "iPad Air 5",
+  "chip": "M1",
+  "kernel_sha256": "bf2d964f127542b77de389b97291344b4a43f0388516149ca3669a400e63da26",
+  "hwx_cpu_subtype": 4,
+  "runtime_validated": false,
+  "status": "Experimental: exact kernel is shared with iPad13,17, which is validated on 24A446 and 24A437; this model has not been run with Samae yet",
+  "terminus_plan": {
+    "carrier": null,
+    "geometry_class": "redirect",
+    "plan_supported": true,
+    "unsupported_reasons": []
+  }
+}

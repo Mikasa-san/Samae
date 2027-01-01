@@ -857,8 +857,10 @@ static BOOL KRWDirectLoadClonedModel(
     // carrier can be refused with an ANE createProgramInstance resource
     // error while zero-carrier programs are still inside their post-load
     // unload window, so retry the same clone after a short delay.
+    const NSUInteger retryLimit = operation == KRWModelOperationZero
+        ? KRWLoadRetryLimit * 4 : KRWLoadRetryLimit;
     for (NSUInteger attempt = 1;
-         attempt <= KRWLoadRetryLimit; ++attempt) {
+         attempt <= retryLimit; ++attempt) {
         loadError = nil;
         caught = nil;
         programHandle = 0;
@@ -870,7 +872,7 @@ static BOOL KRWDirectLoadClonedModel(
         if (loaded || caught ||
             !KRWIsTransientResourceError(loadError) ||
             KRWIsUnkeyedPostStoreReject(loadError) ||
-            attempt == KRWLoadRetryLimit) {
+            attempt == retryLimit) {
             break;
         }
         usleep(KRWLoadRetryDelayUS);
@@ -940,11 +942,16 @@ static BOOL KRWDirectLoadClonedModel(
         /* During socket setup, the read carrier can exhaust its retries if
          * earlier setup stores are still unloading. Drain them before this
          * read. Other load paths keep their normal admission policy. */
-        if (stopAfterObservedRead) {
+        if (stopAfterObservedRead ||
+            operation == KRWModelOperationZero) {
+            // Best-effort drain before a zero load: competing with programs
+            // still inside their unload window causes ANE code 6 refusals.
+            // A drain failure for zero must not fail the load itself.
             BOOL drained = [self
                 drainPendingUnloadsWithTimeout:KRWLoadAdmissionTimeout
-                                         error:error];
-            if (!drained) return nil;
+                                         error:stopAfterObservedRead
+                                             ? error : nil];
+            if (!drained && stopAfterObservedRead) return nil;
         }
         if (![self waitForLoadCapacityWithTimeout:KRWLoadAdmissionTimeout
                                              error:error]) return nil;
@@ -997,8 +1004,11 @@ static BOOL KRWDirectLoadClonedModel(
             NSError *loadError = nil;
             BOOL loaded = NO;
             NSException *caught = nil;
+            const NSUInteger retryLimit =
+                operation == KRWModelOperationZero
+                    ? KRWLoadRetryLimit * 4 : KRWLoadRetryLimit;
             for (NSUInteger attempt = 1;
-                 attempt <= KRWLoadRetryLimit; ++attempt) {
+                 attempt <= retryLimit; ++attempt) {
                 loadError = nil;
                 caught = nil;
                 @try {
@@ -1019,7 +1029,7 @@ static BOOL KRWDirectLoadClonedModel(
                 if (loaded || caught ||
                     !KRWIsTransientResourceError(loadError) ||
                     KRWIsUnkeyedPostStoreReject(loadError) ||
-                    attempt == KRWLoadRetryLimit) {
+                    attempt == retryLimit) {
                     break;
                 }
                 usleep(KRWLoadRetryDelayUS);

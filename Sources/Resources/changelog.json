@@ -1,6 +1,107 @@
 {
   "versions": [
     {
+      "version": "3.9.7",
+      "date": "2027-01-01",
+      "notes": "# Samae 3.9.7\n\nEvery source is managed from Settings > Sources, backups survive reinstalling the app, and Hidden SpringBoard Settings is removed.\n\n## One Sources screen\n\n- Built-in rows label this project's app source, JinSB native tweaks, the companion app source and the default theme and font .deb repository, with descriptions and URLs.\n- One Add Source flow adds JinSB-format native tweak sources, theme and font .deb repositories and a custom wallpaper feed.\n- The Sileo browsers keep browsing, saved packages and local .deb import but link to Sources. The native tweak browser is read-only. The wallpaper catalogue takes its feed from Sources.\n- JinSB native sources and the native add option stay hidden outside iOS 27.0-27.2.1. The Sources screen remains available for app, .deb and wallpaper sources.\n\n## Backups survive reinstall\n\n- All backup folders now live in /private/var/mobile/Media/Samae/Backups, outside the app container.\n- Existing backups are migrated on launch and the old paths become symlinks. Deleting Samae removes only those links; reinstall Samae to see and restore the backups again.\n- Covered backups include status bar, preferences, tones, resolution, profiles, system actions, dialer, CarPlay wallpapers, badges, Icon Themes and their restore records, PosterBoard, layout, Control Center, daemons, Wallet cards, MobileGestalt, shortcut options, Clock Font, Keyboard Skin, keypad, App Sounds and Launch Images.\n- The normal reset keeps backups. Reset Everything Including Backups deletes the persistent folder.\n\n## Hidden SpringBoard Settings removed\n\n- The separate two-switch page and its Tools entry are gone.\n\n## Validation\n\n- 31 test files and 1,002 checks pass, including a compiled host migration test that deletes the simulated app container and verifies the links and data after reinstall.\n- No device testing was done for this batch; runtime behavior is compile and static checked only.\n\n## Build\n\n- Version 3.9.7 (42), arm64e.\n",
+      "items": [
+        {
+          "icon": "shippingbox.fill",
+          "title": "One Sources screen",
+          "detail": "Samae, JinSB, companion app and theme/font .deb sources in one labelled list with a single Add Source flow."
+        },
+        {
+          "icon": "externaldrive.fill",
+          "title": "Backups survive reinstall",
+          "detail": "Backups live outside the app container; reinstall Samae and restore the same originals."
+        },
+        {
+          "icon": "trash",
+          "title": "Hidden page removed",
+          "detail": "Hidden SpringBoard Settings no longer adds a separate two-key page."
+        },
+        {
+          "icon": "slider.horizontal.3",
+          "title": "No duplicate source editors",
+          "detail": "Sileo browsers, the wallpaper catalogue and the native tweak browser link to the unified Sources screen."
+        }
+      ]
+    },
+    {
+      "version": "3.9.6",
+      "date": "2027-01-01",
+      "notes": "# Samae 3.9.6\n\nSnowBoard Lite themes now apply through SpringBoard, Fonts gains Apply All, and the status bar gains Hide Airplane Mode.\n\n## SnowBoard Lite themes\n\n- Theme icons are applied to SpringBoard's live icon views instead of rebuilding app Assets.car files. Phone, Settings and other system apps with a matching icon are covered.\n- The shared icon map resolves bundle IDs, display names such as Phone.png and Settings.png, and common aliases. One apply session covers the whole theme; a respring restores the stock icons.\n- Restore Stock Icons returns every icon immediately. HideLabels from IconOptions.plist is applied in the same session.\n- Staging folders are removed when a theme is replaced or the screen closes.\n\n## Icon Themes\n\n- Real-icon mode uses the theme image for dark appearance too.\n- The installed-app list includes /Applications and /System/Applications, so Phone and Settings can be selected.\n- The batch continuation and failure reporting from 3.9.2 are kept.\n\n## A13 session safety\n\n- The A13 Legacy route allows one SpringBoard or target-process session per Samae launch. A second attempt is refused before the kernel is touched.\n- Theme Apply and Restore are disabled after that session is used, and the UI explains the one-session rule.\n- Duo devices keep sequential sessions and can apply another SpringBoard or status-bar change without reopening Samae.\n- On the test iPhone 11, the Legacy session's teardown also restarted SpringBoard, so the in-memory theme did not persist there.\n\n## Fonts Apply All\n\n- Font Overwrite gains Apply to all text targets for local fonts.\n- One apply replaces Regular, Mono and Italic, plus Chinese when the font has Chinese glyphs. Emoji is unchanged.\n\n## Hide Airplane Mode\n\n- The status bar's Hide Icons section gains a Hide Airplane Mode switch.\n- It writes a disabled airplaneModeEntry and is included in portable settings and reset.\n\n## Status bar live update\n\n- The Terminus fallback sends the archive bytes Samae already built directly into SpringBoard instead of asking SpringBoard to re-read StatusBarOverrides.archive.\n- The archive buffer and decoded record are owned across SpringBoard's remote calls and released after setData:. This fixes the decode failure on iOS 27.2.1 and avoids racing SpringBoard's own archiver writer.\n\n## Validation\n\n- Final Release build and 30 test files / 930 checks pass.\n- On a physical iPhone 11 running iOS 27.0.1 (24A446), the SnowBoard Lite themer applied Phone, Settings and Safari in 0.2 s, the status bar publisher decoded a 1424-byte archive containing Hide Airplane Mode through the new direct-data path, and the A13 gate refused a second session.\n- The status-bar probe ran decode-only so no live status-bar override was left behind.\n- The A13 Legacy session's pre-existing teardown failure (write64_exact during machine-flag restore) restarted SpringBoard after the themer session, so the in-memory theme did not survive for visual confirmation on A13.\n- The Duo path remains compile and static checked only because no Duo test device was available.\n\n## Build\n\n- Version 3.9.6 (41), arm64e.\n",
+      "items": [
+        {
+          "icon": "square.grid.2x2",
+          "title": "Phone and Settings themes",
+          "detail": "SnowBoard Lite applies icons to SpringBoard's live icon views in one session; a respring restores the stock icons."
+        },
+        {
+          "icon": "textformat",
+          "title": "Apply All fonts",
+          "detail": "Apply one font to Regular, Mono and Italic, plus Chinese when it has Chinese glyphs."
+        },
+        {
+          "icon": "airplane",
+          "title": "Hide Airplane Mode",
+          "detail": "New status-bar switch, included in portable settings and reset."
+        },
+        {
+          "icon": "arrow.triangle.2.circlepath",
+          "title": "One-session safety",
+          "detail": "The A13 limit is explained before a tweak starts; Duo devices can reuse SpringBoard sessions."
+        }
+      ]
+    },
+    {
+      "version": "3.9.5",
+      "date": "2027-01-01",
+      "notes": "# Samae 3.9.5\n\nupstream Terminus beta-10/beta-11 and JinSB 2.3.2: more devices, sequential SpringBoard sessions, new Home Screen tweaks and two new native tweaks.\n\n## Terminus engine and devices\n\n- Synced the Terminus integration to upstream Terminus beta-11, on top of the beta-9 port.\n- The profile database now has 897 exact device/build profiles (up from 560), with the full iPhone/iPad target matrix, iPhone 18 Pro and iPad mini A20 Pro build support, exact offsets for 29 more pairs, the iPad Pro 13-inch (M5) 24A5390f layout and M5 thread offsets.\n- Derived-layout diagnostics are included in the shareable log, and the device prober reports the live ANE subtype.\n- The support matrix lists 162 Supported, 323 Experimental, 383 beta file-tools and 29 blocked pairs.\n- Samae keeps its hardware-validated iPhone 11 A13 redirect plan instead of upstream's unverified H13 candidate.\n\n## Sequential SpringBoard sessions\n\n- The in-process Duo worker keeps its listener alive and serves sessions one after another.\n- After a tweak, Live Tweaks or App Decrypt finishes you can start another without reopening Samae. Text and errors now say so.\n- A quarantined or exited worker still asks for a new app process.\n- The socket carrier's mach-guard fields are restored and a retained handler that only needs a reopen is reopened.\n\n## Hotspot TTL / Hop Limit\n\n- Device Tweaks gains a Hotspot TTL / Hop Limit section: set both defaults to 63 or restore 64.\n- The addresses are resolved from the exact kernelcache's sysctl table; both are required and each write is read back. The tool reports the read-back values if a write is incomplete.\n- A respring keeps the values; a restart resets both to 64.\n\n## More Home Screen and Dock tweaks\n\n- Circle Icons with 60 to 100 percent roundness.\n- Disable Today View, and an option to keep the empty page slider when hiding page dots.\n- Icon Layout Backup: save and keep saving, restore, or restore the layout from before the last restore.\n- iPad Dock options: recent-apps count from 1 to 8, and switches for recent apps and the App Library button.\n- SBCustomizer sets the grid on both screens of an iPhone Duo.\n- Hide Dock Background hooks the Duo platter's glass methods before swapping views, so both screens work.\n\n## Cylinder\n\n- The new upstream Cylinder handles the inner Duo screen in both orientations, moved icons, the first page while pulled aside and editing.\n- Page positions follow the visible pages and the real icon grid.\n- Samae keeps Arrange Pages and Home Layout Extras.\n\n## Status bar, overlays and fixes\n\n- NiceBar Lite's layout engine takes upstream geometry: Dynamic Island constants, display corner radius, corner-aware side margins, per-slot offsets and background opacity. Samae's default layout keeps its slots, uses 0.92 opacity and leaves the offsets at zero.\n- NSBar gains a transparent text-only mode, for one apply and Live Tweaks.\n- Font Overwrite keeps a color font's COLR and CPAL tables.\n- Locked App Previews and RemoteObjC fall back to CoreFoundation symbol lookup when dlsym is unavailable, such as in LiveContainer.\n- FastLockX Lite no longer unlocks on a stale authentication state after wake.\n\n## JinSB 2.3.2\n\n- Fonts replaces SpringBoard's font with a system font or a font imported into On My iPhone > Samae > Fonts.\n- KeyboardStyle gives the keyboard black, picture or colour keys in every app and covers the suggestion row.\n- The runtime reads SpringBoard's view lists from a copy made in one turn and leaves out layout constraints iOS would refuse.\n- JinSB's kernelcache refetch is not copied: Samae's Terminus engine downloads the exact kernelcache first.\n- The Fonts helper uses the Samae-named samae_font symbol; generated assemblies still do not link CydiaSubstrate.\n\n## Not ported\n\n- The upstream app's own UI, installer, queue bar, source entries, telemetry and auto-apply Launch Options. The Hotspot tool is a manual Device Tweaks section.\n- Its removal of Arrange Pages and its live-tweak retirement are specific to its architecture; Samae keeps both.\n- The upstream A13 H13 redirect candidate is not used because Samae's H12 plan is validated on hardware.\n- Circle Icons is not refitted automatically after an SBCustomizer or Home Layout change; apply it again.\n\n## Validation\n\n- Final Release build and 29 test files / 871 checks pass.\n- On a physical iPhone 11 running iOS 27.0.1 (24A446), the merged engine reached KRW on the socket carrier and read the kernel header. The device probe read the default IPv4 TTL and IPv6 Hop Limit as 64, set both to 63 and restored both to 64, with matching read-backs.\n- The Duo sequential-session route, iPad and iPhone Duo-only tweaks and the automatic Cylinder refit are compile and static checked only.\n\n## Build\n\n- Version 3.9.5 (40), arm64e.\n",
+      "items": [
+        {
+          "icon": "cpu",
+          "title": "897 device profiles",
+          "detail": "Full iPhone and iPad target matrix, including iPhone 18 Pro, iPad mini A20 Pro and iPad Pro 13-inch (M5)."
+        },
+        {
+          "icon": "arrow.triangle.2.circlepath",
+          "title": "Sequential sessions",
+          "detail": "Run another SpringBoard or target-process tweak without reopening Samae."
+        },
+        {
+          "icon": "wifi",
+          "title": "Hotspot TTL",
+          "detail": "Set the default IPv4 TTL and IPv6 Hop Limit to 63 or restore 64, with kernelcache-resolved addresses and read-back checks."
+        },
+        {
+          "icon": "circle.circle",
+          "title": "Circle Icons and Today View",
+          "detail": "New one-shots: Circle Icons with a roundness slider, Disable Today View and an empty page-slider option."
+        },
+        {
+          "icon": "square.and.arrow.down.on.square",
+          "title": "Icon Layout Backup",
+          "detail": "Save and keep saving, restore, and restore the layout from before the last restore."
+        },
+        {
+          "icon": "rectangle.on.rectangle",
+          "title": "iPad Dock options",
+          "detail": "Choose 1 to 8 recent apps and show or hide recent apps and the App Library button."
+        },
+        {
+          "icon": "arrow.3.trianglepath",
+          "title": "Cylinder on iPhone Duo",
+          "detail": "Inner screen in both orientations, moved icons, first page while pulled aside and editing."
+        },
+        {
+          "icon": "textformat.size",
+          "title": "JinSB 2.3.2",
+          "detail": "New Fonts and KeyboardStyle native tweaks, plus the list-read and constraint fixes."
+        }
+      ]
+    },
+    {
       "version": "3.9.4",
       "date": "2026-12-31",
       "notes": "# Samae 3.9.4\n\nSileo repositories and Debian packages for themes and fonts, with saved downloads for later.\n\n## Sileo repositories\n\n- Add any repository by its root URL. https://siieo.github.io/ is included by default.\n- Samae reads Packages indexes compressed with xz, gzip, bzip2 or lzma and lists only theme and font packages; it does not install Sileo tweaks.\n\n## Theme packages\n\n- SnowBoard Lite and Icon Themes share one browser for repositories and local .deb files.\n- Every .theme folder in a package is extracted, including packages with several variants such as FelicityPro, and saved under On My iPhone > Samae > Themes.\n- The native Themes tweak reads the same folder.\n\n## Font packages\n\n- Font Overwrite accepts local .deb files and has its own Sileo font browser.\n- .ttf, .ttc, .otf and .otc fonts are added to the persistent local font library.\n- The original .deb is verified against the repository's size and SHA-256/MD5 checksum.\n\n## Saved downloads\n\n- Original .deb files are kept in Samae > Packages; package records and repositories survive relaunches.\n- Reuse a saved package without downloading again, or swipe to delete it. Downloaded themes also appear in SnowBoard Lite's Saved Themes list.\n\n## Validation\n\n- On a physical iPhone 11, the Nezuko repository returned 240 packages (25 theme, 42 font). Stacks produced Stacks.theme with 124 Icon Themes-compatible icons; Galaxy Font produced ADTTime.ttc for Font Overwrite; the local FelicityPro .deb produced six themes; three saved records survived a relaunch.\n- Terminus reached a live KRW session and consumed its sandbox tokens during the same tests.\n\n## Limits\n\n- zstd-compressed packages report a specific unsupported-archive error. xz, gzip, bzip2 and lzma are supported.\n\n## Build\n\n- Version **3.9.4 (39)**, arm64e.\n",

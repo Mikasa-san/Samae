@@ -1,0 +1,76 @@
+{
+  "addresses": {},
+  "build": "24A435",
+  "chip": "M2",
+  "device": "iPad Air 11-inch (M2)",
+  "evidence": {
+    "allproc": "0xfffffe000b7d8540",
+    "allproc_source": "XPF kernelSymbol.allproc on the exact iPad14,8 24A435 kernelcache (sha256 65d4323660ed06e149160282592c5a2f1c6bbee10e1b13fb80a485ba755a9d63); source=Apple RC IPSW",
+    "hwx_cpu_subtype": 5,
+    "ios_offsets_db_crosscheck": null,
+    "notes": [
+      "Derived offline from the exact Apple kernelcache; no dynamic offsets database was used.",
+      "Unverified on hardware. Offered only through Experimental mode (SamaeTerminusExperimental opt-in).",
+      "Static struct offsets are seeds; rc_layout.m resolves process, task, thread, and IPC layout from the live kernel."
+    ],
+    "pid_hash_descriptor": "0x0",
+    "platform_task_policy": "0x0",
+    "rcfinder_reference": {
+      "build": "24A446",
+      "machine": "iPad14,1",
+      "target": "24A446H18Phone14"
+    },
+    "rcfinder_stats": {
+      "check_by_hand": 13,
+      "inherited_or_unresolved": 11,
+      "likely": 15,
+      "solid": 21,
+      "total_fields": 60
+    },
+    "remote_call_offsets": "Samae/terminus/sources/krw/offsets_24a94425.h (KRWDuoRemoteCallTarget24A435iPad14_8)",
+    "tool": "OffsetFinder2 + rcfinder + XPF (offline kernelcache analysis)"
+  },
+  "firmware": {
+    "version": "27.0"
+  },
+  "hwx_cpu_subtype": 5,
+  "kernel_sha256": "65d4323660ed06e149160282592c5a2f1c6bbee10e1b13fb80a485ba755a9d63",
+  "machine": "iPad14,8",
+  "remotecall": "KRWDuoRemoteCallTarget24A435iPad14_8",
+  "runtime_validated": false,
+  "schema": 1,
+  "source": {
+    "kernelcache_url": "https://updates.cdn-apple.com/2026FallFCS/2ce40660-5426-41a8-af51-81c271ea85ef/iPad_Air_M2_27.0_24A435_Restore.ipsw",
+    "method": "HTTP range partial zip (ipsw extract --kernel --remote)"
+  },
+  "status": "candidate derived offline from the exact iPad14,8 24A435 kernelcache (OffsetFinder2, rcfinder, XPF allproc); admitted only via Experimental mode; not run on hardware",
+  "templates": [
+    {
+      "name": "read_s5_template",
+      "sha256": "ef3ebb89ef0c1b8b6cbd6abbe72ec41566f9999e97697b9d76639006173b27c5",
+      "size": 65536
+    },
+    {
+      "name": "write_max_template",
+      "sha256": "e42142a4703dc6f575eda8ce3b3044a77a4b35b51b22a731455c3585d188e280",
+      "size": 81920
+    },
+    {
+      "name": "write_exact6_template",
+      "sha256": "8c176a4379c7c7ad30558ba5452c3f1f573f7b3bb430ddff48ae14a08cc8b636",
+      "size": 81920
+    },
+    {
+      "name": "zero_s5_template",
+      "sha256": "a24ba479c52678adc3c1daf795517ae7a32666e747e7baf91ed53ce69cdfc7ec",
+      "size": 65536
+    }
+  ],
+  "templates_validated": false,
+  "terminus_plan": {
+    "carrier": null,
+    "geometry_class": "redirect",
+    "plan_supported": true,
+    "unsupported_reasons": []
+  }
+}

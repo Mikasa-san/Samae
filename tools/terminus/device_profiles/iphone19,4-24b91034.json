@@ -8,7 +8,7 @@
   "kernel_sha256": "76c97588efa58617be1efcd4281ee207255fbd4ad8e3cf4354b21d07a9e2fef4",
   "hwx_cpu_subtype": 11,
   "runtime_validated": false,
-  "status": "iPhone Duo 27.2.1 target; admitted by the allowlist, not confirmed on a device",
+  "status": "iPhone Duo 27.2.1 target; admitted by the allowlist, not confirmed with Samae",
   "terminus_plan": {
     "carrier": null,
     "geometry_class": "legacy",

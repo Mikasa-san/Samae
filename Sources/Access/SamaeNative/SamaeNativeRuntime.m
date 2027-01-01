@@ -62,9 +62,10 @@ UIViewController *SamaeNativeRuntimeCreateViewController(void) {
     return tabs;
 }
 
-UIViewController *SamaeNativeRuntimeCreateSourcesViewController(void (^onClose)(void)) {
+UIViewController *SamaeNativeRuntimeCreateSourcesBrowserViewController(void (^onClose)(void)) {
     SamaeNativeRuntimeLoadOnce();
     SourcesViewController *sources = [SourcesViewController new];
+    sources.readOnly = YES;
     UINavigationController *navigation = [[UINavigationController alloc]
         initWithRootViewController:sources];
     if (onClose) {

@@ -46,6 +46,8 @@ bool TerminusA13LegacyLastCallOK(void);
 
 /// True when teardown was not proven clean and a device restart is required.
 bool TerminusA13LegacyNeedsRestart(void);
+// A Legacy session has already been installed in this app launch.
+bool TerminusA13LegacySessionUsed(void);
 
 NS_ASSUME_NONNULL_END
 

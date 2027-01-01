@@ -3,6 +3,7 @@
 #import "CacheTokenAccess.h"
 #import "Terminus/SamaeTerminusBridge.h"
 #import "Terminus/SamaeTerminusTweaks.h"
+#import "Terminus/Tweaks/SamaeTerminusIconThemeMap.h"
 #import "Terminus/Utils/SamaeTerminusProcessTelemetry.h"
 #import "Terminus/Tweaks/SamaeTerminusDaemonCatalog.h"
 #import "Terminus/Tweaks/SamaeTerminusAppDecrypt.h"
@@ -19,3 +20,4 @@
 #import "../SamaeStudio/Bridge/CSStoreResolver.h"
 #import "SystemAppIcons.h"
 #import "SamaeNative/SamaeNativeRuntime.h"
+#import "SamaeNative/runtime/Sources.h"

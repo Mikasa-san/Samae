@@ -71,27 +71,50 @@ static int is_arm64e(NSString *file) {      // apps from the App Store are arm64
 }
 
 // ---------------- entering an app ----------------
-static void kernel_part(void) { int r = gNow->bootstrap(); app_log(r == 2 ? "[APPS] the app's threads are prepared" : "[APPS] the app could not be prepared"); }
+// The keyboard of every app is shown by one process, InputUI (the keys are drawn by the app). It is not opened like an app: it wakes when a keyboard is
+// asked for, so this app asks for one.
+NSString *const KeyboardApp = @"com.apple.InputUI";
+static UITextField *gField;
+void show_keyboard(BOOL on) {
+    dispatch_sync(dispatch_get_main_queue(), ^{
+        if (!on) { if (gField.text.length) rl_log(@"[KEYBOARD] typed: %@", gField.text); [gField resignFirstResponder]; [gField removeFromSuperview]; gField = nil; return; }
+        UIWindow *w = nil; for (UIWindowScene *sc in UIApplication.sharedApplication.connectedScenes) if ([sc isKindOfClass:UIWindowScene.class]) w = w ?: sc.keyWindow ?: sc.windows.firstObject;
+        gField = gField ?: [[UITextField alloc] initWithFrame:CGRectMake(-50, 0, 10, 10)]; [w addSubview:gField]; [gField becomeFirstResponder]; });
+}
+static void kernel_part(void) { int r = gNow->bootstrap(); if (r == 0) *gNow->armed = 1; app_log(r == 2 || r == 0 ? "[APPS] the app's threads are prepared" : "[APPS] the app could not be prepared"); }
 static NSString *enter(NSString *bundle) {
     if (!g_rl_ready) return T(@"Tap Inject on the Log tab first.");
-    if (engine_of(bundle)) { open_app(bundle, NO); return nil; }
+    BOOL keyboard = [bundle isEqualToString:KeyboardApp];
+    if (engine_of(bundle)) { if (!keyboard) open_app(bundle, NO); return nil; }
     engine *e = NULL; for (int i = 0; i < NE && !e; i++) if (!gE[i].used) e = &gE[i];
     if (!e) return T(@"This run of Samae has entered as many apps as it can. Close Samae, open it again and tap Inject.");
     TargetApp *a = nil; @try { a = describe([(id)rl_getClass("LSApplicationProxy") applicationProxyForIdentifier:bundle]); if (a) locations(a); } @catch (id x) { rl_log(@"[APPS] %@: %@", bundle, x); }
-    if (!a.path.length || !a.container.length) return T(@"This app is not installed.");
+    if (!a.path.length) return T(@"This app is not installed.");
+    if (!a.container.length) return T(@"Apps that come with iOS are not supported.");
+    if (keyboard && !pid_of(bundle)) { show_keyboard(YES); for (int i = 0; i < 20 && !pid_of(bundle); i++) usleep(250000); show_keyboard(NO); sleep(1); }
     if (!pid_of(bundle)) {          // it has to run, asleep behind this app
         rl_log(@"[APPS] starting %@ in the background", a.name); open_app(bundle, YES);
         for (int i = 0; i < 40 && !pid_of(bundle); i++) usleep(250000);
         if (!pid_of(bundle)) return T(@"The app could not be started. Open it once, come back and try again.");
         sleep(4);
     }
-    int e64 = is_arm64e([a.path stringByAppendingPathComponent:a.executable]);
+    int e64 = keyboard ? 2 : is_arm64e([a.path stringByAppendingPathComponent:a.executable]);
     rl_log(@"[APPS] entering %@ (%@, pid %d, %s)", a.name, bundle, pid_of(bundle), e64 ? "arm64e" : "arm64");
     e->used = 1; gNow = e; e->bundle = CFBridgingRelease(CFRetain((__bridge CFTypeRef)[bundle copy])); static NSMutableArray *kept; if (!kept) kept = [NSMutableArray array]; [kept addObject:e->bundle];
     e->set_target(a.executable, bundle, a.container, e64); *e->armed = 0;
     // The app stands still while its threads are looked at: a thread that ends in that time leaves freed memory behind, and
     // reading that is a kernel panic (three of them on 31 Dec 2026, in apps that had just been started).
-    int pid = pid_of(bundle); if (!pid || (int)rl_c("kill", 2, (uint64_t)pid, (uint64_t)SIGSTOP)) { e->used = 0; e->bundle = nil; return T(@"The app could not be prepared, see the Log tab. Close it, open it again and try once more."); }
+    int pid = pid_of(bundle);
+    if (keyboard) {         // it keeps running, with its keyboard on this screen; asking for another kind of keyboard makes its main thread run
+        __block BOOL over = NO; show_keyboard(YES); sleep(2);
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{ for (int i = 0; !over && i < 60; i++) { usleep(1500000); if (over) break;
+            dispatch_async(dispatch_get_main_queue(), ^{ gField.keyboardType = gField.keyboardType == UIKeyboardTypeNumberPad ? UIKeyboardTypeDefault : UIKeyboardTypeNumberPad; [gField reloadInputViews]; }); } });
+        kernel_run(kernel_part); over = YES;
+        int bad = !*e->armed || e->channel() || e->start(); show_keyboard(NO);
+        if (bad) { e->used = 0; e->bundle = nil; return T(@"The keyboard could not be prepared, see the Log tab. Try once more."); }
+        rl_log(@"[APPS] === tweaks run in the keyboard ==="); return nil;
+    }
+    if (!pid || (int)rl_c("kill", 2, (uint64_t)pid, (uint64_t)SIGSTOP)) { e->used = 0; e->bundle = nil; return T(@"The app could not be prepared, see the Log tab. Close it, open it again and try once more."); }
     usleep(300000); kernel_run(kernel_part);
     if ((int)rl_c("kill", 2, (uint64_t)pid, (uint64_t)SIGCONT)) rl_log(@"[APPS] %@ could not be woken again: close it", a.name);
     if (!*e->armed) { e->used = 0; e->bundle = nil; return T(@"The app could not be prepared, see the Log tab. Close it, open it again and try once more."); }
@@ -120,4 +143,5 @@ BOOL tweak_script_is_running(NSString *identifier) {
     engine *e = engine_of(app); return e && e->is_running(identifier);
 }
 NSString *app_eval(NSString *code) { return gNow && *gNow->ready ? gNow->eval(code) : @"no app entered"; }
+NSString *app_eval_in(NSString *bundle, NSString *code) { engine *e = engine_of(bundle); return e ? e->eval(code) : @"not entered"; }
 NSString *app_hook_stats(void) { return gNow && *gNow->ready ? gNow->stats() : @"no app entered"; }

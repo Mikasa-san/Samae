@@ -432,8 +432,11 @@ static NSMutableDictionary<NSString *, NSData *> *fp_adapt_tables(NSDictionary<N
     NSMutableDictionary<NSString *, NSData *> *out = [NSMutableDictionary dictionary];
     // The system font's identity.
     for (NSString *tag in @[ @"fvar", @"avar", @"STAT", @"trak", @"meta" ]) if (t[tag]) out[tag] = t[tag];
-    // The new font's glyphs and metrics.
-    for (NSString *tag in @[ @"cmap", @"maxp", @"OS/2", @"post", @"GSUB", @"GDEF", @"GPOS", @"gasp" ]) if (s[tag]) out[tag] = s[tag];
+    // The new font's glyphs and metrics. COLR and CPAL come along so a color
+    // font stays a color font: they reference glyphs by ID, and the scaled
+    // glyf keeps every glyph at its ID, so the layer outlines scale with the
+    // base ones and the palette needs no scaling at all.
+    for (NSString *tag in @[ @"cmap", @"maxp", @"OS/2", @"post", @"GSUB", @"GDEF", @"GPOS", @"gasp", @"COLR", @"CPAL" ]) if (s[tag]) out[tag] = s[tag];
     if (!out[@"gasp"] && t[@"gasp"]) out[@"gasp"] = t[@"gasp"];
     out[@"name"] = targetNames && t[@"name"] ? t[@"name"]
                                              : fp_merged_names(s[@"name"], t[@"name"], fp_axis_name_ids(t[@"fvar"], t[@"STAT"]));

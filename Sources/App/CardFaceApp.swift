@@ -28,8 +28,12 @@ struct SamaeApp: App {
             ThemeStyle.bannerOpacityKey: ThemeStyle.defaultBannerOpacity,
         ])
         StorageMigration.run()
-        AppDataReset.applyPending()
         Hotd0g.consumeSavedTokens()
+        // Move existing backups out of the app container before any tool can
+        // write to them. On a fresh install this recreates the links so backups
+        // left behind by a deleted Samae are visible again.
+        _ = SamaePersistentBackups.prepare()
+        AppDataReset.applyPending()
         UIDocumentPickerViewController.samaeInstallFolderPickerFix()
     }
 

@@ -32,7 +32,9 @@ check("instruction == 0xd503237fu" in layout
 check("KRWCodeWord(code, offset + 8) == 0x52800509u" in layout
       and "KRWCodeWord(code, offset + 12) == 0x9ba922e8u" in layout,
       "the host-statistics scan recognises the 27.0 beta umaddl pattern")
-check("beta ? KRWADRPAdd(pc, KRWCodeWord(code, offset)," in layout,
+check("} else if (beta) {" in layout
+      and "KRWADRPAdd(pc, KRWCodeWord(code, offset)," in layout
+      and "KRWCodeWord(code, offset + 4), &cache) &&" in layout,
       "the beta pattern decodes its cache address from the right instruction pair")
 
 # Beta 1/2 are known to take extra objects out of the forged context.

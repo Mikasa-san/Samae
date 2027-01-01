@@ -62,7 +62,7 @@
     "proof": "KRW PROOF PASS total_ms=62270; KWRITE 0xfffffff044613813 size=0xd unaligned=1 cross_qword=1 neighbors=preserved restore=exact"
   },
   "schema": 1,
-  "status": "community-submitted; author reports kernel R/W on a physical iPhone 14 Pro (Terminus PR #37); not run on a device. RemoteCall target added from the exact kernelcache; not hardware-tested.",
+  "status": "community-submitted; author reports kernel R/W on a physical iPhone 14 Pro (Terminus PR #37); not run with Samae. RemoteCall target added from the exact kernelcache; not hardware-tested.",
   "templates_validated": true,
   "remotecall": "KRWDuoRemoteCallTarget24B119A16Pro"
 }

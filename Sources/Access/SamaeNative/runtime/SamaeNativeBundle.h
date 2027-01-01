@@ -6,7 +6,7 @@
 #import <mach-o/loader.h>
 
 // The upstream runtime tag embedded in this framework.
-#define SAMAENATIVE_RUNTIME_VERSION @"2.1.2"
+#define SAMAENATIVE_RUNTIME_VERSION @"2.3.2"
 #ifdef __cplusplus
 extern "C" {
 #endif

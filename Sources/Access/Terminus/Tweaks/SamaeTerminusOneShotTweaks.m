@@ -46,7 +46,7 @@ static bool ds_use_applib_a13_fastpath(void)
 // Numbers are hex strings: signed IMPs don't fit a plist integer.
 static NSString *const kSamaeTerminusJournalKey = @"SamaeTerminusJournal";
 static NSString *const kSamaeTerminusTweakNames[SamaeTerminusTweakCount] = {
-    @"applib", @"flyin", @"dots", @"wake", @"backlight", @"doubletap", @"drag", @"dockbg", @"pagedots",
+    @"applib", @"flyin", @"dots", @"wake", @"backlight", @"doubletap", @"drag", @"dockbg", @"pagedots", @"todayview",
 };
 static int g_ds_journal_tweak = -1;
 
@@ -1243,33 +1243,28 @@ static bool ds_set_floating_dock_background_hidden(uint64_t dock, bool hidden)
     if (r_responds_main(platter, "setHasShadow:")) r_msg2_main(platter, "setHasShadow:", 0, 0, 0, 0);
     if (r_is_objc_ptr(shadow)) r_msg2_main(shadow, "setHidden:", 1, 0, 0, 0);
 
-    // 466x678 points outside, 951x669 inside: go by the short side, which stays
-    // the same when the phone is turned.
-    struct { double x, y, w, h; } bounds = {0};
-    uint64_t window = r_msg2_main(dock, "window", 0, 0, 0, 0);
-    bool ok = r_is_objc_ptr(window) &&
-        r_msg2_main_struct_ret(window, "bounds", &bounds, sizeof(bounds), NULL, 0, NULL, 0, NULL, 0, NULL, 0);
-    double side = bounds.w < bounds.h ? bounds.w : bounds.h;
-    if (ok && side > 0 && side < 600) {
-        ok = ds_move_dock_off_platter(dock, platter, glass, icons);
-        if (!ok) ds_show_floating_dock_background(dock, platter, ivar);
-    }
+    // SBFloatingDockPlatterView itself draws Liquid Glass on both Duo screens
+    // (inner and outer): move the icon container into a plain sibling view
+    // pinned to the platter and hide the platter.
+    bool ok = ds_move_dock_off_platter(dock, platter, glass, icons);
+    if (!ok) ds_show_floating_dock_background(dock, platter, ivar);
     if (ok) ds_layout_floating_dock(dock);
     ds_log_dock_parents(icons, 0);
-    printf("[DST:DOCK] floating 0x%llx %.0fx%.0f hidden=%d\n", dock, bounds.w, bounds.h, ok);
+    printf("[DST:DOCK] floating 0x%llx hidden=%d\n", dock, ok);
     return ok;
 }
 
 static bool ds_set_floating_docks_background_hidden(const uint64_t *docks, int count, bool hidden)
 {
+    // Hook before swapping and calling ds_layout_floating_dock() so layout
+    // cannot paint glass back onto the fresh plain view.
+    bool kept = true;
+    if (hidden)
+        kept = ds_force_method_zero("UIView", "sbh_applyDockGlassWithUserInterfaceStyle:") &&
+               ds_force_method_zero("UIView", "sbh_applyDockGlassWithGrouping:userInterfaceStyle:");
     bool ok = true;
     for (int i = 0; i < count; i++) ok = ds_set_floating_dock_background_hidden(docks[i], hidden) && ok;
-    // iOS sets the glass again when light/dark changes: make that do nothing.
-    // The undo has put these methods back by now.
-    if (hidden && ok)
-        ok = ds_force_method_zero("UIView", "sbh_applyDockGlassWithUserInterfaceStyle:") &&
-             ds_force_method_zero("UIView", "sbh_applyDockGlassWithGrouping:userInterfaceStyle:");
-    return ok;
+    return ok && kept;
 }
 
 static bool ds_set_dock_background_hidden(bool hidden)
@@ -1329,6 +1324,76 @@ bool SamaeTerminusTweakHideDockBackgroundInSession(void)
     return ds_set_dock_background_hidden(true);
 }
 
+// Gives the class its own copy of a method it inherits, so that replacing it
+// leaves the other subclasses alone. Harmless when it has one already.
+static bool ds_own_method(const char *className, const char *superName, const char *selectorName)
+{
+    uint64_t cls = r_class(className), super = r_class(superName), selector = r_sel(selectorName);
+    if (!r_is_objc_ptr(cls) || !r_is_objc_ptr(super) || !selector) return false;
+    uint64_t inherited = r_dlsym_call(R_TIMEOUT, "class_getInstanceMethod", super, selector, 0, 0, 0, 0, 0, 0);
+    if (!inherited) return false;
+    uint64_t imp = r_dlsym_call(R_TIMEOUT, "method_getImplementation", inherited, 0, 0, 0, 0, 0, 0, 0);
+    uint64_t types = r_dlsym_call(R_TIMEOUT, "method_getTypeEncoding", inherited, 0, 0, 0, 0, 0, 0, 0);
+    if (!imp || !types) return false;
+    r_dlsym_call(R_TIMEOUT, "class_addMethod", cls, selector, imp, types, 0, 0, 0, 0);
+    uint64_t own = r_dlsym_call(R_TIMEOUT, "class_getInstanceMethod", cls, selector, 0, 0, 0, 0, 0, 0);
+    return r_last_call_ok() && own && own != inherited;
+}
+
+static uint64_t ds_page_slider(void)
+{
+    uint64_t rootView = ds_root_folder_view();
+    uint64_t accessory = rootView && r_responds_main(rootView, "scrollAccessoryView")
+        ? r_msg2_main(rootView, "scrollAccessoryView", 0, 0, 0, 0) : 0;
+    return r_is_objc_ptr(accessory) && r_responds_main(accessory, "showsGlassBackground") &&
+           r_responds_main(accessory, "setShowsGlassBackground:") &&
+           r_responds_main(accessory, "pageControl") &&
+           r_responds_main(r_msg2_main(accessory, "pageControl", 0, 0, 0, 0), "actsAsButton")
+        ? accessory : 0;
+}
+
+// 1 is UIPageControlBackgroundStyleProminent.
+static bool ds_page_slider_shown(uint64_t slider)
+{
+    uint64_t control = r_msg2_main(slider, "pageControl", 0, 0, 0, 0);
+    return (r_msg2_main(slider, "showsGlassBackground", 0, 0, 0, 0) & 0xff) != 0 &&
+           r_is_objc_ptr(control) && r_msg2_main(control, "backgroundStyle", 0, 0, 0, 0) == 1;
+}
+
+// The glass behind the dots. -[SBRootFolderView updatePageControlConfiguration]
+// turns it on for the Search button and while the Home Screen is edited, and
+// off again after that and when the screen turns. So: on once, and then the
+// setter does nothing. Folders have the same view but never call it.
+static bool ds_show_page_slider(void)
+{
+    uint64_t slider = ds_page_slider();
+    uint64_t control = slider ? r_msg2_main(slider, "pageControl", 0, 0, 0, 0) : 0;
+    if (!slider || !ds_own_method("SBIconListPageControl", "UIPageControl", "setBackgroundStyle:")) {
+        log_user("[PAGEDOTS] This iOS version can't keep the empty slider on screen. The dots are hidden.\n");
+        return false;
+    }
+    if (!ds_page_slider_shown(slider)) {
+        r_msg2_main(control, "setBackgroundStyle:", 1, 0, 0, 0);
+        r_msg2_main(slider, "setShowsGlassBackground:", 1, 0, 0, 0);
+    }
+    bool shown = ds_page_slider_shown(slider) && r_last_main_ok();
+    bool stays = shown && ds_force_method_zero("SBIconListPageControl", "setBackgroundStyle:") &&
+                 ds_force_method_zero("SBFolderScrollAccessoryView", "setShowsGlassBackground:");
+    printf("[DST:PAGEDOTS] slider shown=%d stays=%d\n", shown, stays);
+    return stays;
+}
+
+// The setters work again: SpringBoard decides.
+static void ds_release_page_slider(void)
+{
+    uint64_t rootView = ds_root_folder_view(), slider = ds_page_slider();
+    uint64_t control = slider ? r_msg2_main(slider, "pageControl", 0, 0, 0, 0) : 0;
+    if (!control || !r_responds_main(rootView, "updatePageControlConfiguration")) return;
+    r_msg2_main(control, "setBackgroundStyle:",
+                r_msg2_main(control, "actsAsButton", 0, 0, 0, 0) & 0xff, 0, 0, 0);
+    r_msg2_main(rootView, "updatePageControlConfiguration", 0, 0, 0, 0);
+}
+
 // An empty mask: nothing in the view is drawn, but it still gets touches.
 // Hiding the view, or alpha 0, also ends the fast swipe along the dots.
 static bool ds_set_view_masked(uint64_t view, bool masked)
@@ -1382,12 +1447,67 @@ static bool ds_set_page_dots_hidden(bool hidden)
     return ok && r_last_main_ok();
 }
 
-bool SamaeTerminusTweakHidePageDotsInSession(void)
+bool SamaeTerminusTweakHidePageDotsInSession(bool showSlider)
 {
+    // The option was changed, or SpringBoard has made a new Home Screen while
+    // the setters do nothing: start again from SpringBoard's own state.
+    if (SamaeTerminusTweakUndoPending(SamaeTerminusTweakPageDots)) {
+        uint64_t slider = ds_page_slider();
+        bool redo = slider && (showSlider ? !ds_page_slider_shown(slider)
+                                          : (r_msg2_main(slider, "showsGlassBackground", 0, 0, 0, 0) & 0xff) != 0);
+        if (redo && !SamaeTerminusTweakUndoInSession(SamaeTerminusTweakPageDots)) return false;
+    }
     SamaeTerminusJournalBegin(SamaeTerminusTweakPageDots);
     // Before the change, so an interrupted one can still be undone.
     ds_journal_record(@"x", 1, 0, 0, 0, 0, 0);
-    return ds_set_page_dots_hidden(true);
+    if (!ds_set_page_dots_hidden(true)) return false;
+    return !showSlider || ds_show_page_slider();
+}
+
+static bool g_ds_today_moved_pages = false;
+
+bool SamaeTerminusTweakTodayViewMovedPages(void)
+{
+    bool moved = g_ds_today_moved_pages;
+    g_ds_today_moved_pages = false;
+    return moved;
+}
+
+// -[SBRootFolderController setLeadingCustomViewPageHidden:] removes the page,
+// goes to the first icon page if the Today View is open, and lays out the pages
+// and their dots again.
+static bool ds_set_today_view_hidden(bool hidden)
+{
+    uint64_t ctrl = r_msg2_main(r_class("SBIconController"), "sharedInstance", 0, 0, 0, 0);
+    uint64_t mgr = r_is_objc_ptr(ctrl) ? r_msg2_main(ctrl, "iconManager", 0, 0, 0, 0) : 0;
+    uint64_t root = r_is_objc_ptr(mgr) ? r_msg2_main(mgr, "rootFolderController", 0, 0, 0, 0) : 0;
+    if (!r_is_objc_ptr(root) || !r_responds_main(root, "setLeadingCustomViewPageHidden:") ||
+        !r_responds_main(root, "isLeadingCustomViewPageHidden") ||
+        !r_responds_main(root, "leadingCustomViewController")) {
+        log_user("[TODAY] This iOS version doesn't let Samae remove the Today View page. Nothing was changed.\n");
+        return false;
+    }
+    if (!r_msg2_main(root, "leadingCustomViewController", 0, 0, 0, 0)) {
+        if (!r_last_main_ok()) return false;
+        if (hidden) log_user("[TODAY] The Today View isn't a page of the Home Screen on this device, so it can't be removed. Nothing was changed.\n");
+        return !hidden;
+    }
+    bool now = (r_msg2_main(root, "isLeadingCustomViewPageHidden", 0, 0, 0, 0) & 0xff) != 0;
+    if (!r_last_main_ok()) return false;
+    if (now != hidden) {
+        g_ds_today_moved_pages = true;
+        r_msg2_main(root, "setLeadingCustomViewPageHidden:", hidden, 0, 0, 0);
+        now = (r_msg2_main(root, "isLeadingCustomViewPageHidden", 0, 0, 0, 0) & 0xff) != 0;
+    }
+    printf("[DST:TODAY] hidden=%d wanted=%d\n", now, hidden);
+    return r_last_main_ok() && now == hidden;
+}
+
+bool SamaeTerminusTweakDisableTodayViewInSession(void)
+{
+    SamaeTerminusJournalBegin(SamaeTerminusTweakTodayView);
+    ds_journal_record(@"x", 1, 0, 0, 0, 0, 0);
+    return ds_set_today_view_hidden(true);
 }
 
 bool SamaeTerminusTweakHideNewAppDotsInSession(void)
@@ -2727,6 +2847,9 @@ bool SamaeTerminusTweakUndoInSession(SamaeTerminusTweak tweak)
         if (!ds_set_dock_background_hidden(false)) return false;
     } else if (tweak == SamaeTerminusTweakPageDots && entries.count) {
         if (!ds_set_page_dots_hidden(false)) return false;
+        ds_release_page_slider();
+    } else if (tweak == SamaeTerminusTweakTodayView && entries.count) {
+        if (!ds_set_today_view_hidden(false)) return false;
     } else if (tweak == SamaeTerminusTweakAppLibrary && restored > 0) {
         uint64_t clsIC = r_class("SBIconController");
         uint64_t ctrl = r_is_objc_ptr(clsIC) ? r_msg2(clsIC, "sharedInstance", 0, 0, 0, 0) : 0;

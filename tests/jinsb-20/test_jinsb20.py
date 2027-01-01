@@ -25,8 +25,8 @@ def text(path):
 # ---------------------------------------------------------------------------
 # JinSB 2.0 runtime
 # ---------------------------------------------------------------------------
-check('#define SAMAENATIVE_RUNTIME_VERSION @"2.1.2"' in text(RUNTIME / "SamaeNativeBundle.h"),
-      "the native runtime identifies as JinSB 2.1.2")
+check('#define SAMAENATIVE_RUNTIME_VERSION @"2.3.2"' in text(RUNTIME / "SamaeNativeBundle.h"),
+      "the native runtime identifies as JinSB 2.3.2")
 hook = text(RUNTIME / "Hook.m")
 inject = text(RUNTIME / "Inject.m")
 pump = text(RUNTIME / "Pump.m")
@@ -131,17 +131,18 @@ check('!p[@"app"]' in text(RUNTIME / "PrefsUI.m"),
 # ---------------------------------------------------------------------------
 tools = text(SRC / "App/ToolsView.swift")
 supported = tools.find("if SamaeTerminusAccess.isSupported {")
-native_group = tools.find('let nativeGroup = ToolGroup(title: "Tweaks & Sources"')
+native_group = tools.find('let nativeGroup = ToolGroup(title: "Native Tweaks"')
 terminus_user = tools.find("if model.isTerminusUser {")
 first_terminus_tool = tools.find("SamaeTerminusSpringBoardTweakTool(")
 check(supported != -1 and native_group != -1
-      and tools.count('ToolGroup(title: "Tweaks & Sources"') == 1
+      and tools.count('ToolGroup(title: "Native Tweaks"') == 1
       and supported < native_group,
-      "Tweak Sources and Samae Native Runtime are only built inside the iOS 27.0–27.2.1 gate")
-check(tools.count("SamaeNativeTool()") == 1 and tools.count("SamaeNativeSourcesTool()") == 1
+      "Samae Native Runtime is only built inside the iOS 27.0–27.2.1 gate")
+check(tools.count("SamaeNativeTool()") == 1
+      and "SamaeNativeSourcesTool()" not in tools
       and tools.find("SamaeNativeTool()") > supported
-      and tools.find("SamaeNativeSourcesTool()") > supported,
-      "both native runtime entry points are inside that gate")
+      and tools.find("SamaeNativeTool()") > supported,
+      "the native runtime is gated and source management moved to Settings > Sources")
 check(terminus_user != -1 and first_terminus_tool > terminus_user
       and tools.count("SamaeTerminusSpringBoardTweakTool(") > 0,
       "every Terminus tool group remains gated on active Terminus access")
@@ -173,15 +174,15 @@ check("## 3.9.0" in changelog and "JinSB 2.0" in changelog
       and "27.0–27.2.1" in changelog and "Facebook Plus Lite" in changelog,
       "CHANGELOG has the 3.9.0 JinSB 2.0 and gating entry")
 notice = text(NATIVE / "NOTICE-JinSB.txt")
-check("Runtime version: 2.1.2" in notice
+check("Runtime version: 2.3.2" in notice
       and "d3cc88e297a71fb51b4ffc5b0598dc52fc951335" in notice
       and "Prior baseline: tag 2.0 (83559cc1d66def7ddd465d0cb57798d9bd9bd337)" in notice
       and "AppEngine" in notice and "Facebook Plus Lite" in notice,
-      "the JinSB notice records the 2.0 baseline and 2.1.2 app engine and tweaks")
+      "the JinSB notice records the prior baselines and the 2.3.2 runtime")
 notices = text(ROOT / "THIRD_PARTY_NOTICES.md")
-check("version **2.1.2**" in notices and "Facebook Plus" in notices
+check("version **2.3.2**" in notices and "Facebook Plus" in notices
       and "NeoFreeBird" in notices and "YouTube-X" in notices,
-      "third-party notices credit JinSB 2.1.2 and the app tweak upstreams")
+      "third-party notices credit JinSB 2.3.2 and the app tweak upstreams")
 doc = text(ROOT / "docs/jinsb-review.md")
 check("JinSB 2.0 app targets and injector safety" in doc
       and "RL_APP_ENGINE" in doc and "TH_OPT_IDLE" in doc,

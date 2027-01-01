@@ -15,13 +15,19 @@ static BOOL gTerminusDuoGeneralAttached = NO;
 static NSString * const kTerminusDuoSpringBoardPIDKey =
     @"SamaeTerminusSpringBoardPID";
 
-// The worker accepts one connection and then ends, so a process gets one
-// session. Connecting again retries for five minutes with nobody listening.
+// The worker now serves sequential sessions for the life of this app process,
+// so a clean session end no longer uses up the worker. It is only "used up"
+// once it has been started and has exited (for example, because the listener
+// could not be created). A worker that is still starting up has not exited.
 static BOOL gTerminusDuoWorkerUsed = NO;
 
 BOOL TerminusDuoSessionUsedUp(void) {
-    return !terminus_backend_is_helper_client() && gTerminusDuoWorkerUsed &&
-           !TerminusDuoGeneralSessionActive();
+    if (terminus_backend_is_helper_client()) return NO;
+    if (TerminusDuoGeneralSessionActive()) return NO;
+    // A quarantined worker must not serve another session; the target needs
+    // a reboot, not a new connection.
+    if (krw_duo_worker_io_quarantined()) return YES;
+    return gTerminusDuoWorkerUsed && RCDuoWorkerIOServerExited();
 }
 
 static void TerminusDuoStartWorker(void) {

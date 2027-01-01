@@ -125,6 +125,7 @@ struct StatusBarConfig: Equatable, Codable {
     var hideBattery = false
     var hideClock = false
     var hideTethering = false
+    var hideAirplane = false
 
     init() {}
 
@@ -159,12 +160,13 @@ struct StatusBarConfig: Equatable, Codable {
         hideBattery = try c.decodeIfPresent(Bool.self, forKey: .hideBattery) ?? false
         hideClock = try c.decodeIfPresent(Bool.self, forKey: .hideClock) ?? false
         hideTethering = try c.decodeIfPresent(Bool.self, forKey: .hideTethering) ?? false
+        hideAirplane = try c.decodeIfPresent(Bool.self, forKey: .hideAirplane) ?? false
     }
 
     var isEmpty: Bool { self == StatusBarConfig() }
 
     var hasHiddenIcons: Bool {
-        hideVPN || hideLocation || hideRotationLock || hideAlarm || hideRingerSilence || hideQuietMode || hideBluetooth || hideWiFi || hideCellular || hideBattery || hideClock || hideTethering
+        hideVPN || hideLocation || hideRotationLock || hideAlarm || hideRingerSilence || hideQuietMode || hideBluetooth || hideWiFi || hideCellular || hideBattery || hideClock || hideTethering || hideAirplane
     }
 
     var hasCarrierName: Bool {
@@ -309,7 +311,8 @@ final class StatusBarStore {
             } else {
                 throw StatusBarStoreError.io(L("verification failed: StatusBarOverrides.archive"))
             }
-            let synced = syncLiveOverride(archivePath: archiveFile, log: log)
+            let synced = syncLiveOverride(archivePath: archiveFile,
+                                          archiveData: data, log: log)
             flushStatusBarCaches(log: log)
             return synced
         }
@@ -383,7 +386,8 @@ final class StatusBarStore {
     /// data), instead of merely removing the archive. Otherwise systemstatusd's
     /// old live hide wins the next startup merge and the status bar never
     /// returns to the native layout after an unhide.
-    private func syncLiveOverride(archivePath: String?, log: (String) -> Void) -> Bool {
+    private func syncLiveOverride(archivePath: String?, archiveData: Data? = nil,
+                                  log: (String) -> Void) -> Bool {
         var inAppError: NSError?
         if SamaeStatusBarPublishLiveArchive(archivePath, &inAppError) {
             log(archivePath == nil
@@ -397,7 +401,13 @@ final class StatusBarStore {
 
         if SamaeTerminusAccess.shouldUseTerminus {
             var terminusError: NSString?
-            if SamaeTerminusPublishStatusBarLiveArchive(archivePath, &terminusError) {
+            let published: Bool
+            if let archiveData {
+                published = SamaeTerminusPublishStatusBarLiveArchiveData(archiveData, &terminusError)
+            } else {
+                published = SamaeTerminusPublishStatusBarLiveArchive(archivePath, &terminusError)
+            }
+            if published {
                 log(archivePath == nil
                     ? "cleared the live status-bar-override domain through SpringBoard"
                     : "published StatusBarOverrides.archive through SpringBoard")

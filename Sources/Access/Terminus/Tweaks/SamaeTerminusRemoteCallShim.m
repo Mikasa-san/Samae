@@ -19,6 +19,14 @@
     return call;
 }
 
+- (instancetype)initWithWrappedSession:(RemoteCallSession *)session {
+    self = [super init];
+    if (!self) return nil;
+    _usesDuoSession = NO;
+    _session = session;
+    return self;
+}
+
 - (instancetype)initWithProcess:(NSString *)process
               useMigFilterBypass:(BOOL)useMigFilterBypass {
     self = [super init];

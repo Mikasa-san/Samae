@@ -25,7 +25,7 @@
     {
       "name": "read_s9_template",
       "sha256": "87ded250e2962d0ca0831c8c9eb0a189481e6522b9f509feba7fcc4625a0ad91",
-      "note": "byte-identical to upstream Terminus's existing read_s9_template.hwx"
+      "note": "byte-identical to Samae's existing read_s9_template.hwx"
     },
     {
       "name": "zero_s9_h18",

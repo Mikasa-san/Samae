@@ -21,8 +21,10 @@
 // physical iPhone12,1/24B120).
 //
 // Returns the build whose profile and offsets apply: 24A446 for those pairs,
-// 24B119 for iPhone12,1 on 24B120, otherwise the build passed in. Except for
-// 24B120, never use it to download a kernelcache.
+// 24B119 for iPhone12,1 on 24B120, otherwise the build passed in. Only
+// 24B120, 24A427 and 24A8428 have no public image of their own and also
+// download the aliased image in krw.m downloadKernelcacheToURL; every other
+// alias reads its own exact kernelcache for layout and slide derivation.
 static inline const char *KRWOffsetsBuild(const char *machine,
                                           const char *build) {
     static const char *const kPhones[] = {
@@ -49,6 +51,18 @@ static inline const char *KRWOffsetsBuild(const char *machine,
     if (!machine || !build) return build;
     if (strcmp(machine, "iPhone12,1") == 0 &&
         strcmp(build, "24B120") == 0) return "24B119";
+    // iPhone 18 Pro family factory / carrier 27.0 labels 24A427 and 24A8428:
+    // devices report the exact 24A446 kernel compile timestamp and xnu tag
+    // (Darwin Kernel Version 27.0.0: Thu Aug 13 21:41:52 PDT 2026;
+    // root:xnu-13432.2.10~2/RELEASE_ARM64_T8160; upstream issues #312, #2, #218).
+    // appledb lists no downloadable IPSW or OTA for these labels. KASLR slide
+    // matching and layout derivation fail closed if the kernel differs.
+    if ((strcmp(machine, "iPhone19,2") == 0 ||
+         strcmp(machine, "iPhone19,3") == 0 ||
+         strcmp(machine, "iPhone19,7") == 0) &&
+        (strcmp(build, "24A427") == 0 || strcmp(build, "24A8428") == 0)) {
+        return "24A446";
+    }
     const int is437 = strcmp(build, "24A437") == 0;
     if (!is437 && strcmp(build, "24A435") != 0) return build;
     for (size_t i = 0; i < sizeof(kPhones) / sizeof(kPhones[0]); ++i) {

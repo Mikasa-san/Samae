@@ -13,7 +13,8 @@ BOOL TerminusDuoRemoteCallSelfTest(pid_t * _Nullable remotePidOut,
 BOOL TerminusDuoFiveIconDemo(NSString * _Nullable * _Nullable errorOut);
 BOOL TerminusDuoMemoryProbe(NSString * _Nullable * _Nullable errorOut);
 BOOL TerminusDuoGeneralSessionActive(void);
-// This process had its one session: only a new Terminus process can open another.
+// YES when the next session needs a new Samae process: the worker has
+// exited, or the worker is quarantined. False while a session is open.
 BOOL TerminusDuoSessionUsedUp(void);
 BOOL TerminusDuoGeneralSessionStart(NSString * _Nullable * _Nullable errorOut);
 /// Same, but passes the session's progress lines to `logger`. It is called on

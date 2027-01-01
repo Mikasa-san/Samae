@@ -18,6 +18,8 @@ void tweak_script_set_active(NSString *identifier, BOOL on);
 BOOL tweak_script_is_running(NSString *identifier);
 NSString *app_eval(NSString *code);                         // development: a line of JavaScript in the app entered last (Cmd.m)
 NSString *app_hook_stats(void);
+NSString *app_eval_in(NSString *bundle, NSString *code);       // the same in a certain app
+extern NSString *const KeyboardApp;                         // the process that shows the keyboard of every app (KeyboardStyle.m)
 
 @interface AppsViewController : UITableViewController
 @end

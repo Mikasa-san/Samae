@@ -1,35 +1,1376 @@
 {
-  "schema": 1,
-  "tool": "opa334/XPF kernelSymbol.allproc",
-  "note": "The kld symbol sets carry names but no addresses. XPF resolves the allproc LIST_HEAD from the exact kernelcache: `xpf_item_resolve(\"kernelSymbol.allproc\")`. Runtime address = static + Terminus slide.",
   "anchors": {
+    "ipad12,1-24A435": {
+      "allproc": "0xfffffff00ac14140",
+      "source": "iPad12,1 24A435 kernelcache sha256 0ad327bd0b127d337b8aaf05b103ec6883eb4ae3993cdc3b9c236255962d03a3: XPF kernelSymbol.allproc on exact iPad12,1 24A435 kernelcache (sha256 0ad327bd0b127d337b8aaf05b103ec6883eb4ae3993cdc3b9c236255962d03a3) confirmed by lara extra_db_offsets.allproc (plan_supported=false, ANE plan unsupported)"
+    },
+    "ipad12,1-24A437": {
+      "allproc": "0xfffffff00ac14140",
+      "source": "iPad12,1 24A437 kernelcache sha256 be4b5742f3c09d180c0a773f2a36ca11bd721894dbd90227a93e9fea669f2b67: XPF kernelSymbol.allproc on exact iPad12,1 24A437 kernelcache (sha256 be4b5742f3c09d180c0a773f2a36ca11bd721894dbd90227a93e9fea669f2b67) confirmed by lara extra_db_offsets.allproc (plan_supported=false, ANE plan unsupported)"
+    },
+    "ipad12,1-24A446": {
+      "allproc": "0xfffffff00ac14140",
+      "source": "XPF kernelSymbol.allproc on the exact iPad12,1 24A446 release kernelcache (sha256 b05907a11b644f348d95c1d0bc6698256c12d2b8e587cd61998d45b2038ee37c)"
+    },
+    "ipad12,1-24B115": {
+      "allproc": "0xfffffff00ac58200",
+      "source": "iPad12,1 24B115 kernelcache sha256 6c41e147dc9c931d1918b93ef9724771963dfa254bb24945cd2c0a01f6b17e25: XPF kernelSymbol.allproc on exact iPad12,1 24B115 kernelcache (sha256 6c41e147dc9c931d1918b93ef9724771963dfa254bb24945cd2c0a01f6b17e25) (candidate, unverified on hardware)"
+    },
+    "ipad12,1-24B119": {
+      "allproc": "0xfffffff00ac58200",
+      "source": "iPad12,1 24B119 kernelcache sha256 250337d45598da0e5cc578413704981368afe92f84b3450dc956e21da1b21bd4: XPF kernelSymbol.allproc on exact iPad12,1 24B119 kernelcache (sha256 250337d45598da0e5cc578413704981368afe92f84b3450dc956e21da1b21bd4) (candidate, unverified on hardware)"
+    },
+    "ipad12,1-24B156": {
+      "allproc": "0xfffffff00ac58200",
+      "source": "XPF kernelSymbol.allproc on the exact iPad12,1 24B156 release kernelcache (sha256 19a5fc8c7eed62377995fda89b2f620760e99613aa00c27427240c83df555912)"
+    },
+    "ipad12,2-24A435": {
+      "allproc": "0xfffffff00ac14140",
+      "source": "iPad12,2 24A435 kernelcache sha256 0ad327bd0b127d337b8aaf05b103ec6883eb4ae3993cdc3b9c236255962d03a3: XPF kernelSymbol.allproc on exact iPad12,2 24A435 kernelcache (sha256 0ad327bd0b127d337b8aaf05b103ec6883eb4ae3993cdc3b9c236255962d03a3) confirmed by lara extra_db_offsets.allproc (plan_supported=false, ANE plan unsupported)"
+    },
+    "ipad12,2-24A437": {
+      "allproc": "0xfffffff00ac14140",
+      "source": "iPad12,2 24A437 kernelcache sha256 be4b5742f3c09d180c0a773f2a36ca11bd721894dbd90227a93e9fea669f2b67: XPF kernelSymbol.allproc on exact iPad12,2 24A437 kernelcache (sha256 be4b5742f3c09d180c0a773f2a36ca11bd721894dbd90227a93e9fea669f2b67) confirmed by lara extra_db_offsets.allproc (plan_supported=false, ANE plan unsupported)"
+    },
+    "ipad12,2-24A446": {
+      "allproc": "0xfffffff00ac14140",
+      "source": "iPad12,2 24A446 kernelcache sha256 b05907a11b644f348d95c1d0bc6698256c12d2b8e587cd61998d45b2038ee37c: Existing Samae target KRWDuoRemoteCallTarget24A446iPad12_1 on identical kernel SHA b05907a11b644f348d95c1d0bc6698256c12d2b8e587cd61998d45b2038ee37c (plan_supported=false, ANE plan unsupported)"
+    },
+    "ipad12,2-24B115": {
+      "allproc": "0xfffffff00ac58200",
+      "source": "iPad12,2 24B115 kernelcache sha256 6c41e147dc9c931d1918b93ef9724771963dfa254bb24945cd2c0a01f6b17e25: XPF kernelSymbol.allproc on exact iPad12,2 24B115 kernelcache (sha256 6c41e147dc9c931d1918b93ef9724771963dfa254bb24945cd2c0a01f6b17e25) (candidate, unverified on hardware)"
+    },
+    "ipad12,2-24B119": {
+      "allproc": "0xfffffff00ac58200",
+      "source": "iPad12,2 24B119 kernelcache sha256 250337d45598da0e5cc578413704981368afe92f84b3450dc956e21da1b21bd4: XPF kernelSymbol.allproc on exact iPad12,2 24B119 kernelcache (sha256 250337d45598da0e5cc578413704981368afe92f84b3450dc956e21da1b21bd4) (candidate, unverified on hardware)"
+    },
+    "ipad12,2-24B156": {
+      "allproc": "0xfffffff00ac58200",
+      "source": "iPad12,2 24B156 kernelcache sha256 19a5fc8c7eed62377995fda89b2f620760e99613aa00c27427240c83df555912: Existing Samae target KRWDuoRemoteCallTarget24B156iPad12_1 on identical kernel SHA 19a5fc8c7eed62377995fda89b2f620760e99613aa00c27427240c83df555912 (candidate, unverified on hardware)"
+    },
+    "ipad13,1-24A435": {
+      "allproc": "0xfffffff00add4580",
+      "source": "iPad13,1 24A435 kernelcache sha256 9fb9e942fc411f312a5038f13cedef43d0eb41a340d9ac23ab04008c351330a1: XPF kernelSymbol.allproc on exact iPad13,1 24A435 kernelcache (sha256 9fb9e942fc411f312a5038f13cedef43d0eb41a340d9ac23ab04008c351330a1) (candidate, unverified on hardware)"
+    },
+    "ipad13,1-24A437": {
+      "allproc": "0xfffffff00add4580",
+      "source": "XPF kernelSymbol.allproc on the exact iPad13,1 24A437 release kernelcache (sha256 66379122d3dc7d5282ecf481565acfc0f027715a4c4f2f9ced410019ec82e44a)"
+    },
+    "ipad13,1-24A446": {
+      "allproc": "0xfffffff00add4580",
+      "source": "iPad13,1 24A446 kernelcache sha256 9264df4d9d7e7b88b8995089d9d11bf77e732f8e58eb49d8cc20df2a9462695d: XPF kernelSymbol.allproc on exact iPad13,1 24A446 kernelcache (sha256 9264df4d9d7e7b88b8995089d9d11bf77e732f8e58eb49d8cc20df2a9462695d) (candidate, unverified on hardware)"
+    },
+    "ipad13,1-24B115": {
+      "allproc": "0xfffffff00ae10640",
+      "source": "iPad13,1 24B115 kernelcache sha256 04463462e17113a73ccdc7d47ef2d6218957720f9681eb23c4bc737302025b2f: XPF kernelSymbol.allproc on exact iPad13,1 24B115 kernelcache (sha256 04463462e17113a73ccdc7d47ef2d6218957720f9681eb23c4bc737302025b2f) (candidate, unverified on hardware)"
+    },
+    "ipad13,1-24B119": {
+      "allproc": "0xfffffff00ae10640",
+      "source": "XPF kernelSymbol.allproc on the exact iPad13,1 24B119 release kernelcache (sha256 926c7e8ee58f4787decb307cec35d7e2f1bec07ecabbffe1a60595d3ee20580e)"
+    },
+    "ipad13,1-24B156": {
+      "allproc": "0xfffffff00ae10640",
+      "source": "iPad13,1 24B156 kernelcache sha256 bf127336bf1f6054aff39ea0c62a7b5183d8a84a3278912370ca1391bc2f0f82: XPF kernelSymbol.allproc on exact iPad13,1 24B156 kernelcache (sha256 bf127336bf1f6054aff39ea0c62a7b5183d8a84a3278912370ca1391bc2f0f82) (candidate, unverified on hardware)"
+    },
+    "ipad13,10-24A435": {
+      "allproc": "0xfffffe000b66c540",
+      "source": "iPad13,10 24A435 kernelcache sha256 337f389b16cb8929636617878885233565ae5a0af2e10c12d07aeff115e749f9: XPF kernelSymbol.allproc on exact iPad13,10 24A435 kernelcache (sha256 337f389b16cb8929636617878885233565ae5a0af2e10c12d07aeff115e749f9) (candidate, unverified on hardware)"
+    },
+    "ipad13,10-24A437": {
+      "allproc": "0xfffffe000b66c540",
+      "source": "iPad13,10 24A437 kernelcache sha256 d4833e163c6682ef6191673099b13014185a1eb721ca7ab37f03bd2238d4d4ae: Existing Samae target KRWDuoRemoteCallTarget24A437iPad13_5 on identical kernel SHA d4833e163c6682ef6191673099b13014185a1eb721ca7ab37f03bd2238d4d4ae (candidate, unverified on hardware)"
+    },
+    "ipad13,10-24A446": {
+      "allproc": "0xfffffe000b66c540",
+      "source": "iPad13,10 24A446 kernelcache sha256 d6715b5884f85814e9a13420de892903780f9ecc3adc5f4a3f8e7753e42987c2: Existing Samae target KRWDuoRemoteCallTarget24A446iPad13_4 on identical kernel SHA d6715b5884f85814e9a13420de892903780f9ecc3adc5f4a3f8e7753e42987c2 (candidate, unverified on hardware)"
+    },
+    "ipad13,10-24B115": {
+      "allproc": "0xfffffe000b6ac600",
+      "source": "iPad13,10 24B115 kernelcache sha256 8542512db25b4abbddbc068a2c72c3573b42c3094df7b5480e94a705245262d5: XPF kernelSymbol.allproc on exact iPad13,10 24B115 kernelcache (sha256 8542512db25b4abbddbc068a2c72c3573b42c3094df7b5480e94a705245262d5) (candidate, unverified on hardware)"
+    },
+    "ipad13,10-24B119": {
+      "allproc": "0xfffffe000b6ac600",
+      "source": "iPad13,10 24B119 kernelcache sha256 3d062cb72a7e565b5bc45e6b8726364814c72026b216773c49af0b1566c95ca0: XPF kernelSymbol.allproc on exact iPad13,10 24B119 kernelcache (sha256 3d062cb72a7e565b5bc45e6b8726364814c72026b216773c49af0b1566c95ca0) (candidate, unverified on hardware)"
+    },
+    "ipad13,10-24B156": {
+      "allproc": "0xfffffe000b6ac600",
+      "source": "iPad13,10 24B156 kernelcache sha256 5b4570a8cafda7435af688c0ff958327b252a3708428d00cebc5fec60762d65e: XPF kernelSymbol.allproc on exact iPad13,10 24B156 kernelcache (sha256 5b4570a8cafda7435af688c0ff958327b252a3708428d00cebc5fec60762d65e) (candidate, unverified on hardware)"
+    },
+    "ipad13,11-24A435": {
+      "allproc": "0xfffffe000b66c540",
+      "source": "iPad13,11 24A435 kernelcache sha256 337f389b16cb8929636617878885233565ae5a0af2e10c12d07aeff115e749f9: XPF kernelSymbol.allproc on exact iPad13,11 24A435 kernelcache (sha256 337f389b16cb8929636617878885233565ae5a0af2e10c12d07aeff115e749f9) (candidate, unverified on hardware)"
+    },
+    "ipad13,11-24A437": {
+      "allproc": "0xfffffe000b66c540",
+      "source": "iPad13,11 24A437 kernelcache sha256 d4833e163c6682ef6191673099b13014185a1eb721ca7ab37f03bd2238d4d4ae: Existing Samae target KRWDuoRemoteCallTarget24A437iPad13_5 on identical kernel SHA d4833e163c6682ef6191673099b13014185a1eb721ca7ab37f03bd2238d4d4ae (candidate, unverified on hardware)"
+    },
+    "ipad13,11-24A446": {
+      "allproc": "0xfffffe000b66c540",
+      "source": "iPad13,11 24A446 kernelcache sha256 d6715b5884f85814e9a13420de892903780f9ecc3adc5f4a3f8e7753e42987c2: Existing Samae target KRWDuoRemoteCallTarget24A446iPad13_4 on identical kernel SHA d6715b5884f85814e9a13420de892903780f9ecc3adc5f4a3f8e7753e42987c2 (candidate, unverified on hardware)"
+    },
+    "ipad13,11-24B115": {
+      "allproc": "0xfffffe000b6ac600",
+      "source": "iPad13,11 24B115 kernelcache sha256 8542512db25b4abbddbc068a2c72c3573b42c3094df7b5480e94a705245262d5: XPF kernelSymbol.allproc on exact iPad13,11 24B115 kernelcache (sha256 8542512db25b4abbddbc068a2c72c3573b42c3094df7b5480e94a705245262d5) (candidate, unverified on hardware)"
+    },
+    "ipad13,11-24B119": {
+      "allproc": "0xfffffe000b6ac600",
+      "source": "iPad13,11 24B119 kernelcache sha256 3d062cb72a7e565b5bc45e6b8726364814c72026b216773c49af0b1566c95ca0: XPF kernelSymbol.allproc on exact iPad13,11 24B119 kernelcache (sha256 3d062cb72a7e565b5bc45e6b8726364814c72026b216773c49af0b1566c95ca0) (candidate, unverified on hardware)"
+    },
+    "ipad13,11-24B156": {
+      "allproc": "0xfffffe000b6ac600",
+      "source": "iPad13,11 24B156 kernelcache sha256 5b4570a8cafda7435af688c0ff958327b252a3708428d00cebc5fec60762d65e: XPF kernelSymbol.allproc on exact iPad13,11 24B156 kernelcache (sha256 5b4570a8cafda7435af688c0ff958327b252a3708428d00cebc5fec60762d65e) (candidate, unverified on hardware)"
+    },
+    "ipad13,16-24A435": {
+      "allproc": "0xfffffe000b574540",
+      "source": "iPad13,16 24A435 kernelcache sha256 ac886523279c83dbf5ca3fcc4930bd8a77d641cc0114c1ff15452ed5cc6b21e9: XPF kernelSymbol.allproc on exact iPad13,16 24A435 kernelcache (sha256 ac886523279c83dbf5ca3fcc4930bd8a77d641cc0114c1ff15452ed5cc6b21e9) (candidate, unverified on hardware)"
+    },
+    "ipad13,16-24B115": {
+      "allproc": "0xfffffe000b5b0600",
+      "source": "iPad13,16 24B115 kernelcache sha256 3a36b20ef6efbede744a43e394e9c8916754cbf41c79c5c201995f8e1fe51675: XPF kernelSymbol.allproc on exact iPad13,16 24B115 kernelcache (sha256 3a36b20ef6efbede744a43e394e9c8916754cbf41c79c5c201995f8e1fe51675) (candidate, unverified on hardware)"
+    },
+    "ipad13,16-24B119": {
+      "allproc": "0xfffffe000b5b0600",
+      "source": "iPad13,16 24B119 kernelcache sha256 febeeaadb01034a6ae5cba993047d8d0c7beb3a9b512c1f1288c7a73a62b1cae: XPF kernelSymbol.allproc on exact iPad13,16 24B119 kernelcache (sha256 febeeaadb01034a6ae5cba993047d8d0c7beb3a9b512c1f1288c7a73a62b1cae) (candidate, unverified on hardware)"
+    },
+    "ipad13,16-24B156": {
+      "allproc": "0xfffffe000b5b0600",
+      "source": "iPad13,16 24B156 kernelcache sha256 a08098639d97ed2e2df6788eba40d692c09972e4deed4c9016af681ea8863071: XPF kernelSymbol.allproc on exact iPad13,16 24B156 kernelcache (sha256 a08098639d97ed2e2df6788eba40d692c09972e4deed4c9016af681ea8863071) (candidate, unverified on hardware)"
+    },
+    "ipad13,17-24A435": {
+      "allproc": "0xfffffe000b574540",
+      "source": "iPad13,17 24A435 kernelcache sha256 ac886523279c83dbf5ca3fcc4930bd8a77d641cc0114c1ff15452ed5cc6b21e9: XPF kernelSymbol.allproc on exact iPad13,17 24A435 kernelcache (sha256 ac886523279c83dbf5ca3fcc4930bd8a77d641cc0114c1ff15452ed5cc6b21e9) (candidate, unverified on hardware)"
+    },
+    "ipad13,17-24B115": {
+      "allproc": "0xfffffe000b5b0600",
+      "source": "iPad13,17 24B115 kernelcache sha256 3a36b20ef6efbede744a43e394e9c8916754cbf41c79c5c201995f8e1fe51675: XPF kernelSymbol.allproc on exact iPad13,17 24B115 kernelcache (sha256 3a36b20ef6efbede744a43e394e9c8916754cbf41c79c5c201995f8e1fe51675) (candidate, unverified on hardware)"
+    },
+    "ipad13,17-24B119": {
+      "allproc": "0xfffffe000b5b0600",
+      "source": "iPad13,17 24B119 kernelcache sha256 febeeaadb01034a6ae5cba993047d8d0c7beb3a9b512c1f1288c7a73a62b1cae: XPF kernelSymbol.allproc on exact iPad13,17 24B119 kernelcache (sha256 febeeaadb01034a6ae5cba993047d8d0c7beb3a9b512c1f1288c7a73a62b1cae) (candidate, unverified on hardware)"
+    },
+    "ipad13,17-24B156": {
+      "allproc": "0xfffffe000b5b0600",
+      "source": "iPad13,17 24B156 kernelcache sha256 a08098639d97ed2e2df6788eba40d692c09972e4deed4c9016af681ea8863071: XPF kernelSymbol.allproc on exact iPad13,17 24B156 kernelcache (sha256 a08098639d97ed2e2df6788eba40d692c09972e4deed4c9016af681ea8863071) (candidate, unverified on hardware)"
+    },
+    "ipad13,18-24A435": {
+      "allproc": "0xfffffff00aefc580",
+      "source": "iPad13,18 24A435 kernelcache sha256 3384d5ab179e2c729d0bfde6ee5644947567cc47b63b28c14a1874aa5c9c4ef6: XPF kernelSymbol.allproc on exact iPad13,18 24A435 kernelcache (sha256 3384d5ab179e2c729d0bfde6ee5644947567cc47b63b28c14a1874aa5c9c4ef6) (candidate, unverified on hardware)"
+    },
+    "ipad13,18-24A437": {
+      "allproc": "0xfffffff00aefc580",
+      "source": "iPad13,18 24A437 kernelcache sha256 1558781849d2229ce4129a8257137f629ad8ee1fb5374c307eb4eeca9c340169: XPF kernelSymbol.allproc on exact iPad13,18 24A437 kernelcache (sha256 1558781849d2229ce4129a8257137f629ad8ee1fb5374c307eb4eeca9c340169) (candidate, unverified on hardware)"
+    },
+    "ipad13,18-24A446": {
+      "allproc": "0xfffffff00aefc580",
+      "source": "XPF kernelSymbol.allproc on the exact iPad13,18 24A446 release kernelcache (sha256 03c2bad04ddbafedc8e3534e74670967012fc122548ea6314976317d32bae1dd)"
+    },
+    "ipad13,18-24B115": {
+      "allproc": "0xfffffff00af38640",
+      "source": "iPad13,18 24B115 kernelcache sha256 9b30c234ddc98bad10348a77a4c0ab70a75d94ebd135553fb29f83d9ccd46121: XPF kernelSymbol.allproc on exact iPad13,18 24B115 kernelcache (sha256 9b30c234ddc98bad10348a77a4c0ab70a75d94ebd135553fb29f83d9ccd46121) (candidate, unverified on hardware)"
+    },
+    "ipad13,18-24B119": {
+      "allproc": "0xfffffff00af38640",
+      "source": "iPad13,18 24B119 kernelcache sha256 412bfafa063f18a6736aeb4329468cabba69fa6f76a17c077a999edaeae23cb8: XPF kernelSymbol.allproc on exact iPad13,18 24B119 kernelcache (sha256 412bfafa063f18a6736aeb4329468cabba69fa6f76a17c077a999edaeae23cb8) (candidate, unverified on hardware)"
+    },
+    "ipad13,18-24B156": {
+      "allproc": "0xfffffff00af38640",
+      "source": "XPF kernelSymbol.allproc on the exact iPad13,18 24B156 release kernelcache (sha256 932bb799d9ac84aafbe232586b79eeef9908f6d6d37caa0735e5fc2a9409b6b8)"
+    },
+    "ipad13,19-24A435": {
+      "allproc": "0xfffffff00aefc580",
+      "source": "iPad13,19 24A435 kernelcache sha256 3384d5ab179e2c729d0bfde6ee5644947567cc47b63b28c14a1874aa5c9c4ef6: XPF kernelSymbol.allproc on exact iPad13,19 24A435 kernelcache (sha256 3384d5ab179e2c729d0bfde6ee5644947567cc47b63b28c14a1874aa5c9c4ef6) (candidate, unverified on hardware)"
+    },
+    "ipad13,19-24A437": {
+      "allproc": "0xfffffff00aefc580",
+      "source": "iPad13,19 24A437 kernelcache sha256 1558781849d2229ce4129a8257137f629ad8ee1fb5374c307eb4eeca9c340169: XPF kernelSymbol.allproc on exact iPad13,19 24A437 kernelcache (sha256 1558781849d2229ce4129a8257137f629ad8ee1fb5374c307eb4eeca9c340169) (candidate, unverified on hardware)"
+    },
+    "ipad13,19-24A446": {
+      "allproc": "0xfffffff00aefc580",
+      "source": "iPad13,19 24A446 kernelcache sha256 03c2bad04ddbafedc8e3534e74670967012fc122548ea6314976317d32bae1dd: Existing Samae target KRWDuoRemoteCallTarget24A446iPad13_18 on identical kernel SHA 03c2bad04ddbafedc8e3534e74670967012fc122548ea6314976317d32bae1dd (candidate, unverified on hardware)"
+    },
+    "ipad13,19-24B115": {
+      "allproc": "0xfffffff00af38640",
+      "source": "iPad13,19 24B115 kernelcache sha256 9b30c234ddc98bad10348a77a4c0ab70a75d94ebd135553fb29f83d9ccd46121: XPF kernelSymbol.allproc on exact iPad13,19 24B115 kernelcache (sha256 9b30c234ddc98bad10348a77a4c0ab70a75d94ebd135553fb29f83d9ccd46121) (candidate, unverified on hardware)"
+    },
+    "ipad13,19-24B119": {
+      "allproc": "0xfffffff00af38640",
+      "source": "iPad13,19 24B119 kernelcache sha256 412bfafa063f18a6736aeb4329468cabba69fa6f76a17c077a999edaeae23cb8: XPF kernelSymbol.allproc on exact iPad13,19 24B119 kernelcache (sha256 412bfafa063f18a6736aeb4329468cabba69fa6f76a17c077a999edaeae23cb8) (candidate, unverified on hardware)"
+    },
+    "ipad13,19-24B156": {
+      "allproc": "0xfffffff00af38640",
+      "source": "iPad13,19 24B156 kernelcache sha256 932bb799d9ac84aafbe232586b79eeef9908f6d6d37caa0735e5fc2a9409b6b8: Existing Samae target KRWDuoRemoteCallTarget24B156iPad13_18 on identical kernel SHA 932bb799d9ac84aafbe232586b79eeef9908f6d6d37caa0735e5fc2a9409b6b8 (candidate, unverified on hardware)"
+    },
+    "ipad13,2-24A435": {
+      "allproc": "0xfffffff00add4580",
+      "source": "iPad13,2 24A435 kernelcache sha256 9fb9e942fc411f312a5038f13cedef43d0eb41a340d9ac23ab04008c351330a1: XPF kernelSymbol.allproc on exact iPad13,2 24A435 kernelcache (sha256 9fb9e942fc411f312a5038f13cedef43d0eb41a340d9ac23ab04008c351330a1) (candidate, unverified on hardware)"
+    },
+    "ipad13,2-24A437": {
+      "allproc": "0xfffffff00add4580",
+      "source": "iPad13,2 24A437 kernelcache sha256 66379122d3dc7d5282ecf481565acfc0f027715a4c4f2f9ced410019ec82e44a: Existing Samae target KRWDuoRemoteCallTarget24A437iPad13_1 on identical kernel SHA 66379122d3dc7d5282ecf481565acfc0f027715a4c4f2f9ced410019ec82e44a (candidate, unverified on hardware)"
+    },
+    "ipad13,2-24A446": {
+      "allproc": "0xfffffff00add4580",
+      "source": "iPad13,2 24A446 kernelcache sha256 9264df4d9d7e7b88b8995089d9d11bf77e732f8e58eb49d8cc20df2a9462695d: XPF kernelSymbol.allproc on exact iPad13,2 24A446 kernelcache (sha256 9264df4d9d7e7b88b8995089d9d11bf77e732f8e58eb49d8cc20df2a9462695d) (candidate, unverified on hardware)"
+    },
+    "ipad13,2-24B115": {
+      "allproc": "0xfffffff00ae10640",
+      "source": "iPad13,2 24B115 kernelcache sha256 04463462e17113a73ccdc7d47ef2d6218957720f9681eb23c4bc737302025b2f: XPF kernelSymbol.allproc on exact iPad13,2 24B115 kernelcache (sha256 04463462e17113a73ccdc7d47ef2d6218957720f9681eb23c4bc737302025b2f) (candidate, unverified on hardware)"
+    },
+    "ipad13,2-24B119": {
+      "allproc": "0xfffffff00ae10640",
+      "source": "iPad13,2 24B119 kernelcache sha256 926c7e8ee58f4787decb307cec35d7e2f1bec07ecabbffe1a60595d3ee20580e: Existing Samae target KRWDuoRemoteCallTarget24B119iPad13_1 on identical kernel SHA 926c7e8ee58f4787decb307cec35d7e2f1bec07ecabbffe1a60595d3ee20580e (candidate, unverified on hardware)"
+    },
+    "ipad13,2-24B156": {
+      "allproc": "0xfffffff00ae10640",
+      "source": "iPad13,2 24B156 kernelcache sha256 bf127336bf1f6054aff39ea0c62a7b5183d8a84a3278912370ca1391bc2f0f82: XPF kernelSymbol.allproc on exact iPad13,2 24B156 kernelcache (sha256 bf127336bf1f6054aff39ea0c62a7b5183d8a84a3278912370ca1391bc2f0f82) (candidate, unverified on hardware)"
+    },
+    "ipad13,4-24A435": {
+      "allproc": "0xfffffe000b66c540",
+      "source": "iPad13,4 24A435 kernelcache sha256 337f389b16cb8929636617878885233565ae5a0af2e10c12d07aeff115e749f9: XPF kernelSymbol.allproc on exact iPad13,4 24A435 kernelcache (sha256 337f389b16cb8929636617878885233565ae5a0af2e10c12d07aeff115e749f9) (candidate, unverified on hardware)"
+    },
+    "ipad13,4-24A437": {
+      "allproc": "0xfffffe000b66c540",
+      "source": "iPad13,4 24A437 kernelcache sha256 d4833e163c6682ef6191673099b13014185a1eb721ca7ab37f03bd2238d4d4ae: Existing Samae target KRWDuoRemoteCallTarget24A437iPad13_5 on identical kernel SHA d4833e163c6682ef6191673099b13014185a1eb721ca7ab37f03bd2238d4d4ae (candidate, unverified on hardware)"
+    },
+    "ipad13,4-24A446": {
+      "allproc": "0xfffffe000b66c540",
+      "source": "XPF kernelSymbol.allproc on the exact iPad13,4 24A446 release kernelcache (sha256 d6715b5884f85814e9a13420de892903780f9ecc3adc5f4a3f8e7753e42987c2)"
+    },
+    "ipad13,4-24B115": {
+      "allproc": "0xfffffe000b6ac600",
+      "source": "iPad13,4 24B115 kernelcache sha256 8542512db25b4abbddbc068a2c72c3573b42c3094df7b5480e94a705245262d5: XPF kernelSymbol.allproc on exact iPad13,4 24B115 kernelcache (sha256 8542512db25b4abbddbc068a2c72c3573b42c3094df7b5480e94a705245262d5) (candidate, unverified on hardware)"
+    },
+    "ipad13,4-24B119": {
+      "allproc": "0xfffffe000b6ac600",
+      "source": "iPad13,4 24B119 kernelcache sha256 3d062cb72a7e565b5bc45e6b8726364814c72026b216773c49af0b1566c95ca0: XPF kernelSymbol.allproc on exact iPad13,4 24B119 kernelcache (sha256 3d062cb72a7e565b5bc45e6b8726364814c72026b216773c49af0b1566c95ca0) (candidate, unverified on hardware)"
+    },
+    "ipad13,4-24B156": {
+      "allproc": "0xfffffe000b6ac600",
+      "source": "iPad13,4 24B156 kernelcache sha256 5b4570a8cafda7435af688c0ff958327b252a3708428d00cebc5fec60762d65e: XPF kernelSymbol.allproc on exact iPad13,4 24B156 kernelcache (sha256 5b4570a8cafda7435af688c0ff958327b252a3708428d00cebc5fec60762d65e) (candidate, unverified on hardware)"
+    },
+    "ipad13,5-24A435": {
+      "allproc": "0xfffffe000b66c540",
+      "source": "iPad13,5 24A435 kernelcache sha256 337f389b16cb8929636617878885233565ae5a0af2e10c12d07aeff115e749f9: XPF kernelSymbol.allproc on exact iPad13,5 24A435 kernelcache (sha256 337f389b16cb8929636617878885233565ae5a0af2e10c12d07aeff115e749f9) (candidate, unverified on hardware)"
+    },
+    "ipad13,5-24A437": {
+      "allproc": "0xfffffe000b66c540",
+      "source": "XPF kernelSymbol.allproc on the exact iPad13,5 24A437 release kernelcache (sha256 d4833e163c6682ef6191673099b13014185a1eb721ca7ab37f03bd2238d4d4ae)"
+    },
+    "ipad13,5-24A446": {
+      "allproc": "0xfffffe000b66c540",
+      "source": "iPad13,5 24A446 kernelcache sha256 d6715b5884f85814e9a13420de892903780f9ecc3adc5f4a3f8e7753e42987c2: Existing Samae target KRWDuoRemoteCallTarget24A446iPad13_4 on identical kernel SHA d6715b5884f85814e9a13420de892903780f9ecc3adc5f4a3f8e7753e42987c2 (candidate, unverified on hardware)"
+    },
+    "ipad13,5-24B115": {
+      "allproc": "0xfffffe000b6ac600",
+      "source": "iPad13,5 24B115 kernelcache sha256 8542512db25b4abbddbc068a2c72c3573b42c3094df7b5480e94a705245262d5: XPF kernelSymbol.allproc on exact iPad13,5 24B115 kernelcache (sha256 8542512db25b4abbddbc068a2c72c3573b42c3094df7b5480e94a705245262d5) (candidate, unverified on hardware)"
+    },
+    "ipad13,5-24B119": {
+      "allproc": "0xfffffe000b6ac600",
+      "source": "iPad13,5 24B119 kernelcache sha256 3d062cb72a7e565b5bc45e6b8726364814c72026b216773c49af0b1566c95ca0: XPF kernelSymbol.allproc on exact iPad13,5 24B119 kernelcache (sha256 3d062cb72a7e565b5bc45e6b8726364814c72026b216773c49af0b1566c95ca0) (candidate, unverified on hardware)"
+    },
+    "ipad13,5-24B156": {
+      "allproc": "0xfffffe000b6ac600",
+      "source": "iPad13,5 24B156 kernelcache sha256 5b4570a8cafda7435af688c0ff958327b252a3708428d00cebc5fec60762d65e: XPF kernelSymbol.allproc on exact iPad13,5 24B156 kernelcache (sha256 5b4570a8cafda7435af688c0ff958327b252a3708428d00cebc5fec60762d65e) (candidate, unverified on hardware)"
+    },
+    "ipad13,6-24A435": {
+      "allproc": "0xfffffe000b66c540",
+      "source": "iPad13,6 24A435 kernelcache sha256 337f389b16cb8929636617878885233565ae5a0af2e10c12d07aeff115e749f9: XPF kernelSymbol.allproc on exact iPad13,6 24A435 kernelcache (sha256 337f389b16cb8929636617878885233565ae5a0af2e10c12d07aeff115e749f9) (candidate, unverified on hardware)"
+    },
+    "ipad13,6-24A437": {
+      "allproc": "0xfffffe000b66c540",
+      "source": "iPad13,6 24A437 kernelcache sha256 d4833e163c6682ef6191673099b13014185a1eb721ca7ab37f03bd2238d4d4ae: Existing Samae target KRWDuoRemoteCallTarget24A437iPad13_5 on identical kernel SHA d4833e163c6682ef6191673099b13014185a1eb721ca7ab37f03bd2238d4d4ae (candidate, unverified on hardware)"
+    },
+    "ipad13,6-24A446": {
+      "allproc": "0xfffffe000b66c540",
+      "source": "XPF kernelSymbol.allproc on the exact iPad13,6 24A446 release kernelcache (sha256 d6715b5884f85814e9a13420de892903780f9ecc3adc5f4a3f8e7753e42987c2)"
+    },
+    "ipad13,6-24B115": {
+      "allproc": "0xfffffe000b6ac600",
+      "source": "iPad13,6 24B115 kernelcache sha256 8542512db25b4abbddbc068a2c72c3573b42c3094df7b5480e94a705245262d5: XPF kernelSymbol.allproc on exact iPad13,6 24B115 kernelcache (sha256 8542512db25b4abbddbc068a2c72c3573b42c3094df7b5480e94a705245262d5) (candidate, unverified on hardware)"
+    },
+    "ipad13,6-24B119": {
+      "allproc": "0xfffffe000b6ac600",
+      "source": "iPad13,6 24B119 kernelcache sha256 3d062cb72a7e565b5bc45e6b8726364814c72026b216773c49af0b1566c95ca0: XPF kernelSymbol.allproc on exact iPad13,6 24B119 kernelcache (sha256 3d062cb72a7e565b5bc45e6b8726364814c72026b216773c49af0b1566c95ca0) (candidate, unverified on hardware)"
+    },
+    "ipad13,6-24B156": {
+      "allproc": "0xfffffe000b6ac600",
+      "source": "iPad13,6 24B156 kernelcache sha256 5b4570a8cafda7435af688c0ff958327b252a3708428d00cebc5fec60762d65e: XPF kernelSymbol.allproc on exact iPad13,6 24B156 kernelcache (sha256 5b4570a8cafda7435af688c0ff958327b252a3708428d00cebc5fec60762d65e) (candidate, unverified on hardware)"
+    },
+    "ipad13,7-24A435": {
+      "allproc": "0xfffffe000b66c540",
+      "source": "iPad13,7 24A435 kernelcache sha256 337f389b16cb8929636617878885233565ae5a0af2e10c12d07aeff115e749f9: XPF kernelSymbol.allproc on exact iPad13,7 24A435 kernelcache (sha256 337f389b16cb8929636617878885233565ae5a0af2e10c12d07aeff115e749f9) (candidate, unverified on hardware)"
+    },
+    "ipad13,7-24A437": {
+      "allproc": "0xfffffe000b66c540",
+      "source": "iPad13,7 24A437 kernelcache sha256 d4833e163c6682ef6191673099b13014185a1eb721ca7ab37f03bd2238d4d4ae: Existing Samae target KRWDuoRemoteCallTarget24A437iPad13_5 on identical kernel SHA d4833e163c6682ef6191673099b13014185a1eb721ca7ab37f03bd2238d4d4ae (candidate, unverified on hardware)"
+    },
+    "ipad13,7-24A446": {
+      "allproc": "0xfffffe000b66c540",
+      "source": "iPad13,7 24A446 kernelcache sha256 d6715b5884f85814e9a13420de892903780f9ecc3adc5f4a3f8e7753e42987c2: Existing Samae target KRWDuoRemoteCallTarget24A446iPad13_4 on identical kernel SHA d6715b5884f85814e9a13420de892903780f9ecc3adc5f4a3f8e7753e42987c2 (candidate, unverified on hardware)"
+    },
+    "ipad13,7-24B115": {
+      "allproc": "0xfffffe000b6ac600",
+      "source": "iPad13,7 24B115 kernelcache sha256 8542512db25b4abbddbc068a2c72c3573b42c3094df7b5480e94a705245262d5: XPF kernelSymbol.allproc on exact iPad13,7 24B115 kernelcache (sha256 8542512db25b4abbddbc068a2c72c3573b42c3094df7b5480e94a705245262d5) (candidate, unverified on hardware)"
+    },
+    "ipad13,7-24B119": {
+      "allproc": "0xfffffe000b6ac600",
+      "source": "iPad13,7 24B119 kernelcache sha256 3d062cb72a7e565b5bc45e6b8726364814c72026b216773c49af0b1566c95ca0: XPF kernelSymbol.allproc on exact iPad13,7 24B119 kernelcache (sha256 3d062cb72a7e565b5bc45e6b8726364814c72026b216773c49af0b1566c95ca0) (candidate, unverified on hardware)"
+    },
+    "ipad13,7-24B156": {
+      "allproc": "0xfffffe000b6ac600",
+      "source": "iPad13,7 24B156 kernelcache sha256 5b4570a8cafda7435af688c0ff958327b252a3708428d00cebc5fec60762d65e: XPF kernelSymbol.allproc on exact iPad13,7 24B156 kernelcache (sha256 5b4570a8cafda7435af688c0ff958327b252a3708428d00cebc5fec60762d65e) (candidate, unverified on hardware)"
+    },
+    "ipad13,8-24A435": {
+      "allproc": "0xfffffe000b66c540",
+      "source": "iPad13,8 24A435 kernelcache sha256 337f389b16cb8929636617878885233565ae5a0af2e10c12d07aeff115e749f9: XPF kernelSymbol.allproc on exact iPad13,8 24A435 kernelcache (sha256 337f389b16cb8929636617878885233565ae5a0af2e10c12d07aeff115e749f9) (candidate, unverified on hardware)"
+    },
+    "ipad13,8-24A437": {
+      "allproc": "0xfffffe000b66c540",
+      "source": "iPad13,8 24A437 kernelcache sha256 d4833e163c6682ef6191673099b13014185a1eb721ca7ab37f03bd2238d4d4ae: Existing Samae target KRWDuoRemoteCallTarget24A437iPad13_5 on identical kernel SHA d4833e163c6682ef6191673099b13014185a1eb721ca7ab37f03bd2238d4d4ae (candidate, unverified on hardware)"
+    },
+    "ipad13,8-24A446": {
+      "allproc": "0xfffffe000b66c540",
+      "source": "XPF kernelSymbol.allproc on the exact iPad13,8 24A446 release kernelcache (sha256 d6715b5884f85814e9a13420de892903780f9ecc3adc5f4a3f8e7753e42987c2)"
+    },
+    "ipad13,8-24B115": {
+      "allproc": "0xfffffe000b6ac600",
+      "source": "iPad13,8 24B115 kernelcache sha256 8542512db25b4abbddbc068a2c72c3573b42c3094df7b5480e94a705245262d5: XPF kernelSymbol.allproc on exact iPad13,8 24B115 kernelcache (sha256 8542512db25b4abbddbc068a2c72c3573b42c3094df7b5480e94a705245262d5) (candidate, unverified on hardware)"
+    },
+    "ipad13,8-24B119": {
+      "allproc": "0xfffffe000b6ac600",
+      "source": "iPad13,8 24B119 kernelcache sha256 3d062cb72a7e565b5bc45e6b8726364814c72026b216773c49af0b1566c95ca0: XPF kernelSymbol.allproc on exact iPad13,8 24B119 kernelcache (sha256 3d062cb72a7e565b5bc45e6b8726364814c72026b216773c49af0b1566c95ca0) (candidate, unverified on hardware)"
+    },
+    "ipad13,8-24B156": {
+      "allproc": "0xfffffe000b6ac600",
+      "source": "iPad13,8 24B156 kernelcache sha256 5b4570a8cafda7435af688c0ff958327b252a3708428d00cebc5fec60762d65e: XPF kernelSymbol.allproc on exact iPad13,8 24B156 kernelcache (sha256 5b4570a8cafda7435af688c0ff958327b252a3708428d00cebc5fec60762d65e) (candidate, unverified on hardware)"
+    },
+    "ipad13,9-24A435": {
+      "allproc": "0xfffffe000b66c540",
+      "source": "iPad13,9 24A435 kernelcache sha256 337f389b16cb8929636617878885233565ae5a0af2e10c12d07aeff115e749f9: XPF kernelSymbol.allproc on exact iPad13,9 24A435 kernelcache (sha256 337f389b16cb8929636617878885233565ae5a0af2e10c12d07aeff115e749f9) (candidate, unverified on hardware)"
+    },
+    "ipad13,9-24A437": {
+      "allproc": "0xfffffe000b66c540",
+      "source": "iPad13,9 24A437 kernelcache sha256 d4833e163c6682ef6191673099b13014185a1eb721ca7ab37f03bd2238d4d4ae: Existing Samae target KRWDuoRemoteCallTarget24A437iPad13_5 on identical kernel SHA d4833e163c6682ef6191673099b13014185a1eb721ca7ab37f03bd2238d4d4ae (candidate, unverified on hardware)"
+    },
+    "ipad13,9-24A446": {
+      "allproc": "0xfffffe000b66c540",
+      "source": "iPad13,9 24A446 kernelcache sha256 d6715b5884f85814e9a13420de892903780f9ecc3adc5f4a3f8e7753e42987c2: Existing Samae target KRWDuoRemoteCallTarget24A446iPad13_4 on identical kernel SHA d6715b5884f85814e9a13420de892903780f9ecc3adc5f4a3f8e7753e42987c2 (candidate, unverified on hardware)"
+    },
+    "ipad13,9-24B115": {
+      "allproc": "0xfffffe000b6ac600",
+      "source": "iPad13,9 24B115 kernelcache sha256 8542512db25b4abbddbc068a2c72c3573b42c3094df7b5480e94a705245262d5: XPF kernelSymbol.allproc on exact iPad13,9 24B115 kernelcache (sha256 8542512db25b4abbddbc068a2c72c3573b42c3094df7b5480e94a705245262d5) (candidate, unverified on hardware)"
+    },
+    "ipad13,9-24B119": {
+      "allproc": "0xfffffe000b6ac600",
+      "source": "iPad13,9 24B119 kernelcache sha256 3d062cb72a7e565b5bc45e6b8726364814c72026b216773c49af0b1566c95ca0: XPF kernelSymbol.allproc on exact iPad13,9 24B119 kernelcache (sha256 3d062cb72a7e565b5bc45e6b8726364814c72026b216773c49af0b1566c95ca0) (candidate, unverified on hardware)"
+    },
+    "ipad13,9-24B156": {
+      "allproc": "0xfffffe000b6ac600",
+      "source": "iPad13,9 24B156 kernelcache sha256 5b4570a8cafda7435af688c0ff958327b252a3708428d00cebc5fec60762d65e: XPF kernelSymbol.allproc on exact iPad13,9 24B156 kernelcache (sha256 5b4570a8cafda7435af688c0ff958327b252a3708428d00cebc5fec60762d65e) (candidate, unverified on hardware)"
+    },
+    "ipad14,1-24A435": {
+      "allproc": "0xfffffff00b1e4580",
+      "source": "iPad14,1 24A435 kernelcache sha256 9f774d454e6e51eb3c81c2f267d7ae120cdebbf1f82599435c8b7fcdbdc7eaae: XPF kernelSymbol.allproc on exact iPad14,1 24A435 kernelcache (sha256 9f774d454e6e51eb3c81c2f267d7ae120cdebbf1f82599435c8b7fcdbdc7eaae) (candidate, unverified on hardware)"
+    },
+    "ipad14,1-24A437": {
+      "allproc": "0xfffffff00b1e4580",
+      "source": "iPad14,1 24A437 kernelcache sha256 1e1bf008da4fc4a8334720210ef80442408d914520f133cba5df5abaf3f5f6ea: XPF kernelSymbol.allproc on exact iPad14,1 24A437 kernelcache (sha256 1e1bf008da4fc4a8334720210ef80442408d914520f133cba5df5abaf3f5f6ea) (candidate, unverified on hardware)"
+    },
+    "ipad14,1-24A446": {
+      "allproc": "0xfffffff00b1e4580",
+      "source": "XPF kernelSymbol.allproc on the exact iPad14,1 24A446 release kernelcache (sha256 c9e989168b75a750dcdd3d5ed07506ea61d7bfe775c548322b79e0fd47898ad8)"
+    },
+    "ipad14,1-24B115": {
+      "allproc": "0xfffffff00b224640",
+      "source": "iPad14,1 24B115 kernelcache sha256 76419263ead327ae7a62a44059449383f95875c8eb8b79619947e3e55bb76752: XPF kernelSymbol.allproc on exact iPad14,1 24B115 kernelcache (sha256 76419263ead327ae7a62a44059449383f95875c8eb8b79619947e3e55bb76752) (candidate, unverified on hardware)"
+    },
+    "ipad14,1-24B119": {
+      "allproc": "0xfffffff00b224640",
+      "source": "iPad14,1 24B119 kernelcache sha256 b34df4aeb02bef4e11b1904b21773a1ea24e16e43d9ce3636e11e873f16ffb0d: XPF kernelSymbol.allproc on exact iPad14,1 24B119 kernelcache (sha256 b34df4aeb02bef4e11b1904b21773a1ea24e16e43d9ce3636e11e873f16ffb0d) (candidate, unverified on hardware)"
+    },
+    "ipad14,1-24B156": {
+      "allproc": "0xfffffff00b224640",
+      "source": "iPad14,1 24B156 kernelcache sha256 7e59e4dafabbb4950f411395001a44430a63a6f766b1d5b8e946369de0746fc3: XPF kernelSymbol.allproc on exact iPad14,1 24B156 kernelcache (sha256 7e59e4dafabbb4950f411395001a44430a63a6f766b1d5b8e946369de0746fc3) (candidate, unverified on hardware)"
+    },
+    "ipad14,10-24A435": {
+      "allproc": "0xfffffe000b7d8540",
+      "source": "iPad14,10 24A435 kernelcache sha256 6619723263bb8a8b9c98de9c5bdc3b9336c2add6435d0c705bccb9151fb2255e: XPF kernelSymbol.allproc on exact iPad14,10 24A435 kernelcache (sha256 6619723263bb8a8b9c98de9c5bdc3b9336c2add6435d0c705bccb9151fb2255e) (candidate, unverified on hardware)"
+    },
+    "ipad14,10-24A437": {
+      "allproc": "0xfffffe000b7d8540",
+      "source": "iPad14,10 24A437 kernelcache sha256 cbc1e5472ed0c26cea91358a8bca5043eb0aa564c2d4c2290d9f7cc3ad944da4: XPF kernelSymbol.allproc on exact iPad14,10 24A437 kernelcache (sha256 cbc1e5472ed0c26cea91358a8bca5043eb0aa564c2d4c2290d9f7cc3ad944da4) (candidate, unverified on hardware)"
+    },
+    "ipad14,10-24A446": {
+      "allproc": "0xfffffe000b7d8540",
+      "source": "iPad14,10 24A446 kernelcache sha256 a080ebb31c5c9f15cd4134dec079f56c3aed4412c1b7605c86a4de0160e5d0f8: XPF kernelSymbol.allproc on exact iPad14,10 24A446 kernelcache (sha256 a080ebb31c5c9f15cd4134dec079f56c3aed4412c1b7605c86a4de0160e5d0f8) (candidate, unverified on hardware)"
+    },
+    "ipad14,10-24B115": {
+      "allproc": "0xfffffe000b818600",
+      "source": "iPad14,10 24B115 kernelcache sha256 ef2d1d5375b727d2919c619b6a18247bab07db48cc398edee6f33679642998fa: XPF kernelSymbol.allproc on exact iPad14,10 24B115 kernelcache (sha256 ef2d1d5375b727d2919c619b6a18247bab07db48cc398edee6f33679642998fa) (candidate, unverified on hardware)"
+    },
+    "ipad14,10-24B119": {
+      "allproc": "0xfffffe000b818600",
+      "source": "iPad14,10 24B119 kernelcache sha256 e7584b452afb18208b7d02fade65804ff75602431d2aacc1ad72a24c02ea7641: XPF kernelSymbol.allproc on exact iPad14,10 24B119 kernelcache (sha256 e7584b452afb18208b7d02fade65804ff75602431d2aacc1ad72a24c02ea7641) (candidate, unverified on hardware)"
+    },
+    "ipad14,10-24B156": {
+      "allproc": "0xfffffe000b818600",
+      "source": "iPad14,10 24B156 kernelcache sha256 2e4e303825a185de3ff540d5b1b9034bdbb30cc222c484e5a486f997897e4ce8: XPF kernelSymbol.allproc on exact iPad14,10 24B156 kernelcache (sha256 2e4e303825a185de3ff540d5b1b9034bdbb30cc222c484e5a486f997897e4ce8) (candidate, unverified on hardware)"
+    },
+    "ipad14,11-24A435": {
+      "allproc": "0xfffffe000b7d8540",
+      "source": "iPad14,11 24A435 kernelcache sha256 6619723263bb8a8b9c98de9c5bdc3b9336c2add6435d0c705bccb9151fb2255e: XPF kernelSymbol.allproc on exact iPad14,11 24A435 kernelcache (sha256 6619723263bb8a8b9c98de9c5bdc3b9336c2add6435d0c705bccb9151fb2255e) (candidate, unverified on hardware)"
+    },
+    "ipad14,11-24A437": {
+      "allproc": "0xfffffe000b7d8540",
+      "source": "iPad14,11 24A437 kernelcache sha256 cbc1e5472ed0c26cea91358a8bca5043eb0aa564c2d4c2290d9f7cc3ad944da4: XPF kernelSymbol.allproc on exact iPad14,11 24A437 kernelcache (sha256 cbc1e5472ed0c26cea91358a8bca5043eb0aa564c2d4c2290d9f7cc3ad944da4) (candidate, unverified on hardware)"
+    },
+    "ipad14,11-24A446": {
+      "allproc": "0xfffffe000b7d8540",
+      "source": "iPad14,11 24A446 kernelcache sha256 a080ebb31c5c9f15cd4134dec079f56c3aed4412c1b7605c86a4de0160e5d0f8: XPF kernelSymbol.allproc on exact iPad14,11 24A446 kernelcache (sha256 a080ebb31c5c9f15cd4134dec079f56c3aed4412c1b7605c86a4de0160e5d0f8) (candidate, unverified on hardware)"
+    },
+    "ipad14,11-24B115": {
+      "allproc": "0xfffffe000b818600",
+      "source": "iPad14,11 24B115 kernelcache sha256 ef2d1d5375b727d2919c619b6a18247bab07db48cc398edee6f33679642998fa: XPF kernelSymbol.allproc on exact iPad14,11 24B115 kernelcache (sha256 ef2d1d5375b727d2919c619b6a18247bab07db48cc398edee6f33679642998fa) (candidate, unverified on hardware)"
+    },
+    "ipad14,11-24B119": {
+      "allproc": "0xfffffe000b818600",
+      "source": "iPad14,11 24B119 kernelcache sha256 e7584b452afb18208b7d02fade65804ff75602431d2aacc1ad72a24c02ea7641: XPF kernelSymbol.allproc on exact iPad14,11 24B119 kernelcache (sha256 e7584b452afb18208b7d02fade65804ff75602431d2aacc1ad72a24c02ea7641) (candidate, unverified on hardware)"
+    },
+    "ipad14,11-24B156": {
+      "allproc": "0xfffffe000b818600",
+      "source": "iPad14,11 24B156 kernelcache sha256 2e4e303825a185de3ff540d5b1b9034bdbb30cc222c484e5a486f997897e4ce8: XPF kernelSymbol.allproc on exact iPad14,11 24B156 kernelcache (sha256 2e4e303825a185de3ff540d5b1b9034bdbb30cc222c484e5a486f997897e4ce8) (candidate, unverified on hardware)"
+    },
+    "ipad14,2-24A435": {
+      "allproc": "0xfffffff00b1e4580",
+      "source": "iPad14,2 24A435 kernelcache sha256 9f774d454e6e51eb3c81c2f267d7ae120cdebbf1f82599435c8b7fcdbdc7eaae: XPF kernelSymbol.allproc on exact iPad14,2 24A435 kernelcache (sha256 9f774d454e6e51eb3c81c2f267d7ae120cdebbf1f82599435c8b7fcdbdc7eaae) (candidate, unverified on hardware)"
+    },
+    "ipad14,2-24A437": {
+      "allproc": "0xfffffff00b1e4580",
+      "source": "iPad14,2 24A437 kernelcache sha256 1e1bf008da4fc4a8334720210ef80442408d914520f133cba5df5abaf3f5f6ea: XPF kernelSymbol.allproc on exact iPad14,2 24A437 kernelcache (sha256 1e1bf008da4fc4a8334720210ef80442408d914520f133cba5df5abaf3f5f6ea) (candidate, unverified on hardware)"
+    },
+    "ipad14,2-24A446": {
+      "allproc": "0xfffffff00b1e4580",
+      "source": "iPad14,2 24A446 kernelcache sha256 c9e989168b75a750dcdd3d5ed07506ea61d7bfe775c548322b79e0fd47898ad8: Existing Samae target KRWDuoRemoteCallTarget24A446iPad14_1 on identical kernel SHA c9e989168b75a750dcdd3d5ed07506ea61d7bfe775c548322b79e0fd47898ad8 (candidate, unverified on hardware)"
+    },
+    "ipad14,2-24B115": {
+      "allproc": "0xfffffff00b224640",
+      "source": "iPad14,2 24B115 kernelcache sha256 76419263ead327ae7a62a44059449383f95875c8eb8b79619947e3e55bb76752: XPF kernelSymbol.allproc on exact iPad14,2 24B115 kernelcache (sha256 76419263ead327ae7a62a44059449383f95875c8eb8b79619947e3e55bb76752) (candidate, unverified on hardware)"
+    },
+    "ipad14,2-24B119": {
+      "allproc": "0xfffffff00b224640",
+      "source": "iPad14,2 24B119 kernelcache sha256 b34df4aeb02bef4e11b1904b21773a1ea24e16e43d9ce3636e11e873f16ffb0d: XPF kernelSymbol.allproc on exact iPad14,2 24B119 kernelcache (sha256 b34df4aeb02bef4e11b1904b21773a1ea24e16e43d9ce3636e11e873f16ffb0d) (candidate, unverified on hardware)"
+    },
+    "ipad14,2-24B156": {
+      "allproc": "0xfffffff00b224640",
+      "source": "iPad14,2 24B156 kernelcache sha256 7e59e4dafabbb4950f411395001a44430a63a6f766b1d5b8e946369de0746fc3: XPF kernelSymbol.allproc on exact iPad14,2 24B156 kernelcache (sha256 7e59e4dafabbb4950f411395001a44430a63a6f766b1d5b8e946369de0746fc3) (candidate, unverified on hardware)"
+    },
+    "ipad14,3-24A435": {
+      "allproc": "0xfffffe000b6bc540",
+      "source": "iPad14,3 24A435 kernelcache sha256 e625763c91d7b4ce4a4bdc1e6625f4698c3eece87b8078c9c79fff9f2d18f13b: XPF kernelSymbol.allproc on exact iPad14,3 24A435 kernelcache (sha256 e625763c91d7b4ce4a4bdc1e6625f4698c3eece87b8078c9c79fff9f2d18f13b) (candidate, unverified on hardware)"
+    },
+    "ipad14,3-24A437": {
+      "allproc": "0xfffffe000b6bc540",
+      "source": "XPF kernelSymbol.allproc on the exact iPad14,3 24A437 release kernelcache (sha256 72894b150e2abee55e2b2bf8a3e9d5631ddfa623fb8a3cfc40d0c6981c776835)"
+    },
+    "ipad14,3-24A446": {
+      "allproc": "0xfffffe000b6bc540",
+      "source": "iPad14,3 24A446 kernelcache sha256 9bb7bb122e30182d6339e1078d0ebe5a98ac9d1b755e93e8704e868c0d449e5a: Existing Samae target KRWDuoRemoteCallTarget24A446iPad14_5 on identical kernel SHA 9bb7bb122e30182d6339e1078d0ebe5a98ac9d1b755e93e8704e868c0d449e5a (candidate, unverified on hardware)"
+    },
+    "ipad14,3-24B115": {
+      "allproc": "0xfffffe000b6fc600",
+      "source": "iPad14,3 24B115 kernelcache sha256 ddd7c7b84b20a50491cd079da94639a19432b038100b5a5b987b74d2b2e36a75: XPF kernelSymbol.allproc on exact iPad14,3 24B115 kernelcache (sha256 ddd7c7b84b20a50491cd079da94639a19432b038100b5a5b987b74d2b2e36a75) (candidate, unverified on hardware)"
+    },
+    "ipad14,3-24B119": {
+      "allproc": "0xfffffe000b6fc600",
+      "source": "iPad14,3 24B119 kernelcache sha256 fecb9b3bf4d34dc80b6b6925ff77c0976ce60a434343490444d2530b1f7ef1fe: XPF kernelSymbol.allproc on exact iPad14,3 24B119 kernelcache (sha256 fecb9b3bf4d34dc80b6b6925ff77c0976ce60a434343490444d2530b1f7ef1fe) (candidate, unverified on hardware)"
+    },
+    "ipad14,3-24B156": {
+      "allproc": "0xfffffe000b6fc600",
+      "source": "iPad14,3 24B156 kernelcache sha256 728da17ffbb76f6f5ce12bd12666b189bb00183da9baf2b2f17ef0864ff5f5da: XPF kernelSymbol.allproc on exact iPad14,3 24B156 kernelcache (sha256 728da17ffbb76f6f5ce12bd12666b189bb00183da9baf2b2f17ef0864ff5f5da) (candidate, unverified on hardware)"
+    },
+    "ipad14,4-24A435": {
+      "allproc": "0xfffffe000b6bc540",
+      "source": "iPad14,4 24A435 kernelcache sha256 e625763c91d7b4ce4a4bdc1e6625f4698c3eece87b8078c9c79fff9f2d18f13b: XPF kernelSymbol.allproc on exact iPad14,4 24A435 kernelcache (sha256 e625763c91d7b4ce4a4bdc1e6625f4698c3eece87b8078c9c79fff9f2d18f13b) (candidate, unverified on hardware)"
+    },
+    "ipad14,4-24A437": {
+      "allproc": "0xfffffe000b6bc540",
+      "source": "iPad14,4 24A437 kernelcache sha256 72894b150e2abee55e2b2bf8a3e9d5631ddfa623fb8a3cfc40d0c6981c776835: Existing Samae target KRWDuoRemoteCallTarget24A437iPad14_3 on identical kernel SHA 72894b150e2abee55e2b2bf8a3e9d5631ddfa623fb8a3cfc40d0c6981c776835 (candidate, unverified on hardware)"
+    },
+    "ipad14,4-24A446": {
+      "allproc": "0xfffffe000b6bc540",
+      "source": "Byte-identical kernelcache to iPad14,5 24A446 (kernelcache.release.iPad14,3_4_5_6, sha256 9bb7bb122e30182d6339e1078d0ebe5a98ac9d1b755e93e8704e868c0d449e5a)"
+    },
+    "ipad14,4-24B115": {
+      "allproc": "0xfffffe000b6fc600",
+      "source": "iPad14,4 24B115 kernelcache sha256 ddd7c7b84b20a50491cd079da94639a19432b038100b5a5b987b74d2b2e36a75: XPF kernelSymbol.allproc on exact iPad14,4 24B115 kernelcache (sha256 ddd7c7b84b20a50491cd079da94639a19432b038100b5a5b987b74d2b2e36a75) (candidate, unverified on hardware)"
+    },
+    "ipad14,4-24B119": {
+      "allproc": "0xfffffe000b6fc600",
+      "source": "iPad14,4 24B119 kernelcache sha256 fecb9b3bf4d34dc80b6b6925ff77c0976ce60a434343490444d2530b1f7ef1fe: XPF kernelSymbol.allproc on exact iPad14,4 24B119 kernelcache (sha256 fecb9b3bf4d34dc80b6b6925ff77c0976ce60a434343490444d2530b1f7ef1fe) (candidate, unverified on hardware)"
+    },
+    "ipad14,4-24B156": {
+      "allproc": "0xfffffe000b6fc600",
+      "source": "iPad14,4 24B156 kernelcache sha256 728da17ffbb76f6f5ce12bd12666b189bb00183da9baf2b2f17ef0864ff5f5da: XPF kernelSymbol.allproc on exact iPad14,4 24B156 kernelcache (sha256 728da17ffbb76f6f5ce12bd12666b189bb00183da9baf2b2f17ef0864ff5f5da) (candidate, unverified on hardware)"
+    },
+    "ipad14,5-24A435": {
+      "allproc": "0xfffffe000b6bc540",
+      "source": "iPad14,5 24A435 kernelcache sha256 e625763c91d7b4ce4a4bdc1e6625f4698c3eece87b8078c9c79fff9f2d18f13b: XPF kernelSymbol.allproc on exact iPad14,5 24A435 kernelcache (sha256 e625763c91d7b4ce4a4bdc1e6625f4698c3eece87b8078c9c79fff9f2d18f13b) (candidate, unverified on hardware)"
+    },
+    "ipad14,5-24A437": {
+      "allproc": "0xfffffe000b6bc540",
+      "source": "iPad14,5 24A437 kernelcache sha256 72894b150e2abee55e2b2bf8a3e9d5631ddfa623fb8a3cfc40d0c6981c776835: Existing Samae target KRWDuoRemoteCallTarget24A437iPad14_3 on identical kernel SHA 72894b150e2abee55e2b2bf8a3e9d5631ddfa623fb8a3cfc40d0c6981c776835 (candidate, unverified on hardware)"
+    },
+    "ipad14,5-24B115": {
+      "allproc": "0xfffffe000b6fc600",
+      "source": "iPad14,5 24B115 kernelcache sha256 ddd7c7b84b20a50491cd079da94639a19432b038100b5a5b987b74d2b2e36a75: XPF kernelSymbol.allproc on exact iPad14,5 24B115 kernelcache (sha256 ddd7c7b84b20a50491cd079da94639a19432b038100b5a5b987b74d2b2e36a75) (candidate, unverified on hardware)"
+    },
+    "ipad14,5-24B119": {
+      "allproc": "0xfffffe000b6fc600",
+      "source": "iPad14,5 24B119 kernelcache sha256 fecb9b3bf4d34dc80b6b6925ff77c0976ce60a434343490444d2530b1f7ef1fe: XPF kernelSymbol.allproc on exact iPad14,5 24B119 kernelcache (sha256 fecb9b3bf4d34dc80b6b6925ff77c0976ce60a434343490444d2530b1f7ef1fe) (candidate, unverified on hardware)"
+    },
+    "ipad14,5-24B156": {
+      "allproc": "0xfffffe000b6fc600",
+      "source": "iPad14,5 24B156 kernelcache sha256 728da17ffbb76f6f5ce12bd12666b189bb00183da9baf2b2f17ef0864ff5f5da: XPF kernelSymbol.allproc on exact iPad14,5 24B156 kernelcache (sha256 728da17ffbb76f6f5ce12bd12666b189bb00183da9baf2b2f17ef0864ff5f5da) (candidate, unverified on hardware)"
+    },
+    "ipad14,6-24A435": {
+      "allproc": "0xfffffe000b6bc540",
+      "source": "iPad14,6 24A435 kernelcache sha256 e625763c91d7b4ce4a4bdc1e6625f4698c3eece87b8078c9c79fff9f2d18f13b: XPF kernelSymbol.allproc on exact iPad14,6 24A435 kernelcache (sha256 e625763c91d7b4ce4a4bdc1e6625f4698c3eece87b8078c9c79fff9f2d18f13b) (candidate, unverified on hardware)"
+    },
+    "ipad14,6-24A437": {
+      "allproc": "0xfffffe000b6bc540",
+      "source": "iPad14,6 24A437 kernelcache sha256 72894b150e2abee55e2b2bf8a3e9d5631ddfa623fb8a3cfc40d0c6981c776835: Existing Samae target KRWDuoRemoteCallTarget24A437iPad14_3 on identical kernel SHA 72894b150e2abee55e2b2bf8a3e9d5631ddfa623fb8a3cfc40d0c6981c776835 (candidate, unverified on hardware)"
+    },
+    "ipad14,6-24A446": {
+      "allproc": "0xfffffe000b6bc540",
+      "source": "iPad14,6 24A446 kernelcache sha256 9bb7bb122e30182d6339e1078d0ebe5a98ac9d1b755e93e8704e868c0d449e5a: Existing Samae target KRWDuoRemoteCallTarget24A446iPad14_5 on identical kernel SHA 9bb7bb122e30182d6339e1078d0ebe5a98ac9d1b755e93e8704e868c0d449e5a (candidate, unverified on hardware)"
+    },
+    "ipad14,6-24B115": {
+      "allproc": "0xfffffe000b6fc600",
+      "source": "iPad14,6 24B115 kernelcache sha256 ddd7c7b84b20a50491cd079da94639a19432b038100b5a5b987b74d2b2e36a75: XPF kernelSymbol.allproc on exact iPad14,6 24B115 kernelcache (sha256 ddd7c7b84b20a50491cd079da94639a19432b038100b5a5b987b74d2b2e36a75) (candidate, unverified on hardware)"
+    },
+    "ipad14,6-24B119": {
+      "allproc": "0xfffffe000b6fc600",
+      "source": "iPad14,6 24B119 kernelcache sha256 fecb9b3bf4d34dc80b6b6925ff77c0976ce60a434343490444d2530b1f7ef1fe: XPF kernelSymbol.allproc on exact iPad14,6 24B119 kernelcache (sha256 fecb9b3bf4d34dc80b6b6925ff77c0976ce60a434343490444d2530b1f7ef1fe) (candidate, unverified on hardware)"
+    },
+    "ipad14,6-24B156": {
+      "allproc": "0xfffffe000b6fc600",
+      "source": "iPad14,6 24B156 kernelcache sha256 728da17ffbb76f6f5ce12bd12666b189bb00183da9baf2b2f17ef0864ff5f5da: XPF kernelSymbol.allproc on exact iPad14,6 24B156 kernelcache (sha256 728da17ffbb76f6f5ce12bd12666b189bb00183da9baf2b2f17ef0864ff5f5da) (candidate, unverified on hardware)"
+    },
+    "ipad14,8-24A435": {
+      "allproc": "0xfffffe000b7d8540",
+      "source": "XPF kernelSymbol.allproc on the exact iPad14,8 24A435 kernelcache (sha256 65d4323660ed06e149160282592c5a2f1c6bbee10e1b13fb80a485ba755a9d63); source=Apple RC IPSW"
+    },
+    "ipad14,8-24A437": {
+      "allproc": "0xfffffe000b7d8540",
+      "source": "iPad14,8 24A437 kernelcache sha256 e37dfba3e11d7bcc53b61deb3c02fbc9c75f6c328f0b0eb8636f6a84685f0dd6: XPF kernelSymbol.allproc on exact iPad14,8 24A437 kernelcache (sha256 e37dfba3e11d7bcc53b61deb3c02fbc9c75f6c328f0b0eb8636f6a84685f0dd6) (candidate, unverified on hardware)"
+    },
+    "ipad14,8-24A446": {
+      "allproc": "0xfffffe000b7d8540",
+      "source": "XPF kernelSymbol.allproc on the exact iPad14,8 24A446 release kernelcache (sha256 cfedf8026e444914b0b92d6908e904242d6aa21034957a967c7a3da5dd803137)"
+    },
+    "ipad14,8-24B115": {
+      "allproc": "0xfffffe000b818600",
+      "source": "iPad14,8 24B115 kernelcache sha256 fc6a4550647fac38d7f6723d920c9feda679e2bc76abab4a8f772a5cf5697e06: XPF kernelSymbol.allproc on exact iPad14,8 24B115 kernelcache (sha256 fc6a4550647fac38d7f6723d920c9feda679e2bc76abab4a8f772a5cf5697e06) (candidate, unverified on hardware)"
+    },
+    "ipad14,8-24B119": {
+      "allproc": "0xfffffe000b818600",
+      "source": "iPad14,8 24B119 kernelcache sha256 567d330fdcb3642f1798112bfd0467f680d69e5c8025bcfd6d7eb00f0a1f86ea: XPF kernelSymbol.allproc on exact iPad14,8 24B119 kernelcache (sha256 567d330fdcb3642f1798112bfd0467f680d69e5c8025bcfd6d7eb00f0a1f86ea) (candidate, unverified on hardware)"
+    },
+    "ipad14,8-24B156": {
+      "allproc": "0xfffffe000b818600",
+      "source": "iPad14,8 24B156 kernelcache sha256 d20ff07eed70671e313444e4d48cd3d1ebc752a8c90f7ad650d809caecaf7b5e: XPF kernelSymbol.allproc on exact iPad14,8 24B156 kernelcache (sha256 d20ff07eed70671e313444e4d48cd3d1ebc752a8c90f7ad650d809caecaf7b5e) (candidate, unverified on hardware)"
+    },
+    "ipad14,9-24A435": {
+      "allproc": "0xfffffe000b7d8540",
+      "source": "iPad14,9 24A435 kernelcache sha256 65d4323660ed06e149160282592c5a2f1c6bbee10e1b13fb80a485ba755a9d63: Existing Samae target KRWDuoRemoteCallTarget24A435iPad14_8 on identical kernel SHA 65d4323660ed06e149160282592c5a2f1c6bbee10e1b13fb80a485ba755a9d63 (candidate, unverified on hardware)"
+    },
+    "ipad14,9-24A437": {
+      "allproc": "0xfffffe000b7d8540",
+      "source": "iPad14,9 24A437 kernelcache sha256 e37dfba3e11d7bcc53b61deb3c02fbc9c75f6c328f0b0eb8636f6a84685f0dd6: XPF kernelSymbol.allproc on exact iPad14,9 24A437 kernelcache (sha256 e37dfba3e11d7bcc53b61deb3c02fbc9c75f6c328f0b0eb8636f6a84685f0dd6) (candidate, unverified on hardware)"
+    },
+    "ipad14,9-24A446": {
+      "allproc": "0xfffffe000b7d8540",
+      "source": "iPad14,9 24A446 kernelcache sha256 cfedf8026e444914b0b92d6908e904242d6aa21034957a967c7a3da5dd803137: Existing Samae target KRWDuoRemoteCallTarget24A446iPad14_8 on identical kernel SHA cfedf8026e444914b0b92d6908e904242d6aa21034957a967c7a3da5dd803137 (candidate, unverified on hardware)"
+    },
+    "ipad14,9-24B115": {
+      "allproc": "0xfffffe000b818600",
+      "source": "iPad14,9 24B115 kernelcache sha256 fc6a4550647fac38d7f6723d920c9feda679e2bc76abab4a8f772a5cf5697e06: XPF kernelSymbol.allproc on exact iPad14,9 24B115 kernelcache (sha256 fc6a4550647fac38d7f6723d920c9feda679e2bc76abab4a8f772a5cf5697e06) (candidate, unverified on hardware)"
+    },
+    "ipad14,9-24B119": {
+      "allproc": "0xfffffe000b818600",
+      "source": "iPad14,9 24B119 kernelcache sha256 567d330fdcb3642f1798112bfd0467f680d69e5c8025bcfd6d7eb00f0a1f86ea: XPF kernelSymbol.allproc on exact iPad14,9 24B119 kernelcache (sha256 567d330fdcb3642f1798112bfd0467f680d69e5c8025bcfd6d7eb00f0a1f86ea) (candidate, unverified on hardware)"
+    },
+    "ipad14,9-24B156": {
+      "allproc": "0xfffffe000b818600",
+      "source": "iPad14,9 24B156 kernelcache sha256 d20ff07eed70671e313444e4d48cd3d1ebc752a8c90f7ad650d809caecaf7b5e: XPF kernelSymbol.allproc on exact iPad14,9 24B156 kernelcache (sha256 d20ff07eed70671e313444e4d48cd3d1ebc752a8c90f7ad650d809caecaf7b5e) (candidate, unverified on hardware)"
+    },
+    "ipad15,3-24A435": {
+      "allproc": "0xfffffff00b7cc580",
+      "source": "iPad15,3 24A435 kernelcache sha256 73f0b171bdbd015c79a490d900fe36afb05b5508343800838d3688cdc68e2dd0: XPF kernelSymbol.allproc on exact iPad15,3 24A435 kernelcache (sha256 73f0b171bdbd015c79a490d900fe36afb05b5508343800838d3688cdc68e2dd0) (candidate, unverified on hardware)"
+    },
+    "ipad15,3-24A437": {
+      "allproc": "0xfffffff00b7cc580",
+      "source": "XPF kernelSymbol.allproc on the exact iPad15,3 24A437 release kernelcache (sha256 946ff385309a77f1adfa4b00adc6c0b26bfbba7eda7e2a8da73de4b8c2c930c1)"
+    },
+    "ipad15,3-24A446": {
+      "allproc": "0xfffffff00b7cc580",
+      "source": "iPad15,3 24A446 kernelcache sha256 f1971acfcb42cd6d63f267484611b441b3b62ac46c4cab9d6ea9e56d6eb1ab36: XPF kernelSymbol.allproc on exact iPad15,3 24A446 kernelcache (sha256 f1971acfcb42cd6d63f267484611b441b3b62ac46c4cab9d6ea9e56d6eb1ab36) (candidate, unverified on hardware)"
+    },
+    "ipad15,3-24B115": {
+      "allproc": "0xfffffff00b80c640",
+      "source": "iPad15,3 24B115 kernelcache sha256 cabc4affe87865a99ce1aa0e96724b3eaef6753c1af222cfd3cd4ccb623586f6: XPF kernelSymbol.allproc on exact iPad15,3 24B115 kernelcache (sha256 cabc4affe87865a99ce1aa0e96724b3eaef6753c1af222cfd3cd4ccb623586f6) (candidate, unverified on hardware)"
+    },
+    "ipad15,3-24B119": {
+      "allproc": "0xfffffff00b80c640",
+      "source": "iPad15,3 24B119 kernelcache sha256 e8a7c1e7a351b9af43749a0e375c9b2006bd1de61e0a7f66de3abfbcc867d0ef: XPF kernelSymbol.allproc on exact iPad15,3 24B119 kernelcache (sha256 e8a7c1e7a351b9af43749a0e375c9b2006bd1de61e0a7f66de3abfbcc867d0ef) (candidate, unverified on hardware)"
+    },
+    "ipad15,3-24B156": {
+      "allproc": "0xfffffff00b80c640",
+      "source": "iPad15,3 24B156 kernelcache sha256 cf4d34ab0d824342f70f5675060735aa4d27d76e3910d566a4335e0c81c36fd4: XPF kernelSymbol.allproc on exact iPad15,3 24B156 kernelcache (sha256 cf4d34ab0d824342f70f5675060735aa4d27d76e3910d566a4335e0c81c36fd4) (candidate, unverified on hardware)"
+    },
+    "ipad15,4-24A435": {
+      "allproc": "0xfffffff00b7cc580",
+      "source": "iPad15,4 24A435 kernelcache sha256 73f0b171bdbd015c79a490d900fe36afb05b5508343800838d3688cdc68e2dd0: XPF kernelSymbol.allproc on exact iPad15,4 24A435 kernelcache (sha256 73f0b171bdbd015c79a490d900fe36afb05b5508343800838d3688cdc68e2dd0) (candidate, unverified on hardware)"
+    },
+    "ipad15,4-24A437": {
+      "allproc": "0xfffffff00b7cc580",
+      "source": "iPad15,4 24A437 kernelcache sha256 946ff385309a77f1adfa4b00adc6c0b26bfbba7eda7e2a8da73de4b8c2c930c1: Existing Samae target KRWDuoRemoteCallTarget24A437iPad15_3 on identical kernel SHA 946ff385309a77f1adfa4b00adc6c0b26bfbba7eda7e2a8da73de4b8c2c930c1 (candidate, unverified on hardware)"
+    },
+    "ipad15,4-24A446": {
+      "allproc": "0xfffffff00b7cc580",
+      "source": "iPad15,4 24A446 kernelcache sha256 f1971acfcb42cd6d63f267484611b441b3b62ac46c4cab9d6ea9e56d6eb1ab36: XPF kernelSymbol.allproc on exact iPad15,4 24A446 kernelcache (sha256 f1971acfcb42cd6d63f267484611b441b3b62ac46c4cab9d6ea9e56d6eb1ab36) (candidate, unverified on hardware)"
+    },
+    "ipad15,4-24B115": {
+      "allproc": "0xfffffff00b80c640",
+      "source": "iPad15,4 24B115 kernelcache sha256 cabc4affe87865a99ce1aa0e96724b3eaef6753c1af222cfd3cd4ccb623586f6: XPF kernelSymbol.allproc on exact iPad15,4 24B115 kernelcache (sha256 cabc4affe87865a99ce1aa0e96724b3eaef6753c1af222cfd3cd4ccb623586f6) (candidate, unverified on hardware)"
+    },
+    "ipad15,4-24B119": {
+      "allproc": "0xfffffff00b80c640",
+      "source": "iPad15,4 24B119 kernelcache sha256 e8a7c1e7a351b9af43749a0e375c9b2006bd1de61e0a7f66de3abfbcc867d0ef: XPF kernelSymbol.allproc on exact iPad15,4 24B119 kernelcache (sha256 e8a7c1e7a351b9af43749a0e375c9b2006bd1de61e0a7f66de3abfbcc867d0ef) (candidate, unverified on hardware)"
+    },
+    "ipad15,4-24B156": {
+      "allproc": "0xfffffff00b80c640",
+      "source": "iPad15,4 24B156 kernelcache sha256 cf4d34ab0d824342f70f5675060735aa4d27d76e3910d566a4335e0c81c36fd4: XPF kernelSymbol.allproc on exact iPad15,4 24B156 kernelcache (sha256 cf4d34ab0d824342f70f5675060735aa4d27d76e3910d566a4335e0c81c36fd4) (candidate, unverified on hardware)"
+    },
+    "ipad15,5-24A435": {
+      "allproc": "0xfffffff00b7cc580",
+      "source": "iPad15,5 24A435 kernelcache sha256 73f0b171bdbd015c79a490d900fe36afb05b5508343800838d3688cdc68e2dd0: XPF kernelSymbol.allproc on exact iPad15,5 24A435 kernelcache (sha256 73f0b171bdbd015c79a490d900fe36afb05b5508343800838d3688cdc68e2dd0) (candidate, unverified on hardware)"
+    },
+    "ipad15,5-24A437": {
+      "allproc": "0xfffffff00b7cc580",
+      "source": "iPad15,5 24A437 kernelcache sha256 946ff385309a77f1adfa4b00adc6c0b26bfbba7eda7e2a8da73de4b8c2c930c1: Existing Samae target KRWDuoRemoteCallTarget24A437iPad15_3 on identical kernel SHA 946ff385309a77f1adfa4b00adc6c0b26bfbba7eda7e2a8da73de4b8c2c930c1 (candidate, unverified on hardware)"
+    },
+    "ipad15,5-24A446": {
+      "allproc": "0xfffffff00b7cc580",
+      "source": "iPad15,5 24A446 kernelcache sha256 f1971acfcb42cd6d63f267484611b441b3b62ac46c4cab9d6ea9e56d6eb1ab36: XPF kernelSymbol.allproc on exact iPad15,5 24A446 kernelcache (sha256 f1971acfcb42cd6d63f267484611b441b3b62ac46c4cab9d6ea9e56d6eb1ab36) (candidate, unverified on hardware)"
+    },
+    "ipad15,5-24B115": {
+      "allproc": "0xfffffff00b80c640",
+      "source": "iPad15,5 24B115 kernelcache sha256 cabc4affe87865a99ce1aa0e96724b3eaef6753c1af222cfd3cd4ccb623586f6: XPF kernelSymbol.allproc on exact iPad15,5 24B115 kernelcache (sha256 cabc4affe87865a99ce1aa0e96724b3eaef6753c1af222cfd3cd4ccb623586f6) (candidate, unverified on hardware)"
+    },
+    "ipad15,5-24B119": {
+      "allproc": "0xfffffff00b80c640",
+      "source": "iPad15,5 24B119 kernelcache sha256 e8a7c1e7a351b9af43749a0e375c9b2006bd1de61e0a7f66de3abfbcc867d0ef: XPF kernelSymbol.allproc on exact iPad15,5 24B119 kernelcache (sha256 e8a7c1e7a351b9af43749a0e375c9b2006bd1de61e0a7f66de3abfbcc867d0ef) (candidate, unverified on hardware)"
+    },
+    "ipad15,5-24B156": {
+      "allproc": "0xfffffff00b80c640",
+      "source": "iPad15,5 24B156 kernelcache sha256 cf4d34ab0d824342f70f5675060735aa4d27d76e3910d566a4335e0c81c36fd4: XPF kernelSymbol.allproc on exact iPad15,5 24B156 kernelcache (sha256 cf4d34ab0d824342f70f5675060735aa4d27d76e3910d566a4335e0c81c36fd4) (candidate, unverified on hardware)"
+    },
+    "ipad15,6-24A435": {
+      "allproc": "0xfffffff00b7cc580",
+      "source": "iPad15,6 24A435 kernelcache sha256 73f0b171bdbd015c79a490d900fe36afb05b5508343800838d3688cdc68e2dd0: XPF kernelSymbol.allproc on exact iPad15,6 24A435 kernelcache (sha256 73f0b171bdbd015c79a490d900fe36afb05b5508343800838d3688cdc68e2dd0) (candidate, unverified on hardware)"
+    },
+    "ipad15,6-24A437": {
+      "allproc": "0xfffffff00b7cc580",
+      "source": "iPad15,6 24A437 kernelcache sha256 946ff385309a77f1adfa4b00adc6c0b26bfbba7eda7e2a8da73de4b8c2c930c1: Existing Samae target KRWDuoRemoteCallTarget24A437iPad15_3 on identical kernel SHA 946ff385309a77f1adfa4b00adc6c0b26bfbba7eda7e2a8da73de4b8c2c930c1 (candidate, unverified on hardware)"
+    },
+    "ipad15,6-24A446": {
+      "allproc": "0xfffffff00b7cc580",
+      "source": "iPad15,6 24A446 kernelcache sha256 f1971acfcb42cd6d63f267484611b441b3b62ac46c4cab9d6ea9e56d6eb1ab36: XPF kernelSymbol.allproc on exact iPad15,6 24A446 kernelcache (sha256 f1971acfcb42cd6d63f267484611b441b3b62ac46c4cab9d6ea9e56d6eb1ab36) (candidate, unverified on hardware)"
+    },
+    "ipad15,6-24B115": {
+      "allproc": "0xfffffff00b80c640",
+      "source": "iPad15,6 24B115 kernelcache sha256 cabc4affe87865a99ce1aa0e96724b3eaef6753c1af222cfd3cd4ccb623586f6: XPF kernelSymbol.allproc on exact iPad15,6 24B115 kernelcache (sha256 cabc4affe87865a99ce1aa0e96724b3eaef6753c1af222cfd3cd4ccb623586f6) (candidate, unverified on hardware)"
+    },
+    "ipad15,6-24B119": {
+      "allproc": "0xfffffff00b80c640",
+      "source": "iPad15,6 24B119 kernelcache sha256 e8a7c1e7a351b9af43749a0e375c9b2006bd1de61e0a7f66de3abfbcc867d0ef: XPF kernelSymbol.allproc on exact iPad15,6 24B119 kernelcache (sha256 e8a7c1e7a351b9af43749a0e375c9b2006bd1de61e0a7f66de3abfbcc867d0ef) (candidate, unverified on hardware)"
+    },
+    "ipad15,6-24B156": {
+      "allproc": "0xfffffff00b80c640",
+      "source": "iPad15,6 24B156 kernelcache sha256 cf4d34ab0d824342f70f5675060735aa4d27d76e3910d566a4335e0c81c36fd4: XPF kernelSymbol.allproc on exact iPad15,6 24B156 kernelcache (sha256 cf4d34ab0d824342f70f5675060735aa4d27d76e3910d566a4335e0c81c36fd4) (candidate, unverified on hardware)"
+    },
+    "ipad15,7-24A435": {
+      "allproc": "0xfffffff00ae44180",
+      "source": "iPad15,7 24A435 kernelcache sha256 d3479eff261030f1275f21bf509c7228e32275ecee9d1e5213417cf47e630b60: XPF kernelSymbol.allproc on exact iPad15,7 24A435 kernelcache (sha256 d3479eff261030f1275f21bf509c7228e32275ecee9d1e5213417cf47e630b60) (candidate, unverified on hardware)"
+    },
+    "ipad15,7-24A437": {
+      "allproc": "0xfffffff00ae44180",
+      "source": "iPad15,7 24A437 kernelcache sha256 677f0232577395cd766bb01abd291829fb71e2b05fbf8eb6fe02aa5d7ff42476: XPF kernelSymbol.allproc on exact iPad15,7 24A437 kernelcache (sha256 677f0232577395cd766bb01abd291829fb71e2b05fbf8eb6fe02aa5d7ff42476) (candidate, unverified on hardware)"
+    },
+    "ipad15,7-24A446": {
+      "allproc": "0xfffffff00ae44180",
+      "source": "XPF kernelSymbol.allproc on the exact iPad15,7 24A446 release kernelcache (sha256 1a7a9f4be94cbbe700f43cdb9c52f24b6d10af84a95f08d7e6406340edf9fef5)"
+    },
+    "ipad15,7-24B115": {
+      "allproc": "0xfffffff00ae80240",
+      "source": "iPad15,7 24B115 kernelcache sha256 f8a30a8745c94cfcf89e3f5e1e4e6fbf163364b4aa9577e084c987e425c21095: XPF kernelSymbol.allproc on exact iPad15,7 24B115 kernelcache (sha256 f8a30a8745c94cfcf89e3f5e1e4e6fbf163364b4aa9577e084c987e425c21095) (candidate, unverified on hardware)"
+    },
+    "ipad15,7-24B119": {
+      "allproc": "0xfffffff00ae80240",
+      "source": "XPF kernelSymbol.allproc on the exact iPad15,7 24B119 release kernelcache (sha256 0ed8204da41f0efaeee1592d92c77218375cf2739d4f7cd977b1058b7b174ae4)"
+    },
+    "ipad15,7-24B156": {
+      "allproc": "0xfffffff00ae80240",
+      "source": "XPF kernelSymbol.allproc on the exact iPad15,7 24B156 release kernelcache (sha256 348c924b83a0014e8cc9970b9c4cab501143e9adc6499fa0ea6cffd1dddc1e6f)"
+    },
+    "ipad15,8-24A435": {
+      "allproc": "0xfffffff00af34180",
+      "source": "iPad15,8 24A435 kernelcache sha256 baecaaf921caf298264e18d93edbf1bf7603c0cfc0fe2df61e0761b24e449388: XPF kernelSymbol.allproc on exact iPad15,8 24A435 kernelcache (sha256 baecaaf921caf298264e18d93edbf1bf7603c0cfc0fe2df61e0761b24e449388) (candidate, unverified on hardware)"
+    },
+    "ipad15,8-24A437": {
+      "allproc": "0xfffffff00af34180",
+      "source": "iPad15,8 24A437 kernelcache sha256 727bdcafccd8fcb4f2cb2a9b7b9f3c1790e55e9d5815fb3f481a5f1ba5d095f2: XPF kernelSymbol.allproc on exact iPad15,8 24A437 kernelcache (sha256 727bdcafccd8fcb4f2cb2a9b7b9f3c1790e55e9d5815fb3f481a5f1ba5d095f2) (candidate, unverified on hardware)"
+    },
+    "ipad15,8-24A446": {
+      "allproc": "0xfffffff00af34180",
+      "source": "iPad15,8 24A446 kernelcache sha256 2ce1d35ca8d2854215ada44ca45c64d67ddb056e91075a1ce7f7152253027b0b: XPF kernelSymbol.allproc on exact iPad15,8 24A446 kernelcache (sha256 2ce1d35ca8d2854215ada44ca45c64d67ddb056e91075a1ce7f7152253027b0b) (candidate, unverified on hardware)"
+    },
+    "ipad15,8-24B115": {
+      "allproc": "0xfffffff00af74240",
+      "source": "iPad15,8 24B115 kernelcache sha256 ebeb909c833fa6f4d709ca18a5d807af8c8d2688d9a04b69165c316535970d92: XPF kernelSymbol.allproc on exact iPad15,8 24B115 kernelcache (sha256 ebeb909c833fa6f4d709ca18a5d807af8c8d2688d9a04b69165c316535970d92) (candidate, unverified on hardware)"
+    },
+    "ipad15,8-24B119": {
+      "allproc": "0xfffffff00af74240",
+      "source": "iPad15,8 24B119 kernelcache sha256 4bcc88b60f4d62fca70396555738d4a188f01c249a18836a38c053e27d524eed: XPF kernelSymbol.allproc on exact iPad15,8 24B119 kernelcache (sha256 4bcc88b60f4d62fca70396555738d4a188f01c249a18836a38c053e27d524eed) (candidate, unverified on hardware)"
+    },
+    "ipad15,8-24B156": {
+      "allproc": "0xfffffff00af74240",
+      "source": "iPad15,8 24B156 kernelcache sha256 4a85e230c7eba491ca57275aa3e3ca5978742bebe0be6de82e6d007a1962f853: XPF kernelSymbol.allproc on exact iPad15,8 24B156 kernelcache (sha256 4a85e230c7eba491ca57275aa3e3ca5978742bebe0be6de82e6d007a1962f853) (candidate, unverified on hardware)"
+    },
+    "ipad16,1-24A435": {
+      "allproc": "0xfffffff00b440580",
+      "source": "iPad16,1 24A435 kernelcache sha256 4cad5cf068de4f488575898e1828147b01a9f960f8b726c1331f5d90b4cb48a3: XPF kernelSymbol.allproc on exact iPad16,1 24A435 kernelcache (sha256 4cad5cf068de4f488575898e1828147b01a9f960f8b726c1331f5d90b4cb48a3) (candidate, unverified on hardware)"
+    },
+    "ipad16,1-24A437": {
+      "allproc": "0xfffffff00b440580",
+      "source": "XPF kernelSymbol.allproc on the exact iPad16,1 24A437 release kernelcache (sha256 a2c5610092144b61982a6717669cce2b56ef7e681b1bd69caaf6a036ff1824ef)"
+    },
+    "ipad16,1-24A446": {
+      "allproc": "0xfffffff00b440580",
+      "source": "iPad16,1 24A446 kernelcache sha256 4bc5a0055e1aafbbfe943b1cbfe1731a3c29558d8c06b3c486cf8d40368f85d1: XPF kernelSymbol.allproc on exact iPad16,1 24A446 kernelcache (sha256 4bc5a0055e1aafbbfe943b1cbfe1731a3c29558d8c06b3c486cf8d40368f85d1) (candidate, unverified on hardware)"
+    },
+    "ipad16,1-24B115": {
+      "allproc": "0xfffffff00b424640",
+      "source": "iPad16,1 24B115 kernelcache sha256 c5a8ba8fb90cc40d7b3130767ebf9c9206118c1e9f3b440d89fd43a599da3d93: XPF kernelSymbol.allproc on exact iPad16,1 24B115 kernelcache (sha256 c5a8ba8fb90cc40d7b3130767ebf9c9206118c1e9f3b440d89fd43a599da3d93) (candidate, unverified on hardware)"
+    },
+    "ipad16,1-24B119": {
+      "allproc": "0xfffffff00b424640",
+      "source": "iPad16,1 24B119 kernelcache sha256 784cdb7d82f472369d05bbb855f453e35f6044bebaf40ef58323bef788a7d1cf: XPF kernelSymbol.allproc on exact iPad16,1 24B119 kernelcache (sha256 784cdb7d82f472369d05bbb855f453e35f6044bebaf40ef58323bef788a7d1cf) (candidate, unverified on hardware)"
+    },
+    "ipad16,10-24A435": {
+      "allproc": "0xfffffe000b8d4940",
+      "source": "iPad16,10 24A435 kernelcache sha256 9083179929677d9c3ffae50bb709549814803b0f1300df269f761a859ca7fc04: XPF kernelSymbol.allproc on exact iPad16,10 24A435 kernelcache (sha256 9083179929677d9c3ffae50bb709549814803b0f1300df269f761a859ca7fc04) (candidate, unverified on hardware)"
+    },
+    "ipad16,10-24A437": {
+      "allproc": "0xfffffe000b8d4940",
+      "source": "iPad16,10 24A437 kernelcache sha256 5ef030f8d21d00d479f9698cf561b3058f4c10252c06e0e9b52e8180eb835745: XPF kernelSymbol.allproc on exact iPad16,10 24A437 kernelcache (sha256 5ef030f8d21d00d479f9698cf561b3058f4c10252c06e0e9b52e8180eb835745) (candidate, unverified on hardware)"
+    },
+    "ipad16,10-24A446": {
+      "allproc": "0xfffffe000b8d4940",
+      "source": "iPad16,10 24A446 kernelcache sha256 498ab27feb320a13fc9533bf884f403d0da4d228f12a5e45205bd6e0fe7bad63: XPF kernelSymbol.allproc on exact iPad16,10 24A446 kernelcache (sha256 498ab27feb320a13fc9533bf884f403d0da4d228f12a5e45205bd6e0fe7bad63) (candidate, unverified on hardware)"
+    },
+    "ipad16,10-24B115": {
+      "allproc": "0xfffffe000b91ca40",
+      "source": "iPad16,10 24B115 kernelcache sha256 3f33932ef51b9ce07874899376d3a5be469f4f391576c4f050d5d55be2476a1d: XPF kernelSymbol.allproc on exact iPad16,10 24B115 kernelcache (sha256 3f33932ef51b9ce07874899376d3a5be469f4f391576c4f050d5d55be2476a1d) (candidate, unverified on hardware)"
+    },
+    "ipad16,10-24B119": {
+      "allproc": "0xfffffe000b91ca40",
+      "source": "iPad16,10 24B119 kernelcache sha256 5454229bee0bcca3cb64560780af0d8816525b80cded813d418e076a19206e50: XPF kernelSymbol.allproc on exact iPad16,10 24B119 kernelcache (sha256 5454229bee0bcca3cb64560780af0d8816525b80cded813d418e076a19206e50) (candidate, unverified on hardware)"
+    },
+    "ipad16,10-24B156": {
+      "allproc": "0xfffffe000b91ca40",
+      "source": "iPad16,10 24B156 kernelcache sha256 1d03338f46f44f7354c60ad3aa1262b7ea547c99ef87f910ac868187cb958ac8: XPF kernelSymbol.allproc on exact iPad16,10 24B156 kernelcache (sha256 1d03338f46f44f7354c60ad3aa1262b7ea547c99ef87f910ac868187cb958ac8) (candidate, unverified on hardware)"
+    },
+    "ipad16,11-24A435": {
+      "allproc": "0xfffffe000b8d4940",
+      "source": "iPad16,11 24A435 kernelcache sha256 9083179929677d9c3ffae50bb709549814803b0f1300df269f761a859ca7fc04: XPF kernelSymbol.allproc on exact iPad16,11 24A435 kernelcache (sha256 9083179929677d9c3ffae50bb709549814803b0f1300df269f761a859ca7fc04) (candidate, unverified on hardware)"
+    },
+    "ipad16,11-24A437": {
+      "allproc": "0xfffffe000b8d4940",
+      "source": "iPad16,11 24A437 kernelcache sha256 5ef030f8d21d00d479f9698cf561b3058f4c10252c06e0e9b52e8180eb835745: XPF kernelSymbol.allproc on exact iPad16,11 24A437 kernelcache (sha256 5ef030f8d21d00d479f9698cf561b3058f4c10252c06e0e9b52e8180eb835745) (candidate, unverified on hardware)"
+    },
+    "ipad16,11-24A446": {
+      "allproc": "0xfffffe000b8d4940",
+      "source": "iPad16,11 24A446 kernelcache sha256 498ab27feb320a13fc9533bf884f403d0da4d228f12a5e45205bd6e0fe7bad63: XPF kernelSymbol.allproc on exact iPad16,11 24A446 kernelcache (sha256 498ab27feb320a13fc9533bf884f403d0da4d228f12a5e45205bd6e0fe7bad63) (candidate, unverified on hardware)"
+    },
+    "ipad16,11-24B115": {
+      "allproc": "0xfffffe000b91ca40",
+      "source": "iPad16,11 24B115 kernelcache sha256 3f33932ef51b9ce07874899376d3a5be469f4f391576c4f050d5d55be2476a1d: XPF kernelSymbol.allproc on exact iPad16,11 24B115 kernelcache (sha256 3f33932ef51b9ce07874899376d3a5be469f4f391576c4f050d5d55be2476a1d) (candidate, unverified on hardware)"
+    },
+    "ipad16,11-24B119": {
+      "allproc": "0xfffffe000b91ca40",
+      "source": "iPad16,11 24B119 kernelcache sha256 5454229bee0bcca3cb64560780af0d8816525b80cded813d418e076a19206e50: XPF kernelSymbol.allproc on exact iPad16,11 24B119 kernelcache (sha256 5454229bee0bcca3cb64560780af0d8816525b80cded813d418e076a19206e50) (candidate, unverified on hardware)"
+    },
+    "ipad16,11-24B156": {
+      "allproc": "0xfffffe000b91ca40",
+      "source": "iPad16,11 24B156 kernelcache sha256 1d03338f46f44f7354c60ad3aa1262b7ea547c99ef87f910ac868187cb958ac8: XPF kernelSymbol.allproc on exact iPad16,11 24B156 kernelcache (sha256 1d03338f46f44f7354c60ad3aa1262b7ea547c99ef87f910ac868187cb958ac8) (candidate, unverified on hardware)"
+    },
+    "ipad16,2-24A435": {
+      "allproc": "0xfffffff00b440580",
+      "source": "iPad16,2 24A435 kernelcache sha256 4cad5cf068de4f488575898e1828147b01a9f960f8b726c1331f5d90b4cb48a3: XPF kernelSymbol.allproc on exact iPad16,2 24A435 kernelcache (sha256 4cad5cf068de4f488575898e1828147b01a9f960f8b726c1331f5d90b4cb48a3) (candidate, unverified on hardware)"
+    },
+    "ipad16,2-24A437": {
+      "allproc": "0xfffffff00b440580",
+      "source": "iPad16,2 24A437 kernelcache sha256 a2c5610092144b61982a6717669cce2b56ef7e681b1bd69caaf6a036ff1824ef: Existing Samae target KRWDuoRemoteCallTarget24A437iPad16_1 on identical kernel SHA a2c5610092144b61982a6717669cce2b56ef7e681b1bd69caaf6a036ff1824ef (candidate, unverified on hardware)"
+    },
+    "ipad16,2-24A446": {
+      "allproc": "0xfffffff00b440580",
+      "source": "iPad16,2 24A446 kernelcache sha256 4bc5a0055e1aafbbfe943b1cbfe1731a3c29558d8c06b3c486cf8d40368f85d1: XPF kernelSymbol.allproc on exact iPad16,2 24A446 kernelcache (sha256 4bc5a0055e1aafbbfe943b1cbfe1731a3c29558d8c06b3c486cf8d40368f85d1) (candidate, unverified on hardware)"
+    },
+    "ipad16,2-24B115": {
+      "allproc": "0xfffffff00b424640",
+      "source": "iPad16,2 24B115 kernelcache sha256 c5a8ba8fb90cc40d7b3130767ebf9c9206118c1e9f3b440d89fd43a599da3d93: XPF kernelSymbol.allproc on exact iPad16,2 24B115 kernelcache (sha256 c5a8ba8fb90cc40d7b3130767ebf9c9206118c1e9f3b440d89fd43a599da3d93) (candidate, unverified on hardware)"
+    },
+    "ipad16,2-24B119": {
+      "allproc": "0xfffffff00b424640",
+      "source": "iPad16,2 24B119 kernelcache sha256 784cdb7d82f472369d05bbb855f453e35f6044bebaf40ef58323bef788a7d1cf: XPF kernelSymbol.allproc on exact iPad16,2 24B119 kernelcache (sha256 784cdb7d82f472369d05bbb855f453e35f6044bebaf40ef58323bef788a7d1cf) (candidate, unverified on hardware)"
+    },
+    "ipad16,2-24B156": {
+      "allproc": "0xfffffff00b424640",
+      "source": "iPad16,2 24B156 kernelcache sha256 a7dc6ed077b1b41edd91a1259fa0a5fa8006f3bfcdf05a4e85d31586b0001fbf: Existing Samae target KRWDuoRemoteCallTarget24B156iPad16_1 on identical kernel SHA a7dc6ed077b1b41edd91a1259fa0a5fa8006f3bfcdf05a4e85d31586b0001fbf (candidate, unverified on hardware)"
+    },
+    "ipad16,3-24A435": {
+      "allproc": "0xfffffe000b984940",
+      "source": "iPad16,3 24A435 kernelcache sha256 e93dad0437806db088d79dc8c077b21d2569bc14e7f74fbdfc618038f09a431b: XPF kernelSymbol.allproc on exact iPad16,3 24A435 kernelcache (sha256 e93dad0437806db088d79dc8c077b21d2569bc14e7f74fbdfc618038f09a431b) (candidate, unverified on hardware)"
+    },
+    "ipad16,3-24A437": {
+      "allproc": "0xfffffe000b984940",
+      "source": "iPad16,3 24A437 kernelcache sha256 e1518e1d91c66b9974b224d00eedbd8bbb821f259af45060db82ee3fae9896ff: Existing Samae target KRWDuoRemoteCallTarget24A437iPad16_5 on identical kernel SHA e1518e1d91c66b9974b224d00eedbd8bbb821f259af45060db82ee3fae9896ff (candidate, unverified on hardware)"
+    },
+    "ipad16,3-24A446": {
+      "allproc": "0xfffffe000b984940",
+      "source": "XPF kernelSymbol.allproc on the exact iPad16,3 24A446 release kernelcache (sha256 c4f690dc136e0599348a95c2d255085bfd5e0fa0bba2a01d164f465498b79534)"
+    },
+    "ipad16,3-24B115": {
+      "allproc": "0xfffffe000b9cca40",
+      "source": "iPad16,3 24B115 kernelcache sha256 911bd1f0807216e8e3b248cf16a25256b0293f60924627bdba944fa9141516d1: XPF kernelSymbol.allproc on exact iPad16,3 24B115 kernelcache (sha256 911bd1f0807216e8e3b248cf16a25256b0293f60924627bdba944fa9141516d1) (candidate, unverified on hardware)"
+    },
+    "ipad16,3-24B119": {
+      "allproc": "0xfffffe000b9cca40",
+      "source": "iPad16,3 24B119 kernelcache sha256 5035b45d527038a8176429254be449ea7b188aac065a02bed44921c6201cb491: XPF kernelSymbol.allproc on exact iPad16,3 24B119 kernelcache (sha256 5035b45d527038a8176429254be449ea7b188aac065a02bed44921c6201cb491) (candidate, unverified on hardware)"
+    },
+    "ipad16,3-24B156": {
+      "allproc": "0xfffffe000b9cca40",
+      "source": "XPF kernelSymbol.allproc on the exact iPad16,3 24B156 release kernelcache (sha256 445772802ed3c7ad1516865114a6fd8f6471554274e72b7f0d8e227458b54c00)"
+    },
+    "ipad16,4-24A435": {
+      "allproc": "0xfffffe000b984940",
+      "source": "iPad16,4 24A435 kernelcache sha256 e93dad0437806db088d79dc8c077b21d2569bc14e7f74fbdfc618038f09a431b: XPF kernelSymbol.allproc on exact iPad16,4 24A435 kernelcache (sha256 e93dad0437806db088d79dc8c077b21d2569bc14e7f74fbdfc618038f09a431b) (candidate, unverified on hardware)"
+    },
+    "ipad16,4-24A437": {
+      "allproc": "0xfffffe000b984940",
+      "source": "iPad16,4 24A437 kernelcache sha256 e1518e1d91c66b9974b224d00eedbd8bbb821f259af45060db82ee3fae9896ff: Existing Samae target KRWDuoRemoteCallTarget24A437iPad16_5 on identical kernel SHA e1518e1d91c66b9974b224d00eedbd8bbb821f259af45060db82ee3fae9896ff (candidate, unverified on hardware)"
+    },
+    "ipad16,4-24A446": {
+      "allproc": "0xfffffe000b984940",
+      "source": "iPad16,4 24A446 kernelcache sha256 c4f690dc136e0599348a95c2d255085bfd5e0fa0bba2a01d164f465498b79534: Existing Samae target KRWDuoRemoteCallTarget24A446iPad16_3 on identical kernel SHA c4f690dc136e0599348a95c2d255085bfd5e0fa0bba2a01d164f465498b79534 (candidate, unverified on hardware)"
+    },
+    "ipad16,4-24B115": {
+      "allproc": "0xfffffe000b9cca40",
+      "source": "iPad16,4 24B115 kernelcache sha256 911bd1f0807216e8e3b248cf16a25256b0293f60924627bdba944fa9141516d1: XPF kernelSymbol.allproc on exact iPad16,4 24B115 kernelcache (sha256 911bd1f0807216e8e3b248cf16a25256b0293f60924627bdba944fa9141516d1) (candidate, unverified on hardware)"
+    },
+    "ipad16,4-24B119": {
+      "allproc": "0xfffffe000b9cca40",
+      "source": "iPad16,4 24B119 kernelcache sha256 5035b45d527038a8176429254be449ea7b188aac065a02bed44921c6201cb491: XPF kernelSymbol.allproc on exact iPad16,4 24B119 kernelcache (sha256 5035b45d527038a8176429254be449ea7b188aac065a02bed44921c6201cb491) (candidate, unverified on hardware)"
+    },
+    "ipad16,4-24B156": {
+      "allproc": "0xfffffe000b9cca40",
+      "source": "iPad16,4 24B156 kernelcache sha256 445772802ed3c7ad1516865114a6fd8f6471554274e72b7f0d8e227458b54c00: Existing Samae target KRWDuoRemoteCallTarget24B156iPad16_3 on identical kernel SHA 445772802ed3c7ad1516865114a6fd8f6471554274e72b7f0d8e227458b54c00 (candidate, unverified on hardware)"
+    },
+    "ipad16,5-24A435": {
+      "allproc": "0xfffffe000b984940",
+      "source": "iPad16,5 24A435 kernelcache sha256 e93dad0437806db088d79dc8c077b21d2569bc14e7f74fbdfc618038f09a431b: XPF kernelSymbol.allproc on exact iPad16,5 24A435 kernelcache (sha256 e93dad0437806db088d79dc8c077b21d2569bc14e7f74fbdfc618038f09a431b) (candidate, unverified on hardware)"
+    },
+    "ipad16,5-24A437": {
+      "allproc": "0xfffffe000b984940",
+      "source": "XPF kernelSymbol.allproc on the exact iPad16,5 24A437 release kernelcache (sha256 e1518e1d91c66b9974b224d00eedbd8bbb821f259af45060db82ee3fae9896ff)"
+    },
+    "ipad16,5-24A446": {
+      "allproc": "0xfffffe000b984940",
+      "source": "iPad16,5 24A446 kernelcache sha256 c4f690dc136e0599348a95c2d255085bfd5e0fa0bba2a01d164f465498b79534: Existing Samae target KRWDuoRemoteCallTarget24A446iPad16_3 on identical kernel SHA c4f690dc136e0599348a95c2d255085bfd5e0fa0bba2a01d164f465498b79534 (candidate, unverified on hardware)"
+    },
+    "ipad16,5-24B115": {
+      "allproc": "0xfffffe000b9cca40",
+      "source": "iPad16,5 24B115 kernelcache sha256 911bd1f0807216e8e3b248cf16a25256b0293f60924627bdba944fa9141516d1: XPF kernelSymbol.allproc on exact iPad16,5 24B115 kernelcache (sha256 911bd1f0807216e8e3b248cf16a25256b0293f60924627bdba944fa9141516d1) (candidate, unverified on hardware)"
+    },
+    "ipad16,5-24B119": {
+      "allproc": "0xfffffe000b9cca40",
+      "source": "iPad16,5 24B119 kernelcache sha256 5035b45d527038a8176429254be449ea7b188aac065a02bed44921c6201cb491: XPF kernelSymbol.allproc on exact iPad16,5 24B119 kernelcache (sha256 5035b45d527038a8176429254be449ea7b188aac065a02bed44921c6201cb491) (candidate, unverified on hardware)"
+    },
+    "ipad16,5-24B156": {
+      "allproc": "0xfffffe000b9cca40",
+      "source": "iPad16,5 24B156 kernelcache sha256 445772802ed3c7ad1516865114a6fd8f6471554274e72b7f0d8e227458b54c00: Existing Samae target KRWDuoRemoteCallTarget24B156iPad16_3 on identical kernel SHA 445772802ed3c7ad1516865114a6fd8f6471554274e72b7f0d8e227458b54c00 (candidate, unverified on hardware)"
+    },
+    "ipad16,6-24A435": {
+      "allproc": "0xfffffe000b984940",
+      "source": "iPad16,6 24A435 kernelcache sha256 e93dad0437806db088d79dc8c077b21d2569bc14e7f74fbdfc618038f09a431b: XPF kernelSymbol.allproc on exact iPad16,6 24A435 kernelcache (sha256 e93dad0437806db088d79dc8c077b21d2569bc14e7f74fbdfc618038f09a431b) (candidate, unverified on hardware)"
+    },
+    "ipad16,6-24A437": {
+      "allproc": "0xfffffe000b984940",
+      "source": "iPad16,6 24A437 kernelcache sha256 e1518e1d91c66b9974b224d00eedbd8bbb821f259af45060db82ee3fae9896ff: Existing Samae target KRWDuoRemoteCallTarget24A437iPad16_5 on identical kernel SHA e1518e1d91c66b9974b224d00eedbd8bbb821f259af45060db82ee3fae9896ff (candidate, unverified on hardware)"
+    },
+    "ipad16,6-24A446": {
+      "allproc": "0xfffffe000b984940",
+      "source": "XPF kernelSymbol.allproc on the exact iPad16,6 24A446 release kernelcache (sha256 c4f690dc136e0599348a95c2d255085bfd5e0fa0bba2a01d164f465498b79534)"
+    },
+    "ipad16,6-24B115": {
+      "allproc": "0xfffffe000b9cca40",
+      "source": "iPad16,6 24B115 kernelcache sha256 911bd1f0807216e8e3b248cf16a25256b0293f60924627bdba944fa9141516d1: XPF kernelSymbol.allproc on exact iPad16,6 24B115 kernelcache (sha256 911bd1f0807216e8e3b248cf16a25256b0293f60924627bdba944fa9141516d1) (candidate, unverified on hardware)"
+    },
+    "ipad16,6-24B119": {
+      "allproc": "0xfffffe000b9cca40",
+      "source": "iPad16,6 24B119 kernelcache sha256 5035b45d527038a8176429254be449ea7b188aac065a02bed44921c6201cb491: XPF kernelSymbol.allproc on exact iPad16,6 24B119 kernelcache (sha256 5035b45d527038a8176429254be449ea7b188aac065a02bed44921c6201cb491) (candidate, unverified on hardware)"
+    },
+    "ipad16,6-24B156": {
+      "allproc": "0xfffffe000b9cca40",
+      "source": "iPad16,6 24B156 kernelcache sha256 445772802ed3c7ad1516865114a6fd8f6471554274e72b7f0d8e227458b54c00: Existing Samae target KRWDuoRemoteCallTarget24B156iPad16_3 on identical kernel SHA 445772802ed3c7ad1516865114a6fd8f6471554274e72b7f0d8e227458b54c00 (candidate, unverified on hardware)"
+    },
+    "ipad16,8-24A435": {
+      "allproc": "0xfffffe000b8d4940",
+      "source": "iPad16,8 24A435 kernelcache sha256 9083179929677d9c3ffae50bb709549814803b0f1300df269f761a859ca7fc04: XPF kernelSymbol.allproc on exact iPad16,8 24A435 kernelcache (sha256 9083179929677d9c3ffae50bb709549814803b0f1300df269f761a859ca7fc04) (candidate, unverified on hardware)"
+    },
+    "ipad16,8-24A437": {
+      "allproc": "0xfffffe000b8d4940",
+      "source": "iPad16,8 24A437 kernelcache sha256 5ef030f8d21d00d479f9698cf561b3058f4c10252c06e0e9b52e8180eb835745: XPF kernelSymbol.allproc on exact iPad16,8 24A437 kernelcache (sha256 5ef030f8d21d00d479f9698cf561b3058f4c10252c06e0e9b52e8180eb835745) (candidate, unverified on hardware)"
+    },
+    "ipad16,8-24A446": {
+      "allproc": "0xfffffe000b8d4940",
+      "source": "iPad16,8 24A446 kernelcache sha256 498ab27feb320a13fc9533bf884f403d0da4d228f12a5e45205bd6e0fe7bad63: XPF kernelSymbol.allproc on exact iPad16,8 24A446 kernelcache (sha256 498ab27feb320a13fc9533bf884f403d0da4d228f12a5e45205bd6e0fe7bad63) (candidate, unverified on hardware)"
+    },
+    "ipad16,8-24B115": {
+      "allproc": "0xfffffe000b91ca40",
+      "source": "iPad16,8 24B115 kernelcache sha256 3f33932ef51b9ce07874899376d3a5be469f4f391576c4f050d5d55be2476a1d: XPF kernelSymbol.allproc on exact iPad16,8 24B115 kernelcache (sha256 3f33932ef51b9ce07874899376d3a5be469f4f391576c4f050d5d55be2476a1d) (candidate, unverified on hardware)"
+    },
+    "ipad16,8-24B119": {
+      "allproc": "0xfffffe000b91ca40",
+      "source": "iPad16,8 24B119 kernelcache sha256 5454229bee0bcca3cb64560780af0d8816525b80cded813d418e076a19206e50: XPF kernelSymbol.allproc on exact iPad16,8 24B119 kernelcache (sha256 5454229bee0bcca3cb64560780af0d8816525b80cded813d418e076a19206e50) (candidate, unverified on hardware)"
+    },
+    "ipad16,8-24B156": {
+      "allproc": "0xfffffe000b91ca40",
+      "source": "iPad16,8 24B156 kernelcache sha256 1d03338f46f44f7354c60ad3aa1262b7ea547c99ef87f910ac868187cb958ac8: XPF kernelSymbol.allproc on exact iPad16,8 24B156 kernelcache (sha256 1d03338f46f44f7354c60ad3aa1262b7ea547c99ef87f910ac868187cb958ac8) (candidate, unverified on hardware)"
+    },
+    "ipad16,9-24A435": {
+      "allproc": "0xfffffe000b8d4940",
+      "source": "iPad16,9 24A435 kernelcache sha256 9083179929677d9c3ffae50bb709549814803b0f1300df269f761a859ca7fc04: XPF kernelSymbol.allproc on exact iPad16,9 24A435 kernelcache (sha256 9083179929677d9c3ffae50bb709549814803b0f1300df269f761a859ca7fc04) (candidate, unverified on hardware)"
+    },
+    "ipad16,9-24A437": {
+      "allproc": "0xfffffe000b8d4940",
+      "source": "iPad16,9 24A437 kernelcache sha256 5ef030f8d21d00d479f9698cf561b3058f4c10252c06e0e9b52e8180eb835745: XPF kernelSymbol.allproc on exact iPad16,9 24A437 kernelcache (sha256 5ef030f8d21d00d479f9698cf561b3058f4c10252c06e0e9b52e8180eb835745) (candidate, unverified on hardware)"
+    },
+    "ipad16,9-24A446": {
+      "allproc": "0xfffffe000b8d4940",
+      "source": "iPad16,9 24A446 kernelcache sha256 498ab27feb320a13fc9533bf884f403d0da4d228f12a5e45205bd6e0fe7bad63: XPF kernelSymbol.allproc on exact iPad16,9 24A446 kernelcache (sha256 498ab27feb320a13fc9533bf884f403d0da4d228f12a5e45205bd6e0fe7bad63) (candidate, unverified on hardware)"
+    },
+    "ipad16,9-24B115": {
+      "allproc": "0xfffffe000b91ca40",
+      "source": "iPad16,9 24B115 kernelcache sha256 3f33932ef51b9ce07874899376d3a5be469f4f391576c4f050d5d55be2476a1d: XPF kernelSymbol.allproc on exact iPad16,9 24B115 kernelcache (sha256 3f33932ef51b9ce07874899376d3a5be469f4f391576c4f050d5d55be2476a1d) (candidate, unverified on hardware)"
+    },
+    "ipad16,9-24B119": {
+      "allproc": "0xfffffe000b91ca40",
+      "source": "iPad16,9 24B119 kernelcache sha256 5454229bee0bcca3cb64560780af0d8816525b80cded813d418e076a19206e50: XPF kernelSymbol.allproc on exact iPad16,9 24B119 kernelcache (sha256 5454229bee0bcca3cb64560780af0d8816525b80cded813d418e076a19206e50) (candidate, unverified on hardware)"
+    },
+    "ipad16,9-24B156": {
+      "allproc": "0xfffffe000b91ca40",
+      "source": "iPad16,9 24B156 kernelcache sha256 1d03338f46f44f7354c60ad3aa1262b7ea547c99ef87f910ac868187cb958ac8: XPF kernelSymbol.allproc on exact iPad16,9 24B156 kernelcache (sha256 1d03338f46f44f7354c60ad3aa1262b7ea547c99ef87f910ac868187cb958ac8) (candidate, unverified on hardware)"
+    },
+    "ipad17,1-24A435": {
+      "allproc": "0xfffffe000b914f00",
+      "source": "iPad17,1 24A435 kernelcache sha256 87398eafef816fac025816c1c32ed95edf2bea2a57dc824fd5bd2ce54040d3f0: XPF kernelSymbol.allproc on exact iPad17,1 24A435 kernelcache (sha256 87398eafef816fac025816c1c32ed95edf2bea2a57dc824fd5bd2ce54040d3f0) (candidate, unverified on hardware)"
+    },
+    "ipad17,1-24A437": {
+      "allproc": "0xfffffe000b914f00",
+      "source": "XPF kernelSymbol.allproc on the exact iPad17,1 24A437 release kernelcache (sha256 65a477ef6fd8a7a25b2b762211334500eca847ce257306b8d5b8c7624cf7bf2f)"
+    },
+    "ipad17,1-24A446": {
+      "allproc": "0xfffffe000b914f00",
+      "source": "XPF kernelSymbol.allproc on the exact iPad17,1 24A446 release kernelcache (sha256 38e6d9fa5f789b8228f4617ef4c6d2a3fd8ab564abdc9b62920f1db53fc1780a)"
+    },
+    "ipad17,1-24B115": {
+      "allproc": "0xfffffe000b96d000",
+      "source": "iPad17,1 24B115 kernelcache sha256 394b224e96a7d796abfc79487e79053f41eba43dead43ad85c9e98eb893eeaac: XPF kernelSymbol.allproc on exact iPad17,1 24B115 kernelcache (sha256 394b224e96a7d796abfc79487e79053f41eba43dead43ad85c9e98eb893eeaac) (candidate, unverified on hardware)"
+    },
+    "ipad17,1-24B119": {
+      "allproc": "0xfffffe000b96d000",
+      "source": "iPad17,1 24B119 kernelcache sha256 e5e9b42972bf7032bfd7dc2ac788731fe8efb826f6f3d5e38247e8ac1c4412c0: XPF kernelSymbol.allproc on exact iPad17,1 24B119 kernelcache (sha256 e5e9b42972bf7032bfd7dc2ac788731fe8efb826f6f3d5e38247e8ac1c4412c0) (candidate, unverified on hardware)"
+    },
+    "ipad17,2-24A435": {
+      "allproc": "0xfffffe000b914f00",
+      "source": "iPad17,2 24A435 kernelcache sha256 87398eafef816fac025816c1c32ed95edf2bea2a57dc824fd5bd2ce54040d3f0: XPF kernelSymbol.allproc on exact iPad17,2 24A435 kernelcache (sha256 87398eafef816fac025816c1c32ed95edf2bea2a57dc824fd5bd2ce54040d3f0) (candidate, unverified on hardware)"
+    },
+    "ipad17,2-24A437": {
+      "allproc": "0xfffffe000b914f00",
+      "source": "iPad17,2 24A437 kernelcache sha256 65a477ef6fd8a7a25b2b762211334500eca847ce257306b8d5b8c7624cf7bf2f: Existing Samae target KRWDuoRemoteCallTarget24A437iPad17_1 on identical kernel SHA 65a477ef6fd8a7a25b2b762211334500eca847ce257306b8d5b8c7624cf7bf2f (candidate, unverified on hardware)"
+    },
+    "ipad17,2-24A446": {
+      "allproc": "0xfffffe000b914f00",
+      "source": "iPad17,2 24A446 kernelcache sha256 38e6d9fa5f789b8228f4617ef4c6d2a3fd8ab564abdc9b62920f1db53fc1780a: Existing Samae target KRWDuoRemoteCallTarget24A446iPad17_1 on identical kernel SHA 38e6d9fa5f789b8228f4617ef4c6d2a3fd8ab564abdc9b62920f1db53fc1780a (candidate, unverified on hardware)"
+    },
+    "ipad17,2-24B115": {
+      "allproc": "0xfffffe000b96d000",
+      "source": "iPad17,2 24B115 kernelcache sha256 394b224e96a7d796abfc79487e79053f41eba43dead43ad85c9e98eb893eeaac: XPF kernelSymbol.allproc on exact iPad17,2 24B115 kernelcache (sha256 394b224e96a7d796abfc79487e79053f41eba43dead43ad85c9e98eb893eeaac) (candidate, unverified on hardware)"
+    },
+    "ipad17,2-24B119": {
+      "allproc": "0xfffffe000b96d000",
+      "source": "iPad17,2 24B119 kernelcache sha256 e5e9b42972bf7032bfd7dc2ac788731fe8efb826f6f3d5e38247e8ac1c4412c0: XPF kernelSymbol.allproc on exact iPad17,2 24B119 kernelcache (sha256 e5e9b42972bf7032bfd7dc2ac788731fe8efb826f6f3d5e38247e8ac1c4412c0) (candidate, unverified on hardware)"
+    },
+    "ipad17,2-24B156": {
+      "allproc": "0xfffffe000b96d000",
+      "source": "iPad17,2 24B156 kernelcache sha256 26766ede824116440f25d3f21392e6a2882a02927643b9abdd7bf92215de2da4: Existing Samae target KRWDuoRemoteCallTarget24B156iPad17_1 on identical kernel SHA 26766ede824116440f25d3f21392e6a2882a02927643b9abdd7bf92215de2da4 (candidate, unverified on hardware)"
+    },
+    "ipad17,3-24A435": {
+      "allproc": "0xfffffe000b914f00",
+      "source": "iPad17,3 24A435 kernelcache sha256 87398eafef816fac025816c1c32ed95edf2bea2a57dc824fd5bd2ce54040d3f0: XPF kernelSymbol.allproc on exact iPad17,3 24A435 kernelcache (sha256 87398eafef816fac025816c1c32ed95edf2bea2a57dc824fd5bd2ce54040d3f0) (candidate, unverified on hardware)"
+    },
+    "ipad17,3-24A437": {
+      "allproc": "0xfffffe000b914f00",
+      "source": "iPad17,3 24A437 kernelcache sha256 65a477ef6fd8a7a25b2b762211334500eca847ce257306b8d5b8c7624cf7bf2f: Existing Samae target KRWDuoRemoteCallTarget24A437iPad17_1 on identical kernel SHA 65a477ef6fd8a7a25b2b762211334500eca847ce257306b8d5b8c7624cf7bf2f (candidate, unverified on hardware)"
+    },
+    "ipad17,3-24A446": {
+      "allproc": "0xfffffe000b914f00",
+      "source": "iPad17,3 24A446 kernelcache sha256 38e6d9fa5f789b8228f4617ef4c6d2a3fd8ab564abdc9b62920f1db53fc1780a: Existing Samae target KRWDuoRemoteCallTarget24A446iPad17_1 on identical kernel SHA 38e6d9fa5f789b8228f4617ef4c6d2a3fd8ab564abdc9b62920f1db53fc1780a (candidate, unverified on hardware)"
+    },
+    "ipad17,3-24B115": {
+      "allproc": "0xfffffe000b96d000",
+      "source": "iPad17,3 24B115 kernelcache sha256 394b224e96a7d796abfc79487e79053f41eba43dead43ad85c9e98eb893eeaac: XPF kernelSymbol.allproc on exact iPad17,3 24B115 kernelcache (sha256 394b224e96a7d796abfc79487e79053f41eba43dead43ad85c9e98eb893eeaac) (candidate, unverified on hardware)"
+    },
+    "ipad17,3-24B119": {
+      "allproc": "0xfffffe000b96d000",
+      "source": "iPad17,3 24B119 kernelcache sha256 e5e9b42972bf7032bfd7dc2ac788731fe8efb826f6f3d5e38247e8ac1c4412c0: XPF kernelSymbol.allproc on exact iPad17,3 24B119 kernelcache (sha256 e5e9b42972bf7032bfd7dc2ac788731fe8efb826f6f3d5e38247e8ac1c4412c0) (candidate, unverified on hardware)"
+    },
+    "ipad17,3-24B156": {
+      "allproc": "0xfffffe000b96d000",
+      "source": "iPad17,3 24B156 kernelcache sha256 26766ede824116440f25d3f21392e6a2882a02927643b9abdd7bf92215de2da4: Existing Samae target KRWDuoRemoteCallTarget24B156iPad17_1 on identical kernel SHA 26766ede824116440f25d3f21392e6a2882a02927643b9abdd7bf92215de2da4 (candidate, unverified on hardware)"
+    },
+    "ipad17,4-24A435": {
+      "allproc": "0xfffffe000b914f00",
+      "source": "iPad17,4 24A435 kernelcache sha256 87398eafef816fac025816c1c32ed95edf2bea2a57dc824fd5bd2ce54040d3f0: XPF kernelSymbol.allproc on exact iPad17,4 24A435 kernelcache (sha256 87398eafef816fac025816c1c32ed95edf2bea2a57dc824fd5bd2ce54040d3f0) (candidate, unverified on hardware)"
+    },
+    "ipad17,4-24A437": {
+      "allproc": "0xfffffe000b914f00",
+      "source": "iPad17,4 24A437 kernelcache sha256 65a477ef6fd8a7a25b2b762211334500eca847ce257306b8d5b8c7624cf7bf2f: Existing Samae target KRWDuoRemoteCallTarget24A437iPad17_1 on identical kernel SHA 65a477ef6fd8a7a25b2b762211334500eca847ce257306b8d5b8c7624cf7bf2f (candidate, unverified on hardware)"
+    },
+    "ipad17,4-24A446": {
+      "allproc": "0xfffffe000b914f00",
+      "source": "iPad17,4 24A446 kernelcache sha256 38e6d9fa5f789b8228f4617ef4c6d2a3fd8ab564abdc9b62920f1db53fc1780a: Existing Samae target KRWDuoRemoteCallTarget24A446iPad17_1 on identical kernel SHA 38e6d9fa5f789b8228f4617ef4c6d2a3fd8ab564abdc9b62920f1db53fc1780a (candidate, unverified on hardware)"
+    },
+    "ipad17,4-24B115": {
+      "allproc": "0xfffffe000b96d000",
+      "source": "iPad17,4 24B115 kernelcache sha256 394b224e96a7d796abfc79487e79053f41eba43dead43ad85c9e98eb893eeaac: XPF kernelSymbol.allproc on exact iPad17,4 24B115 kernelcache (sha256 394b224e96a7d796abfc79487e79053f41eba43dead43ad85c9e98eb893eeaac) (candidate, unverified on hardware)"
+    },
+    "ipad17,4-24B119": {
+      "allproc": "0xfffffe000b96d000",
+      "source": "iPad17,4 24B119 kernelcache sha256 e5e9b42972bf7032bfd7dc2ac788731fe8efb826f6f3d5e38247e8ac1c4412c0: XPF kernelSymbol.allproc on exact iPad17,4 24B119 kernelcache (sha256 e5e9b42972bf7032bfd7dc2ac788731fe8efb826f6f3d5e38247e8ac1c4412c0) (candidate, unverified on hardware)"
+    },
+    "ipad17,4-24B156": {
+      "allproc": "0xfffffe000b96d000",
+      "source": "Byte-identical kernelcache to iPad17,1 24B156 (kernelcache.release.iPad17,1_2_3_4, sha256 26766ede824116440f25d3f21392e6a2882a02927643b9abdd7bf92215de2da4)"
+    },
+    "ipad19,1-24B8120": {
+      "allproc": "0xfffffe000b7f0940",
+      "source": "iPad19,1 24B8120 kernelcache sha256 dfae4cac385ba9cdf2a862f40260e1a778ee2fad2a3db85f50f2bfe9875bb62b: XPF kernelSymbol.allproc on exact iPad19,1 24B8120 kernelcache (sha256 dfae4cac385ba9cdf2a862f40260e1a778ee2fad2a3db85f50f2bfe9875bb62b); matches lara DB extra_db_offsets.allproc (0xfffffe000b7f0940) (candidate, unverified on hardware)"
+    },
+    "ipad19,1-24B8156": {
+      "allproc": "0xfffffe000b7f0940",
+      "source": "iPad19,1 24B8156 kernelcache sha256 f04b9aef52d60fb499e349a53df502b5a05ec7b291b7a06a4d9f8ac47dd5ac83: XPF kernelSymbol.allproc on exact iPad19,1 24B8156 kernelcache (sha256 f04b9aef52d60fb499e349a53df502b5a05ec7b291b7a06a4d9f8ac47dd5ac83); matches lara DB extra_db_offsets.allproc (0xfffffe000b7f0940) (candidate, unverified on hardware)"
+    },
+    "ipad19,2-24B8120": {
+      "allproc": "0xfffffe000b7f0940",
+      "source": "iPad19,2 24B8120 kernelcache sha256 dfae4cac385ba9cdf2a862f40260e1a778ee2fad2a3db85f50f2bfe9875bb62b: XPF kernelSymbol.allproc on exact iPad19,2 24B8120 kernelcache (sha256 dfae4cac385ba9cdf2a862f40260e1a778ee2fad2a3db85f50f2bfe9875bb62b); matches lara DB extra_db_offsets.allproc (0xfffffe000b7f0940) (candidate, unverified on hardware)"
+    },
+    "ipad19,2-24B8156": {
+      "allproc": "0xfffffe000b7f0940",
+      "source": "iPad19,2 24B8156 kernelcache sha256 f04b9aef52d60fb499e349a53df502b5a05ec7b291b7a06a4d9f8ac47dd5ac83: XPF kernelSymbol.allproc on exact iPad19,2 24B8156 kernelcache (sha256 f04b9aef52d60fb499e349a53df502b5a05ec7b291b7a06a4d9f8ac47dd5ac83); matches lara DB extra_db_offsets.allproc (0xfffffe000b7f0940) (candidate, unverified on hardware)"
+    },
+    "ipad8,10-24A435": {
+      "allproc": "0xfffffff00ad29230",
+      "source": "iPad8,10 24A435 kernelcache sha256 3cf759d1d5aff7baa58162e8373d979e857305d01b0aaba9588a673c231bfc36: XPF kernelSymbol.allproc on exact iPad8,10 24A435 kernelcache (sha256 3cf759d1d5aff7baa58162e8373d979e857305d01b0aaba9588a673c231bfc36) confirmed by lara extra_db_offsets.allproc (plan_supported=false, ANE plan unsupported)"
+    },
+    "ipad8,10-24A437": {
+      "allproc": "0xfffffff00ad29230",
+      "source": "iPad8,10 24A437 kernelcache sha256 b1f88ad4acec46d8fddcabb1ebcb1fe810477828069535537332a86e963ee295: XPF kernelSymbol.allproc on exact iPad8,10 24A437 kernelcache (sha256 b1f88ad4acec46d8fddcabb1ebcb1fe810477828069535537332a86e963ee295) confirmed by lara extra_db_offsets.allproc (plan_supported=false, ANE plan unsupported)"
+    },
+    "ipad8,10-24A446": {
+      "allproc": "0xfffffff00ad29230",
+      "source": "iPad8,10 24A446 kernelcache sha256 ab36a00c49ca1b61a15726d7d3b4e5b232b528fda6dce84e92fd43bf0a1d65a0: XPF kernelSymbol.allproc on exact iPad8,10 24A446 kernelcache (sha256 ab36a00c49ca1b61a15726d7d3b4e5b232b528fda6dce84e92fd43bf0a1d65a0) confirmed by lara extra_db_offsets.allproc (plan_supported=false, ANE plan unsupported)"
+    },
+    "ipad8,10-24B115": {
+      "allproc": "0xfffffff00ad652f0",
+      "source": "iPad8,10 24B115 kernelcache sha256 3455f77b681a0462b841500b6fc92b6149cf406bc3c944d9ba549d40d7ea4fba: XPF kernelSymbol.allproc on exact iPad8,10 24B115 kernelcache (sha256 3455f77b681a0462b841500b6fc92b6149cf406bc3c944d9ba549d40d7ea4fba) confirmed by lara extra_db_offsets.allproc (plan_supported=false, ANE plan unsupported)"
+    },
+    "ipad8,10-24B119": {
+      "allproc": "0xfffffff00ad652f0",
+      "source": "iPad8,10 24B119 kernelcache sha256 ba094e2da076bc7e87309924808c07e7beefb3089c9c8093a2e4daeecef80753: XPF kernelSymbol.allproc on exact iPad8,10 24B119 kernelcache (sha256 ba094e2da076bc7e87309924808c07e7beefb3089c9c8093a2e4daeecef80753) confirmed by lara extra_db_offsets.allproc (plan_supported=false, ANE plan unsupported)"
+    },
+    "ipad8,10-24B156": {
+      "allproc": "0xfffffff00ad652f0",
+      "source": "iPad8,10 24B156 kernelcache sha256 b07e095ae759a0d08b1a2437b119de873abfb47f03d4f56d3420f9c0d689ddde: XPF kernelSymbol.allproc on exact iPad8,10 24B156 kernelcache (sha256 b07e095ae759a0d08b1a2437b119de873abfb47f03d4f56d3420f9c0d689ddde) confirmed by lara extra_db_offsets.allproc (plan_supported=false, ANE plan unsupported)"
+    },
+    "ipad8,11-24A435": {
+      "allproc": "0xfffffff00ad29230",
+      "source": "iPad8,11 24A435 kernelcache sha256 3cf759d1d5aff7baa58162e8373d979e857305d01b0aaba9588a673c231bfc36: XPF kernelSymbol.allproc on exact iPad8,11 24A435 kernelcache (sha256 3cf759d1d5aff7baa58162e8373d979e857305d01b0aaba9588a673c231bfc36) confirmed by lara extra_db_offsets.allproc (plan_supported=false, ANE plan unsupported)"
+    },
+    "ipad8,11-24A437": {
+      "allproc": "0xfffffff00ad29230",
+      "source": "iPad8,11 24A437 kernelcache sha256 b1f88ad4acec46d8fddcabb1ebcb1fe810477828069535537332a86e963ee295: XPF kernelSymbol.allproc on exact iPad8,11 24A437 kernelcache (sha256 b1f88ad4acec46d8fddcabb1ebcb1fe810477828069535537332a86e963ee295) confirmed by lara extra_db_offsets.allproc (plan_supported=false, ANE plan unsupported)"
+    },
+    "ipad8,11-24A446": {
+      "allproc": "0xfffffff00ad29230",
+      "source": "iPad8,11 24A446 kernelcache sha256 ab36a00c49ca1b61a15726d7d3b4e5b232b528fda6dce84e92fd43bf0a1d65a0: XPF kernelSymbol.allproc on exact iPad8,11 24A446 kernelcache (sha256 ab36a00c49ca1b61a15726d7d3b4e5b232b528fda6dce84e92fd43bf0a1d65a0) confirmed by lara extra_db_offsets.allproc (plan_supported=false, ANE plan unsupported)"
+    },
+    "ipad8,11-24B115": {
+      "allproc": "0xfffffff00ad652f0",
+      "source": "iPad8,11 24B115 kernelcache sha256 3455f77b681a0462b841500b6fc92b6149cf406bc3c944d9ba549d40d7ea4fba: XPF kernelSymbol.allproc on exact iPad8,11 24B115 kernelcache (sha256 3455f77b681a0462b841500b6fc92b6149cf406bc3c944d9ba549d40d7ea4fba) confirmed by lara extra_db_offsets.allproc (plan_supported=false, ANE plan unsupported)"
+    },
+    "ipad8,11-24B119": {
+      "allproc": "0xfffffff00ad652f0",
+      "source": "iPad8,11 24B119 kernelcache sha256 ba094e2da076bc7e87309924808c07e7beefb3089c9c8093a2e4daeecef80753: XPF kernelSymbol.allproc on exact iPad8,11 24B119 kernelcache (sha256 ba094e2da076bc7e87309924808c07e7beefb3089c9c8093a2e4daeecef80753) confirmed by lara extra_db_offsets.allproc (plan_supported=false, ANE plan unsupported)"
+    },
+    "ipad8,11-24B156": {
+      "allproc": "0xfffffff00ad652f0",
+      "source": "iPad8,11 24B156 kernelcache sha256 b07e095ae759a0d08b1a2437b119de873abfb47f03d4f56d3420f9c0d689ddde: XPF kernelSymbol.allproc on exact iPad8,11 24B156 kernelcache (sha256 b07e095ae759a0d08b1a2437b119de873abfb47f03d4f56d3420f9c0d689ddde) confirmed by lara extra_db_offsets.allproc (plan_supported=false, ANE plan unsupported)"
+    },
+    "ipad8,12-24A435": {
+      "allproc": "0xfffffff00ad29230",
+      "source": "iPad8,12 24A435 kernelcache sha256 3cf759d1d5aff7baa58162e8373d979e857305d01b0aaba9588a673c231bfc36: XPF kernelSymbol.allproc on exact iPad8,12 24A435 kernelcache (sha256 3cf759d1d5aff7baa58162e8373d979e857305d01b0aaba9588a673c231bfc36) confirmed by lara extra_db_offsets.allproc (plan_supported=false, ANE plan unsupported)"
+    },
+    "ipad8,12-24A437": {
+      "allproc": "0xfffffff00ad29230",
+      "source": "iPad8,12 24A437 kernelcache sha256 b1f88ad4acec46d8fddcabb1ebcb1fe810477828069535537332a86e963ee295: XPF kernelSymbol.allproc on exact iPad8,12 24A437 kernelcache (sha256 b1f88ad4acec46d8fddcabb1ebcb1fe810477828069535537332a86e963ee295) confirmed by lara extra_db_offsets.allproc (plan_supported=false, ANE plan unsupported)"
+    },
+    "ipad8,12-24A446": {
+      "allproc": "0xfffffff00ad29230",
+      "source": "iPad8,12 24A446 kernelcache sha256 ab36a00c49ca1b61a15726d7d3b4e5b232b528fda6dce84e92fd43bf0a1d65a0: XPF kernelSymbol.allproc on exact iPad8,12 24A446 kernelcache (sha256 ab36a00c49ca1b61a15726d7d3b4e5b232b528fda6dce84e92fd43bf0a1d65a0) confirmed by lara extra_db_offsets.allproc (plan_supported=false, ANE plan unsupported)"
+    },
+    "ipad8,12-24B115": {
+      "allproc": "0xfffffff00ad652f0",
+      "source": "iPad8,12 24B115 kernelcache sha256 3455f77b681a0462b841500b6fc92b6149cf406bc3c944d9ba549d40d7ea4fba: XPF kernelSymbol.allproc on exact iPad8,12 24B115 kernelcache (sha256 3455f77b681a0462b841500b6fc92b6149cf406bc3c944d9ba549d40d7ea4fba) confirmed by lara extra_db_offsets.allproc (plan_supported=false, ANE plan unsupported)"
+    },
+    "ipad8,12-24B119": {
+      "allproc": "0xfffffff00ad652f0",
+      "source": "iPad8,12 24B119 kernelcache sha256 ba094e2da076bc7e87309924808c07e7beefb3089c9c8093a2e4daeecef80753: XPF kernelSymbol.allproc on exact iPad8,12 24B119 kernelcache (sha256 ba094e2da076bc7e87309924808c07e7beefb3089c9c8093a2e4daeecef80753) confirmed by lara extra_db_offsets.allproc (plan_supported=false, ANE plan unsupported)"
+    },
+    "ipad8,12-24B156": {
+      "allproc": "0xfffffff00ad652f0",
+      "source": "iPad8,12 24B156 kernelcache sha256 b07e095ae759a0d08b1a2437b119de873abfb47f03d4f56d3420f9c0d689ddde: XPF kernelSymbol.allproc on exact iPad8,12 24B156 kernelcache (sha256 b07e095ae759a0d08b1a2437b119de873abfb47f03d4f56d3420f9c0d689ddde) confirmed by lara extra_db_offsets.allproc (plan_supported=false, ANE plan unsupported)"
+    },
+    "ipad8,9-24A435": {
+      "allproc": "0xfffffff00ad29230",
+      "source": "iPad8,9 24A435 kernelcache sha256 3cf759d1d5aff7baa58162e8373d979e857305d01b0aaba9588a673c231bfc36: XPF kernelSymbol.allproc on exact iPad8,9 24A435 kernelcache (sha256 3cf759d1d5aff7baa58162e8373d979e857305d01b0aaba9588a673c231bfc36) confirmed by lara extra_db_offsets.allproc (plan_supported=false, ANE plan unsupported)"
+    },
+    "ipad8,9-24A437": {
+      "allproc": "0xfffffff00ad29230",
+      "source": "iPad8,9 24A437 kernelcache sha256 b1f88ad4acec46d8fddcabb1ebcb1fe810477828069535537332a86e963ee295: XPF kernelSymbol.allproc on exact iPad8,9 24A437 kernelcache (sha256 b1f88ad4acec46d8fddcabb1ebcb1fe810477828069535537332a86e963ee295) confirmed by lara extra_db_offsets.allproc (plan_supported=false, ANE plan unsupported)"
+    },
+    "ipad8,9-24A446": {
+      "allproc": "0xfffffff00ad29230",
+      "source": "iPad8,9 24A446 kernelcache sha256 ab36a00c49ca1b61a15726d7d3b4e5b232b528fda6dce84e92fd43bf0a1d65a0: XPF kernelSymbol.allproc on exact iPad8,9 24A446 kernelcache (sha256 ab36a00c49ca1b61a15726d7d3b4e5b232b528fda6dce84e92fd43bf0a1d65a0) confirmed by lara extra_db_offsets.allproc (plan_supported=false, ANE plan unsupported)"
+    },
+    "ipad8,9-24B115": {
+      "allproc": "0xfffffff00ad652f0",
+      "source": "iPad8,9 24B115 kernelcache sha256 3455f77b681a0462b841500b6fc92b6149cf406bc3c944d9ba549d40d7ea4fba: XPF kernelSymbol.allproc on exact iPad8,9 24B115 kernelcache (sha256 3455f77b681a0462b841500b6fc92b6149cf406bc3c944d9ba549d40d7ea4fba) confirmed by lara extra_db_offsets.allproc (plan_supported=false, ANE plan unsupported)"
+    },
+    "ipad8,9-24B119": {
+      "allproc": "0xfffffff00ad652f0",
+      "source": "iPad8,9 24B119 kernelcache sha256 ba094e2da076bc7e87309924808c07e7beefb3089c9c8093a2e4daeecef80753: XPF kernelSymbol.allproc on exact iPad8,9 24B119 kernelcache (sha256 ba094e2da076bc7e87309924808c07e7beefb3089c9c8093a2e4daeecef80753) confirmed by lara extra_db_offsets.allproc (plan_supported=false, ANE plan unsupported)"
+    },
+    "ipad8,9-24B156": {
+      "allproc": "0xfffffff00ad652f0",
+      "source": "iPad8,9 24B156 kernelcache sha256 b07e095ae759a0d08b1a2437b119de873abfb47f03d4f56d3420f9c0d689ddde: XPF kernelSymbol.allproc on exact iPad8,9 24B156 kernelcache (sha256 b07e095ae759a0d08b1a2437b119de873abfb47f03d4f56d3420f9c0d689ddde) confirmed by lara extra_db_offsets.allproc (plan_supported=false, ANE plan unsupported)"
+    },
+    "iphone12,1-24B115": {
+      "allproc": "0xfffffff00ad58200",
+      "source": "iPhone12,1 24B115 kernelcache sha256 b94f15a2944cc68a7df2e70274a9f8a7f5dc03a7eb3e7adb704b85433ad13170: XPF kernelSymbol.allproc on exact iPhone12,1 24B115 kernelcache (sha256 b94f15a2944cc68a7df2e70274a9f8a7f5dc03a7eb3e7adb704b85433ad13170) (candidate, unverified on hardware)"
+    },
     "iphone12,1-24B156": {
       "allproc": "0xfffffff00ad58200",
       "source": "XPF on the exact iPhone12,1 27.2.1 24B156 kernelcache"
+    },
+    "iphone12,3-24B115": {
+      "allproc": "0xfffffff00ad68200",
+      "source": "iPhone12,3 24B115 kernelcache sha256 11aea3868c3e5085e7b13c157c8cdab715eca85782f071a46b04e6f5bc902304: XPF kernelSymbol.allproc on exact iPhone12,3 24B115 kernelcache (sha256 11aea3868c3e5085e7b13c157c8cdab715eca85782f071a46b04e6f5bc902304) (candidate, unverified on hardware)"
     },
     "iphone12,3-24B156": {
       "allproc": "0xfffffff00ad68200",
       "source": "XPF on the exact iPhone12,3/iPhone12,5 27.2.1 24B156 kernelcache"
     },
+    "iphone12,5-24B115": {
+      "allproc": "0xfffffff00ad68200",
+      "source": "iPhone12,5 24B115 kernelcache sha256 11aea3868c3e5085e7b13c157c8cdab715eca85782f071a46b04e6f5bc902304: XPF kernelSymbol.allproc on exact iPhone12,5 24B115 kernelcache (sha256 11aea3868c3e5085e7b13c157c8cdab715eca85782f071a46b04e6f5bc902304) (candidate, unverified on hardware)"
+    },
     "iphone12,5-24B156": {
       "allproc": "0xfffffff00ad68200",
       "source": "Shared with iPhone12,3 / 24B156 (same IPSW and kernelcache, sha256 5f5e7db89f2a73b796f1793c44b692fce8f3f97e875253dc35daf5760f268584)"
+    },
+    "iphone12,8-24B115": {
+      "allproc": "0xfffffff00acc0200",
+      "source": "iPhone12,8 24B115 kernelcache sha256 fe21513855f8f3365b77ed363d46a696b820afc5bcc3f83aa9e07d9f1fe612d5: XPF kernelSymbol.allproc on exact iPhone12,8 24B115 kernelcache (sha256 fe21513855f8f3365b77ed363d46a696b820afc5bcc3f83aa9e07d9f1fe612d5) (candidate, unverified on hardware)"
     },
     "iphone12,8-24B156": {
       "allproc": "0xfffffff00acc0200",
       "source": "Upstream Terminus demo rc_compat.m (runtime-resolved on iPhone12,8)"
     },
+    "iphone13,1-24B115": {
+      "allproc": "0xfffffff00ad74640",
+      "source": "iPhone13,1 24B115 kernelcache sha256 5562f67a5ba0a119cd03eff099887078f8e9eb64e052ef9dc7c0abd8c4cab303: XPF kernelSymbol.allproc on exact iPhone13,1 24B115 kernelcache (sha256 5562f67a5ba0a119cd03eff099887078f8e9eb64e052ef9dc7c0abd8c4cab303) (candidate, unverified on hardware)"
+    },
+    "iphone13,2-24B115": {
+      "allproc": "0xfffffff00ad74640",
+      "source": "iPhone13,2 24B115 kernelcache sha256 5562f67a5ba0a119cd03eff099887078f8e9eb64e052ef9dc7c0abd8c4cab303: XPF kernelSymbol.allproc on exact iPhone13,2 24B115 kernelcache (sha256 5562f67a5ba0a119cd03eff099887078f8e9eb64e052ef9dc7c0abd8c4cab303) (candidate, unverified on hardware)"
+    },
+    "iphone13,3-24B115": {
+      "allproc": "0xfffffff00ad74640",
+      "source": "iPhone13,3 24B115 kernelcache sha256 5562f67a5ba0a119cd03eff099887078f8e9eb64e052ef9dc7c0abd8c4cab303: XPF kernelSymbol.allproc on exact iPhone13,3 24B115 kernelcache (sha256 5562f67a5ba0a119cd03eff099887078f8e9eb64e052ef9dc7c0abd8c4cab303) (candidate, unverified on hardware)"
+    },
+    "iphone13,4-24B115": {
+      "allproc": "0xfffffff00ad74640",
+      "source": "iPhone13,4 24B115 kernelcache sha256 5562f67a5ba0a119cd03eff099887078f8e9eb64e052ef9dc7c0abd8c4cab303: XPF kernelSymbol.allproc on exact iPhone13,4 24B115 kernelcache (sha256 5562f67a5ba0a119cd03eff099887078f8e9eb64e052ef9dc7c0abd8c4cab303) (candidate, unverified on hardware)"
+    },
+    "iphone14,2-24B115": {
+      "allproc": "0xfffffff00adb4640",
+      "source": "iPhone14,2 24B115 kernelcache sha256 c87e374c18a5fe7a63dfc1cbf171f8e3ebd841f2f65f53d137fd45faf5aaced5: XPF kernelSymbol.allproc on exact iPhone14,2 24B115 kernelcache (sha256 c87e374c18a5fe7a63dfc1cbf171f8e3ebd841f2f65f53d137fd45faf5aaced5) (candidate, unverified on hardware)"
+    },
+    "iphone14,3-24B115": {
+      "allproc": "0xfffffff00adb4640",
+      "source": "iPhone14,3 24B115 kernelcache sha256 c87e374c18a5fe7a63dfc1cbf171f8e3ebd841f2f65f53d137fd45faf5aaced5: XPF kernelSymbol.allproc on exact iPhone14,3 24B115 kernelcache (sha256 c87e374c18a5fe7a63dfc1cbf171f8e3ebd841f2f65f53d137fd45faf5aaced5) (candidate, unverified on hardware)"
+    },
+    "iphone14,4-24B115": {
+      "allproc": "0xfffffff00adb4640",
+      "source": "iPhone14,4 24B115 kernelcache sha256 c87e374c18a5fe7a63dfc1cbf171f8e3ebd841f2f65f53d137fd45faf5aaced5: XPF kernelSymbol.allproc on exact iPhone14,4 24B115 kernelcache (sha256 c87e374c18a5fe7a63dfc1cbf171f8e3ebd841f2f65f53d137fd45faf5aaced5) (candidate, unverified on hardware)"
+    },
+    "iphone14,5-24B115": {
+      "allproc": "0xfffffff00adb4640",
+      "source": "iPhone14,5 24B115 kernelcache sha256 c87e374c18a5fe7a63dfc1cbf171f8e3ebd841f2f65f53d137fd45faf5aaced5: XPF kernelSymbol.allproc on exact iPhone14,5 24B115 kernelcache (sha256 c87e374c18a5fe7a63dfc1cbf171f8e3ebd841f2f65f53d137fd45faf5aaced5) (candidate, unverified on hardware)"
+    },
+    "iphone14,6-24B115": {
+      "allproc": "0xfffffff00ae00640",
+      "source": "iPhone14,6 24B115 kernelcache sha256 2d36dcb8a379b958bf66f59ac6a96704c9571d3ee94f45ee4d70a1b93981cd0e: XPF kernelSymbol.allproc on exact iPhone14,6 24B115 kernelcache (sha256 2d36dcb8a379b958bf66f59ac6a96704c9571d3ee94f45ee4d70a1b93981cd0e) (candidate, unverified on hardware)"
+    },
+    "iphone14,7-24B115": {
+      "allproc": "0xfffffff00ad94640",
+      "source": "iPhone14,7 24B115 kernelcache sha256 7afbff546ccf275c446a0a79d360afd7e68d074ca4779693280cc9e16325205b: XPF kernelSymbol.allproc on exact iPhone14,7 24B115 kernelcache (sha256 7afbff546ccf275c446a0a79d360afd7e68d074ca4779693280cc9e16325205b) (candidate, unverified on hardware)"
+    },
+    "iphone14,8-24B115": {
+      "allproc": "0xfffffff00ad94640",
+      "source": "iPhone14,8 24B115 kernelcache sha256 7afbff546ccf275c446a0a79d360afd7e68d074ca4779693280cc9e16325205b: XPF kernelSymbol.allproc on exact iPhone14,8 24B115 kernelcache (sha256 7afbff546ccf275c446a0a79d360afd7e68d074ca4779693280cc9e16325205b) (candidate, unverified on hardware)"
+    },
+    "iphone15,2-24A446": {
+      "allproc": "0xfffffff00ad28180",
+      "source": "iPhone15,4 / 24A446 minus 0x230000: the same kernel build at another address, kernelcache sha256 21a5fb87331651900521616a94e0222f4ff8e6ed53af6679bea3a1f440271abb"
+    },
+    "iphone15,2-24B115": {
+      "allproc": "0xfffffff00ad70240",
+      "source": "iPhone15,2 24B115 kernelcache sha256 088f48d47a685eb0acdb37bfd32c41788bc7dc8094973cededb227ceb77f35c1: XPF kernelSymbol.allproc on exact iPhone15,2 24B115 kernelcache (sha256 088f48d47a685eb0acdb37bfd32c41788bc7dc8094973cededb227ceb77f35c1) (candidate, unverified on hardware)"
+    },
+    "iphone15,3-24A446": {
+      "allproc": "0xfffffff00ad28180",
+      "source": "iPhone15,4 / 24A446 minus 0x230000: the same kernel build at another address, kernelcache sha256 21a5fb87331651900521616a94e0222f4ff8e6ed53af6679bea3a1f440271abb"
+    },
+    "iphone15,3-24B115": {
+      "allproc": "0xfffffff00ad70240",
+      "source": "iPhone15,3 24B115 kernelcache sha256 088f48d47a685eb0acdb37bfd32c41788bc7dc8094973cededb227ceb77f35c1: XPF kernelSymbol.allproc on exact iPhone15,3 24B115 kernelcache (sha256 088f48d47a685eb0acdb37bfd32c41788bc7dc8094973cededb227ceb77f35c1) (candidate, unverified on hardware)"
+    },
+    "iphone15,4-24A446": {
+      "allproc": "0xfffffff00af58180",
+      "source": "Terminus PR #51 on the exact iPhone15,4 27.0.1 24A446 kernelcache, sha256 b508b34e17ded04ea54c51399bc486592fb75b8d4629b9bf0c30fbc36d0071b2"
+    },
+    "iphone15,4-24B115": {
+      "allproc": "0xfffffff00afa0240",
+      "source": "iPhone15,4 24B115 kernelcache sha256 d9b2373e444f0b15e836046b5eab05e5afe3543cd879c459edfaca48857e52d9: XPF kernelSymbol.allproc on exact iPhone15,4 24B115 kernelcache (sha256 d9b2373e444f0b15e836046b5eab05e5afe3543cd879c459edfaca48857e52d9) (candidate, unverified on hardware)"
+    },
+    "iphone15,5-24A446": {
+      "allproc": "0xfffffff00af58180",
+      "source": "Shared with iPhone15,4 / 24A446 (identical kernelcache, sha256 b508b34e17ded04ea54c51399bc486592fb75b8d4629b9bf0c30fbc36d0071b2)"
+    },
+    "iphone15,5-24B115": {
+      "allproc": "0xfffffff00afa0240",
+      "source": "iPhone15,5 24B115 kernelcache sha256 d9b2373e444f0b15e836046b5eab05e5afe3543cd879c459edfaca48857e52d9: XPF kernelSymbol.allproc on exact iPhone15,5 24B115 kernelcache (sha256 d9b2373e444f0b15e836046b5eab05e5afe3543cd879c459edfaca48857e52d9) (candidate, unverified on hardware)"
+    },
+    "iphone16,1-24A446": {
+      "allproc": "0xfffffff00b364580",
+      "source": "Shared with iPhone16,2 / 24A446 (identical kernelcache, sha256 71d3232aff357cf0...feea6f243). The exact 24A435, 24A437 and 24A446 profiles all give 0xfffffff00b364580; this corrects the old PR #33 host_statistics64 follower value, which matched no exact profile and made the allproc fallback read a per-cpu allocation (issues #40 and #86)"
+    },
+    "iphone16,1-24B115": {
+      "allproc": "0xfffffff00b3b0640",
+      "source": "iPhone16,1 24B115 kernelcache sha256 acc820aec59f9ae6dd5ee4a215aaddbcee8dceb0cd4fc3d8dcd3f648a0c16a1e: Existing Samae target KRWDuoRemoteCallTarget24B115iPhone16_2 on identical kernel SHA acc820aec59f9ae6dd5ee4a215aaddbcee8dceb0cd4fc3d8dcd3f648a0c16a1e (candidate, unverified on hardware)"
+    },
+    "iphone16,2-24B115": {
+      "allproc": "0xfffffff00b3b0640",
+      "source": "XPF kernelSymbol.allproc on the exact iPhone16,2 24B115 kernelcache (sha256 acc820aec59f9ae6dd5ee4a215aaddbcee8dceb0cd4fc3d8dcd3f648a0c16a1e); source=Apple RC IPSW"
+    },
+    "iphone17,1-24A446": {
+      "allproc": "0xfffffff00b790280",
+      "source": "shutdownwait xref walk (PR #10) on the exact iPhone17,1 27.0.1 24A446 kernelcache, sha256 fa07057bf34f33af1ec26681ad0c87c13e5aaa548a300740eddb0e92876e5f95; also ported by rcfinder from iPhone18,2 and iPhone12,3"
+    },
+    "iphone17,1-24B115": {
+      "allproc": "0xfffffff00b7dc380",
+      "source": "iPhone17,1 24B115 kernelcache sha256 56789572f17f5e924709a14e7c333a4477ada7ff5b3986d6f15671922658f8f0: Existing Samae target KRWDuoRemoteCallTarget24B115iPhone17_2 on identical kernel SHA 56789572f17f5e924709a14e7c333a4477ada7ff5b3986d6f15671922658f8f0 (candidate, unverified on hardware)"
+    },
+    "iphone17,2-24A446": {
+      "allproc": "0xfffffff00b790280",
+      "source": "Shared with iPhone17,1 / 24A446 (identical kernelcache, sha256 fa07057bf34f33af1ec26681ad0c87c13e5aaa548a300740eddb0e92876e5f95)"
+    },
+    "iphone17,2-24B115": {
+      "allproc": "0xfffffff00b7dc380",
+      "source": "XPF kernelSymbol.allproc on the exact iPhone17,2 24B115 kernelcache (sha256 56789572f17f5e924709a14e7c333a4477ada7ff5b3986d6f15671922658f8f0); source=Apple RC IPSW"
+    },
+    "iphone17,2-24B5089g": {
+      "allproc": "0xfffffff00b870500",
+      "source": "Runtime-validated on iPhone17,2 / iOS 27.2 beta 2 (24B5089g), kernelcache sha256 9fc96c31bd1f775ac894601a68f78817135289642c19626c3eabb80a5d2ffbc5 (Issue #216 / trouplei@3d0df6f)"
+    },
+    "iphone17,3-24A446": {
+      "allproc": "0xfffffff00b790280",
+      "source": "Shared with iPhone17,1 / 24A446 (identical kernelcache, sha256 fa07057bf34f33af1ec26681ad0c87c13e5aaa548a300740eddb0e92876e5f95)"
+    },
+    "iphone17,3-24B115": {
+      "allproc": "0xfffffff00b858380",
+      "source": "iPhone17,3 24B115 kernelcache sha256 7cb4a9ed943edc61500d33293e1cea97533556088e47c35aeaae8d4e822b5a5c: XPF kernelSymbol.allproc on exact iPhone17,3 24B115 kernelcache (sha256 7cb4a9ed943edc61500d33293e1cea97533556088e47c35aeaae8d4e822b5a5c) (candidate, unverified on hardware)"
+    },
+    "iphone17,4-24A446": {
+      "allproc": "0xfffffff00b790280",
+      "source": "Shared with iPhone17,1 / iPhone17,2 / 24A446 (identical kernelcache, sha256 fa07057bf34f33af1ec26681ad0c87c13e5aaa548a300740eddb0e92876e5f95)"
+    },
+    "iphone17,4-24B115": {
+      "allproc": "0xfffffff00b7dc380",
+      "source": "iPhone17,4 24B115 kernelcache sha256 56789572f17f5e924709a14e7c333a4477ada7ff5b3986d6f15671922658f8f0: Existing Samae target KRWDuoRemoteCallTarget24B115iPhone17_2 on identical kernel SHA 56789572f17f5e924709a14e7c333a4477ada7ff5b3986d6f15671922658f8f0 (candidate, unverified on hardware)"
+    },
+    "iphone17,5-24B115": {
+      "allproc": "0xfffffff00b7e8380",
+      "source": "iPhone17,5 24B115 kernelcache sha256 cbb317488003d3df02fb7c4a4c0e97a7411170629d2197b4c4a762708d4029e6: XPF kernelSymbol.allproc on exact iPhone17,5 24B115 kernelcache (sha256 cbb317488003d3df02fb7c4a4c0e97a7411170629d2197b4c4a762708d4029e6) (candidate, unverified on hardware)"
+    },
+    "iphone18,1-24B115": {
+      "allproc": "0xfffffe000b7f4940",
+      "source": "iPhone18,1 24B115 kernelcache sha256 0049f3e06da91546052a051c35b96cd38694bdecc172ca4d6b1778c0ed7541b7: XPF kernelSymbol.allproc on exact iPhone18,1 24B115 kernelcache (sha256 0049f3e06da91546052a051c35b96cd38694bdecc172ca4d6b1778c0ed7541b7) (candidate, unverified on hardware)"
+    },
     "iphone18,2-24A446": {
       "allproc": "0xfffffe000b79c840",
       "source": "XPF on the exact iPhone18,2 27.0.1 24A446 kernelcache"
+    },
+    "iphone18,2-24B115": {
+      "allproc": "0xfffffe000b7f4940",
+      "source": "iPhone18,2 24B115 kernelcache sha256 0049f3e06da91546052a051c35b96cd38694bdecc172ca4d6b1778c0ed7541b7: XPF kernelSymbol.allproc on exact iPhone18,2 24B115 kernelcache (sha256 0049f3e06da91546052a051c35b96cd38694bdecc172ca4d6b1778c0ed7541b7) (candidate, unverified on hardware)"
     },
     "iphone18,3-24A446": {
       "allproc": "0xfffffe000b79c840",
       "source": "Shared with iPhone18,2 / 24A446 (identical kernelcache, sha256 349c4692a6a85df0d396681f28d2d48dc04b95c6d60df0f94d84501e3d0c57e3)"
     },
+    "iphone18,3-24B115": {
+      "allproc": "0xfffffe000b868940",
+      "source": "iPhone18,3 24B115 kernelcache sha256 a09a7e5dec166ef63b7b388e6cd69133e2af4a66ce924a6050744cf557566c0d: XPF kernelSymbol.allproc on exact iPhone18,3 24B115 kernelcache (sha256 a09a7e5dec166ef63b7b388e6cd69133e2af4a66ce924a6050744cf557566c0d) (candidate, unverified on hardware)"
+    },
     "iphone18,3-24B156": {
       "allproc": "0xfffffe000b868940",
-      "source": "Exact iPhone18,3 27.2.1 24B156 kernelcache (sha256 020d4abc0ec98649efa8bf8a1e6ee3226f6bc5292cd0602aadb377d92cd86e8f), derived by rcfinder from 24A94425; matches the reference log kernbase + 0x4864940"
+      "source": "Exact iPhone18,3 27.2.1 24B156 kernelcache (sha256 020d4abc0ec98649efa8bf8a1e6ee3226f6bc5292cd0602aadb377d92cd86e8f), derived by rcfinder from 24A94425; matches lara.log (kernbase 0xfffffe0007004000 + 0x4864940)"
     },
     "iphone18,4-24A437": {
       "allproc": "0xfffffe000b7f8840",
@@ -39,53 +1380,52 @@
       "allproc": "0xfffffe000b7f8840",
       "source": "Cheese333334/terminus-iphone-air; confirmed in proc_iterate at 0xfffffe000b159650 on the exact iPhone18,4 27.0.1 24A446 kernelcache, sha256 45a04444d76557d9c6ec7beb862d16d3cc72b98ddf48f856d58eaca05715232f"
     },
-    "iphone18,5-24A446": {
-      "allproc": "0xfffffe000b8d4840",
-      "source": "rcfinder draft from 24A446H18 on the exact iPhone18,5 27.0.1 24A446 kernelcache, sha256 d9c88fa58f250292f4c75cbc470c12000c91a65514b263169d69ebbdd7cfd1de"
+    "iphone18,4-24B115": {
+      "allproc": "0xfffffe000b854940",
+      "source": "iPhone18,4 24B115 kernelcache sha256 757680bd1742d4ea6b40a2a392154a4f6d70d314dd609e7189acf13fa0fe8d6a: XPF kernelSymbol.allproc on exact iPhone18,4 24B115 kernelcache (sha256 757680bd1742d4ea6b40a2a392154a4f6d70d314dd609e7189acf13fa0fe8d6a) (candidate, unverified on hardware)"
     },
     "iphone18,4-24B156": {
       "allproc": "0xfffffe000b854940",
       "source": "Fluidity PR #4; also ported by rcfinder from iPhone18,3 / 24B156 on the exact iPhone18,4 27.2.1 24B156 kernelcache, sha256 d284712467acb0d3f1b1235121078fc523eddda8db8a508d6622f1a93c359270"
     },
-    "iphone16,1-24A446": {
-      "allproc": "0xfffffff00b364580",
-      "source": "Shared with iPhone16,2 / 24A446 (identical kernelcache, sha256 71d3232aff357cf0...feea6f243). The exact 24A435, 24A437 and 24A446 profiles all give 0xfffffff00b364580; this corrects the old host_statistics64 follower value, which matched no exact profile and made the allproc fallback read a per-cpu allocation (upstream issues #40 and #86)"
+    "iphone18,5-24A446": {
+      "allproc": "0xfffffe000b8d4840",
+      "source": "rcfinder draft from 24A446H18 on the exact iPhone18,5 27.0.1 24A446 kernelcache, sha256 d9c88fa58f250292f4c75cbc470c12000c91a65514b263169d69ebbdd7cfd1de"
     },
-    "iphone17,1-24A446": {
-      "allproc": "0xfffffff00b790280",
-      "source": "shutdownwait xref walk (PR #10) on the exact iPhone17,1 27.0.1 24A446 kernelcache, sha256 fa07057bf34f33af1ec26681ad0c87c13e5aaa548a300740eddb0e92876e5f95; also ported by rcfinder from iPhone18,2 and iPhone12,3"
+    "iphone18,5-24B115": {
+      "allproc": "0xfffffe000b92c940",
+      "source": "iPhone18,5 24B115 kernelcache sha256 f69e656bd3034f09228fc2b10c814ae4719d8210d7a2048a62c01ea43200c717: XPF kernelSymbol.allproc on exact iPhone18,5 24B115 kernelcache (sha256 f69e656bd3034f09228fc2b10c814ae4719d8210d7a2048a62c01ea43200c717) (candidate, unverified on hardware)"
     },
-    "iphone17,2-24A446": {
-      "allproc": "0xfffffff00b790280",
-      "source": "Shared with iPhone17,1 / 24A446 (identical kernelcache, sha256 fa07057bf34f33af1ec26681ad0c87c13e5aaa548a300740eddb0e92876e5f95)"
+    "iphone19,2-24A435": {
+      "allproc": "0xfffffe000b7c8840",
+      "source": "iPhone19,2 24A435 kernelcache sha256 a67e89ace6bd13ce0b5167dad3128e485323519db8402da8ad2be5757f3ea361: Existing Samae target KRWDuoRemoteCallTarget24A446 on identical kernel SHA a67e89ace6bd13ce0b5167dad3128e485323519db8402da8ad2be5757f3ea361 (candidate, unverified on hardware)"
     },
-    "iphone17,3-24A446": {
-      "allproc": "0xfffffff00b790280",
-      "source": "Shared with iPhone17,1 / 24A446 (identical kernelcache, sha256 fa07057bf34f33af1ec26681ad0c87c13e5aaa548a300740eddb0e92876e5f95)"
+    "iphone19,2-24B115": {
+      "allproc": "0xfffffe000b898940",
+      "source": "iPhone19,2 24B115 kernelcache sha256 bb198b08e69ed09c487e22f1716a5574f9e17b81331a54c7accd0790db4f8607: rcfinder derived allproc (10/10 votes) confirmed by lara/DB allproc on exact iPhone19,2 24B115 kernelcache sha256 bb198b08e69ed09c487e22f1716a5574f9e17b81331a54c7accd0790db4f8607 (candidate, unverified on hardware)"
     },
-    "iphone17,4-24A446": {
-      "allproc": "0xfffffff00b790280",
-      "source": "Shared with iPhone17,1 / iPhone17,2 / 24A446 (identical kernelcache, sha256 fa07057bf34f33af1ec26681ad0c87c13e5aaa548a300740eddb0e92876e5f95)"
+    "iphone19,3-24A435": {
+      "allproc": "0xfffffe000b780840",
+      "source": "iPhone19,3 24A435 kernelcache sha256 d453b3c331196fffceada96cde81d240c026dc04169f79f30747cbf3012f620c: Existing Samae target KRWDuoRemoteCallTarget24A446ProMax on identical kernel SHA d453b3c331196fffceada96cde81d240c026dc04169f79f30747cbf3012f620c (candidate, unverified on hardware)"
     },
-    "iphone17,2-24B5089g": {
-      "allproc": "0xfffffff00b870500",
-      "source": "Runtime-validated on iPhone17,2 / iOS 27.2 beta 2 (24B5089g), kernelcache sha256 9fc96c31bd1f775ac894601a68f78817135289642c19626c3eabb80a5d2ffbc5 (Issue #216 / trouplei@3d0df6f)"
+    "iphone19,3-24B115": {
+      "allproc": "0xfffffe000b7d4940",
+      "source": "iPhone19,3 24B115 kernelcache sha256 8c4048e2723ef33e2d92deb058453763f145cc48f7250619edf2a41c087e989d: rcfinder derived allproc (10/10 votes) confirmed by lara/DB allproc on exact iPhone19,3 24B115 kernelcache sha256 8c4048e2723ef33e2d92deb058453763f145cc48f7250619edf2a41c087e989d (candidate, unverified on hardware)"
     },
-    "iphone15,4-24A446": {
-      "allproc": "0xfffffff00af58180",
-      "source": "Terminus PR #51 on the exact iPhone15,4 27.0.1 24A446 kernelcache, sha256 b508b34e17ded04ea54c51399bc486592fb75b8d4629b9bf0c30fbc36d0071b2"
+    "iphone19,4-24B91020": {
+      "allproc": "0xfffffe000b820940",
+      "source": "Duo allproc: ios-offsets-db static probe confirmed by rcfinder derived vote on the exact 24B91020 kernelcache (sha256 13f15d9569a840202293d5c701fd46f5f4ac4cf6c3217d0a09fb205f0fd1439b); XPF kernelSymbol.allproc returned null on this build"
     },
-    "iphone15,5-24A446": {
-      "allproc": "0xfffffff00af58180",
-      "source": "Shared with iPhone15,4 / 24A446 (identical kernelcache, sha256 b508b34e17ded04ea54c51399bc486592fb75b8d4629b9bf0c30fbc36d0071b2)"
+    "iphone19,7-24A435": {
+      "allproc": "0xfffffe000b7c8840",
+      "source": "iPhone19,7 24A435 kernelcache sha256 a67e89ace6bd13ce0b5167dad3128e485323519db8402da8ad2be5757f3ea361: Existing Samae target KRWDuoRemoteCallTarget24A446 on identical kernel SHA a67e89ace6bd13ce0b5167dad3128e485323519db8402da8ad2be5757f3ea361 (candidate, unverified on hardware)"
     },
-    "iphone15,2-24A446": {
-      "allproc": "0xfffffff00ad28180",
-      "source": "iPhone15,4 / 24A446 minus 0x230000: the same kernel build at another address, kernelcache sha256 21a5fb87331651900521616a94e0222f4ff8e6ed53af6679bea3a1f440271abb"
-    },
-    "iphone15,3-24A446": {
-      "allproc": "0xfffffff00ad28180",
-      "source": "iPhone15,4 / 24A446 minus 0x230000: the same kernel build at another address, kernelcache sha256 21a5fb87331651900521616a94e0222f4ff8e6ed53af6679bea3a1f440271abb"
+    "iphone19,7-24B115": {
+      "allproc": "0xfffffe000b820940",
+      "source": "iPhone19,7 24B115 kernelcache sha256 25534b6c1a171b507d1c0116bc606c0f4455c4a34f78bfa8e6b7fa53c4424121: rcfinder derived allproc (10/10 votes) confirmed by lara/DB allproc on exact iPhone19,7 24B115 kernelcache sha256 25534b6c1a171b507d1c0116bc606c0f4455c4a34f78bfa8e6b7fa53c4424121 (candidate, unverified on hardware)"
     }
-  }
+  },
+  "note": "The kld symbol sets carry names but no addresses. XPF resolves the allproc LIST_HEAD from the exact kernelcache: `xpf_item_resolve(\"kernelSymbol.allproc\")`. Runtime address = static + Terminus slide.",
+  "schema": 1,
+  "tool": "opa334/XPF kernelSymbol.allproc"
 }

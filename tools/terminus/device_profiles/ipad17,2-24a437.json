@@ -1,0 +1,69 @@
+{
+  "addresses": {
+    "bulk_read_ack_control_base": "0xfffffe000b88c150",
+    "bulk_read_ack_data_base": "0xfffffe000b98d1d0",
+    "bulk_read_control_base": "0xfffffe000b88c218",
+    "bulk_read_data_base": "0xfffffe000b98d2cc",
+    "host_vm_info64_control_base": "0xfffffe000b88c128",
+    "host_vm_info64_data_base": "0xfffffe000b98d030",
+    "host_vm_info64_size": "0x1a0",
+    "image_size": "0x4b84000",
+    "scratch_base": "0xfffffe000bb8d000",
+    "scratch_size": "0x3000",
+    "static_kernel_base": "0xfffffe000700c000",
+    "text_exec_base": "0xfffffe000acb4000",
+    "text_exec_probe_size": "0x100000",
+    "trace_ring_base": "0xfffffe000bb494f8",
+    "trace_ring_counter": "0xfffffe000bb614f8"
+  },
+  "build": "24A437",
+  "chip": "M5",
+  "device": "iPad Pro 11-inch Wi-Fi + Cellular (M5)",
+  "evidence": {
+    "allproc": "0xfffffe000b914f00",
+    "allproc_source": "Existing Samae target KRWDuoRemoteCallTarget24A437iPad17_1 on identical kernel SHA 65a477ef6fd8a7a25b2b762211334500eca847ce257306b8d5b8c7624cf7bf2f",
+    "hwx_cpu_subtype": 9,
+    "remote_call_offsets": "Samae/terminus/sources/krw/offsets_24a94425.h (KRWDuoRemoteCallTarget24A437iPad17_1)"
+  },
+  "firmware": {
+    "ipsw_url": "https://updates.cdn-apple.com/2026FallFCS/3d6d90ea-e942-4a86-834f-939769d6e3f4/iPad17,1,iPad17,2,iPad17,3,iPad17,4_27.0_24A437_Restore.ipsw"
+  },
+  "hwx_cpu_subtype": 9,
+  "identifier": "ipad17,2-24A437",
+  "kernel_sha256": "65a477ef6fd8a7a25b2b762211334500eca847ce257306b8d5b8c7624cf7bf2f",
+  "machine": "iPad17,2",
+  "remotecall": "KRWDuoRemoteCallTarget24A437iPad17_1",
+  "runtime_validated": false,
+  "schema": 1,
+  "source": "Shares exact kernelcache sha256 65a477ef6fd8a7a25b2b762211334500eca847ce257306b8d5b8c7624cf7bf2f with iPad17,1 24A437",
+  "status": "candidate derived offline from the exact kernelcache (rcfinder, XPF allproc); admitted only via Experimental mode; not run on hardware",
+  "templates": [
+    {
+      "name": "read_s9_template",
+      "sha256": "87ded250e2962d0ca0831c8c9eb0a189481e6522b9f509feba7fcc4625a0ad91",
+      "size": 65536
+    },
+    {
+      "name": "write_max_template",
+      "sha256": "e42142a4703dc6f575eda8ce3b3044a77a4b35b51b22a731455c3585d188e280",
+      "size": 81920
+    },
+    {
+      "name": "write_exact6_template",
+      "sha256": "8c176a4379c7c7ad30558ba5452c3f1f573f7b3bb430ddff48ae14a08cc8b636",
+      "size": 81920
+    },
+    {
+      "name": "zero_s9_template",
+      "sha256": "9c04e4cff00cd8635cbf1cb25544193eb613a52d53461d7d3206fe166ff65cfe",
+      "size": 65536
+    }
+  ],
+  "templates_validated": false,
+  "terminus_plan": {
+    "carrier": null,
+    "geometry_class": "redirect",
+    "plan_supported": true,
+    "unsupported_reasons": []
+  }
+}

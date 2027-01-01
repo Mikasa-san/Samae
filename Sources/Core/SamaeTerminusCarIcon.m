@@ -159,29 +159,20 @@ UIImage *SamaeTerminusCarIconAppIcon(NSString *bundleID) {
 // MARK: - 枚举已安装 app
 
 NSArray<NSDictionary *> *SamaeTerminusCarIconListApps(void) {
-    NSArray *roots = @[@"/private/var/containers/Bundle/Application",
-                       @"/var/containers/Bundle/Application"];
     NSFileManager *fm = NSFileManager.defaultManager;
     NSMutableArray *out = [NSMutableArray array];
     NSMutableSet *seen = [NSMutableSet set];
-    for (NSString *root in roots) {
-        for (NSString *uuid in [fm contentsOfDirectoryAtPath:root error:nil]) {
-            NSString *appsDir = [root stringByAppendingPathComponent:uuid];
-            for (NSString *entry in [fm contentsOfDirectoryAtPath:appsDir error:nil]) {
-                if (![entry hasSuffix:@".app"]) continue;
-                NSString *app = [appsDir stringByAppendingPathComponent:entry];
-                NSDictionary *plist = [NSDictionary dictionaryWithContentsOfFile:
-                                       [app stringByAppendingPathComponent:@"Info.plist"]];
-                NSString *bid = plist[@"CFBundleIdentifier"];
-                if (![bid isKindOfClass:NSString.class] || !bid.length || [seen containsObject:bid]) continue;
-                [seen addObject:bid];
-                NSString *name = plist[@"CFBundleDisplayName"];
-                if (![name isKindOfClass:NSString.class] || !name.length) name = plist[@"CFBundleName"];
-                if (![name isKindOfClass:NSString.class] || !name.length) name = bid;
-                BOOL hasCar = [fm fileExistsAtPath:[app stringByAppendingPathComponent:@"Assets.car"]];
-                [out addObject:@{ @"bundleID": bid, @"name": name, @"hasCar": @(hasCar) }];
-            }
-        }
+    for (NSString *app in CarIconApplicationBundles(CarIconApplicationRoots())) {
+        NSDictionary *plist = [NSDictionary dictionaryWithContentsOfFile:
+                               [app stringByAppendingPathComponent:@"Info.plist"]];
+        NSString *bid = plist[@"CFBundleIdentifier"];
+        if (![bid isKindOfClass:NSString.class] || !bid.length || [seen containsObject:bid]) continue;
+        [seen addObject:bid];
+        NSString *name = plist[@"CFBundleDisplayName"];
+        if (![name isKindOfClass:NSString.class] || !name.length) name = plist[@"CFBundleName"];
+        if (![name isKindOfClass:NSString.class] || !name.length) name = bid;
+        BOOL hasCar = [fm fileExistsAtPath:[app stringByAppendingPathComponent:@"Assets.car"]];
+        [out addObject:@{ @"bundleID": bid, @"name": name, @"hasCar": @(hasCar) }];
     }
     CarLog(@"list apps: %lu", (unsigned long)out.count);
     return out;

@@ -20,6 +20,10 @@
 /// Wrap the already-running Duo general session. Call only after
 /// TerminusDuoGeneralSessionStart succeeded.
 + (instancetype)duoSessionCall;
+/// Wrap an already-open legacy session so helpers that take a RemoteCall can
+/// share it. The wrapper does not own the session; the caller still destroys
+/// the session it created.
+- (instancetype)initWithWrappedSession:(RemoteCallSession *)session;
 - (instancetype)initWithProcess:(NSString *)process
               useMigFilterBypass:(BOOL)useMigFilterBypass;
 - (int)destroyRemoteCall;

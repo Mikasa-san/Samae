@@ -319,10 +319,15 @@ final class TendiesVM: ObservableObject {
         }
     }
 
-    func clearSource() {
-        repoURL = ""
+    /// The central Sources screen owns the custom wallpaper feed now. Refresh
+    /// this browser after it closes so a newly added/removed URL takes effect
+    /// without reopening the catalogue.
+    func refreshSourceFromDefaults() {
+        let saved = UserDefaults.standard.string(forKey: Self.repoKey) ?? ""
+        guard saved != repoURL else { return }
+        repoURL = saved
         wallpapers = []
         errorMessage = nil
-        UserDefaults.standard.removeObject(forKey: TendiesVM.repoKey)
+        if hasSource { Task { await load() } }
     }
 }
