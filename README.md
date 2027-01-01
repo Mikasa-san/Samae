@@ -7,7 +7,7 @@
 <p align="center"><b>Your iPhone. Your look. No jailbreak required.</b></p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/source-3.9.8-blue" alt="Source version 3.9.8"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/source-3.9.9-blue" alt="Source version 3.9.9"></a>
   <a href="#install"><img src="https://img.shields.io/badge/iOS-26.0%20%E2%80%93%2027.4%20beta%201-black?logo=apple" alt="Supports iOS 26.0 through 27.4 beta 1"></a>
   <a href="#install"><img src="https://img.shields.io/badge/jailbreak-not%20required-success" alt="No jailbreak required"></a>
   <a href="https://github.com/Mikasa-san/Samae"><img src="https://img.shields.io/badge/Swift-SwiftUI-orange?logo=swift" alt="SwiftUI"></a>
@@ -24,7 +24,7 @@
 
 **Samae is a no-jailbreak customization toolbox for your iPhone.** It brings wallpaper creation, app icons and themes, hidden system preference editors, per-app artwork and sounds, cache cleanup, status bar controls, and backups together in one SwiftUI app.
 
-Version **3.9.8** ports F0nt's complete system-font feature set into Samae. **F0nt-Store** is the built-in default font store in **Settings → Sources**, with a preview grid, search, verified downloads and one-tap apply. **Font Store** and **System Font Packs** support F0nt-style ZIP packs, individual system font files, Apple Color Emoji, WOFF2 fitting, status-bar battery weights, the Lock Screen clock, keyboard font re-apply, per-build backups and restore. The Tools list is reduced to sorted hubs: one **Fonts** section, one **SpringBoard Tweaks** section, and **SnowBoard Lite** plus **Real App Icon** merged under **Icon Themes**. Samae now resumes Terminus automatically after its own respring, reusing boot-scoped access tokens and warming the kernel backend after the carrier is safely closed. The 3.9.7 unified Sources screen and persistent backups, 3.9.6 SnowBoard Lite theming and Fonts Apply All, and earlier Terminus fixes are kept. See [the changelog](CHANGELOG.md) for every source change.
+Version **3.9.9** makes **Cylinder** and **Terminus** faster. Cylinder records a page with 512 samples and a 0.5-point fit, reuses keyframes for matching pages and repeated applies, and no longer records the full layout twice; Terminus reuses an already-ready backend, starts its warm-up as soon as cached tokens restore access, and waits for a running warm-up before releasing the carrier for a respring. All 3.9.8 font features stay: **F0nt-Store** is the built-in store in **Settings → Sources**, **Font Store** and **System Font Packs** cover F0nt packs, emoji, WOFF2, battery weights, the Lock Screen clock, the keyboard and per-build backups, and the Tools tab keeps its one **Fonts** hub, one **SpringBoard Tweaks** hub and **SnowBoard Lite** plus **Real App Icon** under **Icon Themes**. Samae still resumes Terminus automatically after its own respring, using boot-scoped tokens and warming the kernel after the carrier is safely closed. The 3.9.7 unified Sources screen, persistent backups and earlier Terminus fixes are kept. See [the changelog](CHANGELOG.md) for every source change.
 
 **3.9.3**'s JinSB 2.0.1–2.1.2 port (now advanced through **JinSB 2.0.1 through 2.3.2**), the **iPhone 11 / `24A446` Terminus** fix, the missing **PingFangUI-names.json** resource check and the 3.9.2 **Icon Themes** fixes are kept.
 
@@ -32,7 +32,16 @@ Samae keeps its opt-in native mode: the runtime remains on its single newer Term
 
 See [the changelog](CHANGELOG.md) for every source change. In the app, open **Settings → What’s New** for highlights, the full release notes, and earlier releases.
 
-[Install](#install) · [What’s new](#whats-new-in-398) · [Screenshots](#screenshots) · [Features](#feature-tour) · [Access](#access-modes) · [Releases](#releases) · [Troubleshooting](#troubleshooting)
+[Install](#install) · [What's new](#whats-new-in-399) · [Screenshots](#screenshots) · [Features](#feature-tour) · [Access](#access-modes) · [Releases](#releases) · [Troubleshooting](#troubleshooting)
+
+## What’s new in 3.9.9
+
+- **Cylinder bakes faster.** The recorder now samples 512 steps with a 0.5-point fit tolerance instead of 1024 steps and 0.3 points. In a Simulator benchmark of all 71 effects on a 393×760 page with 24 icon frames, recording fell from **1.296 s to 0.666 s** and average keyframes from **720.5 to 617.3**. The simulator measured recording only, not the SpringBoard install.
+- **Cylinder reuses recordings.** A page that already has every place of the full layout reuses that recording instead of running its scripts again, and identical pages are recorded once. A bounded cache (32 recordings / 24,000 keyframes) keeps recordings for repeated Apply and multiple Home Screens, and hands each caller fresh animation objects so the page-crossing step cannot corrupt it.
+- **Terminus reuses a ready backend.** The warm-up returns immediately when the kernel backend is already serving, and no longer repeats `offsets_init()` or the acquisition entry point. Tools that open after the first one skip that setup.
+- **Terminus warms at the right time.** Cached boot tokens start the kernel warm-up as soon as access is active, including foreground recovery and the launch path. A failed automatic warm has a 30-second cooldown so opening tools does not retry the ANE chain on every tap; Test Access and Run Terminus bypass it. A respring waits for an in-flight warm-up before releasing the carrier.
+- **Safety stays the same.** A18, A18 Pro and M4 still require a manual Run Terminus start, and Samae still releases the kernel/socket carrier before every respring because leaving it installed can panic iOS in `sbflush`. Native mode and manual-start devices never receive the automatic warm-up.
+- **Validation.** 35 test files and 1,089 checks pass. The Simulator recorder benchmark is compiled from the app's own recorder and the vendored Lua scripts. No phone was touched for this batch; runtime behavior on iOS is compile and static checked only.
 
 ## What’s new in 3.9.8
 

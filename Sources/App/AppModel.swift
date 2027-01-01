@@ -87,6 +87,10 @@ final class AppModel: ObservableObject {
     private var isEstablishingAccess = false
     private var isPreparingFallback = false
     private var isResumingTerminusAfterRespring = false
+    private var isWarmingTerminusKernel = false
+    private var terminusWarmTask: Task<Bool, Never>?
+    private var lastTerminusWarmFailure: Date?
+    private static let terminusWarmFailureCooldown: TimeInterval = 30
     private static let terminusResumeBootKey = "Samae.terminus.resumeBoot"
     /// True once the selected iOS-version route has finished the same full
     /// setup Test Access performs: connect the helper, grant the paths the
@@ -96,6 +100,22 @@ final class AppModel: ObservableObject {
     /// Present the WebKit-based NeoSpring respring (ported from GestaltX).
     func respring() {
         guard !isRespringing, !isPreparingRespring else { return }
+        // A warm-up started by the cached-token path can still be bringing the
+        // ANE carrier up. Waiting for it to finish means the normal cleanup
+        // below sees the resulting session and releases it, instead of the
+        // respring racing a fresh acquisition.
+        if let warm = terminusWarmTask {
+            isPreparingRespring = true
+            Task { [weak self] in
+                _ = await warm.value
+                guard let self else { return }
+                self.terminusWarmTask = nil
+                self.isWarmingTerminusKernel = false
+                self.isPreparingRespring = false
+                self.respring()
+            }
+            return
+        }
         SamaeLog.shared.append("[springboard] respring requested (NeoSpring)")
         if SamaeTerminusAccess.isSupported, SamaeTerminusAccess.shouldUseTerminus,
            !SamaeTerminusAccess.requiresManualStart, !isSamaeNativeMode {
@@ -137,6 +157,46 @@ final class AppModel: ObservableObject {
         return String(cString: buffer)
     }
 
+    /// One background kernel warm-up at a time. File-access tokens can be live
+    /// while the ANE/kernel session is not, so this also runs after a launch
+    /// that reused cached tokens. The C backend has its own ready fast path.
+    private func warmTerminusKernelInBackground() {
+        // Opening another tool must not retry a failed ANE chain on every tap.
+        // A tool action still asks EnsureBackend directly, and an explicit
+        // Test Access / Run Terminus clears this cooldown.
+        if let failure = lastTerminusWarmFailure,
+           Date().timeIntervalSince(failure) < Self.terminusWarmFailureCooldown { return }
+        guard !isRespringing,
+              !isPreparingRespring,
+              !isWarmingTerminusKernel,
+              !isSamaeNativeMode,
+              SamaeTerminusAccess.isSupported,
+              SamaeTerminusAccess.isActive,
+              !SamaeTerminusAccess.requiresManualStart,
+              !SamaeTerminusKernelSessionActive() else { return }
+        isWarmingTerminusKernel = true
+        SamaeLog.shared.append("[access] warming Terminus kernel session")
+        let warm = Task.detached(priority: .userInitiated) {
+            terminus_warm_kernel_backend()
+        }
+        terminusWarmTask = warm
+        Task { [weak self] in
+            let warmed = await warm.value
+            guard let self else { return }
+            self.isWarmingTerminusKernel = false
+            self.terminusWarmTask = nil
+            self.terminusActive = SamaeTerminusAccess.isActive
+            self.terminusStatus = SamaeTerminusAccess.statusText
+            if warmed {
+                self.lastTerminusWarmFailure = nil
+                SamaeLog.shared.append("[access] Terminus kernel session ready")
+            } else {
+                self.lastTerminusWarmFailure = Date()
+                SamaeLog.shared.append("[access] Terminus kernel warm-up did not finish")
+            }
+        }
+    }
+
     /// A kernel/ANE session cannot be kept alive across a SpringBoard restart:
     /// the socket carrier must be restored first or iOS can panic in sbflush.
     /// The boot-scoped sandbox tokens can survive, so note the respring and
@@ -166,24 +226,16 @@ final class AppModel: ObservableObject {
         defaults.removeObject(forKey: Self.terminusResumeBootKey)
         defaults.synchronize()
         isResumingTerminusAfterRespring = true
+        lastTerminusWarmFailure = nil
         SamaeLog.shared.append("[access] respring finished; restoring Terminus automatically")
         Task { [weak self] in
             guard let self else { return }
             let ready = await self.ensureAccessReady()
-            var warmed = false
-            if ready, SamaeTerminusAccess.isActive,
-               !SamaeTerminusAccess.requiresManualStart,
-               !SamaeTerminusKernelSessionActive() {
-                warmed = await Task.detached(priority: .userInitiated) {
-                    terminus_warm_kernel_backend()
-                }.value
-            }
+            if ready { self.warmTerminusKernelInBackground() }
             self.isResumingTerminusAfterRespring = false
             self.terminusActive = SamaeTerminusAccess.isActive
             self.terminusStatus = SamaeTerminusAccess.statusText
-            if warmed {
-                SamaeLog.shared.append("[access] Terminus kernel session restored after respring")
-            } else if ready {
+            if ready {
                 SamaeLog.shared.append("[access] Terminus access restored after respring")
             }
         }
@@ -278,7 +330,10 @@ final class AppModel: ObservableObject {
         while isStartingTerminus || isPreparingFallback {
             try? await Task.sleep(nanoseconds: 100_000_000)
         }
-        if accessEstablished { return true }
+        if accessEstablished {
+            warmTerminusKernelInBackground()
+            return true
+        }
         if isEstablishingAccess {
             while isEstablishingAccess && !accessEstablished {
                 try? await Task.sleep(nanoseconds: 100_000_000)
@@ -306,9 +361,7 @@ final class AppModel: ObservableObject {
         if SamaeTerminusAccess.isActive && !SamaeTerminusAccess.requiresManualStart {
             // Load the ANE/kernel backend in the background so the first
             // Terminus tweak does not have to wait for it.
-            Task.detached(priority: .utility) {
-                _ = terminus_warm_kernel_backend()
-            }
+            warmTerminusKernelInBackground()
         }
         return accessEstablished
     }
@@ -440,10 +493,15 @@ final class AppModel: ObservableObject {
     func startTerminus(retry: Bool = false, userInitiated: Bool = false) {
         guard SamaeTerminusAccess.isSupported else { return }
         if isStartingTerminus { return }
+        if retry || userInitiated { lastTerminusWarmFailure = nil }
         if retry { SamaeTerminusAccess.resetUnfinishedAttempts() }
         if SamaeTerminusAccess.isActive && !retry {
             terminusActive = true
             terminusStatus = SamaeTerminusAccess.statusText
+            // Cached boot tokens make access active without a live kernel
+            // session. Start its warm-up now instead of waiting for the first
+            // tool to ask for it.
+            warmTerminusKernelInBackground()
             return
         }
         isStartingTerminus = true
@@ -462,6 +520,8 @@ final class AppModel: ObservableObject {
             if outcome.0 {
                 self.needsCarrier = false
                 self.accessEstablished = true
+                self.terminusStatus = outcome.1
+                self.warmTerminusKernelInBackground()
             } else if SamaeTerminusAccess.isFallbackActive {
                 self.accessEstablished = false
                 self.isPreparingFallback = true

@@ -218,8 +218,8 @@ check(latest["version"] == "3.9.3"
       and "Themes" in json.dumps(latest, ensure_ascii=False)
       and "3.9.3 (38)" in latest["notes"],
       "in-app release notes list the 3.9.3 JinSB 2.1.2 port")
-check("## 3.9.8" in changelog_text and "3.9.4 (39)" in changelog_text
-      and "source-3.9.8-blue" in readme and "What’s new in 3.9.8" in readme,
-      "source release metadata is 3.9.8 (43)")
+check("## 3.9.9" in changelog_text and "3.9.4 (39)" in changelog_text
+      and "source-3.9.9-blue" in readme and "What’s new in 3.9.9" in readme,
+      "source release metadata is 3.9.9 (44)")
 
 raise SystemExit(0 if ok else 1)

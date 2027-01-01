@@ -443,6 +443,15 @@ static NSDictionary<NSNumber *, CAAnimation *> *cyl_bake(NSArray<NSString *> *ef
     NSArray<NSValue *> *full = cyl_reading_order(places.allValues);
 
     NSArray<NSArray<NSValue *> *> *layouts = [NSSet setWithArray:pages.allValues].allObjects;
+    // A page that already has every place of `full` is the same recording the
+    // whole Home Screen uses. Do not run Lua again just to get a second copy;
+    // many pages with the same icons were the common case on a full grid.
+    NSMutableArray<NSArray<NSValue *> *> *pageLayouts = [NSMutableArray arrayWithCapacity:layouts.count];
+    bool fullIsPage = false;
+    for (NSArray<NSValue *> *icons in layouts) {
+        if ([icons isEqualToArray:full]) fullIsPage = true;
+        else [pageLayouts addObject:icons];
+    }
     SamaeTerminusCylinderRecording *whole = cyl_record_page(effects, layout, full, NO, problem);
     if (!whole) return nil;
     *perIcon = whole.icons != nil;
@@ -460,27 +469,42 @@ static NSDictionary<NSNumber *, CAAnimation *> *cyl_bake(NSArray<NSString *> *ef
 
     __block NSString *failed = nil;
     NSMutableDictionary<NSArray *, SamaeTerminusCylinderRecording *> *recordings = [NSMutableDictionary dictionary];
+    NSArray<SamaeTerminusCylinderRecording *> *uniqueRecordings = nil;
     for (int attempt = 0; attempt < 2; attempt++) {
         SamaeTerminusCylinderLayout loose = layout;
         loose.geometry.looseness = attempt ? 4 : 1;
         if (attempt) whole = cyl_record_page(effects, loose, full, YES, &failed) ?: whole;
-        dispatch_apply(layouts.count, DISPATCH_APPLY_AUTO, ^(size_t i) {
+        [recordings removeAllObjects];
+        if (fullIsPage) recordings[full] = whole;
+        dispatch_apply(pageLayouts.count, DISPATCH_APPLY_AUTO, ^(size_t i) {
             NSString *why = nil;
-            SamaeTerminusCylinderRecording *recording = cyl_record_page(effects, loose, layouts[i], YES, &why);
+            SamaeTerminusCylinderRecording *recording = cyl_record_page(effects, loose, pageLayouts[i], YES, &why);
             @synchronized (recordings) {
-                recordings[layouts[i]] = recording;
+                recordings[pageLayouts[i]] = recording;
                 if (!recording) failed = why;
             }
         });
-        NSUInteger keyframes = whole.keyframes;
-        for (SamaeTerminusCylinderRecording *recording in recordings.allValues) keyframes += recording.keyframes;
+        // `whole` can also be the recording of a real page. Count and cross it
+        // once.
+        NSMutableArray<SamaeTerminusCylinderRecording *> *unique = [NSMutableArray array];
+        for (SamaeTerminusCylinderRecording *recording in [recordings.allValues arrayByAddingObject:whole]) {
+            if (!recording) continue;
+            bool already = false;
+            for (SamaeTerminusCylinderRecording *other in unique)
+                if (other == recording) { already = true; break; }
+            if (already) continue;
+            [unique addObject:recording];
+        }
+        uniqueRecordings = unique;
+        NSUInteger keyframes = 0;
+        for (SamaeTerminusCylinderRecording *recording in unique) keyframes += recording.keyframes;
         printf("[CYLINDER] %lu different page(s), %lu keyframes\n", (unsigned long)layouts.count, (unsigned long)keyframes);
         if (failed || keyframes <= CYL_MANY_KEYFRAMES) break;
     }
     if (failed) { *problem = failed; return nil; }
     // All pages do the same.
     const CylCrossing how = cyl_crossing(whole.icons);
-    for (SamaeTerminusCylinderRecording *recording in [recordings.allValues arrayByAddingObject:whole])
+    for (SamaeTerminusCylinderRecording *recording in uniqueRecordings)
         for (SamaeTerminusCylinderTrack *track in recording.icons) { cyl_cross(track.move, visible, how); cyl_cross(track.fade, visible, how); }
 
     for (long page = layout.firstPage; page <= layout.lastPage + CYL_SPARE_PAGES; page++) {

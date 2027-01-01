@@ -141,12 +141,21 @@ bool terminus_requires_manual_start(void) {
 
 bool terminus_warm_kernel_backend(void) {
     if (!terminus_backend_target_supported()) return false;
+    // Once the backend is serving, every later EnsureBackend/run call should
+    // reuse it. Avoid re-running offset setup and the ANE acquisition entry
+    // point for tools opened after the first one (and after an automatic
+    // foreground resume).
+    if (terminus_backend_is_ready()) return true;
     pthread_mutex_lock(&gBackendWarmLock);
-    offsets_init();
+    if (terminus_backend_is_ready()) {
+        pthread_mutex_unlock(&gBackendWarmLock);
+        return true;
+    }
     // Use Terminus's full Terminus entry point rather than calling
     // terminus_backend_start() directly. The exploit layer records the active
     // Terminus mode there; kexploit_krw_ready() and the RemoteCall code rely on
     // that state before they trust a live backend.
+    // offsets_init() is called by every acquisition path inside kexploit_opa334.
     int result = kexploit_opa334();
     bool ok = result == 0 && terminus_backend_is_ready();
     if (ok) (void)kexploit_krw_ready();

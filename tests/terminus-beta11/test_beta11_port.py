@@ -239,8 +239,8 @@ check("CFBundleGetDataPointerForName" in remote
 # Release metadata
 # ---------------------------------------------------------------------------
 project = text(ROOT / "project.yml")
-check('MARKETING_VERSION: "3.9.8"' in project and 'CURRENT_PROJECT_VERSION: "43"' in project,
-      "project version is 3.9.8 (43)")
+check('MARKETING_VERSION: "3.9.9"' in project and 'CURRENT_PROJECT_VERSION: "44"' in project,
+      "project version is 3.9.9 (44)")
 changelog = text(ROOT / "CHANGELOG.md")
 check("## 3.9.5" in changelog and "Hotspot TTL" in changelog
       and "Sequential SpringBoard sessions" in changelog,

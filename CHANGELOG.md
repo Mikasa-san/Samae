@@ -1,5 +1,23 @@
 # Samae changelog
 
+## 3.9.9 (2027-01-01)
+
+A speed release for Cylinder and Terminus. The effect picker, Tools layout and safety rules are unchanged.
+
+- **Cylinder records a page faster.** The recorder now uses 512 sampling steps and a 0.5-point fit tolerance (previously 1024 steps and 0.3 points). In the Simulator benchmark of all 71 effects on a 393×760 page with 24 icons, recording all effects took **1.296 s instead of 0.666 s** and averaged **617.3 keyframes instead of 720.5**. Only recording was timed; SpringBoard installation was not.
+- **Cylinder does not re-record identical pages.** A page whose icons already fill the full layout reuses that recording, so a full grid no longer runs every script a second time for the page. Identical page layouts still share one recording as before.
+- **Cylinder caching.** A per-process cache holds up to 32 recordings or 24,000 keyframes, keyed by effects, geometry (including looseness), icon frames, `onIcons`, and the sampling constants. It covers both Home Screens, repeated Apply after Remove, and pages with different icon sets. The cache keeps a private copy and returns fresh keyframe animation objects; page-crossing mutations by one caller cannot affect another. Only successful recordings are stored.
+- **Cylinder retry preserved.** The existing looseness retry still re-records with four times the tolerance when a Home Screen would exceed the keyframe budget.
+- **Terminus warm-up is idempotent.** `terminus_warm_kernel_backend()` checks whether the backend is ready before and after taking its lock and returns immediately when it is. It no longer calls `offsets_init()` itself; every iOS 27 acquisition path still calls it. The full `kexploit_opa334()` path still handles a backend that is not ready.
+- **Terminus warms from cached access.** Starting Terminus while boot tokens are already active now warms the kernel backend immediately. `ensureAccessReady()` also warms through the shared helper after new access and on its ready fast path, which covers foreground recovery after the background lifecycle released the carrier. Only one warm-up runs at a time.
+- **Guarded background warm-up.** A failed automatic warm has a 30-second cooldown so tool navigation cannot retry the ANE chain on every tap. Test Access, Run Terminus and return from Samae's respring clear the cooldown. A18, A18 Pro and M4 still require a manual start, Samae Native mode never auto-warms, and an active kernel/live session is skipped.
+- **Respring waits for a running warm-up.** If a background warm is in flight when respring is requested, Samae waits for it to finish and then runs the normal kernel/socket-carrier release before restarting SpringBoard. This prevents a new warm-up from opening the carrier after the cleanup check. The carrier is still always released before respring.
+- **Validation.** **35 test files / 1,089 checks** pass. The new checks cover the ready fast path, the single guarded warm helper, the cooldown, respring coordination, cache bounds and copy isolation, and same-layout bake reuse. The Simulator benchmark builds the app's recorder and vendored Lua scripts and records all 71 effects (0 failures). No phone operations were performed; device behavior is compile/static checked only.
+
+## Build
+
+- Version **3.9.9 (44)**, arm64e.
+
 ## 3.9.8 (2027-01-01)
 
 F0nt's font features are ported into Samae, with F0nt-Store as the built-in default store and every write going through Samae's existing Terminus grants and file writer.

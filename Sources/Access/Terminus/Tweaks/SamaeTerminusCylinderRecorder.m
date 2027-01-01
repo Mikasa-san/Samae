@@ -30,10 +30,18 @@
 #import "Cylinder/Lua/lauxlib.h"
 #import "Cylinder/Lua/lualib.h"
 
-// Even, so that "in place" is one of the steps.
-#define CYL_STEPS 1024
-// How far, in points, a corner may be from where the script put it.
-#define CYL_TOLERANCE 0.3
+// Even, so that "in place" is one of the steps. The Simulator benchmark
+// measured this halving the bake time of all 71 effects while staying far
+// denser than a 120 Hz swipe. Override it for benchmarks.
+#ifndef CYL_STEPS
+#define CYL_STEPS 512
+#endif
+// How far, in points, a corner may be from where the script put it. Half a
+// point is still sub-pixel at 3x and removes the keyframes a 1024-step bake
+// spent following motion below that threshold.
+#ifndef CYL_TOLERANCE
+#define CYL_TOLERANCE 0.5
+#endif
 // More than this in one step (under a point of scrolling) is a jump.
 #define CYL_JUMP 8.0
 #define CYL_ALPHA_TOLERANCE 0.01
@@ -574,6 +582,144 @@ static SamaeTerminusCylinderTrack *cyl_track(const CylSamples *s, CGSize size, N
     return track;
 }
 
+#pragma mark - Reusing a recording
+
+// A page recording is a pure function of the effects, the geometry and the
+// icons it was given. Recording is by far the most expensive part of applying
+// an effect, so keep a small cache across pages, both Home Screens and repeated
+// applies in this process.
+//
+// The caller owns the returned tracks and may fold the page's motion into the
+// icons (cyl_cross). The cache therefore keeps its own copy and hands out a
+// fresh copy every time, never the object a caller can change.
+
+static CAKeyframeAnimation *cyl_copy_animation(CAKeyframeAnimation *animation)
+{
+    if (!animation) return nil;
+    CAKeyframeAnimation *copy = [animation copy];
+    // Immutable arrays shared between copies: callers replace these properties
+    // rather than changing the keyframes in place.
+    copy.values = [animation.values copy];
+    copy.keyTimes = [animation.keyTimes copy];
+    return copy;
+}
+
+static SamaeTerminusCylinderTrack *cyl_copy_track(SamaeTerminusCylinderTrack *track)
+{
+    if (!track) return nil;
+    SamaeTerminusCylinderTrack *copy = [SamaeTerminusCylinderTrack new];
+    copy.move = cyl_copy_animation(track.move);
+    copy.fade = cyl_copy_animation(track.fade);
+    return copy;
+}
+
+static SamaeTerminusCylinderRecording *cyl_copy_recording(SamaeTerminusCylinderRecording *recording)
+{
+    if (!recording) return nil;
+    SamaeTerminusCylinderRecording *copy = [SamaeTerminusCylinderRecording new];
+    copy.page = cyl_copy_track(recording.page);
+    if (recording.icons) {
+        NSMutableArray<SamaeTerminusCylinderTrack *> *icons =
+            [NSMutableArray arrayWithCapacity:recording.icons.count];
+        for (SamaeTerminusCylinderTrack *track in recording.icons)
+            [icons addObject:cyl_copy_track(track)];
+        copy.icons = icons;
+    }
+    copy.keyframes = recording.keyframes;
+    copy.tilts = recording.tilts;
+    return copy;
+}
+
+#define CYL_RECORD_CACHE_ENTRIES 32
+#define CYL_RECORD_CACHE_KEYFRAMES 24000
+
+static NSMutableDictionary<NSString *, SamaeTerminusCylinderRecording *> *gCylRecordCache;
+static NSMutableArray<NSString *> *gCylRecordCacheOrder;
+static NSUInteger gCylRecordCacheKeyframes;
+static NSObject *gCylRecordCacheLock;
+
+static void cyl_record_cache_init(void)
+{
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        gCylRecordCache = [NSMutableDictionary dictionary];
+        gCylRecordCacheOrder = [NSMutableArray array];
+        gCylRecordCacheLock = [NSObject new];
+    });
+}
+
+// A double's bits keep the key exact and locale independent.
+static void cyl_key_double(NSMutableString *key, double value)
+{
+    uint64_t bits = 0;
+    memcpy(&bits, &value, sizeof(bits));
+    [key appendFormat:@"%llx,", (unsigned long long)bits];
+}
+
+static NSString *cyl_record_cache_key(NSArray<NSString *> *effects,
+                                      SamaeTerminusCylinderGeometry geometry,
+                                      NSArray<NSValue *> *icons, BOOL onIcons)
+{
+    NSMutableString *key = [NSMutableString string];
+    [key appendFormat:@"v1/%d/", CYL_STEPS];
+    cyl_key_double(key, CYL_TOLERANCE);
+    [key appendFormat:@"%d/%lu/%lu/", onIcons ? 1 : 0,
+                      (unsigned long)effects.count, (unsigned long)icons.count];
+    const double values[] = {
+        geometry.page.width, geometry.page.height,
+        geometry.screen.width, geometry.screen.height,
+        (double)geometry.columns, (double)geometry.rows,
+        (double)geometry.maxIcons, geometry.looseness,
+        geometry.firstCell.x, geometry.firstCell.y,
+        geometry.cellPitch.width, geometry.cellPitch.height,
+    };
+    for (size_t i = 0; i < sizeof(values) / sizeof(values[0]); i++) cyl_key_double(key, values[i]);
+    for (NSString *effect in effects)
+        [key appendFormat:@"%lu:%@", (unsigned long)effect.length, effect ?: @""];
+    for (NSValue *icon in icons) {
+        const CGRect frame = icon.CGRectValue;
+        cyl_key_double(key, frame.origin.x);
+        cyl_key_double(key, frame.origin.y);
+        cyl_key_double(key, frame.size.width);
+        cyl_key_double(key, frame.size.height);
+    }
+    return key;
+}
+
+static SamaeTerminusCylinderRecording *cyl_record_cache_get(NSString *key)
+{
+    cyl_record_cache_init();
+    SamaeTerminusCylinderRecording *cached = nil;
+    @synchronized (gCylRecordCacheLock) {
+        cached = gCylRecordCache[key];
+    }
+    return cached ? cyl_copy_recording(cached) : nil;
+}
+
+static void cyl_record_cache_put(NSString *key, SamaeTerminusCylinderRecording *recording)
+{
+    if (!recording || !key) return;
+    // One unusually large recording isn't worth pinning for the whole launch.
+    if (recording.keyframes > CYL_RECORD_CACHE_KEYFRAMES) return;
+    SamaeTerminusCylinderRecording *stored = cyl_copy_recording(recording);
+    cyl_record_cache_init();
+    @synchronized (gCylRecordCacheLock) {
+        if (gCylRecordCache[key]) return;
+        while (gCylRecordCacheOrder.count &&
+               (gCylRecordCache.count >= CYL_RECORD_CACHE_ENTRIES ||
+                gCylRecordCacheKeyframes + stored.keyframes > CYL_RECORD_CACHE_KEYFRAMES)) {
+            NSString *oldest = gCylRecordCacheOrder.firstObject;
+            [gCylRecordCacheOrder removeObjectAtIndex:0];
+            SamaeTerminusCylinderRecording *old = gCylRecordCache[oldest];
+            gCylRecordCacheKeyframes -= MIN(gCylRecordCacheKeyframes, old.keyframes);
+            [gCylRecordCache removeObjectForKey:oldest];
+        }
+        gCylRecordCache[key] = stored;
+        [gCylRecordCacheOrder addObject:key];
+        gCylRecordCacheKeyframes += stored.keyframes;
+    }
+}
+
 #pragma mark - Recording
 
 static bool cyl_sample(CylSamples *s, int i, CATransform3D move, double alpha)
@@ -615,6 +761,12 @@ SamaeTerminusCylinderRecording *SamaeTerminusCylinderRecord(NSArray<NSString *> 
 {
     SamaeTerminusCylinderRecording *recording = nil;
     NSString *problem = nil;
+    NSString *cacheKey = cyl_record_cache_key(effects, geometry, icons, onIcons);
+    SamaeTerminusCylinderRecording *cached = cyl_record_cache_get(cacheKey);
+    if (cached) {
+        if (error) *error = nil;
+        return cached;
+    }
     @autoreleasepool {
     const NSUInteger count = icons.count;
     const double w = geometry.page.width;
@@ -721,5 +873,6 @@ SamaeTerminusCylinderRecording *SamaeTerminusCylinderRecord(NSArray<NSString *> 
     free(programs); free(samples); free(alphas); free(moves); free(stage.icons);
     }
     if (error) *error = problem;
+    if (recording) cyl_record_cache_put(cacheKey, recording);
     return recording;
 }

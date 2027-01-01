@@ -51,8 +51,10 @@ check("model.resumeTerminusAfterRespring()" in root_view
       "returning to the app resumes Terminus automatically")
 check("func resumeTerminusAfterRespring()" in app_model
       and "let ready = await self.ensureAccessReady()" in app_model
+      and "func warmTerminusKernelInBackground()" in app_model
       and "terminus_warm_kernel_backend()" in app_model
-      and "Terminus kernel session restored after respring" in app_model
+      and "Terminus kernel session ready" in app_model
+      and "self.warmTerminusKernelInBackground()" in app_model
       and "SamaeTerminusReleaseKernelSession()" in body,
       "automatic resume reconnects access and warms the kernel while keeping safe teardown")
 
