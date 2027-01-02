@@ -2,7 +2,7 @@
 .DS_Store
 ._*
 
-# Xcode / build output
+# Xcode / build output. Release IPAs are attached to GitHub Releases, not tracked.
 build/
 Build/
 DerivedData/
