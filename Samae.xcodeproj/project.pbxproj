@@ -51,6 +51,7 @@
 		0C92136889D25A9AD30D2EF4 /* Atria_ARIPageLabelView.s in Sources */ = {isa = PBXBuildFile; fileRef = E7FF09EB45154C9C28DA4D6B /* Atria_ARIPageLabelView.s */; };
 		0C96057BD17903ECE1838BC2 /* SamaeTerminusSBCustomizer.m in Sources */ = {isa = PBXBuildFile; fileRef = 815612D2FF5B72D4C187EDA5 /* SamaeTerminusSBCustomizer.m */; };
 		0D39E8AEA367F9EB25A39B4C /* Atria_ARIEditManager.s in Sources */ = {isa = PBXBuildFile; fileRef = D3161D00BB14891B5B4CAEC2 /* Atria_ARIEditManager.s */; };
+		0D7915292323AE00970C9E47 /* SamaeJailbreakRootAccess.m in Sources */ = {isa = PBXBuildFile; fileRef = 805125AA18DAA8D8727F20C3 /* SamaeJailbreakRootAccess.m */; };
 		0DA4E4A008C20E09A3147B3C /* SamaeTerminusKeyboardSkinTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C6975FFA2BB356EB0E708C0 /* SamaeTerminusKeyboardSkinTool.swift */; };
 		0DAD4EC9CC20D0423E218540 /* CallToneTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59A1197B9DDFCE11AEC8498E /* CallToneTool.swift */; };
 		0E0F45D49580349A567E72FC /* LiquidGlassTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6BAE7AA1096FD704EEF9225 /* LiquidGlassTool.swift */; };
@@ -764,6 +765,7 @@
 		E2ABB43D56F586E35AA6FE93 /* offsets.m in Sources */ = {isa = PBXBuildFile; fileRef = CF38372AD03673B45181B610 /* offsets.m */; };
 		E3507BA4D43F6F8A1C0AECD9 /* SamaeAppDecryptTool.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8B3598C64ABB0387E3E6D71 /* SamaeAppDecryptTool.swift */; };
 		E35FE690AA6BA45A549494A2 /* SamaeTerminusCarPlaySiri.m in Sources */ = {isa = PBXBuildFile; fileRef = 35094DF64C547937783B24E9 /* SamaeTerminusCarPlaySiri.m */; };
+		E41C46AF924FE3D4584C4267 /* SamaeJailbreakRootAccess.m in Sources */ = {isa = PBXBuildFile; fileRef = 805125AA18DAA8D8727F20C3 /* SamaeJailbreakRootAccess.m */; };
 		E43EEB7B52268E890F960367 /* BackupsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2E244F532513C452E019AC3 /* BackupsView.swift */; };
 		E52F2180975B2E8B7D1ED2E2 /* HapticsAndShare.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B09126B6A1441ABFD5B6EAF /* HapticsAndShare.swift */; };
 		E541D1442CCDB0573B32B11C /* StudioEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11F9500DE20D5DCDCA35E3F /* StudioEngine.swift */; };
@@ -1219,6 +1221,7 @@
 		7E34FFCDCCFF6477D9A1C663 /* ksafe.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ksafe.h; sourceTree = "<group>"; };
 		7FCC2A6136D0ECDC361F1D2E /* lauxlib.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = lauxlib.h; sourceTree = "<group>"; };
 		802832E0BCA0EF983B8F11D9 /* Atria_DockView.s */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.asm; path = Atria_DockView.s; sourceTree = "<group>"; };
+		805125AA18DAA8D8727F20C3 /* SamaeJailbreakRootAccess.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SamaeJailbreakRootAccess.m; sourceTree = "<group>"; };
 		8121FC9E833F09AA7E92DD0C /* zero_template.hwx */ = {isa = PBXFileReference; path = zero_template.hwx; sourceTree = "<group>"; };
 		813F3A261857F7E039A61143 /* lstrlib.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = lstrlib.c; sourceTree = "<group>"; };
 		815612D2FF5B72D4C187EDA5 /* SamaeTerminusSBCustomizer.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SamaeTerminusSBCustomizer.m; sourceTree = "<group>"; };
@@ -1240,6 +1243,7 @@
 		87AD47719292FB4DAFCCEBD5 /* StatusPresets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusPresets.swift; sourceTree = "<group>"; };
 		886DC1D65772F84DFC72FAE1 /* NeoSpringView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeoSpringView.swift; sourceTree = "<group>"; };
 		88A8AFA0F89AC71E434AD254 /* AppSourceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSourceView.swift; sourceTree = "<group>"; };
+		8942FDC105F1DB2E53B48860 /* SamaeJailbreakRootAccess.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SamaeJailbreakRootAccess.h; sourceTree = "<group>"; };
 		89CD42ED535779736D710F6B /* SamaeTerminusNiceBarLite.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SamaeTerminusNiceBarLite.h; sourceTree = "<group>"; };
 		8A4F6848C4A08B16B61BBF44 /* LICENSE-libgrabkernel2 */ = {isa = PBXFileReference; path = "LICENSE-libgrabkernel2"; sourceTree = "<group>"; };
 		8AD8A93BD115B6440F814485 /* MobileGestaltStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MobileGestaltStore.swift; sourceTree = "<group>"; };
@@ -1809,6 +1813,8 @@
 				4BD72235774942C1CB016CB7 /* SamaeFontSynthesis.swift */,
 				8C2DFA8C0CA2CDA0F38A85F6 /* SamaeFontWoff2.swift */,
 				716965D12A28ED1949A2E29D /* SamaeJailbreak.swift */,
+				8942FDC105F1DB2E53B48860 /* SamaeJailbreakRootAccess.h */,
+				805125AA18DAA8D8727F20C3 /* SamaeJailbreakRootAccess.m */,
 				9724209DC938E83A3BC879A9 /* SamaePersistentBackups.swift */,
 				19198870745734439DC58D66 /* SamaeStatusBarFontBuilder.swift */,
 				F611673964EC056046139C41 /* SamaeStatusBarLive.h */,
@@ -3073,6 +3079,7 @@
 				0F3207A808330349F95182F6 /* SamaeFontSynthesis.swift in Sources */,
 				1D8F37A03A00BC8C558D02BB /* SamaeFontWoff2.swift in Sources */,
 				BA46F0D33D5FE1118646E466 /* SamaeJailbreak.swift in Sources */,
+				E41C46AF924FE3D4584C4267 /* SamaeJailbreakRootAccess.m in Sources */,
 				0EE1BBA6017F7C111F21A7ED /* SamaeLog.swift in Sources */,
 				941FA64629067004B2FE3229 /* SamaeModels.swift in Sources */,
 				4FB5D34A3BA4EBBA3CBE5C22 /* SamaeNativeBundle.m in Sources */,
@@ -3467,6 +3474,7 @@
 				406325990490E045A29B2780 /* SamaeFontSynthesis.swift in Sources */,
 				ADA2EDF813ADE203C586D95C /* SamaeFontWoff2.swift in Sources */,
 				7492EDE0BB66FAD9122D13B9 /* SamaeJailbreak.swift in Sources */,
+				0D7915292323AE00970C9E47 /* SamaeJailbreakRootAccess.m in Sources */,
 				D7AD3E7FB3FDEF9A5DB06751 /* SamaeLog.swift in Sources */,
 				4ACC0D5647C3C0793C1AD165 /* SamaeModels.swift in Sources */,
 				955F5A8F76852951D63906AE /* SamaeNativeBundle.m in Sources */,
@@ -3763,7 +3771,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 47;
+				CURRENT_PROJECT_VERSION = 48;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_BITCODE = NO;
@@ -3784,7 +3792,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 3.9.12;
+				MARKETING_VERSION = 3.9.13;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -3980,7 +3988,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 47;
+				CURRENT_PROJECT_VERSION = 48;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "";
 				ENABLE_BITCODE = NO;
@@ -3995,7 +4003,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 3.9.12;
+				MARKETING_VERSION = 3.9.13;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

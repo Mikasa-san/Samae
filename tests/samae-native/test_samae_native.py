@@ -342,11 +342,11 @@ prior = next(v for v in changelog["versions"] if v["version"] == "3.8.8")
 check("JinSB 1.0.14" in json.dumps(prior, ensure_ascii=False)
       and "Samae Native Runtime" in json.dumps(prior, ensure_ascii=False),
       "3.8.8 still lists its JinSB 1.0.14 runtime fix")
-check("## 3.9.12" in text(ROOT / "CHANGELOG.md")
-      and "source-3.9.12-blue" in readme
-      and "What’s new in 3.9.12" in readme
-      and 'MARKETING_VERSION: "3.9.12"' in project
-      and 'CURRENT_PROJECT_VERSION: "47"' in project,
-      "source version is 3.9.12 (47)")
+check("## 3.9.13" in text(ROOT / "CHANGELOG.md")
+      and "source-3.9.13-blue" in readme
+      and "What’s new in 3.9.13" in readme
+      and 'MARKETING_VERSION: "3.9.13"' in project
+      and 'CURRENT_PROJECT_VERSION: "48"' in project,
+      "source version is 3.9.13 (48)")
 
 raise SystemExit(0 if ok else 1)

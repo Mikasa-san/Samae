@@ -1,6 +1,33 @@
 {
   "versions": [
     {
+      "version": "3.9.13",
+      "date": "2027-01-02",
+      "notes": "# Samae 3.9.13\n\nFixes **Configuration Profiles** in Samae JB. Root-owned data-volume files such as `CloudConfigurationDetails.plist` are no longer blocked by “Read/write failed: Permission denied”.\n\n- **Profiles fix.** When a direct write to a root-owned data-volume file is denied with `EACCES`/`EPERM`, Samae JB now uses a bundled one-shot root helper. The helper preserves owner, mode and immutable/append flags, writes the bytes and fsyncs. Ordinary direct writes stay direct.\n- **One-shot root helper.** `SamaeJB.app/Helpers/SamaeRootHelper` runs as root only for one write/create/remove, rejects symlinks and non-regular files, caps input and verifies that its parent is `SamaeJB` in the same bundle. It is not a daemon and has no shell. The app has `com.apple.private.persona-mgmt`; Debian packages also install the helper setuid-root as a fallback.\n- **Test Access.** The report now includes a **Root helper** check in addition to direct filesystem access.\n- **Validation.** **40 test files / 1,321 checks** pass, including the Profiles/root-helper checks. The normal Release IPA and the rootless `.deb`, RootHide `.deb` and TrollStore `.tipa` build, sign and verify. No phone operations were performed; runtime behavior on iOS is compile and static checked only. No phone was touched.\n\n**Build:** Version **3.9.13 (48)**, arm64e.\n",
+      "items": [
+        {
+          "icon": "person.text.rectangle.fill",
+          "title": "Profiles writes fixed",
+          "detail": "Root-owned data-volume plists can be written through the one-shot helper instead of failing with Permission denied."
+        },
+        {
+          "icon": "key.horizontal.fill",
+          "title": "Scoped one-shot root helper",
+          "detail": "Runs as uid 0 for one write/create/remove, checks its SamaeJB parent, rejects symlinks and exits. No daemon or shell."
+        },
+        {
+          "icon": "checkmark.shield.fill",
+          "title": "Test Access checks the helper",
+          "detail": "The report now shows whether the root helper is ready alongside the direct filesystem checks."
+        },
+        {
+          "icon": "checkmark.seal.fill",
+          "title": "Validated on the Mac",
+          "detail": "40 test files / 1,321 checks pass; the normal IPA and all three jailbreak packages build and verify. No phone was touched."
+        }
+      ]
+    },
+    {
       "version": "3.9.12",
       "date": "2027-01-02",
       "notes": "# Samae 3.9.12\n\nAdds **Samae JB**, a separate app for jailbroken devices. It uses direct filesystem access and never starts Terminus, the hotd0g helper or Splork.\n\n- **Three packages.** Install the **rootless `.deb`** under `/var/jb`, the **RootHide `.deb`** in a RootHide bootstrap, or the **TrollStore `.tipa`** in a TrollStore build that supports your iOS version. The same arm64e app is packaged for all three.\n- **Separate identity.** Samae JB uses `com.hitori.samae.jb`, display name **Samae JB**, its own widget ID and `group.com.hitori.samae.jb`. It can be installed beside normal Samae. Control widget kinds are namespaced by bundle ID.\n- **Direct access.** The jailbreak target is signed with `platform-application`, `no-sandbox`, `storage.AppBundles`, `storage.AppDataContainers` and WebClips/status-bar capabilities. It keeps a normal app container. Terminus, carrier setup, Splork, the Sandbox Token and Real App Icon are hidden; **Test Access** reports the direct route only. Font store, font replacement, clock/keyboard and SnowBoard screens that need Terminus stay browsable/importable but are marked **Unavailable in Samae JB** and cannot apply.\n- **No root daemon.** It does not install a setuid helper or spawn as uid 0. It runs as the jailbroken app's user, so Unix ownership and iOS permissions still apply to system-owned paths.\n- **Validation.** **40 test files / 1,315 checks** pass, including the new `tests/jailbreak-edition` suite. The normal Release IPA compiles, and the rootless `.deb`, RootHide `.deb` and TrollStore `.tipa` build, sign, verify and contain the same arm64e binaries. No phone was touched.\n\n**Build:** Version **3.9.12 (47)**, arm64e.\n",

@@ -45,7 +45,7 @@ DERIVED_DATA_PATH="${JAILBREAK_DERIVED_DATA_PATH:-${DERIVED_DATA_PATH:-$ROOT/bui
 case "$OUTPUT_DIR" in /*) ;; *) OUTPUT_DIR="$ROOT/$OUTPUT_DIR" ;; esac
 case "$DERIVED_DATA_PATH" in /*) ;; *) DERIVED_DATA_PATH="$ROOT/$DERIVED_DATA_PATH" ;; esac
 
-for tool in xcodebuild ldid dpkg-deb zip python3; do
+for tool in xcodebuild xcrun ldid dpkg-deb zip python3; do
   if ! command -v "$tool" >/dev/null 2>&1; then
     echo "Missing required tool: $tool" >&2
     exit 69
@@ -133,12 +133,35 @@ SIGNED_WIDGET="$SIGNED_APP/PlugIns/SamaeJBWidgets.appex"
 rm -rf "$SIGNED_WIDGET/_CodeSignature"
 rm -f "$SIGNED_WIDGET/embedded.mobileprovision"
 
+# Build the small one-shot root helper outside Xcode. It is used only when a
+# direct write fails with EACCES/EPERM on a root-owned data-volume file.
+ROOT_HELPER_SOURCE="$ROOT/Jailbreak/RootHelper/main.c"
+ROOT_HELPER_ENTITLEMENTS="$ROOT/Jailbreak/RootHelper/SamaeRootHelper.entitlements"
+if [ ! -f "$ROOT_HELPER_SOURCE" ] || [ ! -f "$ROOT_HELPER_ENTITLEMENTS" ]; then
+  echo "The Samae JB root helper inputs are missing" >&2
+  exit 66
+fi
+xcrun --sdk iphoneos clang \
+  -arch arm64e -miphoneos-version-min=26.0 -O2 \
+  -Wall -Wextra -Werror \
+  -o "$WORK/SamaeRootHelper" "$ROOT_HELPER_SOURCE"
+if ! lipo -archs "$WORK/SamaeRootHelper" | grep -qw arm64e; then
+  echo "SamaeRootHelper is not arm64e" >&2
+  exit 65
+fi
+mkdir -p "$SIGNED_APP/Helpers"
+/usr/bin/ditto "$WORK/SamaeRootHelper" "$SIGNED_APP/Helpers/SamaeRootHelper"
+chmod 0755 "$SIGNED_APP/Helpers/SamaeRootHelper"
+ldid -S"$ROOT_HELPER_ENTITLEMENTS" -Cadhoc "$SIGNED_APP/Helpers/SamaeRootHelper"
+
 ldid -S"$ROOT/Sources/Widgets/SamaeJBWidgets.entitlements" -Cadhoc \
   "$SIGNED_WIDGET/SamaeJBWidgets"
 ldid -S"$ROOT/SamaeJB.entitlements" -Cadhoc "$SIGNED_APP/SamaeJB"
 
 python3 - "$SIGNED_APP/SamaeJB" "$SIGNED_WIDGET/SamaeJBWidgets" \
-  "$ROOT/SamaeJB.entitlements" "$ROOT/Sources/Widgets/SamaeJBWidgets.entitlements" <<'PY'
+  "$SIGNED_APP/Helpers/SamaeRootHelper" \
+  "$ROOT/SamaeJB.entitlements" "$ROOT/Sources/Widgets/SamaeJBWidgets.entitlements" \
+  "$ROOT_HELPER_ENTITLEMENTS" <<'PY'
 import plistlib
 import subprocess
 import sys
@@ -147,13 +170,16 @@ def signed_entitlements(path):
     raw = subprocess.check_output(["ldid", "-e", path])
     return plistlib.loads(raw)
 
-app, widget, app_expected, widget_expected = sys.argv[1:5]
+app, widget, helper, app_expected, widget_expected, helper_expected = sys.argv[1:7]
 app_signed = signed_entitlements(app)
 widget_signed = signed_entitlements(widget)
+helper_signed = signed_entitlements(helper)
 if app_signed != plistlib.load(open(app_expected, "rb")):
     raise SystemExit("SamaeJB signed entitlements differ from SamaeJB.entitlements")
 if widget_signed != plistlib.load(open(widget_expected, "rb")):
     raise SystemExit("SamaeJBWidgets signed entitlements differ from its entitlements")
+if helper_signed != plistlib.load(open(helper_expected, "rb")):
+    raise SystemExit("SamaeRootHelper signed entitlements differ from its entitlements")
 for key in ("platform-application", "com.apple.private.security.no-sandbox",
             "com.apple.private.security.storage.AppBundles",
             "com.apple.private.security.storage.AppDataContainers"):
@@ -167,7 +193,11 @@ if app_signed.get("com.apple.security.application-groups") != ["group.com.hitori
     raise SystemExit("SamaeJB app group is wrong")
 if widget_signed.get("com.apple.security.application-groups") != ["group.com.hitori.samae.jb"]:
     raise SystemExit("SamaeJBWidgets app group is wrong")
-print("Verified ldid entitlements for SamaeJB and SamaeJBWidgets")
+if app_signed.get("com.apple.private.persona-mgmt") is not True:
+    raise SystemExit("SamaeJB is missing com.apple.private.persona-mgmt")
+if "com.apple.private.persona-mgmt" in helper_signed:
+    raise SystemExit("SamaeRootHelper must not carry persona management itself")
+print("Verified ldid entitlements for SamaeJB, SamaeJBWidgets and SamaeRootHelper")
 PY
 
 PACKAGE_ID="com.hitori.samae.jb"
@@ -227,6 +257,10 @@ verify_deb() {
     echo "Package Info.plist verification failed for $deb" >&2
     exit 65
   fi
+  if ! printf '%s\n' "$listed" | grep -F "./$expected_line/Helpers/SamaeRootHelper" >/dev/null; then
+    echo "Root helper payload verification failed for $deb" >&2
+    exit 65
+  fi
 }
 
 package_rootless() {
@@ -256,6 +290,7 @@ package_roothide() {
   # creates them too, and keeps an existing valid link.
   ln -s ../.. "$installed/.jbroot"
   ln -s ../../../.. "$installed/PlugIns/SamaeJBWidgets.appex/.jbroot"
+  ln -s ../../.. "$installed/Helpers/.jbroot"
   local size
   size="$(du -sk "$stage" | awk '{print $1}')"
   write_debian_metadata "$stage" "roothide" "iphoneos-arm64e" "" \
@@ -272,6 +307,10 @@ package_roothide() {
   fi
   if ! printf '%s\n' "$listed" | grep -F "SamaeJBWidgets.appex/.jbroot -> ../../../.." >/dev/null; then
     echo "RootHide widget loader link verification failed for $output" >&2
+    exit 65
+  fi
+  if ! printf '%s\n' "$listed" | grep -F "SamaeJB.app/Helpers/.jbroot -> ../../.." >/dev/null; then
+    echo "RootHide helper loader link verification failed for $output" >&2
     exit 65
   fi
   echo "RootHide package: $output"

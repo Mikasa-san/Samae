@@ -7,6 +7,14 @@ APP_PATH="@APP_PATH@"
 PREFIX="@PREFIX@"
 
 if [ "$1" = "configure" ]; then
+    # The app also has the persona-management entitlement, but older rootless
+    # bootstraps can refuse persona adoption. Keep the one-shot helper usable
+    # as a setuid-root fallback there. TrollStore cannot set this bit and uses
+    # the persona path instead.
+    if [ -f "$APP_PATH/Helpers/SamaeRootHelper" ]; then
+        chown 0:0 "$APP_PATH/Helpers/SamaeRootHelper" 2>/dev/null || true
+        chmod 4755 "$APP_PATH/Helpers/SamaeRootHelper" 2>/dev/null || true
+    fi
     UICACHE=""
     for candidate in "$PREFIX/usr/bin/uicache" "/usr/bin/uicache" "/bin/uicache"; do
         if [ -x "$candidate" ]; then

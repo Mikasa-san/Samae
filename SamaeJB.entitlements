@@ -46,6 +46,11 @@
 	<true/>
 	<key>task_for_pid-allow</key>
 	<true/>
+	<!-- Required to spawn the bundled one-shot helper with the root persona on
+	     TrollStore and other bootstraps that cannot keep a setuid bit. The
+	     helper verifies that its parent is SamaeJB in the same bundle. -->
+	<key>com.apple.private.persona-mgmt</key>
+	<true/>
 	<key>com.apple.systemstatus.domains</key>
 	<array>
 		<string>status-bar-overrides</string>

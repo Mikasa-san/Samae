@@ -860,7 +860,16 @@ enum Hotd0g {
         if direct {
             let fd = open(path, O_WRONLY | O_TRUNC)
             guard fd >= 0 else {
-                throw Hotd0gError.io(String(cString: strerror(errno)) + " (open)")
+                let openError = errno
+                #if SAMAESP_JAILBREAK && !WIDGET_EXTENSION
+                if openError == EACCES || openError == EPERM {
+                    var helperError: NSString?
+                    if SamaeJailbreakRootWrite(path, data, false, &helperError) { return }
+                    throw Hotd0gError.io((helperError as String?)
+                        ?? "the root helper could not write \(path)")
+                }
+                #endif
+                throw Hotd0gError.io(String(cString: strerror(openError)) + " (open)")
             }
             defer { close(fd) }
             try writeAll(fd, data)
@@ -907,7 +916,16 @@ enum Hotd0g {
             fd = open(path, O_CREAT | O_WRONLY | O_TRUNC, 0o644)
         }
         guard fd >= 0 else {
-            throw Hotd0gError.io(String(cString: strerror(errno)) + " (open)")
+            let openError = errno
+            #if SAMAESP_JAILBREAK && !WIDGET_EXTENSION
+            if openError == EACCES || openError == EPERM {
+                var helperError: NSString?
+                if SamaeJailbreakRootWrite(path, data, true, &helperError) { return }
+                throw Hotd0gError.io((helperError as String?)
+                    ?? "the root helper could not create \(path)")
+            }
+            #endif
+            throw Hotd0gError.io(String(cString: strerror(openError)) + " (open)")
         }
         defer { close(fd) }
         try writeAll(fd, data)
@@ -919,7 +937,16 @@ enum Hotd0g {
             let dir = (path as NSString).deletingLastPathComponent
             try grant(dir)
             if unlink(path) != 0, errno != ENOENT {
-                throw Hotd0gError.io(String(cString: strerror(errno)) + " (unlink)")
+                let unlinkError = errno
+                #if SAMAESP_JAILBREAK && !WIDGET_EXTENSION
+                if unlinkError == EACCES || unlinkError == EPERM {
+                    var helperError: NSString?
+                    if SamaeJailbreakRootRemove(path, &helperError) { return }
+                    throw Hotd0gError.io((helperError as String?)
+                        ?? "the root helper could not remove \(path)")
+                }
+                #endif
+                throw Hotd0gError.io(String(cString: strerror(unlinkError)) + " (unlink)")
             }
         }
     }

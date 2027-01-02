@@ -178,11 +178,15 @@ release_397 = next(v for v in changelog_json["versions"] if v["version"] == "3.9
 release_398 = next(v for v in changelog_json["versions"] if v["version"] == "3.9.8")
 release_3910 = next(v for v in changelog_json["versions"] if v["version"] == "3.9.10")
 release_3911 = next(v for v in changelog_json["versions"] if v["version"] == "3.9.11")
-check(latest["version"] == "3.9.12"
+release_3912 = next(v for v in changelog_json["versions"] if v["version"] == "3.9.12")
+check(latest["version"] == "3.9.13"
+      and "Profiles" in json.dumps(latest, ensure_ascii=False)
+      and "root helper" in json.dumps(latest, ensure_ascii=False)
       and "Samae JB" in json.dumps(latest, ensure_ascii=False)
-      and "rootless" in json.dumps(latest, ensure_ascii=False)
-      and "RootHide" in json.dumps(latest, ensure_ascii=False)
-      and "TrollStore" in json.dumps(latest, ensure_ascii=False)
+      and "Samae JB" in json.dumps(release_3912, ensure_ascii=False)
+      and "rootless" in json.dumps(release_3912, ensure_ascii=False)
+      and "RootHide" in json.dumps(release_3912, ensure_ascii=False)
+      and "TrollStore" in json.dumps(release_3912, ensure_ascii=False)
       and "WebClips" in json.dumps(release_3911, ensure_ascii=False)
       and "Assets.car" in json.dumps(release_3911, ensure_ascii=False)
       and "carrier" in json.dumps(release_3911, ensure_ascii=False)
@@ -197,14 +201,14 @@ check(latest["version"] == "3.9.12"
       and sileo["version"] == "3.9.4"
       and "Sileo" in json.dumps(sileo, ensure_ascii=False)
       and "3.9.4 (39)" in sileo["notes"] and sileo["items"],
-      "in-app release notes list 3.9.12 Samae JB for rootless/RootHide/TrollStore, keep the 3.9.11 icon/WebClips recovery, 3.9.10 Stop Terminus/JinSB/Beta 12, 3.9.8 F0nt, 3.9.7 Sources, 3.9.6 SnowBoard and 3.9.5 Terminus notes, and still list the 3.9.4 Sileo/package features")
-check('MARKETING_VERSION: "3.9.12"' in project
-      and 'CURRENT_PROJECT_VERSION: "47"' in project,
-      "project version is 3.9.12 (47)")
-check("## 3.9.12" in text(ROOT / "CHANGELOG.md")
-      and "source-3.9.12-blue" in text(ROOT / "README.md")
-      and "What’s new in 3.9.12" in text(ROOT / "README.md"),
-      "source release metadata is 3.9.12 (47)")
+      "in-app release notes list 3.9.13 Profiles root-helper fix, keep the 3.9.12 Samae JB for rootless/RootHide/TrollStore, 3.9.11 icon/WebClips recovery, 3.9.10 Stop Terminus/JinSB/Beta 12, 3.9.8 F0nt, 3.9.7 Sources, 3.9.6 SnowBoard and 3.9.5 Terminus notes, and still list the 3.9.4 Sileo/package features")
+check('MARKETING_VERSION: "3.9.13"' in project
+      and 'CURRENT_PROJECT_VERSION: "48"' in project,
+      "project version is 3.9.13 (48)")
+check("## 3.9.13" in text(ROOT / "CHANGELOG.md")
+      and "source-3.9.13-blue" in text(ROOT / "README.md")
+      and "What’s new in 3.9.13" in text(ROOT / "README.md"),
+      "source release metadata is 3.9.13 (48)")
 check((ROOT / "docs/sileo-packages.md").is_file()
       and "zstd" in text(ROOT / "docs/sileo-packages.md")
       and "Documents/Themes" in text(ROOT / "docs/sileo-packages.md"),

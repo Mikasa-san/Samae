@@ -1,5 +1,20 @@
 # Samae changelog
 
+## 3.9.13 (2027-01-02)
+
+Fixes **Configuration Profiles** in the jailbreak edition. Reading `CloudConfigurationDetails.plist` worked through direct `no-sandbox` access, but writing it failed with “Read/write failed: Permission denied” because the SystemGroup file is root-owned and the app runs as mobile.
+
+- **Profiles fix.** `ProfileStore` writes through `Hotd0g.write`, `writeCreating` or `remove`. In the jailbreak target, a direct open that fails with `EACCES`/`EPERM` now falls back to a bundled one-shot root helper. The helper opens the regular file with `O_NOFOLLOW`, preserves owner and mode, clears and restores the immutable/append flags, writes the bytes and fsyncs. Restoration and footnote creation/removal use the same path. Ordinary own-file writes still take the direct syscall route.
+- **Root helper.** `SamaeJB.app/Helpers/SamaeRootHelper` is a small arm64e C executable, not a daemon. It accepts one `write` (create or existing) or `remove` operation, rejects non-regular/symlink targets, caps input at 32 MB, and exits immediately. It refuses to run unless its real helper path is `<app>/Helpers/SamaeRootHelper` and the kernel-reported parent executable is `<app>/SamaeJB`; it also requires effective uid 0.
+- **Bundle and entitlement changes.** `SamaeJB.entitlements` gains `com.apple.private.persona-mgmt`; the widget and helper do not. The app first launches the helper with the root persona (the TrollStore path), then falls back to a normal spawn when the helper reported that it was not root. The rootless and RootHide `postinst` scripts chown the helper to `0:0` and chmod it `4755`, installing a setuid-root fallback for bootstraps that do not allow persona adoption. The helper itself has its own minimal entitlements.
+- **Packaging.** `build-jailbreak.sh` compiles the helper with the iOS SDK for arm64e (`-Wall -Wextra -Werror`), ldid-signs it, embeds it at `Helpers/SamaeRootHelper`, verifies its signed entitlements, and includes it in the rootless `.deb`, RootHide `.deb` and TrollStore `.tipa`. RootHide also gets a `Helpers/.jbroot` loader link. The normal IPA target is unchanged and keeps its existing Terminus/hotd0g routes.
+- **Diagnostics.** **Test Access** now performs a root-helper probe after the direct checks. The report shows `Root helper` as working when it can launch the helper as root; if the helper, persona or setuid fallback is unavailable, that line reports the specific reason. The helper probe is the same parent-checked binary; it is a no-op after the uid check.
+- **Validation.** **40 test files / 1,321 checks** pass, including the Profiles/root-helper checks. The normal Release IPA and the rootless `.deb`, RootHide `.deb` and TrollStore `.tipa` build, sign and verify. No phone operations were performed; runtime behavior on iOS is compile and static checked only.
+
+## Build
+
+- Version **3.9.13 (48)**, arm64e. The normal IPA and all three Samae JB packages are rebuilt at this version.
+
 ## 3.9.12 (2027-01-02)
 
 Adds a separate jailbreak edition, **Samae JB**, with direct filesystem access. The same app is packaged for **rootless** jailbreaks, **RootHide** and **TrollStore**, while the normal Samae IPA and its Terminus/hotd0g routes remain unchanged.

@@ -18,6 +18,7 @@
 #import "../Core/SamaeCallToneAudio.h"
 #import "../SamaeStudio/Bridge/CAPackageHost.h"
 #import "../SamaeStudio/Bridge/CSStoreResolver.h"
+#import "../Core/SamaeJailbreakRootAccess.h"
 #import "SystemAppIcons.h"
 #import "SamaeNative/SamaeNativeRuntime.h"
 #import "SamaeNative/runtime/Sources.h"

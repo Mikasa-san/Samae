@@ -654,6 +654,17 @@ final class AppModel: ObservableObject {
             sections.append("\u{1F513} " + L("Direct access"))
             sections.append("   " + (direct ? "\u{2705}" : "\u{274C}") + " " + L("No sandbox"))
 
+            var helperError: NSString?
+            let helperReady = direct && SamaeJailbreakRootProbe(&helperError)
+            check(L("Root helper"), helperReady ? .works : .unavailable,
+                  helperReady ? L("One-shot root write for protected data-volume files")
+                              : ((helperError as String?) ?? L("Root helper is unavailable.")))
+            sections.append("")
+            sections.append("\u{1F510} " + L("Root helper"))
+            sections.append("   " + (helperReady ? "\u{2705}" : "\u{274C}") + " "
+                + (helperReady ? L("One-shot root write ready")
+                               : ((helperError as String?) ?? L("Unavailable"))))
+
             let hasGroup = Hotd0g.hasAppGroup
             let groupID = Hotd0g.appGroupIdentifier ?? "-"
             let groupReadable = Hotd0g.appGroupRoot.map {
