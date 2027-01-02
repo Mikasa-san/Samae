@@ -54,7 +54,7 @@ jobs:
 
       - name: Compute build cache key
         id: cache-key
-        run: echo "key=samae-xcode271-build-v1-$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+        run: echo "key=samae-xcode271-build-v2-$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Generate Xcode project
         run: |
@@ -63,6 +63,11 @@ jobs:
           fi
           xcodegen generate
 
+      - name: Install jailbreak packaging tools
+        run: |
+          command -v dpkg-deb >/dev/null 2>&1 || brew install dpkg
+          command -v ldid >/dev/null 2>&1 || brew install ldid
+
       - name: Restore Xcode build cache
         id: build-cache
         continue-on-error: true
@@ -70,12 +75,13 @@ jobs:
         with:
           path: |
             ${{ runner.temp }}/SamaeDerivedData
+            ${{ runner.temp }}/SamaeJBDerivedData
             ~/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules
             ~/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex
             ~/Library/Developer/Xcode/DerivedData/ModuleCache.noindex
           key: ${{ steps.cache-key.outputs.key }}
           restore-keys: |
-            samae-xcode271-build-v1-
+            samae-xcode271-build-v2-
 
       - name: Build IPA
         id: build
@@ -127,6 +133,27 @@ jobs:
             ./scripts/build-ipa.sh
           echo "ipa=$IPA_PATH" >> "$GITHUB_OUTPUT"
 
+      - name: Build jailbreak packages
+        id: jailbreak
+        env:
+          VERSION: ${{ steps.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          JAILBREAK_DIR="$RUNNER_TEMP/SamaeJailbreak"
+          JAILBREAK_OUTPUT_DIR="$JAILBREAK_DIR" \
+            JAILBREAK_DERIVED_DATA_PATH="$RUNNER_TEMP/SamaeJBDerivedData" \
+            MARKETING_VERSION="$VERSION" \
+            ./scripts/build-jailbreak.sh all
+          ROOTLESS="$JAILBREAK_DIR/SamaeJB_${VERSION}_rootless_iphoneos-arm64.deb"
+          ROOTHIDE="$JAILBREAK_DIR/SamaeJB_${VERSION}_roothide_iphoneos-arm64e.deb"
+          TIPA="$JAILBREAK_DIR/SamaeJB_${VERSION}_TrollStore.tipa"
+          test -f "$ROOTLESS"
+          test -f "$ROOTHIDE"
+          test -f "$TIPA"
+          echo "rootless=$ROOTLESS" >> "$GITHUB_OUTPUT"
+          echo "roothide=$ROOTHIDE" >> "$GITHUB_OUTPUT"
+          echo "tipa=$TIPA" >> "$GITHUB_OUTPUT"
+
       - name: Save Xcode build cache
         if: success() && steps.build-cache.outputs.cache-hit != 'true'
         continue-on-error: true
@@ -134,6 +161,7 @@ jobs:
         with:
           path: |
             ${{ runner.temp }}/SamaeDerivedData
+            ${{ runner.temp }}/SamaeJBDerivedData
             ~/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules
             ~/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex
             ~/Library/Developer/Xcode/DerivedData/ModuleCache.noindex
@@ -147,11 +175,25 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Upload jailbreak package artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: SamaeJB-${{ steps.build.outputs.version }}
+          path: |
+            ${{ steps.jailbreak.outputs.rootless }}
+            ${{ steps.jailbreak.outputs.roothide }}
+            ${{ steps.jailbreak.outputs.tipa }}
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Publish release asset
         if: steps.build.outputs.tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
           IPA: ${{ steps.build.outputs.ipa }}
+          ROOTLESS_DEB: ${{ steps.jailbreak.outputs.rootless }}
+          ROOTHIDE_DEB: ${{ steps.jailbreak.outputs.roothide }}
+          TIPA: ${{ steps.jailbreak.outputs.tipa }}
           TAG: ${{ steps.build.outputs.tag }}
         run: |
           set -euo pipefail
@@ -163,4 +205,4 @@ jobs:
                 --title "Samae $TAG" --generate-notes
             fi
           fi
-          gh release upload "$TAG" "$IPA" --clobber
+          gh release upload "$TAG" "$IPA" "$ROOTLESS_DEB" "$ROOTHIDE_DEB" "$TIPA" --clobber

@@ -226,31 +226,38 @@ struct SettingsView: View {
             }
 
             Section {
-                Button {
-                    if model.isTerminusMode, !Hotd0g.storageClassNeedsCarrier {
-                        if !SamaeTerminusAccess.isActive ||
-                            (SamaeTerminusAccess.requiresManualStart && !kernelSessionActive) {
-                            if SamaeTerminusAccess.requiresManualStart {
-                                pendingTerminusIntent = .run
-                            } else {
-                                model.startTerminus(retry: true, userInitiated: true)
-                            }
-                        }
-                    } else {
-                        showCarrierPicker = true
-                    }
-                } label: {
-                    ToolRow(icon: model.accessReady ? "checkmark.shield.fill" : (model.isTerminusMode ? "cpu" : "folder.badge.plus"),
+                if SamaeJailbreak.isJailbreakEdition {
+                    ToolRow(icon: model.accessReady ? "checkmark.shield.fill" : "exclamationmark.shield.fill",
                             tint: model.accessReady ? .green : .orange,
-                            title: model.accessReady ? L("Access Connected") : (model.isTerminusMode ? L("Terminus Access") : L("Set Up Access")),
+                            title: model.accessReady ? L("Access Connected") : L("Direct Access Unavailable"),
                             detail: model.carrierDetail)
-                }
-                .buttonStyle(.plain)
-                .sheet(isPresented: $showCarrierPicker) {
-                    CarrierFolderPicker { url in
-                        model.setCarrier(url)
+                } else {
+                    Button {
+                        if model.isTerminusMode, !Hotd0g.storageClassNeedsCarrier {
+                            if !SamaeTerminusAccess.isActive ||
+                                (SamaeTerminusAccess.requiresManualStart && !kernelSessionActive) {
+                                if SamaeTerminusAccess.requiresManualStart {
+                                    pendingTerminusIntent = .run
+                                } else {
+                                    model.startTerminus(retry: true, userInitiated: true)
+                                }
+                            }
+                        } else {
+                            showCarrierPicker = true
+                        }
+                    } label: {
+                        ToolRow(icon: model.accessReady ? "checkmark.shield.fill" : (model.isTerminusMode ? "cpu" : "folder.badge.plus"),
+                                tint: model.accessReady ? .green : .orange,
+                                title: model.accessReady ? L("Access Connected") : (model.isTerminusMode ? L("Terminus Access") : L("Set Up Access")),
+                                detail: model.carrierDetail)
                     }
-                    .ignoresSafeArea()
+                    .buttonStyle(.plain)
+                    .sheet(isPresented: $showCarrierPicker) {
+                        CarrierFolderPicker { url in
+                            model.setCarrier(url)
+                        }
+                        .ignoresSafeArea()
+                    }
                 }
                 if !model.isSamaeNativeMode && SamaeTerminusAccess.isSupported &&
                     (!SamaeTerminusAccess.isActive ||
@@ -299,7 +306,7 @@ struct SettingsView: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(model.isTestingAccess || model.isStoppingTerminus)
-                if experimentalAvailable {
+                if SamaeTerminusAccess.isSupported, experimentalAvailable {
                     Toggle(isOn: Binding(
                         get: { experimentalEnabled },
                         set: { newValue in
@@ -316,17 +323,23 @@ struct SettingsView: View {
                         LabeledContent(L("Profile"), value: SamaeTerminusAccess.experimentalIdentifier)
                     }
                 }
-                NavigationLink {
-                    SandboxTokenView()
-                } label: {
-                    ToolRow(icon: "key.horizontal.fill", tint: .teal,
-                            title: L("Sandbox Token"),
-                            detail: L("Run under any Bundle ID with a blobswap token"))
+                if !SamaeJailbreak.isJailbreakEdition {
+                    NavigationLink {
+                        SandboxTokenView()
+                    } label: {
+                        ToolRow(icon: "key.horizontal.fill", tint: .teal,
+                                title: L("Sandbox Token"),
+                                detail: L("Run under any Bundle ID with a blobswap token"))
+                    }
                 }
             } header: {
                 Label(L("Access"), systemImage: "lock.open")
             } footer: {
-                if model.isSamaeNativeMode {
+                if SamaeJailbreak.isJailbreakEdition {
+                    Text(L("This jailbreak edition uses direct filesystem access. It never starts Terminus, the hotd0g helper or Splork; those controls are hidden."))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                } else if model.isSamaeNativeMode {
                     Text(L("Samae Native mode owns this run. Samae's Terminus engine is off; terminate Samae to return to the normal Terminus route."))
                         .font(.footnote)
                         .foregroundStyle(.orange)
@@ -353,7 +366,7 @@ struct SettingsView: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
-                if experimentalAvailable {
+                if SamaeTerminusAccess.isSupported, experimentalAvailable {
                     Text(L("Experimental Terminus uses a provisional device profile. A run can fail or restart the iPhone. Save your work before using Run Terminus."))
                         .font(.footnote)
                         .foregroundStyle(.orange)

@@ -150,7 +150,9 @@ check(terminus_user != -1 and first_terminus_tool > terminus_user
       and "SamaeTerminusSpringBoardTweakTool(kind: .hideLabels)" in springboard_hub,
       "every Terminus tool group remains gated on active Terminus access")
 access = text(SRC / "Access/Terminus/SamaeTerminusAccess.swift")
-check("static var isSupported: Bool { terminus_os_supported() }" in access
+check("static var isSupported: Bool {" in access
+      and "#if SAMAESP_JAILBREAK" in access
+      and "return terminus_os_supported()" in access
       and "guard isSupported else { return false }" in access,
       "the Terminus route and file access share the strict support predicate")
 gate = text(SRC / "Access/Terminus/Kernel/os_version_gate.h")

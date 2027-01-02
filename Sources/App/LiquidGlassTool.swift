@@ -186,7 +186,9 @@ struct LiquidGlassTool: View {
             Section("X") {
                 Label(L("File access isn't set up yet."), systemImage: "lock.trianglebadge.exclamationmark")
                     .foregroundStyle(.orange)
-                Text(L("Open Settings → Set Up Access and pick any folder under On My iPhone, or import a Sandbox Token. Samae tries to find one automatically first."))
+                Text(SamaeJailbreak.isJailbreakEdition
+                    ? SamaeJailbreak.accessUnavailableMessage
+                    : L("Open Settings → Set Up Access and pick any folder under On My iPhone, or import a Sandbox Token. Samae tries to find one automatically first."))
                     .font(.footnote).foregroundStyle(.secondary)
             }
             .themedCard()

@@ -27,8 +27,16 @@ enum SamaeTerminusAccess {
     private static var status = ""
     private static var roots: [String] = []
 
-    /// True on builds 24Axxx/24Bxxx (iOS 27.0 through 27.2.1).
-    static var isSupported: Bool { terminus_os_supported() }
+    /// True on builds 24Axxx/24Bxxx (iOS 27.0 through 27.2.1). The jailbreak
+    /// edition uses direct filesystem access and never starts the Terminus
+    /// kernel/ANE chain, even on a supported iOS build.
+    static var isSupported: Bool {
+        #if SAMAESP_JAILBREAK
+        return false
+        #else
+        return terminus_os_supported()
+        #endif
+    }
 
     /// A18, A18 Pro and M4 require a user-started fresh chain. Terminus treats
     /// these as about a 50/50 panic risk, so the app must not start them while

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- The jailbreak edition is installed by a rootless/RootHide package
+	     manager or TrollStore. Unlike the IPA target it never runs Terminus,
+	     the hotd0g helper or Splork, so it does not need those kernel,
+	     networking or IOKit capabilities. Keep the normal app container and
+	     grant direct access to the files and data containers it manages. -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.hitori.samae.jb</string>
+	</array>
+	<key>platform-application</key>
+	<true/>
+	<key>proc_info-allow</key>
+	<true/>
+	<key>com.apple.private.security.no-sandbox</key>
+	<true/>
+	<key>com.apple.private.security.storage-exempt.heritable</key>
+	<true/>
+	<key>com.apple.private.security.storage.AppBundles</key>
+	<true/>
+	<key>com.apple.private.security.storage.AppDataContainers</key>
+	<true/>
+	<key>com.apple.private.WebClips.read-write</key>
+	<true/>
+	<key>com.apple.private.security.storage.WebClips</key>
+	<true/>
+	<key>com.apple.security.exception.iokit-user-client-class</key>
+	<array>
+		<string>AGXDevice</string>
+		<string>AGXDeviceUserClient</string>
+		<string>AGXSharedUserClient</string>
+		<string>AGXGLContext</string>
+		<string>AGXCommandQueue</string>
+		<string>IOSurfaceRoot</string>
+		<string>IOSurfaceRootUserClient</string>
+		<string>AppleJPEGDriverUserClient</string>
+	</array>
+	<key>com.apple.developer.kernel.extended-virtual-addressing</key>
+	<true/>
+	<key>com.apple.developer.kernel.increased-memory-limit</key>
+	<true/>
+	<key>get-task-allow</key>
+	<true/>
+	<key>task_for_pid-allow</key>
+	<true/>
+	<key>com.apple.systemstatus.domains</key>
+	<array>
+		<string>status-bar-overrides</string>
+	</array>
+	<key>com.apple.systemstatus.publisher.domains</key>
+	<array>
+		<string>status-bar-overrides</string>
+	</array>
+	<key>com.apple.UIKit.status-bar-override-allow</key>
+	<true/>
+</dict>
+</plist>

@@ -189,8 +189,8 @@ check("AGPL-3.0-only" in text(telemetry_h) and "AGPL-3.0-only" in text(SRC / "Ac
 # Release metadata
 # ---------------------------------------------------------------------------
 project = text(ROOT / "project.yml")
-check('MARKETING_VERSION: "3.9.11"' in project and 'CURRENT_PROJECT_VERSION: "46"' in project,
-      "project version is 3.9.11 (46)")
+check('MARKETING_VERSION: "3.9.12"' in project and 'CURRENT_PROJECT_VERSION: "47"' in project,
+      "project version is 3.9.12 (47)")
 changelog = text(ROOT / "CHANGELOG.md")
 check("## 3.7 (" in changelog, "CHANGELOG has the 3.7 entry")
 versions = json.loads(text(SRC / "Resources/changelog.json"))["versions"]

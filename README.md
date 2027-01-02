@@ -7,9 +7,10 @@
 <p align="center"><b>Your iPhone. Your look. No jailbreak required.</b></p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/source-3.9.11-blue" alt="Source version 3.9.11"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/source-3.9.12-blue" alt="Source version 3.9.12"></a>
   <a href="#install"><img src="https://img.shields.io/badge/iOS-26.0%20%E2%80%93%2027.4%20beta%201-black?logo=apple" alt="Supports iOS 26.0 through 27.4 beta 1"></a>
   <a href="#install"><img src="https://img.shields.io/badge/jailbreak-not%20required-success" alt="No jailbreak required"></a>
+  <a href="#jailbreak-edition"><img src="https://img.shields.io/badge/jailbreak-rootless%20%C2%B7%20RootHide%20%C2%B7%20TrollStore-brightgreen" alt="Rootless, RootHide and TrollStore jailbreak editions"></a>
   <a href="https://github.com/Mikasa-san/Samae"><img src="https://img.shields.io/badge/Swift-SwiftUI-orange?logo=swift" alt="SwiftUI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPLv3-blue" alt="License"></a>
 </p>
@@ -22,9 +23,11 @@
 
 <p align="center"><b>💖 Love Samae? A little donation helps keep this project up! 💖</b></p>
 
-**Samae is a no-jailbreak customization toolbox for your iPhone.** It brings wallpaper creation, app icons and themes, hidden system preference editors, per-app artwork and sounds, cache cleanup, status bar controls, and backups together in one SwiftUI app.
+**Samae is a no-jailbreak customization toolbox for your iPhone.** It brings wallpaper creation, app icons and themes, hidden system preference editors, per-app artwork and sounds, cache cleanup, status bar controls, and backups together in one SwiftUI app. A separate **Samae JB** app is also available for **rootless jailbreaks, RootHide and TrollStore**; it uses direct jailbreak filesystem access and never starts Terminus, the hotd0g helper or Splork.
 
-Version **3.9.11** fixes **Icon Themes** on iOS versions without Terminus (iOS 26 and 27.3–27.4 beta 1). Icon Themes stays on the WebClips route there instead of attempting the Terminus-only Assets.car engine; the Real App Icon row is hidden, and an interrupted hotd0g helper connection now triggers a fresh visible-carrier refresh and one retry. If the helper still cannot connect, the app explains the carrier-folder and matching-signing fixes. The 3.9.10 Stop Terminus action and JinSB 2.6.0 / Terminus Beta 12 updates, 3.9.9 Cylinder/Terminus speed work, 3.9.8 F0nt features and clean hubs are kept. See [the changelog](CHANGELOG.md) for every source change.
+Version **3.9.12** adds the separate **Samae JB** app, packaged as a **rootless `.deb`**, a **RootHide `.deb`** and a **TrollStore `.tipa`**. It gets its file access directly from the signed jailbreak/TrollStore entitlements, disables Terminus/hotd0g/Splork startup, removes the helper access controls, hides the native runtime, and can be installed alongside normal Samae. Terminus-only font and SnowBoard screens stay browsable but are marked unavailable. See [the changelog](CHANGELOG.md) for every source change.
+
+Version **3.9.11** fixed **Icon Themes** on iOS versions without Terminus (iOS 26 and 27.3–27.4 beta 1). Icon Themes stays on the WebClips route there instead of attempting the Terminus-only Assets.car engine; the Real App Icon row is hidden, and an interrupted hotd0g helper connection now triggers a fresh visible-carrier refresh and one retry. If the helper still cannot connect, the app explains the carrier-folder and matching-signing fixes. The 3.9.10 Stop Terminus action and JinSB 2.6.0 / Terminus Beta 12 updates, 3.9.9 Cylinder/Terminus speed work, 3.9.8 F0nt features and clean hubs are kept.
 
 **3.9.3**'s JinSB 2.0.1–2.1.2 port (now advanced through **JinSB 2.0.1 through 2.6.0**), the **iPhone 11 / `24A446` Terminus** fix, the missing **PingFangUI-names.json** resource check and the 3.9.2 **Icon Themes** fixes are kept.
 
@@ -32,7 +35,16 @@ Samae keeps its opt-in native mode: the runtime remains on its single newer Term
 
 See [the changelog](CHANGELOG.md) for every source change. In the app, open **Settings → What’s New** for highlights, the full release notes, and earlier releases.
 
-[Install](#install) · [What's new](#whats-new-in-3911) · [Screenshots](#screenshots) · [Features](#feature-tour) · [Access](#access-modes) · [Releases](#releases) · [Troubleshooting](#troubleshooting)
+[Install](#install) · [Jailbreak edition](#jailbreak-edition) · [What's new](#whats-new-in-3912) · [Screenshots](#screenshots) · [Features](#feature-tour) · [Access](#access-modes) · [Releases](#releases) · [Troubleshooting](#troubleshooting)
+
+## What’s new in 3.9.12
+
+- **A separate jailbreak app.** **Samae JB** is a new target with its own `com.hitori.samae.jb` bundle ID, **Samae JB** display name and matching widget bundle. It can coexist with normal Samae; each app has its own containers, preferences and App Group. The persistent backups under `/private/var/mobile/Media/Samae/Backups` are shared.
+- **Three jailbreak packages.** The same arm64e app is packaged for **rootless** (`/var/jb/Applications`, `iphoneos-arm64`), **RootHide** (unprefixed payload in the randomized jbroot, `iphoneos-arm64e`) and **TrollStore** (`.tipa`). RootHide packages include the relative `.jbroot` loader links for the app and widget; both Debian packages register the app through `uicache` in `postinst`.
+- **Direct filesystem access.** The jailbreak target is signed with `platform-application`, `no-sandbox`, `storage.AppBundles`, `storage.AppDataContainers` and its own App Group. It keeps a normal app container. It never tries Terminus, the hotd0g helper, a carrier folder or Splork, even on an iOS build where Terminus would otherwise be available.
+- **Terminus/native tools handled explicitly.** The compile-time edition gate makes **Test Access** report the direct route and hides carrier setup, Sandbox Token, Run/Stop/Experimental Terminus, Real App Icon and the native runtime. Terminus-only font, clock, keyboard and SnowBoard screens stay available for browsing/importing but are marked **Unavailable in Samae JB** and cannot apply changes. Icon Themes uses direct WebClips instead of `Assets.car`, and access failures explain that this edition expects a jailbreak/TrollStore signature rather than offering helper fixes.
+- **No root daemon.** The edition does not install a setuid helper or spawn commands as uid 0. It runs as the jailbroken app's user and direct file access, so Unix ownership and iOS permissions still apply to system-owned paths. It is not a way to gain root.
+- **Mac validation.** **40 test files / 1,315 checks** pass. The normal IPA and all three jailbreak outputs are built from their own targets, signed with `ldid` where required, and verified. No phone was touched.
 
 ## What’s new in 3.9.11
 
@@ -439,12 +451,43 @@ See [the changelog](CHANGELOG.md) for every source change. In the app, open **Se
 
 > When self-signing, make sure the app’s bundle ID matches your provisioning profile, or use a wildcard profile. A signed `application-identifier` for a different app can make the helper refuse the connection with error 4097.
 
+> **Jailbroken devices:** the IPA above is the normal Terminus/hotd0g edition. To use direct jailbreak access, install the matching **Samae JB** package from [Jailbreak edition](#jailbreak-edition) instead. Do not sideload the `.deb` or `.tipa` as a normal IPA.
+
+## Jailbreak edition
+
+**Samae JB** is a separate app for jailbroken devices that already provide a rootless or RootHide bootstrap, or for TrollStore. It does not use Terminus, the hotd0g helper, a carrier folder or Splork. Its signed jailbreak/TrollStore entitlements provide direct filesystem access; it keeps a normal app data container and its own App Group.
+
+| Release asset | Install on | Installed location |
+| --- | --- | --- |
+| `SamaeJB_3.9.12_rootless_iphoneos-arm64.deb` | A standard rootless jailbreak (for example Dopamine), through Sileo, Zebra or Filza | `/var/jb/Applications/SamaeJB.app` |
+| `SamaeJB_3.9.12_roothide_iphoneos-arm64e.deb` | A RootHide bootstrap, through its Sileo/package manager. Do not use this on a plain rootless bootstrap | `Applications/SamaeJB.app` inside RootHide's randomized jbroot |
+| `SamaeJB_3.9.12_TrollStore.tipa` | Open in a TrollStore build that supports your iOS version | TrollStore's normal application container, not `/var/jb` |
+
+The jailbreak and TrollStore builds use the same arm64e app code:
+
+- **Separate identity.** Samae JB uses `com.hitori.samae.jb` with display name **Samae JB**. Its widget is `com.hitori.samae.jb.Widgets`, its App Group is `group.com.hitori.samae.jb`, and its Control Center widget kinds are namespaced by the widget bundle ID. It can be installed alongside normal Samae. App settings, containers and App Groups are separate; the persistent backup tree under `/private/var/mobile/Media/Samae/Backups` is shared.
+- **Direct access only.** The app is signed with `platform-application`, `no-sandbox`, `storage.AppBundles`, `storage.AppDataContainers` and the jailbreak/TrollStore web-clip entitlements. It never tries Terminus, Splork or the hotd0g helper, even on an iOS build where the normal IPA would be able to do so. **Test Access** runs a direct-only check and does not ask for a carrier.
+- **Terminus/native UI.** Run/Stop/Experimental Terminus, the carrier picker, Sandbox Token, Real App Icon and the native runtime are not shown. Font store, font replacement, clock/keyboard and SnowBoard screens that need Terminus remain available for browsing/importing, but show **Unavailable in Samae JB** and disable apply/restore. Icon Themes uses WebClips directly and does not modify `Assets.car`.
+- **No root daemon.** Samae JB does not ship a setuid helper or spawn commands as uid 0. It runs as the jailbroken app's user with direct file access, so Unix ownership and iOS permissions still apply to system-owned paths. Install it for the simpler access route, not as a way to gain root.
+- **TrollStore archive.** The `.tipa` is the same archive format as an IPA (`Payload/SamaeJB.app`) but carries the `ldid`-embedded entitlements TrollStore preserves. Use it only with TrollStore; use the normal Samae IPA for sideloading services.
+
+The RootHide package ships the app unprefixed and includes `../..` and `../../../..` `.jbroot` links for the app and widget, because RootHide moves the bootstrap to a randomized path. The rootless package places everything under `/var/jb`. Both Debian packages list `uikittools` and call `uicache` in `postinst` to register the app.
+
+To build all three from this checkout, install XcodeGen, `ldid` and `dpkg-deb`, then run:
+
+```sh
+./scripts/build-jailbreak.sh all
+```
+
+The default outputs are in `build/`. The script builds the **SamaeJB** scheme once, verifies its bundle IDs/display name/version and `PingFangUI-names.json`, signs the nested widget and app with `ldid`, verifies the signed entitlements, and packages the three formats. GitHub Actions runs the same builder and attaches all three assets to releases.
+
 ## Access modes
 
-Samae picks its access route from the iOS version at launch. All routes are no-jailbreak, need no pairing file, and leave Unix permissions in place.
+The normal Samae IPA picks its access route from the iOS version at launch. All of those routes are no-jailbreak, need no pairing file, and leave Unix permissions in place. The separate Samae JB edition skips every route below and uses direct filesystem access.
 
 | iOS version | Access route | Carrier / folder | Notes |
 | --- | --- | --- | --- |
+| **Jailbreak edition** (rootless, RootHide, TrollStore) | **Direct filesystem access** | None | Samae JB uses its signed no-sandbox entitlements. Terminus, hotd0g and Splork never start. It runs as the jailbroken app's user, not uid 0. |
 | **27.0–27.2.1** (24A/24B) | **Terminus, with automatic hotd0g/Splork fallback** | None while Terminus works; automatic carrier on fallback | Terminus runs automatically on non-A18/M4 devices (A18/M4 require a manual **Run Terminus**) and issues sandbox tokens for `/` and `/private/var`, giving full file access and covering the MobileGestalt cache. If Terminus fails to open, the same process switches to hotd0g/blobswap file access and Splork’s legacy MobileGestalt cache token. |
 | **27.3–27.4 beta 1** | **hotd0g + automatic carrier** | Automatic, no folder picker | A visible file in Samae’s own Documents supplies the FileProvider identifier. Splork and its App Group race are used only for the MobileGestalt cache. |
 | **iOS 26** | **hotd0g/blobswap + Splork** | Automatic when available; folder fallback | Same automatic carrier discovery, with the legacy Splork MobileGestalt cache route. Pick a folder under **On My iPhone** only if automatic setup fails. |
@@ -465,16 +508,16 @@ Samae picks its access route from the iOS version at launch. All routes are no-j
 
 ## Releases
 
-GitHub Actions builds Samae with **Xcode 27.1** on the `xcode-27` runner. It uses [build-ipa.sh](scripts/build-ipa.sh) with incremental Release compilation, caches DerivedData and the shared Xcode module caches between runs, and ad-hoc signs the widget and app with their entitlements. Device builds target **arm64e**, the same architecture the Terminus core uses. No Apple Developer certificate is needed for the ad-hoc IPA; a sideloading tool still signs it with your own certificate and profile.
+GitHub Actions builds Samae with **Xcode 27.1** on the `xcode-27` runner. It uses [build-ipa.sh](scripts/build-ipa.sh) with incremental Release compilation, caches DerivedData and the shared Xcode module caches between runs, and ad-hoc signs the widget and app with their entitlements. It also runs [build-jailbreak.sh](scripts/build-jailbreak.sh) to build the separate SamaeJB target and produce the rootless `.deb`, RootHide `.deb` and TrollStore `.tipa`. Device builds target **arm64e**, the same architecture the Terminus core uses. No Apple Developer certificate is needed for the ad-hoc IPA; a sideloading tool still signs it with your own certificate and profile. The jailbreak packages use `ldid` and are built for their package manager; nothing is installed on a device by the workflow.
 
 1. Open **Actions → Build IPA → Run workflow**.
 2. Pick the branch, tag, or commit to build.
 3. Enter a **Version** such as `3.3.0` (blank uses `project.yml`).
-4. Check **Create or update GitHub Release** to create the `<version>` tag and release for the checked-out commit, generate release notes, and upload `Samae_<version>.ipa`. Leave it unchecked to build only the workflow artifact **Samae-<version>**.
+4. Check **Create or update GitHub Release** to create the `<version>` tag and release for the checked-out commit, generate release notes, and upload `Samae_<version>.ipa`, both Samae JB `.deb` packages and the TrollStore `.tipa`. Leave it unchecked to build only the workflow artifacts.
 
 Pushing a version tag such as `3.3.0` or `v3.3.0` does the same automatically and takes the app version from the tag. Manual release runs use the version number as the tag, matching existing releases such as `2.7.1`; `v`-prefixed tags are supported too.
 
-Builds are available from the repository’s [Actions tab](https://github.com/Mikasa-san/Samae/actions/workflows/build.yml), and published IPAs from [Releases](https://github.com/Mikasa-san/Samae/releases).
+Builds are available from the repository’s [Actions tab](https://github.com/Mikasa-san/Samae/actions/workflows/build.yml), and published IPAs, jailbreak `.deb` packages and TrollStore `.tipa` archives from [Releases](https://github.com/Mikasa-san/Samae/releases).
 
 ### Local build
 
@@ -485,6 +528,14 @@ Run the same builder from the repository root:
 ```
 
 This produces **`Samae.ipa`** and reuses **`build/`** as DerivedData, so the first build is cold and later builds only redo what changed. The script ad-hoc signs the embedded widget and the app with their respective entitlements and verifies the result before zipping.
+
+Build the jailbreak edition separately:
+
+```sh
+./scripts/build-jailbreak.sh all
+```
+
+This produces `build/SamaeJB_<version>_rootless_iphoneos-arm64.deb`, `build/SamaeJB_<version>_roothide_iphoneos-arm64e.deb` and `build/SamaeJB_<version>_TrollStore.tipa`. The script requires `ldid` and `dpkg-deb`; `xcodegen` is run when available. Use `rootless`, `roothide` or `trollstore` instead of `all` to build one format.
 
 ZIPFoundation stays a remote Swift package pinned to **0.9.21**. The generated project's [WorkspaceSettings.xcsettings](Samae.xcodeproj/project.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings) sets `iOSPackagesShouldBuildARM64e`, which is required so SwiftPM package targets build arm64e alongside the app. Without it, a direct `xcodebuild` builds ZIPFoundation only for arm64 and fails with an incompatible Swift module. `xcodegen generate` preserves this workspace setting; `build-ipa.sh` also passes `ARCHS=arm64e` explicitly.
 
@@ -497,6 +548,8 @@ Useful overrides:
 | `IPA_PATH` | `Samae.ipa` | Choose the output IPA. |
 | `SWIFT_COMPILATION_MODE` | `incremental` | Use `wholemodule` for maximum optimization, at the cost of slower rebuilds. |
 | `DEBUG_INFORMATION_FORMAT` | `dwarf` | Use `dwarf-with-dsym` if you need crash symbols. |
+| `JAILBREAK_OUTPUT_DIR` | `build` | Choose the output directory for the Samae JB packages. |
+| `JAILBREAK_DERIVED_DATA_PATH` | `build/JailbreakDerivedData` | Choose the DerivedData path for the Samae JB build. |
 
 For example, to produce a whole-module build with dSYMs at a custom path:
 
@@ -511,6 +564,9 @@ DERIVED_DATA_PATH=/tmp/SamaeDD IPA_PATH=/tmp/Samae.ipa ./scripts/build-ipa.sh
 | --- | --- |
 | A System Tweak didn’t take effect | Apply it, open **Settings → Accessibility → Motion**, turn **Reduce Motion** on and then off, and **reboot** the device. |
 | The folder picker rejects a folder, or “Set Up Access” keeps appearing | On iOS 27.3+ Samae normally creates its carrier from Documents automatically, so no folder is needed. On iOS 26 or if setup falls back to the picker, choose a folder under **On My iPhone** in Files — not iCloud Drive or a third-party provider. On iOS 27.0–27.2.1, Terminus normally replaces the folder route; if Terminus fails, the automatic hotd0g fallback uses the same carrier setup. |
+| Samae JB says “Direct Access Unavailable” | The package's `platform-application`/`no-sandbox` signature was not preserved. Reinstall the matching Samae JB `.deb` or `.tipa`; do not sideload it as a normal IPA. This build never falls back to Terminus, hotd0g, a carrier or Splork, so it reports the missing direct entitlement instead of trying them. |
+| The RootHide package does not appear after installing the rootless package | Install the RootHide build (`iphoneos-arm64e`, unprefixed `Applications/SamaeJB.app`) only in a RootHide bootstrap. The standard rootless package uses `/var/jb` and is for non-RootHide rootless jailbreaks. Use the matching package manager and make sure `uikittools` is installed. |
+| Samae JB's update check does not offer the normal IPA | This is intentional. Update Samae JB through the jailbreak package manager or TrollStore; the normal IPA has a different bundle ID and signing model. |
 | Helper service refuses the connection (4097) / “Could not obtain access” | Check **Settings → Access**. The signed `application-identifier` may not match the bundle ID. Re-sign with a provisioning profile whose App ID matches `com.hitori.samae`, or a wildcard profile. `com.apple.developer.siri` and the VoiceShortcuts mach-lookup exception are no longer required. |
 | MobileGestalt access fails on iOS 27.3+ | The Splork race needs a signed, usable App Group and a matching application-identifier. Check **Settings → Access**. Under LiveContainer, add an empty extra App Group, import a MobileGestalt scope token, or install standalone. |
 | Terminus access fails on iOS 27.0–27.2.1 | Samae automatically switches to hotd0g/Splork when Terminus cannot open. On A18/M4, open **Settings → Access → Run Terminus** for a fresh, confirmed run. **Test Access** checks both routes, clears the unfinished-run guard, and prompts before starting an inactive A18/M4 chain. The first run for a new machine/build may need network access for the signed profile. If the fallback asks for a carrier, pick any folder under **On My iPhone**. Terminus grants file access, not root; Unix permissions still apply to root-owned paths. |

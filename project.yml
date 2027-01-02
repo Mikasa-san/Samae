@@ -8,8 +8,9 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "3.9.11"
-    CURRENT_PROJECT_VERSION: "46"
+    MARKETING_VERSION: "3.9.12"
+    CURRENT_PROJECT_VERSION: "47"
+    SAMAESP_DISPLAY_NAME: Samae
     "ARCHS[sdk=iphoneos*]": arm64e
     "ARCHS[sdk=iphonesimulator*]": arm64
     TARGETED_DEVICE_FAMILY: "1"
@@ -85,6 +86,74 @@ targets:
           - -lcompression
           - -lz
 
+  # Separate jailbreak edition. This target is compiled with
+  # SAMAESP_JAILBREAK, so it never starts Terminus, never uses the hotd0g
+  # helper/carrier and never runs Splork. It relies on the signed
+  # no-sandbox/platform-application entitlements from the jailbreak or
+  # TrollStore installer. The same app is packaged for rootless, RootHide and
+  # TrollStore by scripts/build-jailbreak.sh.
+  SamaeJB:
+    type: application
+    platform: iOS
+    dependencies:
+      - package: ZIPFoundation
+      - package: SWCompression
+      - target: SamaeJBWidgets
+        embed: true
+    sources:
+      - path: Sources
+        excludes:
+          - Widgets/**
+          - Resources/VideoCAML
+          - Resources/VideoCAML/**
+          - Access/Terminus/Engine/Resources/**
+          - Access/SamaeNative/runtime/Tweaks/**
+          - "**/README.md"
+      - path: Sources/Resources/VideoCAML
+        type: folder
+      - path: Sources/Access/Terminus/Engine/Resources
+        buildPhase: resources
+      - path: Sources/Access/SamaeNative/runtime/Tweaks
+        buildPhase: sources
+        excludes:
+          - "**/LICENSE"
+      - path: Sources/Access/SamaeNative/runtime/Tweaks/Atria/LICENSE
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_NAME: SamaeJB
+        PRODUCT_MODULE_NAME: Samae
+        PRODUCT_BUNDLE_IDENTIFIER: com.hitori.samae.jb
+        INFOPLIST_FILE: Info.plist
+        CODE_SIGN_ENTITLEMENTS: SamaeJB.entitlements
+        SWIFT_OBJC_BRIDGING_HEADER: Sources/Access/CardFace-Bridging-Header.h
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        SAMAESP_DISPLAY_NAME: "Samae JB"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: SAMAESP_JAILBREAK
+        GCC_PREPROCESSOR_DEFINITIONS: SAMAESP_JAILBREAK=1
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
+        GENERATE_INFOPLIST_FILE: NO
+        HEADER_SEARCH_PATHS:
+          - $(SRCROOT)/Sources/Access/Terminus
+          - $(SRCROOT)/Sources/Access/Terminus/Kernel
+          - $(SRCROOT)/Sources/Access/Terminus/Utils
+          - $(SRCROOT)/Sources/Access/Terminus/Research
+          - $(SRCROOT)/Sources/Access/Terminus/TaskRop
+          - $(SRCROOT)/Sources/Access/Terminus/Engine/Sources/KRW
+          - $(SRCROOT)/Sources/Access/Terminus/Engine/Sources/KASLR
+          - $(SRCROOT)/Sources/Access/Terminus/Engine/ThirdParty/libgrabkernel2/include
+          - $(SRCROOT)/Sources/Access/Terminus/Engine/ThirdParty/partial/include
+        OTHER_LDFLAGS:
+          - -Wl,-no_compact_unwind
+          - -framework
+          - IOKit
+          - -lc++
+          - -lcompression
+          - -lz
+
   SamaeWidgets:
     type: app-extension
     platform: iOS
@@ -112,9 +181,43 @@ targets:
         SKIP_INSTALL: YES
         OTHER_LDFLAGS: "-Wl,-no_compact_unwind"
 
+  SamaeJBWidgets:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: Sources/Widgets/SamaeWidgets.swift
+      - path: Sources/Access/Hotd0gShim.m
+      - path: Sources/Access/bookmark.m
+      - path: Sources/Core/Hotd0g.swift
+      - path: Sources/Core/BadgeStore.swift
+      - path: Sources/App/BadgeIntents.swift
+      - path: Sources/Widgets/Resources
+    settings:
+      base:
+        PRODUCT_NAME: SamaeJBWidgets
+        PRODUCT_BUNDLE_IDENTIFIER: com.hitori.samae.jb.Widgets
+        INFOPLIST_FILE: Sources/Widgets/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Sources/Widgets/SamaeJBWidgets.entitlements
+        SWIFT_OBJC_BRIDGING_HEADER: Sources/Widgets/WidgetBridge.h
+        SAMAESP_DISPLAY_NAME: "Samae JB"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: WIDGET_EXTENSION SAMAESP_JAILBREAK
+        GCC_PREPROCESSOR_DEFINITIONS: SAMAESP_JAILBREAK=1
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES
+        OTHER_LDFLAGS: "-Wl,-no_compact_unwind"
+
 schemes:
   Samae:
     build:
       targets:
         Samae: all
         SamaeWidgets: all
+  SamaeJB:
+    build:
+      targets:
+        SamaeJB: all
+        SamaeJBWidgets: all

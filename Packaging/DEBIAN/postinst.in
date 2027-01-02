@@ -1,0 +1,29 @@
+#!/bin/sh
+# Register the app after installation. Rootless and RootHide use different
+# path views; package-jailbreak.sh substitutes the right prefix and app path.
+set -eu
+
+APP_PATH="@APP_PATH@"
+PREFIX="@PREFIX@"
+
+if [ "$1" = "configure" ]; then
+    UICACHE=""
+    for candidate in "$PREFIX/usr/bin/uicache" "/usr/bin/uicache" "/bin/uicache"; do
+        if [ -x "$candidate" ]; then
+            UICACHE="$candidate"
+            break
+        fi
+    done
+    if [ -z "$UICACHE" ] && command -v uicache >/dev/null 2>&1; then
+        UICACHE="$(command -v uicache)"
+    fi
+    if [ -n "$UICACHE" ]; then
+        "$UICACHE" -p "$APP_PATH" >/dev/null 2>&1 ||
+            "$UICACHE" -a >/dev/null 2>&1 ||
+            echo "warning: uicache could not register $APP_PATH" >&2
+    else
+        echo "warning: uicache was not found; reopen the package manager or respring to show Samae JB" >&2
+    fi
+fi
+
+exit 0

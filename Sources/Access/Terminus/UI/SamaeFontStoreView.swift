@@ -322,7 +322,9 @@ struct SamaeFontStoreView: View {
             return
         }
         guard model.isTerminusUser else {
-            sheetError = L("Start Terminus access before applying a font.")
+            sheetError = SamaeJailbreak.isJailbreakEdition
+                ? SamaeJailbreak.terminusOnlyFeatureShortMessage
+                : L("Start Terminus access before applying a font.")
             return
         }
         guard item.supports(iosVersion: osVersion) else { return }
@@ -439,9 +441,12 @@ private struct SamaeTerminusAccessCard: View {
         HStack(alignment: .top, spacing: 12) {
             SamaeIconBadge(icon: "exclamationmark.triangle.fill", tint: .orange, size: 38)
             VStack(alignment: .leading, spacing: 3) {
-                Text(L("Terminus Access"))
+                Text(SamaeJailbreak.isJailbreakEdition
+                     ? L("Unavailable in Samae JB") : L("Terminus Access"))
                     .font(.headline)
-                Text(L("Start Terminus on iOS 27.0–27.2.1 before applying a font. You can browse and download in the meantime."))
+                Text(SamaeJailbreak.isJailbreakEdition
+                     ? SamaeJailbreak.terminusOnlyFeatureMessage
+                     : L("Start Terminus on iOS 27.0–27.2.1 before applying a font. You can browse and download in the meantime."))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -688,7 +693,11 @@ private struct SamaeFontStoreDetail: View {
 
     private var accessMessage: String {
         if !supported { return L("Not for this iOS version.") }
-        if !canApply { return L("Start Terminus access before applying.") }
+        if !canApply {
+            return SamaeJailbreak.isJailbreakEdition
+                ? SamaeJailbreak.terminusOnlyFeatureShortMessage
+                : L("Start Terminus access before applying.")
+        }
         return autoRespring
             ? L("Samae will respring after applying.")
             : L("Review the result, then refresh SpringBoard.")

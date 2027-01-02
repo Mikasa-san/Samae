@@ -353,6 +353,9 @@ final class AppModel: ObservableObject {
     }
     var carrierDetail: String {
         if Hotd0g.isUnsandboxed { return L("Full access — no sandbox") }
+        if SamaeJailbreak.isJailbreakEdition {
+            return L("Direct access unavailable — reinstall the matching Samae JB package")
+        }
         if SamaeTerminusAccess.shouldUseTerminus {
             if terminusActive || SamaeTerminusAccess.isActive {
                 return L("Terminus kernel access")
@@ -402,7 +405,9 @@ final class AppModel: ObservableObject {
         // Reflect the resulting state on the main actor.
         terminusActive = SamaeTerminusAccess.isActive
         if SamaeTerminusAccess.shouldUseTerminus { terminusStatus = SamaeTerminusAccess.statusText }
-        if carrierPath == nil { carrierPath = Hotd0g.restoreCarrier() }
+        if !SamaeJailbreak.isJailbreakEdition, carrierPath == nil {
+            carrierPath = Hotd0g.restoreCarrier()
+        }
         if ok { accessEstablished = true }
         if ok && !SamaePersistentBackups.isPersistent {
             // The app-container probe may fail before the access route is
@@ -411,7 +416,8 @@ final class AppModel: ObservableObject {
                 SamaePersistentBackups.prepare()
             }.value
         }
-        needsCarrier = !accessEstablished && !Hotd0g.isUnsandboxed && !Hotd0g.hasBroadToken
+        needsCarrier = !SamaeJailbreak.isJailbreakEdition
+            && !accessEstablished && !Hotd0g.isUnsandboxed && !Hotd0g.hasBroadToken
         if SamaeTerminusAccess.isActive && !SamaeTerminusAccess.requiresManualStart {
             // Load the ANE/kernel backend in the background so the first
             // Terminus tweak does not have to wait for it.
@@ -427,6 +433,10 @@ final class AppModel: ObservableObject {
     /// groups, SplashBoard and Caches). MobileGestalt is warmed separately so
     /// file access is not held up by its App Group race.
     nonisolated static func forceEstablishAccess() -> Bool {
+        #if SAMAESP_JAILBREAK
+        // Never try Terminus, the hotd0g helper or a carrier in this edition.
+        return Hotd0g.isUnsandboxed
+        #else
         if Hotd0g.isUnsandboxed { return true }
         // Retry once even after a fallback latch. The launch path is allowed
         // only one attempt; a transient kernelcache/ANE failure should not make
@@ -456,6 +466,7 @@ final class AppModel: ObservableObject {
             }
         }
         return granted > 0 || SamaeTerminusAccess.isActive || Hotd0g.isUnsandboxed
+        #endif
     }
 
     func bootstrap() async {
@@ -463,7 +474,15 @@ final class AppModel: ObservableObject {
         Hotd0g.installLogger()
         SamaeLog.shared.append("[app] Samae \(Brand.version) (\(Brand.build)) · iOS \(UIDevice.current.systemVersion) · \(DeviceIdentity.displayName)")
         SamaeLog.shared.append("[app] signing: " + Hotd0g.signingSummary())
-        if SamaeTerminusAccess.shouldUseTerminus {
+        if SamaeJailbreak.isJailbreakEdition {
+            SamaeLog.shared.append("[access] Samae JB uses direct filesystem access; Terminus, hotd0g and Splork are disabled")
+            needsCarrier = false
+            carrierPath = nil
+            carrierError = nil
+            if !Hotd0g.isUnsandboxed {
+                alertMessage = SamaeJailbreak.accessUnavailableMessage
+            }
+        } else if SamaeTerminusAccess.shouldUseTerminus {
             SamaeLog.shared.append("[access] Terminus preferred (iOS 27.0–27.2.1, build 24A/24B); automatic hotd0g/Splork fallback is enabled")
             needsCarrier = false
             carrierError = nil
@@ -529,6 +548,7 @@ final class AppModel: ObservableObject {
     }
 
     private func reportSigningMismatchIfNeeded() {
+        guard !SamaeJailbreak.isJailbreakEdition else { return }
         guard Hotd0g.bundleMismatch() else { return }
         let appID = Hotd0g.signingAppIdentifier
         let bundleID = Bundle.main.bundleIdentifier ?? "?"
@@ -609,11 +629,116 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// Jailbreak/TrollStore access check. This deliberately touches only
+    /// syscalls and local code-signing information: it must never connect the
+    /// hotd0g shim, start Terminus or mint a Splork token.
+    private func testJailbreakAccess() {
+        Task.detached(priority: .userInitiated) {
+            var checks: [AccessCheckReport.Check] = []
+            var sections: [String] = []
+            var checkedPaths = 0
+            var readablePaths = 0
+            let direct = Hotd0g.isUnsandboxed
+
+            func check(_ title: String, _ status: AccessCheckReport.Status, _ detail: String = "") {
+                checks.append(.init(title: title, status: status, detail: detail))
+            }
+
+            let signing = Hotd0g.signingSummary()
+            sections.append("\u{1F527} " + L("Signing"))
+            sections.append("   " + signing)
+
+            check(L("Direct filesystem access"), direct ? .works : .unavailable,
+                  direct ? L("No sandbox") : L("No-sandbox entitlement is not active"))
+            sections.append("")
+            sections.append("\u{1F513} " + L("Direct access"))
+            sections.append("   " + (direct ? "\u{2705}" : "\u{274C}") + " " + L("No sandbox"))
+
+            let hasGroup = Hotd0g.hasAppGroup
+            let groupID = Hotd0g.appGroupIdentifier ?? "-"
+            let groupReadable = Hotd0g.appGroupRoot.map {
+                FileManager.default.isReadableFile(atPath: $0)
+            } ?? false
+            check(L("App Groups"), groupReadable ? .works : (hasGroup ? .limited : .unavailable),
+                  hasGroup ? groupID : L("No available App Group container."))
+            sections.append("")
+            sections.append("\u{1F4E6} " + L("App Group"))
+            sections.append("   " + (groupReadable ? "\u{2705}" : "\u{274C}") + " " + groupID)
+
+            sections.append("")
+            sections.append("\u{1F4C2} " + L("Representative paths"))
+            var paths: [(String, String)] = [
+                (L("Applications"), "/Applications"),
+                (L("System Library"), "/private/var/mobile/Library"),
+                ("FrontBoard", "/private/var/mobile/Library/FrontBoard"),
+                (L("App Data"), "/private/var/mobile/Containers/Data/Application"),
+            ]
+            if let groupRoot = Hotd0g.appGroupRoot {
+                paths.append((L("Shared App Groups"), groupRoot))
+            }
+            for (short, path) in paths {
+                checkedPaths += 1
+                let readable = FileManager.default.isReadableFile(atPath: path)
+                if readable { readablePaths += 1 }
+                check(short, readable ? .works : .unavailable, path)
+                sections.append("   " + (readable ? "\u{2705}" : "\u{274C}")
+                    + " " + short + "  (" + path + ")")
+            }
+
+            sections.append("")
+            sections.append("\u{1F4BE} " + L("MobileGestalt cache"))
+            let cache = direct ? MCMExploit.readMobileGestalt() : nil
+            check(L("MobileGestalt cache"), cache == nil ? .unavailable : .works,
+                  cache.map { String(format: L("Readable (%@)"),
+                                     String(format: "%.1f KB", Double($0.count) / 1024.0)) }
+                      ?? L("Unreadable"))
+            if let data = cache {
+                let kb = String(format: "%.1f KB", Double(data.count) / 1024.0)
+                sections.append("   \u{2705} " + String(format: L("Readable (%@)"), kb))
+            } else {
+                sections.append("   \u{274C} " + L("Unreadable"))
+            }
+
+            let accessSummary: String
+            if !direct {
+                accessSummary = L("Samae JB could not open the direct access route. Reinstall the matching Samae JB package; this build never falls back to Terminus or the hotd0g helper.")
+            } else if readablePaths == checkedPaths {
+                accessSummary = L("Samae JB has direct filesystem access and could read all the system locations it checked.")
+            } else if readablePaths > 0 {
+                accessSummary = String(format: L("Samae JB has direct filesystem access but could read only %d of %d system locations."),
+                                       readablePaths, checkedPaths)
+            } else {
+                accessSummary = L("Samae JB has direct filesystem access but couldn’t read the checked system locations.")
+            }
+
+            let text = sections.joined(separator: "\n")
+            NSLog("[Samae] access-test\n%@", text)
+            SamaeLog.shared.append("[access] " + text)
+            await MainActor.run {
+                self.terminusActive = false
+                self.terminusStatus = ""
+                self.carrierPath = nil
+                self.needsCarrier = false
+                self.accessEstablished = direct
+                self.isTestingAccess = false
+                self.accessTestResult = AccessCheckReport(
+                    checks: checks,
+                    summary: [L("Access method: direct filesystem access (jailbreak or TrollStore)."),
+                              accessSummary].joined(separator: "\n"),
+                    signing: signing)
+            }
+        }
+    }
+
     /// Grants a few representative paths and reports each stage. Runs off the
     /// main thread because the shim blocks on XPC replies.
     func testAccess() {
         guard !isTestingAccess else { return }
         isTestingAccess = true
+        if SamaeJailbreak.isJailbreakEdition {
+            testJailbreakAccess()
+            return
+        }
         Task.detached(priority: .userInitiated) {
             func badge(_ ok: Bool) -> String { ok ? "\u{2705}" : "\u{274C}" }
             let terminusBuild = SamaeTerminusAccess.isSupported

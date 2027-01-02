@@ -18,10 +18,24 @@ enum Hotd0gError: LocalizedError {
     case io(String)
     case storageClass(String, needsCarrier: Bool)
 
+    /// The jailbreak editions intentionally have no helper/carrier fallback.
+    /// If the signed no-sandbox entitlement is missing, say so instead of
+    /// sending the user to Terminus or an On My iPhone folder that the build
+    /// will never use.
+    private var jailbreakAccessHint: String? {
+        #if SAMAESP_JAILBREAK
+        if !Hotd0g.isUnsandboxed {
+            return "\n\n" + L("Samae JB needs the direct filesystem access supplied by its jailbreak or TrollStore signature, but the no-sandbox entitlement is not active. Reinstall the matching Samae JB package. This build never starts Terminus or the hotd0g helper.")
+        }
+        #endif
+        return nil
+    }
+
     var errorDescription: String? {
         switch self {
         case .storageClass(let s, let needsCarrier):
             var message = L("Could not obtain access: ") + s
+            if let hint = jailbreakAccessHint { return message + hint }
             if needsCarrier {
                 message += "\n\n" + L("Set up a carrier folder under On My iPhone in Tools → Access.")
             }
@@ -32,6 +46,7 @@ enum Hotd0gError: LocalizedError {
         case .xpc(let s): return L("Could not reach the helper service: ") + s
         case .access(let s):
             let message = L("Could not obtain access: ") + s
+            if let hint = jailbreakAccessHint { return message + hint }
             #if !WIDGET_EXTENSION
             if SamaeTerminusAccess.shouldUseTerminus {
                 return message + "\n\n" + L("Terminus hasn't opened file access. Open Settings → Test Access to retry or inspect the status.")
@@ -131,6 +146,16 @@ enum Hotd0g {
         while p.count > 1 && p.hasSuffix("/") { p.removeLast() }
         if p.hasPrefix("/var/") { p = "/private" + p }
         return p
+    }
+
+    /// In the jailbreak edition every I/O operation must be a direct syscall.
+    /// Never allow a missing entitlement to fall through to an exploit or XPC.
+    private static func requireDirectAccess() throws {
+        #if SAMAESP_JAILBREAK
+        if !isUnsandboxed {
+            throw Hotd0gError.access(L("Direct filesystem access is unavailable."))
+        }
+        #endif
     }
 
     /// True when a consumed token (or an unsandboxed build) already covers the
@@ -408,6 +433,7 @@ enum Hotd0g {
 
     @discardableResult
     static func connect() -> Bool {
+        if isUnsandboxed { return true }
         if hasBroadToken { return true }
         #if !WIDGET_EXTENSION
         if SamaeTerminusAccess.shouldUseTerminus {
@@ -419,6 +445,11 @@ enum Hotd0g {
     }
 
     static func grant(_ path: String) throws {
+        #if SAMAESP_JAILBREAK
+        // Direct syscalls need no path grant, carrier or helper connection.
+        try requireDirectAccess()
+        return
+        #endif
         try ensureTerminus(for: path, writable: true)
         #if !WIDGET_EXTENSION
         _ = grantTerminusSystemGroupPath(path, writable: true)
@@ -765,6 +796,9 @@ enum Hotd0g {
     /// Reads a whole file, or nil when it does not exist. When a consumed token
     /// covers the path, reads directly with a syscall instead of going over XPC.
     static func readOptional(_ path: String) throws -> Data? {
+        #if SAMAESP_JAILBREAK
+        try requireDirectAccess()
+        #endif
         try ensureTerminus(for: path)
         prepareStorageClass(for: path)
         #if !WIDGET_EXTENSION
@@ -807,6 +841,9 @@ enum Hotd0g {
     /// Writes in place. The file must already exist (open without O_CREAT).
     /// When a consumed token covers the path, writes directly with a syscall.
     static func write(_ path: String, _ data: Data) throws {
+        #if SAMAESP_JAILBREAK
+        try requireDirectAccess()
+        #endif
         try ensureTerminus(for: path, writable: true)
         prepareStorageClass(for: path)
         #if !WIDGET_EXTENSION
@@ -890,6 +927,11 @@ enum Hotd0g {
     // MARK: - Immutable flag
 
     static func isLocked(_ path: String) -> Bool? {
+        if isUnsandboxed {
+            var st = stat()
+            guard lstat(path, &st) == 0 else { return nil }
+            return (st.st_flags & UInt32(UF_IMMUTABLE)) != 0
+        }
         #if !WIDGET_EXTENSION
         if SamaeTerminusAccess.shouldUseTerminus {
             do { try ensureTerminus(for: path) } catch { return nil }
@@ -913,6 +955,19 @@ enum Hotd0g {
     }
 
     static func setLocked(_ path: String, _ locked: Bool) throws {
+        if isUnsandboxed {
+            var st = stat()
+            guard lstat(path, &st) == 0 else {
+                throw Hotd0gError.io(String(cString: strerror(errno)) + " (lstat)")
+            }
+            var flags = st.st_flags
+            let immutable = UInt32(UF_IMMUTABLE)
+            if locked { flags |= immutable } else { flags &= ~immutable }
+            if chflags(path, flags) != 0 {
+                throw Hotd0gError.io(String(cString: strerror(errno)) + " (chflags)")
+            }
+            return
+        }
         #if !WIDGET_EXTENSION
         if SamaeTerminusAccess.shouldUseTerminus {
             try ensureTerminus(for: path, writable: true)

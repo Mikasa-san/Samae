@@ -10,6 +10,17 @@ import Foundation
 import SwiftUI
 import WidgetKit
 
+/// Control kinds are global to iOS. Derive them from this widget's bundle ID
+/// (`com.hitori.samae.Widgets` for the normal IPA and
+/// `com.hitori.samae.jb.Widgets` for the jailbreak/TrollStore edition) so both
+/// apps can be installed without colliding in Control Center.
+private let samaeControlKindPrefix: String = {
+    let identifier = Bundle.main.bundleIdentifier ?? "com.hitori.samae.Widgets"
+    return identifier.hasSuffix(".Widgets")
+        ? String(identifier.dropLast(".Widgets".count))
+        : "com.hitori.samae"
+}()
+
 func L(_ key: String) -> String {
     NSLocalizedString(key, comment: "")
 }
@@ -42,7 +53,7 @@ struct ClearBadgesControlProvider: AppIntentControlValueProvider {
 
 @available(iOS 18.0, *)
 struct ClearBadgesAndRespringControl: ControlWidget {
-    static let kind = "com.hitori.samae.ClearBadgesAndRespringControl"
+    static let kind = samaeControlKindPrefix + ".ClearBadgesAndRespringControl"
 
     var body: some ControlWidgetConfiguration {
         AppIntentControlConfiguration(
@@ -64,7 +75,7 @@ struct ClearBadgesAndRespringControl: ControlWidget {
 
 @available(iOS 18.0, *)
 struct ClearBadgesControl: ControlWidget {
-    static let kind = "com.hitori.samae.ClearBadgesControl"
+    static let kind = samaeControlKindPrefix + ".ClearBadgesControl"
 
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: Self.kind) {
@@ -79,7 +90,7 @@ struct ClearBadgesControl: ControlWidget {
 
 @available(iOS 18.0, *)
 struct RefreshSpringBoardControl: ControlWidget {
-    static let kind = "com.hitori.samae.RefreshSpringBoardControl"
+    static let kind = samaeControlKindPrefix + ".RefreshSpringBoardControl"
 
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: Self.kind) {

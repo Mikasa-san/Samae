@@ -168,8 +168,11 @@ struct SamaeTerminusAccessNotice: View {
         if !isActive {
             Section {
                 ToolRow(icon: "exclamationmark.triangle.fill", tint: .orange,
-                        title: L("Terminus Access"),
-                        detail: L("This tool is available only while Terminus access is active."))
+                        title: SamaeJailbreak.isJailbreakEdition
+                            ? L("Unavailable in Samae JB") : L("Terminus Access"),
+                        detail: SamaeJailbreak.isJailbreakEdition
+                            ? SamaeJailbreak.terminusOnlyFeatureMessage
+                            : L("This tool is available only while Terminus access is active."))
             }
             .themedCard()
         }

@@ -1,6 +1,38 @@
 {
   "versions": [
     {
+      "version": "3.9.12",
+      "date": "2027-01-02",
+      "notes": "# Samae 3.9.12\n\nAdds **Samae JB**, a separate app for jailbroken devices. It uses direct filesystem access and never starts Terminus, the hotd0g helper or Splork.\n\n- **Three packages.** Install the **rootless `.deb`** under `/var/jb`, the **RootHide `.deb`** in a RootHide bootstrap, or the **TrollStore `.tipa`** in a TrollStore build that supports your iOS version. The same arm64e app is packaged for all three.\n- **Separate identity.** Samae JB uses `com.hitori.samae.jb`, display name **Samae JB**, its own widget ID and `group.com.hitori.samae.jb`. It can be installed beside normal Samae. Control widget kinds are namespaced by bundle ID.\n- **Direct access.** The jailbreak target is signed with `platform-application`, `no-sandbox`, `storage.AppBundles`, `storage.AppDataContainers` and WebClips/status-bar capabilities. It keeps a normal app container. Terminus, carrier setup, Splork, the Sandbox Token and Real App Icon are hidden; **Test Access** reports the direct route only. Font store, font replacement, clock/keyboard and SnowBoard screens that need Terminus stay browsable/importable but are marked **Unavailable in Samae JB** and cannot apply.\n- **No root daemon.** It does not install a setuid helper or spawn as uid 0. It runs as the jailbroken app's user, so Unix ownership and iOS permissions still apply to system-owned paths.\n- **Validation.** **40 test files / 1,315 checks** pass, including the new `tests/jailbreak-edition` suite. The normal Release IPA compiles, and the rootless `.deb`, RootHide `.deb` and TrollStore `.tipa` build, sign, verify and contain the same arm64e binaries. No phone was touched.\n\n**Build:** Version **3.9.12 (47)**, arm64e.\n",
+      "items": [
+        {
+          "icon": "shippingbox.fill",
+          "title": "Samae JB for jailbroken iOS",
+          "detail": "Separate rootless, RootHide and TrollStore packages use direct filesystem access."
+        },
+        {
+          "icon": "bolt.shield.fill",
+          "title": "No Terminus or helper startup",
+          "detail": "The jailbreak target never starts Terminus, hotd0g or Splork; Terminus-only font and SnowBoard screens stay marked unavailable."
+        },
+        {
+          "icon": "shippingbox.and.arrow.backward.fill",
+          "title": "Three package formats",
+          "detail": "Rootless /var/jb iphoneos-arm64, RootHide iphoneos-arm64e and a TrollStore .tipa."
+        },
+        {
+          "icon": "person.crop.circle.badge.exclamationmark",
+          "title": "No root daemon",
+          "detail": "Samae JB runs as mobile with direct file access; it does not install a setuid helper."
+        },
+        {
+          "icon": "checkmark.seal.fill",
+          "title": "Validated on the Mac",
+          "detail": "40 test files / 1,315 checks pass; the normal IPA and all three jailbreak packages build and verify. No phone was touched."
+        }
+      ]
+    },
+    {
       "version": "3.9.11",
       "date": "2027-01-02",
       "notes": "# Samae 3.9.11\n\nIcon Themes on iOS versions without Terminus (iOS 26 and iOS 27.3–27.4 beta 1) no longer tries the Terminus-only Assets.car engine. It now stays on the WebClips route and recovers from a stale carrier that leaves the hotd0g helper XPC interrupted.\n\n- **No Assets.car attempt on non-Terminus iOS.** The Icon Themes apply path already selected Terminus real icons only when Terminus was available; now the Advanced **Real App Icon** row is also hidden when `SamaeTerminusAccess.isSupported` is false. The Icon Themes screen explains that on those versions it creates WebClips through the hotd0g helper and does not modify `Assets.car`. The Terminus real-icon path on supported iOS 27.0–27.2.1 builds and the A18/M4 manual-start rule are unchanged.\n- **Stale carrier recovery.** A helper grant that fails with an interrupted or invalidated XPC connection (the screenshot's `grant: blobswap: ...; hotd0g: ...` error) now triggers `Hotd0g.refreshCarrierForHelper()`. It temporarily forgets the saved carrier, removes and recreates the visible `Samae.carrier` file in the app's Documents folder so iOS gives it a new FileProvider identifier, retries discovery up to five times while it is indexed, clears the storage-class grant/refusal cache on success, and retries the grant once. If every attempt fails the previous carrier bookmark is restored, so a manual carrier is never silently lost. A 20-second cooldown prevents a failed large batch from repeating the refresh for every icon.\n- **Recovery is non-Terminus only.** The refresh is skipped when Terminus owns the route and when a direct/WebClips-entitled build does not need the helper. Icon Theme file grants and storage-class grants all use the recovery wrapper.\n- **Actionable helper errors.** An unrecovered interrupted XPC error now tells the user to choose a carrier folder under **On My iPhone** in **Settings → Access**, and if it still fails, to re-sign Samae with a profile whose application identifier matches the bundle ID. The app no longer presents the raw interrupted-helper failure as if it were an icon/Assets.car error.\n- **Validation.** **39 test files / 1,273 checks** pass, including a new helper-recovery suite and updated icon-engine/UI checks. No phone operations were performed; runtime behavior on iOS is compile and static checked only.\n\n**Build:** Version **3.9.11 (46)**, arm64e.\n",

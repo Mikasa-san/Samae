@@ -202,6 +202,11 @@ final class AppSourceManager: ObservableObject {
     }
 
     func checkForUpdates(manual: Bool = true) async {
+        if SamaeJailbreak.isJailbreakEdition {
+            lastCheckStatus = L("Update Samae JB from your package manager or TrollStore.")
+            hasNewerUpdate = false
+            return
+        }
         guard !isCheckingUpdate else { return }
         isCheckingUpdate = true
         defer { isCheckingUpdate = false }

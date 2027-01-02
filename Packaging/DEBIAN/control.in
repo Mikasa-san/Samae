@@ -1,0 +1,19 @@
+Package: @PACKAGE_ID@
+Name: Samae JB
+Version: @VERSION@
+Architecture: @ARCHITECTURE@
+Description: Samae customization toolbox for jailbroken iOS (@FLAVOR@)
+ A separate Samae app for jailbroken devices that already provide rootless
+ filesystem access. It uses the jailbreak or TrollStore direct-access
+ entitlements and never starts Terminus, the hotd0g helper or Splork.
+ .
+ Install the @FLAVOR@ package for this bootstrap. The app has its own
+ com.hitori.samae.jb bundle identifier and can coexist with the normal Samae
+ IPA. Terminus-only and native-runtime tools are hidden in this edition.
+Section: Applications
+Priority: optional
+Maintainer: Mikasa-san <Mikasa_san@outlook.com>
+Author: Mikasa-san
+Homepage: https://github.com/Mikasa-san/Samae
+Depends: firmware (>= 26.0), uikittools
+Installed-Size: @INSTALLED_SIZE@

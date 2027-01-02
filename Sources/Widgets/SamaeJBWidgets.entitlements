@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Widget extensions run in their own process. The jailbreak edition gives
+	     the widget the same direct file-access model as the app so badge tools
+	     do not need the Terminus/hotd0g route, while keeping a normal container
+	     and its own app group. -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.hitori.samae.jb</string>
+	</array>
+	<key>platform-application</key>
+	<true/>
+	<key>com.apple.private.security.no-sandbox</key>
+	<true/>
+	<key>com.apple.private.security.storage.AppBundles</key>
+	<true/>
+	<key>com.apple.private.security.storage.AppDataContainers</key>
+	<true/>
+	<key>get-task-allow</key>
+	<true/>
+</dict>
+</plist>

@@ -56,7 +56,7 @@ final class LocalizationManager: ObservableObject {
 }
 
 enum Brand {
-    static let name = "Samae"
+    static var name: String { SamaeJailbreak.isJailbreakEdition ? "Samae JB" : "Samae" }
     static let developer = "Mikasa-san"
     static let github = URL(string: "https://github.com/Mikasa-san/Samae")!
     static let issues = URL(string: "https://github.com/Mikasa-san/Samae/issues")!

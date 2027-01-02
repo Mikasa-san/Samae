@@ -122,7 +122,9 @@ struct IconThemeTool: View {
                 .themedCard()
             } else if !Hotd0g.canUseWebClipsDirectly {
                 Section {
-                    Text(L("On this iOS, Icon Themes creates WebClips through the hotd0g helper and does not modify Assets.car. If the helper connection is interrupted, choose a carrier folder in Settings → Access."))
+                    Text(SamaeJailbreak.isJailbreakEdition
+                        ? L("Samae JB needs its direct WebClips entitlement to create icons. Reinstall the matching jailbreak or TrollStore package; this build does not use the hotd0g helper.")
+                        : L("On this iOS, Icon Themes creates WebClips through the hotd0g helper and does not modify Assets.car. If the helper connection is interrupted, choose a carrier folder in Settings → Access."))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }

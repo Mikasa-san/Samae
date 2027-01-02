@@ -1,0 +1,24 @@
+#!/bin/sh
+# Ask LaunchServices to forget the app after removal. uicache is optional;
+# dpkg has already removed the files, so an unavailable uicache is not fatal.
+set -eu
+
+PREFIX="@PREFIX@"
+
+if [ "$1" = "remove" ] || [ "$1" = "purge" ]; then
+    UICACHE=""
+    for candidate in "$PREFIX/usr/bin/uicache" "/usr/bin/uicache" "/bin/uicache"; do
+        if [ -x "$candidate" ]; then
+            UICACHE="$candidate"
+            break
+        fi
+    done
+    if [ -z "$UICACHE" ] && command -v uicache >/dev/null 2>&1; then
+        UICACHE="$(command -v uicache)"
+    fi
+    if [ -n "$UICACHE" ]; then
+        "$UICACHE" -u com.hitori.samae.jb >/dev/null 2>&1 || true
+    fi
+fi
+
+exit 0
