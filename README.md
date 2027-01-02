@@ -7,7 +7,7 @@
 <p align="center"><b>Your iPhone. Your look. No jailbreak required.</b></p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/source-3.9.10-blue" alt="Source version 3.9.10"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/source-3.9.11-blue" alt="Source version 3.9.11"></a>
   <a href="#install"><img src="https://img.shields.io/badge/iOS-26.0%20%E2%80%93%2027.4%20beta%201-black?logo=apple" alt="Supports iOS 26.0 through 27.4 beta 1"></a>
   <a href="#install"><img src="https://img.shields.io/badge/jailbreak-not%20required-success" alt="No jailbreak required"></a>
   <a href="https://github.com/Mikasa-san/Samae"><img src="https://img.shields.io/badge/Swift-SwiftUI-orange?logo=swift" alt="SwiftUI"></a>
@@ -24,7 +24,7 @@
 
 **Samae is a no-jailbreak customization toolbox for your iPhone.** It brings wallpaper creation, app icons and themes, hidden system preference editors, per-app artwork and sounds, cache cleanup, status bar controls, and backups together in one SwiftUI app.
 
-Version **3.9.10** adds the safe **Stop Terminus** action requested in issue #80 and syncs the applicable **JinSB 2.6.0** and **Cyanide-terminus Beta 12** updates: source search and Update All, `setPref()`, LastCall crash attribution, updated compiled tweaks, stronger Duo session recovery, and new options for Locked App Previews, Circle Icons, iPad Dock, badges, dock colour, Spotlight and icon-layout files. JinSB's “stay running after Samae closes” engine and Cyanide's dynamic-device admission/new tool suite are intentionally not ported; Samae stays process-scoped and on its validated device set. The 3.9.9 Cylinder/Terminus speed work, 3.9.8 F0nt features, clean hubs and earlier fixes are kept. See [the changelog](CHANGELOG.md) for every source change.
+Version **3.9.11** fixes **Icon Themes** on iOS versions without Terminus (iOS 26 and 27.3–27.4 beta 1). Icon Themes stays on the WebClips route there instead of attempting the Terminus-only Assets.car engine; the Real App Icon row is hidden, and an interrupted hotd0g helper connection now triggers a fresh visible-carrier refresh and one retry. If the helper still cannot connect, the app explains the carrier-folder and matching-signing fixes. The 3.9.10 Stop Terminus action and JinSB 2.6.0 / Terminus Beta 12 updates, 3.9.9 Cylinder/Terminus speed work, 3.9.8 F0nt features and clean hubs are kept. See [the changelog](CHANGELOG.md) for every source change.
 
 **3.9.3**'s JinSB 2.0.1–2.1.2 port (now advanced through **JinSB 2.0.1 through 2.6.0**), the **iPhone 11 / `24A446` Terminus** fix, the missing **PingFangUI-names.json** resource check and the 3.9.2 **Icon Themes** fixes are kept.
 
@@ -32,7 +32,14 @@ Samae keeps its opt-in native mode: the runtime remains on its single newer Term
 
 See [the changelog](CHANGELOG.md) for every source change. In the app, open **Settings → What’s New** for highlights, the full release notes, and earlier releases.
 
-[Install](#install) · [What's new](#whats-new-in-3910) · [Screenshots](#screenshots) · [Features](#feature-tour) · [Access](#access-modes) · [Releases](#releases) · [Troubleshooting](#troubleshooting)
+[Install](#install) · [What's new](#whats-new-in-3911) · [Screenshots](#screenshots) · [Features](#feature-tour) · [Access](#access-modes) · [Releases](#releases) · [Troubleshooting](#troubleshooting)
+
+## What’s new in 3.9.11
+
+- **Icon Themes on non-Terminus iOS.** On iOS 26 and iOS 27.3–27.4 beta 1, Icon Themes no longer uses the Terminus real-icon engine or tries to open `Assets.car`. The Advanced **Real App Icon** row is hidden there, and the screen explains that Icon Themes creates WebClips through the hotd0g helper. The A18/M4 Terminus start rule and the Terminus real-icon path on supported 27.0–27.2.1 builds are unchanged.
+- **Stale carrier recovery.** If the hotd0g helper reports an interrupted or invalidated XPC connection, Samae refreshes the visible `Samae.carrier` file in its Documents folder, retries carrier discovery while iOS indexes it, clears the storage-class refusal cache, and retries the icon grant once. The previous carrier bookmark is restored if no replacement is found. A 20-second cooldown prevents a failed 54-icon batch from repeating the refresh for every icon.
+- **Clearer errors.** If the helper still cannot connect, the error now says to choose a carrier folder under **On My iPhone** in **Settings → Access**, and if it still fails, to re-sign Samae with a profile whose application identifier matches the bundle ID. This is the remaining signing limitation on those iOS versions, not an Assets.car attempt.
+- **Validation.** 39 test files and **1,273 checks** pass. No phone was touched for this fix; runtime behavior on iOS is compile and static checked only.
 
 ## What’s new in 3.9.10
 

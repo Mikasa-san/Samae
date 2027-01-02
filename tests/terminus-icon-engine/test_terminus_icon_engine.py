@@ -78,7 +78,7 @@ check("static var prefersTerminusRealIcons" in icons
 
 apply_pos = icons.index("func apply(bundleID: String")
 real_branch_pos = icons.index("if Self.prefersTerminusRealIcons {", apply_pos)
-webclip_grant_pos = icons.index("try Hotd0g.grant(libraryRoot)", apply_pos)
+webclip_grant_pos = icons.index("try Hotd0g.grantForIconTheme(libraryRoot)", apply_pos)
 check(real_branch_pos < webclip_grant_pos,
       "Terminus real-icon mode is chosen before any WebClips/hotd0g grant")
 real_method = icons[icons.index("private func applyTerminusRealIcon"):icons.index("private static func feedbackMessage")]
@@ -96,7 +96,7 @@ check("if record.usesTerminusRealIcon {" in restore_body
       and "SamaeTerminusAppIconApply.restore(" in restore_body,
       "restoring a Terminus real icon uses the real-icon restore path")
 check("if record.usesTerminusRealIcon {" in restore_body
-      and restore_body.index("if record.usesTerminusRealIcon {") < restore_body.index("try Hotd0g.grant(libraryRoot)"),
+      and restore_body.index("if record.usesTerminusRealIcon {") < restore_body.index("try Hotd0g.grantForIconTheme(libraryRoot)"),
       "Terminus icon restore does not require the WebClips route")
 check("let webClipRecords = records.filter { !$0.usesTerminusRealIcon }" in icons
       and "let realIconRecords = records.filter { $0.usesTerminusRealIcon }" in icons,

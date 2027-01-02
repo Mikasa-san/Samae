@@ -94,8 +94,8 @@ for path in new_code:
 check(not hits, "no legacy brand names in new feature code" + (f" ({', '.join(hits)})" if hits else ""))
 
 project = text(ROOT / "project.yml")
-check('MARKETING_VERSION: "3.9.10"' in project and 'CURRENT_PROJECT_VERSION: "45"' in project,
-      "project version is 3.9.10 (45)")
+check('MARKETING_VERSION: "3.9.11"' in project and 'CURRENT_PROJECT_VERSION: "46"' in project,
+      "project version is 3.9.11 (46)")
 check("## 3.4 (2026-12-29)" in text(ROOT / "CHANGELOG.md"),
       "CHANGELOG has the 3.4 entry")
 

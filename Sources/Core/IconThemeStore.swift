@@ -133,7 +133,7 @@ final class IconThemeStore {
     // MARK: - Scan Home Screen Apps from IconState.plist
 
     func scanHomeScreenApps() throws -> [HomeScreenApp] {
-        try Hotd0g.grant(libraryRoot)
+        try Hotd0g.grantForIconTheme(libraryRoot)
         guard let data = fm.contents(atPath: iconStatePath),
               let obj = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil),
               let dict = obj as? [String: Any] else {
@@ -190,6 +190,15 @@ final class IconThemeStore {
         return defaults.bool(forKey: terminusRealIconDefaultsKey)
     }
 
+    /// A helper/carrier failure belongs to the whole batch, not one icon.
+    static func isGlobalAccessFailure(_ error: Error) -> Bool {
+        guard let error = error as? Hotd0gError else { return false }
+        switch error {
+        case .access, .storageClass, .xpc: return true
+        case .io: return false
+        }
+    }
+
     func apply(bundleID: String, title: String, iconPNG: Data, hideOriginal: Bool,
                hideLabel: Bool = false, log: (String) -> Void) throws -> ThemedIconRecord {
         let cleanID = bundleID.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -213,7 +222,7 @@ final class IconThemeStore {
             log("Terminus did not open access; falling back to the WebClips route")
         }
 
-        try Hotd0g.grant(libraryRoot)
+        try Hotd0g.grantForIconTheme(libraryRoot)
         try backupIconStateIfNeeded(log)
 
         // Reuse existing webclip if this bundleID was already themed.
@@ -225,7 +234,7 @@ final class IconThemeStore {
         // 1. Grant /private/var/mobile/Library/WebClips directly (if it exists) before mkdir
         try ensureDirectory(webClipsDir)
         do {
-            try Hotd0g.grant(webClipsDir)
+            try Hotd0g.grantForIconTheme(webClipsDir)
             log("WebClips access requested")
         } catch {
             log("direct WebClips grant failed (\(error.localizedDescription)), using Library lease")
@@ -389,7 +398,7 @@ final class IconThemeStore {
             return
         }
 
-        try Hotd0g.grant(libraryRoot)
+        try Hotd0g.grantForIconTheme(libraryRoot)
         let clipDir = "\(webClipsDir)/\(record.webclipID).webclip"
         var records = try readRecords()
         guard let current = records.first(where: { $0.id == record.id && $0.webclipID == record.webclipID }) else {
@@ -417,7 +426,7 @@ final class IconThemeStore {
             throw CocoaError(.fileReadNoSuchFile)
         }
         if primary != nil || !webClipRecords.isEmpty {
-            try Hotd0g.grant(libraryRoot)
+            try Hotd0g.grantForIconTheme(libraryRoot)
         }
         if let primary {
             _ = try StoredFile.dictionary(primary, at: iconStateBackupURL)
@@ -457,7 +466,7 @@ final class IconThemeStore {
     /// back to disk, independent of the themed-icon records. Use this to recover
     /// when the normal restore leaves the Home Screen in a bad state.
     func forceRestoreIconState(log: (String) -> Void) throws {
-        try Hotd0g.grant(libraryRoot)
+        try Hotd0g.grantForIconTheme(libraryRoot)
         guard let primary = try StoredFile.readIfPresent(iconStateBackupURL) else {
             throw IconThemeError.io(L("No IconState backup to restore."))
         }
@@ -497,7 +506,7 @@ final class IconThemeStore {
     /// whichever theme is applied — can be restored later.
     @discardableResult
     func savePreset(name: String, log: (String) -> Void = { _ in }) throws -> HomePreset {
-        try Hotd0g.grant(libraryRoot)
+        try Hotd0g.grantForIconTheme(libraryRoot)
         let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty else { throw IconThemeError.invalidInput(L("Enter a name for this Home Screen.")) }
         let safe = clean.replacingOccurrences(of: "/", with: "-")
@@ -521,7 +530,7 @@ final class IconThemeStore {
 
     /// Writes a saved preset's IconState back to the device via hotd0g.
     func restorePreset(name: String, log: (String) -> Void = { _ in }) throws {
-        try Hotd0g.grant(libraryRoot)
+        try Hotd0g.grantForIconTheme(libraryRoot)
         let dir = presetsDir.appendingPathComponent(name, isDirectory: true)
         guard fm.fileExists(atPath: dir.path) else { throw IconThemeError.io(L("That Home Screen backup is missing.")) }
         var wrote = 0
@@ -654,7 +663,7 @@ final class IconThemeStore {
         }
         log("WebClip mkdir denied (errno \(code)); requesting the WebClips storage-class grant")
         do {
-            let route = try Hotd0g.grantStorageClassPath(webClipsDir, force: true)
+            let route = try Hotd0g.grantStorageClassPathForIconTheme(webClipsDir, force: true)
             log("WebClips storage-class grant: \(route)")
         } catch {
             log("WebClips storage-class grant failed: \(error.localizedDescription)")
@@ -672,7 +681,7 @@ final class IconThemeStore {
     private func writeRawFile(_ path: String, data: Data) throws {
         var fd = open(path, O_CREAT | O_WRONLY | O_TRUNC, 0o644)
         if fd < 0, errno == EPERM || errno == EACCES, Hotd0g.isStorageClassPath(path) {
-            _ = try? Hotd0g.grantStorageClassPath((path as NSString).deletingLastPathComponent,
+            _ = try? Hotd0g.grantStorageClassPathForIconTheme((path as NSString).deletingLastPathComponent,
                                                   force: true)
             fd = open(path, O_CREAT | O_WRONLY | O_TRUNC, 0o644)
         }
@@ -700,8 +709,8 @@ final class IconThemeStore {
         guard fm.fileExists(atPath: dir) else { return }
         // Make sure the sandbox lease covers both the parent and the clip itself,
         // otherwise the delete silently fails on iOS 27.
-        try? Hotd0g.grant(webClipsDir)
-        try? Hotd0g.grant(dir)
+        try? Hotd0g.grantForIconTheme(webClipsDir)
+        try? Hotd0g.grantForIconTheme(dir)
         do {
             try fm.removeItem(atPath: dir)
             return
@@ -725,7 +734,7 @@ final class IconThemeStore {
                     }
                 }
             }
-            try? Hotd0g.grant(webClipsDir)
+            try? Hotd0g.grantForIconTheme(webClipsDir)
             if rmdir(dir) == 0 || !fm.fileExists(atPath: dir) { return }
             // Last resort through FileManager.
             try? fm.removeItem(atPath: dir)
@@ -833,7 +842,7 @@ final class IconThemeStore {
 
         func scanApp(_ appDir: String) {
             let infoPath = appDir + "/Info.plist"
-            try? Hotd0g.grant(appDir)
+            try? Hotd0g.grantForIconTheme(appDir)
             let data: Data?
             if let viaHotd0g = (try? Hotd0g.readOptional(infoPath)) ?? nil { data = viaHotd0g }
             else { data = try? Data(contentsOf: URL(fileURLWithPath: infoPath)) }
@@ -846,13 +855,13 @@ final class IconThemeStore {
         }
 
         for root in ["/Applications", "/private/var/containers/Bundle/Application"] {
-            try? Hotd0g.grant(root)
+            try? Hotd0g.grantForIconTheme(root)
             guard let entries = try? fm.contentsOfDirectory(atPath: root) else { continue }
             for entry in entries {
                 let base = root + "/" + entry
                 if entry.hasSuffix(".app") { scanApp(base); continue }
                 // User-app container (a UUID folder): find the .app inside it.
-                try? Hotd0g.grant(base)
+                try? Hotd0g.grantForIconTheme(base)
                 if let inner = try? fm.contentsOfDirectory(atPath: base) {
                     for i in inner where i.hasSuffix(".app") { scanApp(base + "/" + i) }
                 }
@@ -1024,6 +1033,11 @@ final class IconThemeModel: ObservableObject {
                 let message = L("Failed: ") + icon.id + " · " + error.localizedDescription
                 collector.add(message)
                 failures.append(message)
+                if completed == 0, IconThemeStore.isGlobalAccessFailure(error) {
+                    // Trying the remaining icons would repeat the same helper XPC
+                    // failure after the carrier refresh already failed.
+                    break
+                }
             }
         }
         await refreshApps()

@@ -56,8 +56,9 @@ batch = store[store.index("func applyBatch"):store.index("func restore(_ record:
 check("var failures: [String] = []" in batch
       and "for (index, icon) in targets.enumerated()" in batch
       and "failures.append(message)" in batch
-      and "break" not in batch,
-      "the batch continues after an icon fails and records every failure")
+      and "if completed == 0, IconThemeStore.isGlobalAccessFailure(error) {" in batch
+      and batch.count("break") == 1,
+      "the batch continues after a per-icon failure; only a global helper failure stops it")
 check("busyTitle" in batch and "\\(index + 1)/\\(targets.count)" in batch,
       "the progress counter uses the target index and stays accurate after a failure")
 check("if failures.isEmpty {" in batch

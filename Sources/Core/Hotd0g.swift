@@ -21,9 +21,14 @@ enum Hotd0gError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .storageClass(let s, let needsCarrier):
-            let message = L("Could not obtain access: ") + s
-            guard needsCarrier else { return message }
-            return message + "\n\n" + L("Set up a carrier folder under On My iPhone in Tools → Access.")
+            var message = L("Could not obtain access: ") + s
+            if needsCarrier {
+                message += "\n\n" + L("Set up a carrier folder under On My iPhone in Tools → Access.")
+            }
+            if s.contains("XPC connection was interrupted") || s.contains("XPC connection was invalidated") {
+                message += "\n\n" + L("The helper connection was interrupted. Open Settings → Access and choose a carrier folder under On My iPhone. If it still fails, re-sign Samae with a profile whose application identifier matches the bundle ID.")
+            }
+            return message
         case .xpc(let s): return L("Could not reach the helper service: ") + s
         case .access(let s):
             let message = L("Could not obtain access: ") + s
@@ -34,6 +39,9 @@ enum Hotd0gError: LocalizedError {
             #endif
             if !Hotd0g.hasCarrier {
                 return message + "\n\n" + L("Set up a carrier folder under On My iPhone in Tools → Access.")
+            }
+            if s.contains("XPC connection was interrupted") || s.contains("XPC connection was invalidated") {
+                return message + "\n\n" + L("The helper connection was interrupted. Open Settings → Access and choose a carrier folder under On My iPhone. If it still fails, re-sign Samae with a profile whose application identifier matches the bundle ID.")
             }
             return message
         case .io(let s): return L("Read/write failed: ") + s
@@ -438,6 +446,91 @@ enum Hotd0g {
         try withTransportLock { try check(dict(hd_grant_path(path))) }
     }
 
+    /// A helper XPC connection can be closed when the cached carrier's
+    /// FileProvider identifier stops resolving - for example a carrier bookmark
+    /// left over from an earlier install or an iOS update. Icon Themes retries
+    /// once with a freshly indexed visible carrier before reporting failure.
+    private static func helperInterruption(_ error: Error) -> Bool {
+        let text = error.localizedDescription
+        return text.contains("XPC connection was interrupted")
+            || text.contains("XPC connection was invalidated")
+    }
+
+    /// Drop the saved carrier and recreate the visible carrier file so it gets
+    /// a new FileProvider identifier. The previous bookmark is put back if no
+    /// replacement can be made, so a manual carrier is never silently lost.
+    @discardableResult
+    static func refreshCarrierForHelper() -> Bool {
+        #if WIDGET_EXTENSION
+        return false
+        #else
+        guard !SamaeTerminusAccess.shouldUseTerminus else { return false }
+        carrierLock.lock()
+        defer { carrierLock.unlock() }
+        if let last = lastCarrierRefresh,
+           Date().timeIntervalSince(last) < 20 { return false }
+        lastCarrierRefresh = Date()
+        let defaults = UserDefaults.standard
+        let previous = defaults.data(forKey: carrierDefaultsKey)
+        defaults.removeObject(forKey: carrierDefaultsKey)
+        hd_set_carrier(nil)
+        let fm = FileManager.default
+        let docs = (NSHomeDirectory() as NSString).appendingPathComponent("Documents")
+        let visible = (docs as NSString).appendingPathComponent("Samae.carrier")
+        // iOS 27.3 indexes a visible Documents file reliably; a stale file may
+        // still carry an old identifier, so remove and recreate it.
+        try? fm.removeItem(atPath: visible)
+        var found = false
+        for attempt in 0..<5 {
+            carrierAutoTried = false
+            if discoverCarrierLocked() {
+                found = true
+                break
+            }
+            if attempt < 4 { Thread.sleep(forTimeInterval: 0.25) }
+        }
+        if found {
+            storageClassLock.lock()
+            storageClassGranted.removeAll()
+            storageClassRefused.removeAll()
+            storageClassNeedsCarrier = false
+            storageClassLock.unlock()
+            SamaeLog.shared.append("[hotd0g] refreshed the visible carrier after an interrupted helper grant")
+            return true
+        }
+        if let previous {
+            defaults.set(previous, forKey: carrierDefaultsKey)
+            hd_set_carrier(previous)
+        }
+        return false
+        #endif
+    }
+
+    /// Runs an Icon Themes helper grant and retries once after refreshing a
+    /// carrier whose FileProvider identifier no longer resolves.
+    private static func withCarrierRecovery<T>(_ operation: () throws -> T) throws -> T {
+        do {
+            return try operation()
+        } catch {
+            #if WIDGET_EXTENSION
+            throw error
+            #else
+            guard helperInterruption(error), !SamaeTerminusAccess.shouldUseTerminus,
+                  refreshCarrierForHelper() else { throw error }
+            return try operation()
+            #endif
+        }
+    }
+
+    static func grantForIconTheme(_ path: String) throws {
+        try withCarrierRecovery { try grant(path) }
+    }
+
+    @discardableResult
+    static func grantStorageClassPathForIconTheme(_ path: String, force: Bool = false) throws -> String {
+        try withCarrierRecovery { try grantStorageClassPath(path, force: force) }
+    }
+
 
     // MARK: - Storage-class paths (WebClips)
 
@@ -597,6 +690,7 @@ enum Hotd0g {
     }
 
     private static var carrierAutoTried = false
+    private static var lastCarrierRefresh: Date?
     private static let carrierLock = NSLock()
 
     /// Best-effort automatic carrier discovery so the user need not pick a

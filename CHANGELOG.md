@@ -1,5 +1,19 @@
 # Samae changelog
 
+## 3.9.11 (2027-01-02)
+
+Icon Themes on iOS versions without Terminus (iOS 26 and iOS 27.3–27.4 beta 1) no longer tries the Terminus-only Assets.car engine. It now stays on the WebClips route and recovers from a stale carrier that leaves the hotd0g helper XPC interrupted.
+
+- **No Assets.car attempt on non-Terminus iOS.** The Icon Themes apply path already selected Terminus real icons only when Terminus was available; now the Advanced **Real App Icon** row is also hidden when `SamaeTerminusAccess.isSupported` is false. The Icon Themes screen explains that on those versions it creates WebClips through the hotd0g helper and does not modify `Assets.car`. The Terminus real-icon path on supported iOS 27.0–27.2.1 builds and the A18/M4 manual-start rule are unchanged.
+- **Stale carrier recovery.** A helper grant that fails with an interrupted or invalidated XPC connection (the screenshot's `grant: blobswap: ...; hotd0g: ...` error) now triggers `Hotd0g.refreshCarrierForHelper()`. It temporarily forgets the saved carrier, removes and recreates the visible `Samae.carrier` file in the app's Documents folder so iOS gives it a new FileProvider identifier, retries discovery up to five times while it is indexed, clears the storage-class grant/refusal cache on success, and retries the grant once. If every attempt fails the previous carrier bookmark is restored, so a manual carrier is never silently lost. A 20-second cooldown prevents a failed large batch from repeating the refresh for every icon.
+- **Recovery is non-Terminus only.** The refresh is skipped when Terminus owns the route and when a direct/WebClips-entitled build does not need the helper. Icon Theme file grants and storage-class grants all use the recovery wrapper.
+- **Actionable helper errors.** An unrecovered interrupted XPC error now tells the user to choose a carrier folder under **On My iPhone** in **Settings → Access**, and if it still fails, to re-sign Samae with a profile whose application identifier matches the bundle ID. The app no longer presents the raw interrupted-helper failure as if it were an icon/Assets.car error.
+- **Validation.** **39 test files / 1,273 checks** pass, including a new helper-recovery suite and updated icon-engine/UI checks. No phone operations were performed; runtime behavior on iOS is compile and static checked only.
+
+## Build
+
+- Version **3.9.11 (46)**, arm64e.
+
 ## 3.9.10 (2027-01-02)
 
 A safety and upstream-sync release: a safe **Stop Terminus** action for issue #80, the resident-free parts of **JinSB 2.6.0**, selected **Cyanide-terminus Beta 12** engine and tweak fixes, and GitHub contributor credit for elixss.

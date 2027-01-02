@@ -365,15 +365,15 @@ readme = text(ROOT / "README.md")
 changelog = text(ROOT / "CHANGELOG.md")
 versions = json.loads(text(SRC / "Resources/changelog.json"))["versions"]
 latest = versions[0]
-check('MARKETING_VERSION: "3.9.10"' in project
-      and 'CURRENT_PROJECT_VERSION: "45"' in project,
-      "project version is 3.9.10 (45)")
-check("source-3.9.10-blue" in readme
-      and "## What’s new in 3.9.10" in readme
+check('MARKETING_VERSION: "3.9.11"' in project
+      and 'CURRENT_PROJECT_VERSION: "46"' in project,
+      "project version is 3.9.11 (46)")
+check("source-3.9.11-blue" in readme
+      and "## What’s new in 3.9.11" in readme
       and "## What’s new in 3.9.7" in readme
       and "## What’s new in 3.9.6" in readme
       and "SnowBoard Lite themes through SpringBoard" in readme,
-      "README carries the current 3.9.10 release and keeps the 3.9.7 Sources and 3.9.6 SnowBoard notes")
+      "README carries the current 3.9.11 release and keeps the 3.9.7 Sources and 3.9.6 SnowBoard notes")
 check("## 3.9.6 (" in changelog
       and "SnowBoard Lite theming through SpringBoard" in changelog
       and "Status bar live update (issue #73)" in changelog,

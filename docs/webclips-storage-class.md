@@ -101,3 +101,18 @@ Implications:
 - Other WebClips-based tools (for example Shortcut Options and Home Screen
   WebClip labels) still require either the signed WebClips entitlements or a
   working helper grant. A Terminus token alone is not sufficient.
+
+## Update in 3.9.11: non-Terminus iOS 26 and 27.3+
+
+On versions without Terminus, Icon Themes cannot use the real-app-icon engine.
+It stays on the WebClips route. If the hotd0g helper returns an interrupted or
+invalidated XPC connection (the `blobswap: ...; hotd0g: ...` grant error), the
+saved carrier bookmark may outlive the FileProvider identifier it was created
+for. `Hotd0g.refreshCarrierForHelper()` removes and recreates the visible
+`Samae.carrier` file in the app's Documents, retries discovery up to five times
+while iOS indexes it, clears the storage-class refusal cache, and retries the
+grant once. The previous bookmark is restored when recovery fails, and a
+20-second cooldown prevents a large icon batch from repeating the refresh for
+every icon. If recovery still fails, the error asks for an On My iPhone carrier
+folder and a signing profile whose application identifier matches the bundle
+ID.

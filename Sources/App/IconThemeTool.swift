@@ -104,21 +104,30 @@ struct IconThemeTool: View {
             }
             .themedCard()
 
-            Section {
-                NavigationLink {
-                    SamaeTerminusAppIconTool()
-                } label: {
-                    ToolRow(icon: "app.badge.checkmark", tint: .pink,
-                            title: L("Real App Icon"),
-                            detail: L("Replace an app's actual Home Screen icon through Terminus"))
+            if SamaeTerminusAccess.isSupported {
+                Section {
+                    NavigationLink {
+                        SamaeTerminusAppIconTool()
+                    } label: {
+                        ToolRow(icon: "app.badge.checkmark", tint: .pink,
+                                title: L("Real App Icon"),
+                                detail: L("Replace an app's actual Home Screen icon through Terminus"))
+                    }
+                    .disabled(model.busy)
+                } header: {
+                    Text(L("Advanced"))
+                } footer: {
+                    Text(L("Real App Icon rebuilds the app's Assets.car instead of creating a themed copy. It needs Terminus and an app whose icon is stored in its asset catalog."))
                 }
-                .disabled(model.busy)
-            } header: {
-                Text(L("Advanced"))
-            } footer: {
-                Text(L("Real App Icon rebuilds the app's Assets.car instead of creating a themed copy. It needs Terminus and an app whose icon is stored in its asset catalog."))
+                .themedCard()
+            } else if !Hotd0g.canUseWebClipsDirectly {
+                Section {
+                    Text(L("On this iOS, Icon Themes creates WebClips through the hotd0g helper and does not modify Assets.car. If the helper connection is interrupted, choose a carrier folder in Settings → Access."))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                .themedCard()
             }
-            .themedCard()
 
             Section {
                 Toggle(L("Hide labels on themed apps"), isOn: $hideLabels)
