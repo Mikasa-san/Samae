@@ -92,6 +92,17 @@ final class SamaeTerminusExtrasModel: ObservableObject {
         }
     }
 
+    func setDockDistance(_ points: Int) async -> Bool {
+        await run {
+            if let errorText = self.ensureTerminus() { return (false, errorText) }
+            var error: NSString?
+            let ok = SamaeTerminusSetIPadDockDistance(Int(points), &error)
+            return ok
+                ? (true, L("iPad Dock distance applied."))
+                : (false, (error as String?) ?? "SpringBoard did not accept the iPad Dock distance.")
+        }
+    }
+
     func setLockedPreviews(_ enabled: Bool) async -> Bool {
         await run {
             if let errorText = self.ensureTerminus() { return (false, errorText) }
@@ -215,6 +226,7 @@ struct SamaeTerminusExtrasTool: View {
     @AppStorage("Samae.extras.dockShowRecents") private var dockShowRecents = true
     @AppStorage("Samae.extras.dockShowLibrary") private var dockShowLibrary = true
     @AppStorage("Samae.extras.dockOptionsTouched") private var dockOptionsTouched = false
+    @AppStorage("Samae.extras.dockDistance") private var dockDistance = 16
     @State private var lockedPreviews = false
     @State private var hideHomeBar = false
 
@@ -324,6 +336,14 @@ struct SamaeTerminusExtrasTool: View {
                 Toggle(L("Show recent apps"), isOn: $dockShowRecents)
                 Toggle(L("Show the App Library button"), isOn: $dockShowLibrary)
                 if floatingDock {
+                    Stepper(value: Binding(
+                        get: { dockDistance },
+                        set: { newValue in
+                            dockDistance = newValue
+                            Task { _ = await model.setDockDistance(newValue) }
+                        }), in: 8...30) {
+                        LabeledContent(L("Dock distance from bottom"), value: "\(dockDistance) pt")
+                    }
                     Button {
                         dockOptionsTouched = true
                         Task {
@@ -360,7 +380,7 @@ struct SamaeTerminusExtrasTool: View {
             } header: {
                 Text(L("SpringBoard Extras"))
             } footer: {
-                Text(L("App Switcher Grid and iPad Dock are runtime changes. Locked App Previews lets notification previews follow the normal preview settings. Hide Home Bar works immediately and lasts until the next respring."))
+                Text(L("App Switcher Grid and iPad Dock are runtime changes. Locked App Previews lets notification previews follow the normal preview settings. Hide Home Bar works immediately and lasts until the next respring. The iPad Dock distance is experimental and not yet confirmed on a device."))
             }
             .themedCard()
             .disabled(model.busy || !app.isTerminusUser)

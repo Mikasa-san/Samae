@@ -37,7 +37,9 @@
 //
 
 #import "SamaeTerminusIconLayoutBackup.h"
+#import "SamaeTerminusIconLayoutFile.h"
 #import "SamaeTerminusRemoteObjC.h"
+#import "../SamaeTerminusTweaks.h"
 #import "../SamaeTerminusLog.h"
 #import "../TaskRop/RemoteCall.h"
 
@@ -223,9 +225,8 @@ bool SamaeTerminusIconLayoutBackupHasBackupInSession(void)
     return il_exists(IL_SAVED);
 }
 
-bool SamaeTerminusIconLayoutBackupRestoreInSession(bool undo)
+static bool il_restore_path(const char *path, bool saveBefore, const char *successMessage)
 {
-    const char *path = undo ? IL_BEFORE_RESTORE : IL_SAVED;
     uint64_t model = il_model();
     if (!model) {
         log_user("[ICONS] The icon layout could not be reached on this iOS build. Nothing changed.\n");
@@ -242,7 +243,7 @@ bool SamaeTerminusIconLayoutBackupRestoreInSession(bool undo)
     }
 
     bool ok = true;
-    if (!undo) {
+    if (saveBefore) {
         uint64_t before = il_store(IL_BEFORE_RESTORE);
         ok = before && il_save(model, before);
         if (before) r_release(before);
@@ -278,9 +279,119 @@ bool SamaeTerminusIconLayoutBackupRestoreInSession(bool undo)
         r_msg2_main(model, "markIconStateDirty", 0, 0, 0, 0);
         r_msg2_main(model, "saveIconStateIfNeeded", 0, 0, 0, 0);
     }
-    log_user("[ICONS] %s\n", undo ? "Icon layout from before the last restore is back."
-                                  : "Saved icon layout restored.");
+    log_user("[ICONS] %s\n", successMessage);
     return true;
+}
+
+bool SamaeTerminusIconLayoutBackupRestoreInSession(bool undo)
+{
+    return il_restore_path(undo ? IL_BEFORE_RESTORE : IL_SAVED, !undo,
+                           undo ? "Icon layout from before the last restore is back."
+                                : "Saved icon layout restored.");
+}
+
+bool SamaeTerminusIconLayoutBackupRestoreImportedInSession(void)
+{
+    return il_restore_path(SAMAETERMINUS_ICONLAYOUT_IMPORTED, true,
+                           "Imported icon layout restored.");
+}
+
+#define SAMAETERMINUS_ICONLAYOUT_ROOT "/private"
+#define SAMAETERMINUS_ICONLAYOUT_MAX_BYTES (8u << 20)
+
+static NSString *il_file(const char *path)
+{
+    return [@SAMAETERMINUS_ICONLAYOUT_ROOT stringByAppendingString:@(path)];
+}
+
+static BOOL il_accessible(void)
+{
+    NSString *folder = il_file(SAMAETERMINUS_ICONLAYOUT_SAVED).stringByDeletingLastPathComponent;
+    return access(folder.fileSystemRepresentation, R_OK | W_OK) == 0;
+}
+
+BOOL SamaeTerminusIconLayoutFileReady(void)
+{
+    if (il_accessible()) return YES;
+    NSString *problem = nil;
+    if (SamaeTerminusGrantPath(@"/private/var/mobile/Library/SpringBoard", &problem))
+        return il_accessible();
+    return NO;
+}
+
+// A page, the Dock or a folder's page: app names, and dictionaries for widgets,
+// gaps and folders. Counts the entries; -1 for anything else.
+static NSInteger il_count(id list, int depth)
+{
+    if (![list isKindOfClass:NSArray.class] || depth > 8) return -1;
+    NSInteger count = 0;
+    for (id item in list) {
+        if ([item isKindOfClass:NSString.class]) { count++; continue; }
+        if (![item isKindOfClass:NSDictionary.class]) return -1;
+        count++;
+        id pages = item[@"iconLists"];
+        if (!pages) continue;
+        if (![pages isKindOfClass:NSArray.class]) return -1;
+        for (id page in pages) {
+            NSInteger inside = il_count(page, depth + 1);
+            if (inside < 0) return -1;
+            count += inside;
+        }
+    }
+    return count;
+}
+
+NSString *SamaeTerminusIconLayoutDataProblem(NSData *data)
+{
+    NSString *wrong = @"This file is not an icon layout.";
+    if (!data.length || data.length > SAMAETERMINUS_ICONLAYOUT_MAX_BYTES) return wrong;
+    NSDictionary *layout = [NSPropertyListSerialization propertyListWithData:data options:0 format:NULL error:NULL];
+    if (![layout isKindOfClass:NSDictionary.class]) return wrong;
+    NSArray *pages = layout[@"iconLists"];
+    if (![pages isKindOfClass:NSArray.class] || !pages.count) return wrong;
+    NSInteger count = layout[@"buttonBar"] ? il_count(layout[@"buttonBar"], 0) : 0;
+    if (count < 0) return wrong;
+    for (id page in pages) {
+        NSInteger inside = il_count(page, 0);
+        if (inside < 0) return wrong;
+        count += inside;
+    }
+    return count ? nil : wrong;
+}
+
+NSData *SamaeTerminusIconLayoutFileRead(NSString **problem)
+{
+    NSString *path = il_file(SAMAETERMINUS_ICONLAYOUT_SAVED);
+    NSError *error = nil;
+    NSData *data = [NSData dataWithContentsOfFile:path options:0 error:&error];
+    if (!data) {
+        printf("[ICONS] export: %s\n", error.localizedDescription.UTF8String ?: "unknown");
+        BOOL missing = [error.domain isEqual:NSCocoaErrorDomain] &&
+                       error.code == NSFileReadNoSuchFileError;
+        *problem = missing ? @"There is no saved icon layout yet. Turn on Icon Layout Backup and run Samae first."
+                           : @"The file could not be read.";
+        return nil;
+    }
+    if (SamaeTerminusIconLayoutDataProblem(data)) {
+        *problem = @"The saved icon layout is damaged.";
+        return nil;
+    }
+    return data;
+}
+
+BOOL SamaeTerminusIconLayoutFileImport(NSData *data, NSString **problem)
+{
+    NSString *wrong = SamaeTerminusIconLayoutDataProblem(data);
+    if (wrong) { *problem = wrong; return NO; }
+    NSError *error = nil;
+    // SpringBoard has to read it after a restart too.
+    BOOL ok = [data writeToFile:il_file(SAMAETERMINUS_ICONLAYOUT_IMPORTED)
+                        options:NSDataWritingAtomic | NSDataWritingFileProtectionCompleteUntilFirstUserAuthentication
+                          error:&error];
+    printf("[ICONS] import %lu bytes: %s\n", (unsigned long)data.length,
+           ok ? "ok" : error.localizedDescription.UTF8String ?: "unknown");
+    if (!ok) *problem = @"The file could not be written.";
+    return ok;
 }
 
 bool SamaeTerminusIconLayoutBackupSaveAndWatchInSession(void)

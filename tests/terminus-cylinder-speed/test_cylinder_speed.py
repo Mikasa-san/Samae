@@ -97,7 +97,9 @@ check("if SamaeTerminusAccess.isActive && !SamaeTerminusAccess.requiresManualSta
 
 start = between(app, "func startTerminus(retry: Bool = false, userInitiated: Bool = false) {",
                 "\n    /// Persists the folder")
-check("if retry || userInitiated { lastTerminusWarmFailure = nil }" in start
+check("if retry || userInitiated {" in start
+      and "lastTerminusWarmFailure = nil" in start
+      and "isTerminusStopped = false" in start
       and start.count("warmTerminusKernelInBackground()") == 2
       and "if SamaeTerminusAccess.isActive && !retry {" in start,
       "an explicit retry clears the cooldown and cached-token starts warm immediately")

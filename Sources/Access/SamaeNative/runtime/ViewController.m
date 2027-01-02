@@ -5,10 +5,12 @@
 #import "SamaeNativeBundle.h"
 #import "ViewController.h"
 #import "Prefs.h"
+#import "Sources.h"
 
 #import "SamaeNativeKernel.h"
-extern int inject_bootstrap(void);  // Inject.m
+#import "Inject.h"
 #import "Bridge.h"
+#import "LastCall.h"
 #include <fcntl.h>
 #include <mach/mach.h>
 #include <objc/message.h>
@@ -17,6 +19,7 @@ static void inject_hook(void) { int r = inject_bootstrap(); app_log(r == 2 ? "[I
 
 #include <pthread.h>
 #include <sys/stat.h>
+#include <sys/sysctl.h>
 #define LOG_MAX 4000000
 NSString *const AppLogDidChange = @"AppLogDidChange";
 static NSMutableString *gLog; static FILE *gLogFile;
@@ -73,6 +76,17 @@ static NSString *const kUnsettled = @"injectUnsettled";
 static BOOL pref_on(NSString *key) { return [NSUserDefaults.standardUserDefaults boolForKey:key]; }
 static void set_pref(NSString *key, BOOL on) { [NSUserDefaults.standardUserDefaults setBool:on forKey:key]; CFPreferencesAppSynchronize(kCFPreferencesCurrentApplication); }
 
+// What a report needs and people forget to say: the device, its iOS build, the tweaks from sources with their versions.
+static void log_device(void) {
+    char model[32] = {0}, build[32] = {0}; size_t n = sizeof model - 1; sysctlbyname("hw.machine", model, &n, NULL, 0); n = sizeof build - 1; sysctlbyname("kern.osversion", build, &n, NULL, 0);
+    NSMutableArray *a = [NSMutableArray array]; for (NSDictionary *p in sources_installed()) [a addObject:[NSString stringWithFormat:@"%@ %@%@", p[@"id"], p[@"version"] ?: @"?", rl_tweak_on(p[@"id"]) ? @"" : @" (off)"]];
+    rl_log(@"[INFO] %s, iOS %@ (%s)", model, UIDevice.currentDevice.systemVersion, build);
+    rl_log(@"[INFO] from sources: %@", a.count ? [a componentsJoinedByString:@", "] : @"none");
+}
+
+@interface MainViewController () <UITextViewDelegate>
+@property (nonatomic, assign) BOOL reading;         // the user has scrolled up in the log: it stays where it is
+@end
 @interface SamaeRuntimeSettingsViewController : UITableViewController
 @end
 @implementation SamaeRuntimeSettingsViewController
@@ -89,11 +103,11 @@ static void set_pref(NSString *key, BOOL on) { [NSUserDefaults.standardUserDefau
 }
 @end
 
-@implementation MainViewController { UITextView *_tv; BOOL _busy; }
+@implementation MainViewController { UITextView *_tv; BOOL _busy; NSString *_crashed, *_crashCall; BOOL _ended; }
 - (void)viewDidLoad {
     [super viewDidLoad]; self.title = @"Samae Native"; self.view.backgroundColor = UIColor.systemBackgroundColor;
     _tv = [[UITextView alloc] initWithFrame:self.view.bounds]; _tv.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-    _tv.editable = NO; _tv.font = [UIFont monospacedSystemFontOfSize:10 weight:UIFontWeightRegular]; [self.view addSubview:_tv];
+    _tv.editable = NO; _tv.delegate = self; _tv.font = [UIFont monospacedSystemFontOfSize:10 weight:UIFontWeightRegular]; [self.view addSubview:_tv];
     self.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:@"gearshape"] style:UIBarButtonItemStylePlain target:self action:@selector(openSettings)];
     self.navigationItem.leftBarButtonItem.accessibilityLabel = T(@"Settings");
     self.navigationItem.rightBarButtonItems = @[
@@ -101,6 +115,7 @@ static void set_pref(NSString *key, BOOL on) { [NSUserDefaults.standardUserDefau
         [[UIBarButtonItem alloc] initWithTitle:T(@"Respring") style:UIBarButtonItemStylePlain target:self action:@selector(respring)],
         [[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:@"square.and.arrow.up"] style:UIBarButtonItemStylePlain target:self action:@selector(shareLog:)],
         [[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:@"trash"] style:UIBarButtonItemStylePlain target:self action:@selector(clean)] ];
+    self.navigationItem.rightBarButtonItems[2].accessibilityLabel = T(@"Share the log"); self.navigationItem.rightBarButtonItems[3].accessibilityLabel = T(@"Clean up");
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(refresh) name:AppLogDidChange object:nil];
     // A suspended app cannot answer hooks and SpringBoard's main thread would hang in the next hooked call: without a
     // keep-alive assertion the hooks leave when the app goes to the background and come back with it.
@@ -111,6 +126,7 @@ static void set_pref(NSString *key, BOOL on) { [NSUserDefaults.standardUserDefau
     NSArray *args = NSProcessInfo.processInfo.arguments;
     { extern const void *_dyld_get_shared_cache_range(size_t *length); size_t len = 0; const void *b = _dyld_get_shared_cache_range(&len);
       rl_log(@"[INJ] Samae Native %@, this app's shared cache: 0x%llx (slide 0x%llx, %zu MB)", SAMAENATIVE_RUNTIME_VERSION, (uint64_t)b, (uint64_t)b - 0x180000000ull, len >> 20); }
+    log_device();
     { extern int g_local_handoff; g_local_handoff = [args containsObject:@"handoff"]; }
     { extern int g_pump_loop; g_pump_loop = [args containsObject:@"pumploop"]; }
     if ([args containsObject:@"local"]) dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{      // loopback: everything inside this app
@@ -123,16 +139,38 @@ static void set_pref(NSString *key, BOOL on) { [NSUserDefaults.standardUserDefau
     // Inject on launch: only when the user asked for it, the app was opened normally (not by a launch argument), and the
     // last run did not end during or right after an injection - otherwise a tweak that takes SpringBoard down would do it
     // again before the user can turn it off.
+    NSString *who = nil, *what = nil;
+    if (last_call_open([NSSearchPathForDirectoriesInDomains(NSLibraryDirectory, NSUserDomainMask, YES).firstObject stringByAppendingPathComponent:@"last_call"], &who, &what)) {
+        rl_log(@"[JS %@] SpringBoard ended in the last run while this tweak was calling %@", who, what); _crashed = who; _crashCall = what; }
+    // (when this app outlives SpringBoard: the next time it is opened)
+    [NSNotificationCenter.defaultCenter addObserverForName:LastCallEnded object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) {
+        self->_ended = YES; self->_crashed = n.userInfo[@"who"]; self->_crashCall = n.userInfo[@"what"]; [self showCrash]; }];
+    [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(showCrash) name:UIApplicationDidBecomeActiveNotification object:nil];
     BOOL byArgs = [args containsObject:@"inject"] || [args containsObject:@"local"] || [args containsObject:@"ktest"] || [args containsObject:@"respring"];
     if (!g_rl_ready && pref_on(kInjectOnLaunch) && !byArgs) {
-        if (pref_on(kUnsettled)) app_log("[INJ] inject on launch skipped: the last run ended during or just after an injection");
+        if (_crashed) app_log("[INJ] inject on launch skipped: SpringBoard ended during a call of a tweak");
+        else if (pref_on(kUnsettled)) app_log("[INJ] inject on launch skipped: the last run ended during or just after an injection");
         else dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), dispatch_get_main_queue(), ^{ [self inject]; });
     }
 }
+- (void)viewDidAppear:(BOOL)animated { [super viewDidAppear:animated]; [self showCrash]; }
+- (void)showCrash {         // once, when the user looks at this page
+    NSString *identifier = _crashed; if (!identifier || !self.view.window || self.presentedViewController || UIApplication.sharedApplication.applicationState != UIApplicationStateActive) return;
+    _crashed = nil; if (_ended) { _ended = NO; last_call_clear(); }
+    NSDictionary *p = sources_installed_package(identifier); NSString *name = [p[@"name"] isKindOfClass:NSString.class] ? p[@"name"] : identifier;
+    [self alert:T(@"SpringBoard crashed") text:[NSString stringWithFormat:T(@"It happened while %@ was calling “%@”. That tweak may be the cause."), name, _crashCall]
+         action:rl_tweak_on(identifier) ? [UIAlertAction actionWithTitle:T(@"Turn off this tweak") style:UIAlertActionStyleDefault handler:^(UIAlertAction *x) { rl_tweak_set(identifier, NO); }] : nil];
+}
 - (void)openSettings { [self.navigationController pushViewController:[SamaeRuntimeSettingsViewController new] animated:YES]; }
-- (void)refresh { NSString *t = app_log_text(); if (t.length > 60000) t = [t substringFromIndex:t.length - 60000]; _tv.text = t; [_tv scrollRangeToVisible:NSMakeRange(_tv.text.length, 0)]; }
+- (void)scrollViewWillBeginDragging:(UIScrollView *)v { self.reading = YES; }
+- (void)scrollViewDidScrollToTop:(UIScrollView *)v { self.reading = YES; }
+- (void)scrollViewDidEndDragging:(UIScrollView *)v willDecelerate:(BOOL)more { if (!more) [self scrollViewDidEndDecelerating:v]; }
+- (void)scrollViewDidEndDecelerating:(UIScrollView *)v {        // back at the end: new lines show again
+    if (v.contentOffset.y + v.bounds.size.height - v.adjustedContentInset.bottom < v.contentSize.height - 30) return; self.reading = NO; [self refresh]; }
+- (void)viewDidDisappear:(BOOL)animated { [super viewDidDisappear:animated]; self.reading = NO; [self refresh]; }
+- (void)refresh { if (self.reading) return; NSString *t = app_log_text(); if (t.length > 60000) t = [t substringFromIndex:t.length - 60000]; _tv.text = t; [_tv scrollRangeToVisible:NSMakeRange(_tv.text.length, 0)]; }
 // (the respring can take the app down before the system has written a setting changed a moment ago)
-- (void)respring { set_pref(kUnsettled, NO); respring_present(self); }
+- (void)respring { set_pref(kUnsettled, NO); last_call_stop((int)g_inj_sbpid); respring_present(self); }
 - (void)alert:(NSString *)title text:(NSString *)text action:(UIAlertAction *)action {
     UIAlertController *a = [UIAlertController alertControllerWithTitle:title message:text preferredStyle:UIAlertControllerStyleAlert];
     if (action) [a addAction:action]; [a addAction:[UIAlertAction actionWithTitle:action ? T(@"Cancel") : T(@"OK") style:UIAlertActionStyleCancel handler:nil]]; [self presentViewController:a animated:YES completion:nil];
@@ -151,6 +189,7 @@ static void set_pref(NSString *key, BOOL on) { [NSUserDefaults.standardUserDefau
 - (void)inject {
     // A second injection into a SpringBoard whose main thread already waits on this app's hooks borrows that very
     // thread again and stops it for good: the phone freezes. Once per run of the app is all it takes.
+    if (g_rl_ready && !inj_target_alive()) { [self alert:T(@"Inject") text:T(@"SpringBoard has restarted, so the tweaks have stopped. Close this app, open it again and tap Inject.") action:nil]; return; }
     if (g_rl_ready) {
         UIAlertController *a = [UIAlertController alertControllerWithTitle:T(@"Already injected") message:T(@"The tweaks are running. To start other tweaks, close this app, open it again and tap Inject.") preferredStyle:UIAlertControllerStyleAlert];
         [a addAction:[UIAlertAction actionWithTitle:T(@"OK") style:UIAlertActionStyleCancel handler:nil]]; [self presentViewController:a animated:YES completion:nil]; return;

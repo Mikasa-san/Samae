@@ -2,21 +2,23 @@ Samae Native Runtime - JinSB credit
 ===================================
 
 Source: https://github.com/34306/jinsb
-Runtime version: 2.3.2
-Tag: 2.3.2 (f1e25e5ee4fb78f3885a9bccd2a8663400762269)
-Reviewed through main: f1e25e5ee4fb78f3885a9bccd2a8663400762269
+Runtime version: 2.6.0
+Tag: 2.6.0 (388ee8c595b944d7ebfc4193faa67a1845eb02a7)
+Reviewed through main: b16602c7676d11844294d4faa86569b48383a4fe
+Prior baseline: tag 2.3.2 (f1e25e5ee4fb78f3885a9bccd2a8663400762269), reviewed through main f1e25e5ee4fb78f3885a9bccd2a8663400762269
 Prior baseline: tag 2.1.2 (d3cc88e297a71fb51b4ffc5b0598dc52fc951335), reviewed through main e5b08a5b7e52368f196d3ebe6562ae5fcfd608a0
 Prior baseline: tag 2.0 (83559cc1d66def7ddd465d0cb57798d9bd9bd337)
 Author: 34306 (Little 34306)
 
-Samae uses JinSB 2.3.2's native hook runtime (Inject, Pump, Hook, Bridge,
+Samae uses JinSB 2.6.0's native hook runtime (Inject, Pump, Hook, Bridge,
 TweakRT, RLtweak, the call-pump support and its UI), its app-target engine
 (AppEngine, AppInject and AppsUI) and its native tweaks (MilkyWay, Atria,
 DuoMirror, Dock5, 2nd, NetHUD, RealActionButton, ClipLog, Themes, Fonts and
-KeyboardStyle). Samae also uses JinSB's source format,
+KeyboardStyle), including LastCall's app-side crash record. Samae also uses
+JinSB's source format,
 source template and built-in JavaScript tweaks (ClearDock, LabelFade,
 NoPageDots, Facebook Plus Lite, YouTube Lite, X Lite and TikTok Lite). These
-are included after the user confirmed permission from the author. Upstream through 2.3.2 declares no explicit licence for the runtime, MilkyWay, DuoMirror,
+are included after the user confirmed permission from the author. Upstream through 2.6.0 declares no explicit licence for the runtime, MilkyWay, DuoMirror,
 NetHUD, 2nd, Dock5, RealActionButton, ClipLog, Themes, Fonts, KeyboardStyle, the source format or the JavaScript source; this copy is
 included on that stated permission and is not a claim that those parts are GPL.
 The derived app tweaks keep the credits and licences stated in their
@@ -34,6 +36,11 @@ Not copied from JinSB:
   own existing Cylinder implementation, scripts and Lua runtime.
 - libgrabkernel2 and partial; Samae's Terminus tree already carries its own
   copies under their MIT licences.
+- The "tweaks stay when jinsb is closed" persistence: KeepRunning/KeepRules,
+  Resident, resident.js, stay.json and the per-tweak stay.js scripts. Samae's
+  native mode is explicitly process-scoped; hooks and scripts end with Samae,
+  and its termination cleanup must release the kernel session and remove the
+  hooks.
 
 Bundled upstream licence:
 - Atria: GPL-3.0 (runtime/Tweaks/Atria/LICENSE).
@@ -55,6 +62,13 @@ Local changes for Samae:
   KeyboardStyle from `On My iPhone > Samae > Keyboard`; JinSB's kernelcache
   refetch is not copied because Samae's Terminus engine downloads the exact
   kernelcache before opening a session.
+- Sources are HTTPS-only, use `samae://default`, keep the Samae migration of
+  the old default-source identifiers, and the source browser used from Samae's
+  unified Sources screen is read-only. Source search, update-all, waiting
+  notices and the 64 MB source index are otherwise JinSB 2.6.0's.
+- LastCall is compiled without its Resident stay-record functions; crash
+  records are written only for scripts running in Samae's own JavaScript
+  engine.
 - JinSB's standalone app-wide inject-on-launch and background Shortcuts
   action are not built. Samae Native mode is an explicit per-run choice; the
   runtime's Settings screen offers inject-when-runtime-opens instead.

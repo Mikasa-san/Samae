@@ -6,10 +6,11 @@
 #import "Script.h"
 #import "AppInject.h"
 #import <CommonCrypto/CommonDigest.h>
+#include <sys/stat.h>
 
 NSString *const SourcesChanged = @"SourcesChanged";
 NSString *const kDefaultSourceURL = @"samae://default";
-static const NSUInteger kMaxIndex = 8 * 1024 * 1024, kMaxPackage = 2 * 1024 * 1024;
+static const NSUInteger kMaxIndex = 64 * 1024 * 1024, kMaxPackage = 2 * 1024 * 1024;
 
 static NSString *folder(NSString *name) {
     NSString *base = [NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, YES).firstObject stringByAppendingPathComponent:@"sources"];
@@ -37,13 +38,12 @@ static NSURL *index_url(NSString *url) {
 }
 static NSString *cache_path(NSString *url) { return [folder(@"index") stringByAppendingPathComponent:[sha256([url dataUsingEncoding:NSUTF8StringEncoding]) stringByAppendingString:@".json"]]; }
 // What a fetched repo.json gives a source record. NO = not a source.
-static BOOL apply_index(NSMutableDictionary *source, NSData *data) {
-    NSDictionary *j = data ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
+static BOOL apply_index(NSMutableDictionary *source, NSDictionary *j) {
     if (![j isKindOfClass:NSDictionary.class] || ![j[@"packages"] isKindOfClass:NSArray.class]) return NO;
     NSMutableArray *packages = [NSMutableArray array];
     for (NSDictionary *p in j[@"packages"]) {
         if (![p isKindOfClass:NSDictionary.class] || !valid_id(text(p[@"id"])) || !text(p[@"version"])) continue;
-        NSMutableDictionary *m = [p mutableCopy]; m[@"source"] = source[@"url"]; m[@"name"] = text(p[@"name"]) ?: p[@"id"]; m[@"version"] = text(p[@"version"]);
+        NSMutableDictionary *m = [p mutableCopy]; m[@"id"] = text(p[@"id"]); m[@"source"] = source[@"url"]; m[@"name"] = text(p[@"name"]) ?: m[@"id"]; m[@"version"] = text(p[@"version"]);
         [packages addObject:m];
     }
     source[@"name"] = text(j[@"name"]) ?: source[@"url"]; source[@"description"] = text(j[@"description"]) ?: @"";
@@ -51,6 +51,7 @@ static BOOL apply_index(NSMutableDictionary *source, NSData *data) {
     source[@"packages"] = packages;
     return YES;
 }
+static id json(NSData *data, NSString **why) { NSError *e = nil; id j = data ? [NSJSONSerialization JSONObjectWithData:data options:0 error:&e] : nil; if (why) *why = e.userInfo[NSDebugDescriptionErrorKey] ?: e.localizedDescription; return j; }
 static void save_list(void) {
     NSMutableArray *urls = [NSMutableArray array]; @synchronized (gLock) { for (NSDictionary *s in gSources) if (![s[@"url"] isEqualToString:kDefaultSourceURL]) [urls addObject:s[@"url"]]; }
     [NSUserDefaults.standardUserDefaults setObject:urls forKey:@"sources"];
@@ -104,12 +105,12 @@ static void load(void) {
         gLock = [NSObject new]; gSources = [NSMutableArray array];
         migrate_old_default_source();
         NSMutableDictionary *own = [@{ @"url": kDefaultSourceURL, @"name": @"Samae", @"packages": @[] } mutableCopy];
-        apply_index(own, [NSData dataWithContentsOfFile:[samaeNativeResourceBundle() pathForResource:@"default_source" ofType:@"json"] ?: @""]);
+        apply_index(own, json([NSData dataWithContentsOfFile:[samaeNativeResourceBundle() pathForResource:@"default_source" ofType:@"json"] ?: @""], NULL));
         [gSources addObject:own];
         for (NSString *url in [NSUserDefaults.standardUserDefaults arrayForKey:@"sources"]) {
             if (![url isKindOfClass:NSString.class]) continue;
             NSMutableDictionary *s = [@{ @"url": url, @"name": url, @"packages": @[] } mutableCopy];
-            apply_index(s, [NSData dataWithContentsOfFile:cache_path(url)]);        // what the last fetch gave
+            apply_index(s, json([NSData dataWithContentsOfFile:cache_path(url)], NULL));        // what the last fetch gave
             [gSources addObject:s];
         }
     });
@@ -136,11 +137,15 @@ static void get(NSURL *url, NSUInteger limit, void (^done)(NSData *data, NSStrin
 static void fetch(NSString *url, void (^done)(void)) {
     if ([url isEqualToString:kDefaultSourceURL]) { if (done) done(); return; }
     get(index_url(url), kMaxIndex, ^(NSData *data, NSString *error) {
+        NSString *why = nil; id index = json(data, &why); BOOL good = NO;         // (read before the lock is taken: a long list takes its time, and the pages wait for the lock)
+        const char *b = data.bytes; NSUInteger i = 0; while (i < data.length && strchr(" \t\r\n", b[i])) i++; BOOL mistake = data && !index && i < data.length && b[i] == '{';       // meant as a list, but with an error in it
         @synchronized (gLock) {
             for (NSMutableDictionary *s in gSources) { if (![s[@"url"] isEqualToString:url]) continue;
-                if (data && apply_index(s, data)) { [s removeObjectForKey:@"error"]; s[@"fetched"] = NSDate.date; [data writeToFile:cache_path(url) atomically:YES]; }
+                if (data && apply_index(s, index)) { [s removeObjectForKey:@"error"]; s[@"fetched"] = NSDate.date; good = YES; }
+                else if (mistake) s[@"error"] = [NSString stringWithFormat:T(@"its repo.json has a mistake: %@"), why];
                 else s[@"error"] = !error || [error hasSuffix:@" 404"] ? T(@"not a Samae source (Cydia and Sileo repos do not work here)") : error; }
         }
+        if (good) [data writeToFile:cache_path(url) atomically:YES];
         changed(); if (done) done();
     });
 }
@@ -149,7 +154,7 @@ NSString *sources_add(NSString *url) {
     if (url.length && ![url containsString:@"://"]) url = [@"https://" stringByAppendingString:url];
     NSURL *u = [NSURL URLWithString:url];
     if (!u.host.length || ![u.scheme isEqualToString:@"https"]) return T(@"Sources must use HTTPS.");
-    @synchronized (gLock) { for (NSDictionary *s in gSources) if ([s[@"url"] isEqualToString:url]) return T(@"That source is already in the list.");
+    @synchronized (gLock) { for (NSDictionary *s in gSources) if ([index_url(s[@"url"]) isEqual:index_url(url)]) return T(@"That source is already in the list.");
         [gSources addObject:[@{ @"url": url, @"name": u.host, @"packages": @[] } mutableCopy]]; }
     save_list(); changed(); fetch(url, nil);
     return nil;
@@ -170,8 +175,14 @@ NSComparisonResult sources_compare_versions(NSString *a, NSString *b);
 static NSString *installed_path(NSString *identifier) { return [folder(@"installed") stringByAppendingPathComponent:[identifier stringByAppendingString:@".json"]]; }
 NSDictionary *sources_installed_package(NSString *identifier) {
     if (!valid_id(identifier)) return nil;
-    NSData *d = [NSData dataWithContentsOfFile:installed_path(identifier)]; NSDictionary *p = d ? [NSJSONSerialization JSONObjectWithData:d options:0 error:nil] : nil;
-    return [p isKindOfClass:NSDictionary.class] && [text(p[@"id"]) isEqualToString:identifier] && text(p[@"script"]) ? p : nil;
+    // Every row of every list asks: the file is read again only when it has changed.
+    static NSMutableDictionary<NSString *, NSArray *> *known; static dispatch_once_t once; dispatch_once(&once, ^{ known = [NSMutableDictionary dictionary]; });
+    struct stat st; if (stat(installed_path(identifier).fileSystemRepresentation, &st)) { @synchronized (known) { [known removeObjectForKey:identifier]; } return nil; }
+    NSString *stamp = [NSString stringWithFormat:@"%lld.%ld.%llu", (long long)st.st_mtimespec.tv_sec, st.st_mtimespec.tv_nsec, (unsigned long long)st.st_ino];
+    @synchronized (known) { NSArray *k = known[identifier]; if ([k[0] isEqual:stamp]) return k[1]; }
+    NSDictionary *p = json([NSData dataWithContentsOfFile:installed_path(identifier)], NULL);
+    if (![p isKindOfClass:NSDictionary.class] || ![text(p[@"id"]) isEqualToString:identifier] || !text(p[@"script"])) return nil;
+    @synchronized (known) { known[identifier] = @[stamp, p]; } return p;
 }
 // The tweaks for apps that come with Samae are there from the start: they do nothing until the user injects that app.
 // One that the user removed stays away; one that is there gets the version of this Samae.
@@ -203,6 +214,30 @@ NSDictionary *sources_available_package(NSString *identifier) {
         if ([p[@"id"] isEqualToString:identifier] && (!best || sources_compare_versions(p[@"version"], best[@"version"]) == NSOrderedDescending)) best = p;
     return best;
 }
+static BOOL found(NSString *in, NSArray<NSString *> *words) { for (NSString *w in words) if (w.length && ![in localizedStandardContainsString:w]) return NO; return YES; }
+BOOL sources_match(NSString *in, NSString *query) { return found(in, [query componentsSeparatedByCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet]); }
+NSString *sources_words(NSDictionary *p) { NSMutableArray *a = [NSMutableArray array]; for (NSString *k in @[@"name", @"id", @"author", @"section", @"description"]) if (text(p[k]).length) [a addObject:text(p[k])]; return [a componentsJoinedByString:@"\n"]; }
+NSArray<NSDictionary *> *sources_search(NSString *query, NSString *url) {
+    NSMutableArray *named = [NSMutableArray array], *others = [NSMutableArray array];
+    for (NSDictionary *s in sources_all()) { if (url && ![s[@"url"] isEqual:url]) continue;
+        for (NSDictionary *p in s[@"packages"]) if (sources_match(p[@"name"], query)) [named addObject:p]; else if (sources_match(sources_words(p), query)) [others addObject:p]; }
+    for (NSMutableArray *a in @[named, others]) [a sortUsingComparator:^NSComparisonResult(NSDictionary *x, NSDictionary *y) { return [x[@"name"] localizedCaseInsensitiveCompare:y[@"name"]]; }];
+    return [named arrayByAddingObjectsFromArray:others];
+}
+NSArray<NSDictionary *> *sources_updates(void) {
+    NSMutableArray *a = [NSMutableArray array]; NSArray *all = sources_all();
+    for (NSDictionary *have in sources_installed()) for (NSDictionary *s in all) { if (![s[@"url"] isEqual:have[@"source"]]) continue;       // (another source may use the same identifier for something else)
+        NSDictionary *best = nil; for (NSDictionary *p in s[@"packages"]) if ([p[@"id"] isEqual:have[@"id"]] && rl_device_fits(text(p[@"only"])) && sources_compare_versions(p[@"version"], best ? best[@"version"] : text(have[@"version"])) == NSOrderedDescending) best = p;
+        if (best) [a addObject:best]; }
+    return a;
+}
+static void update_next(NSArray<NSDictionary *> *left, NSString *first, void (^done)(NSString *)) {
+    if (!left.count) { if (done) done(first); return; }
+    sources_install(left[0], ^(NSString *error) { update_next([left subarrayWithRange:NSMakeRange(1, left.count - 1)], first ?: (error ? [NSString stringWithFormat:@"%@: %@", left[0][@"name"], error] : nil), done); });
+}
+void sources_update_all(void (^done)(NSString *error)) { update_next(sources_updates(), nil, done); }
+static NSMutableOrderedSet<NSString *> *waiting(void) { static NSMutableOrderedSet *s; static dispatch_once_t once; dispatch_once(&once, ^{ s = [NSMutableOrderedSet orderedSet]; }); return s; }
+NSArray<NSString *> *sources_waiting(void) { NSMutableOrderedSet *w = waiting(); @synchronized (w) { return [w.array copy]; } }
 void sources_install(NSDictionary *package, void (^done)(NSString *error)) {
     NSString *identifier = text(package[@"id"]); void (^finish)(NSString *) = ^(NSString *error) { changed(); dispatch_async(dispatch_get_main_queue(), ^{ if (done) done(error); }); };
     if (!valid_id(identifier)) { finish(T(@"The package has no usable identifier.")); return; }
@@ -211,10 +246,12 @@ void sources_install(NSDictionary *package, void (^done)(NSString *error)) {
         if (![file isKindOfClass:NSDictionary.class] || !text(file[@"script"]).length) { finish(T(@"The package has no script.")); return; }
         if (text(file[@"id"]) && ![text(file[@"id"]) isEqualToString:identifier]) { finish(T(@"The package file is for another tweak.")); return; }
         NSMutableDictionary *m = [package mutableCopy]; [m addEntriesFromDictionary:file]; m[@"id"] = identifier; m[@"installed"] = @(NSDate.date.timeIntervalSince1970);
+        NSDictionary *have = sources_installed_package(identifier); BOOL old = tweak_script_is_loaded(identifier) && ![text(have[@"version"]) isEqualToString:text(m[@"version"])];
         // the icon stays with the package, so that it shows without its source
         NSData *json = [NSJSONSerialization dataWithJSONObject:m options:0 error:nil];
         if (!json || ![json writeToFile:installed_path(identifier) atomically:YES]) { finish(T(@"The package could not be saved.")); return; }
-        rl_tweak_set(identifier, YES); rl_log(@"[SOURCES] installed %@ %@", identifier, m[@"version"]);
+        rl_tweak_set(identifier, YES); rl_log(@"[SOURCES] installed %@ %@%@", identifier, m[@"version"], old ? @" (the old version runs until Samae is closed)" : @"");
+        if (old) { NSMutableOrderedSet *w = waiting(); @synchronized (w) { [w addObject:identifier]; } }
         if (g_rl_ready) dispatch_async(rl_tweak_queue(), ^{ if (!tweak_script_is_running(identifier)) tweak_script_set_active(identifier, YES); });
         finish(nil);
     };
@@ -233,21 +270,24 @@ void sources_uninstall(NSString *identifier) {
     if (!valid_id(identifier)) return;
     tweak_script_set_active(identifier, NO);
     [NSFileManager.defaultManager removeItemAtPath:installed_path(identifier) error:nil];
+    NSMutableOrderedSet *w = waiting(); @synchronized (w) { [w removeObject:identifier]; }
     rl_log(@"[SOURCES] removed %@", identifier); changed();
 }
 
 // ---------------- icons ----------------
 void sources_icon(NSDictionary *item, void (^done)(UIImage *)) {
-    static NSCache *cache; static dispatch_once_t once; dispatch_once(&once, ^{ cache = [NSCache new]; });
+    static NSCache *cache; static NSMutableSet *none; static dispatch_once_t once; dispatch_once(&once, ^{ cache = [NSCache new]; none = [NSMutableSet set]; });
     NSString *inl = text(item[@"iconData"]), *icon = text(item[@"icon"]), *source = text(item[@"source"]) ?: text(item[@"url"]);
-    NSString *key = inl.length ? sha256([inl dataUsingEncoding:NSUTF8StringEncoding]) : [NSString stringWithFormat:@"%@|%@", source, icon];
+    NSString *key = inl.length ? inl : [NSString stringWithFormat:@"%@|%@", source, icon];
     UIImage *hit = [cache objectForKey:key]; if (hit) { done(hit); return; }
-    void (^give)(NSData *) = ^(NSData *d) { UIImage *image = d.length && d.length < 4 * 1024 * 1024 ? [UIImage imageWithData:d] : nil; if (image) [cache setObject:image forKey:key];
+    void (^give)(NSData *) = ^(NSData *d) { UIImage *image = d.length && d.length < 4 * 1024 * 1024 ? [UIImage imageWithData:d] : nil;
+        CGFloat most = image ? MAX(image.size.width, image.size.height) * image.scale : 0; if (most > 180) image = [image imageByPreparingThumbnailOfSize:CGSizeMake(image.size.width * image.scale * 180 / most, image.size.height * image.scale * 180 / most)] ?: image;       // (a row shows 52 pt)
+        if (image) [cache setObject:image forKey:key];
         dispatch_async(dispatch_get_main_queue(), ^{ done(image); }); };
-    if (inl.length) { give([[NSData alloc] initWithBase64EncodedString:inl options:NSDataBase64DecodingIgnoreUnknownCharacters]); return; }
+    if (inl.length) { dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{ give([[NSData alloc] initWithBase64EncodedString:inl options:NSDataBase64DecodingIgnoreUnknownCharacters]); }); return; }
     NSURL *base = source ? index_url(source) : nil, *url = icon.length && base ? [NSURL URLWithString:icon relativeToURL:base] : nil;
-    if (!url) { done(nil); return; }
-    get(url.absoluteURL, 4 * 1024 * 1024, ^(NSData *data, NSString *error) { give(data); });
+    if (!url) { done(nil); return; } @synchronized (none) { if ([none containsObject:key]) { done(nil); return; } }        // (it is not there: asked once in a run)
+    get(url.absoluteURL, 4 * 1024 * 1024, ^(NSData *data, NSString *error) { if ([error hasSuffix:@" 404"]) @synchronized (none) { [none addObject:key]; } give(data); });
 }
 
 // ---------------- settings ----------------

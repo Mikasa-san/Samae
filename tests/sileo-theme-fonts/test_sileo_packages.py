@@ -176,9 +176,10 @@ previous_port = next(v for v in changelog_json["versions"] if v["version"] == "3
 snowboard = next(v for v in changelog_json["versions"] if v["version"] == "3.9.6")
 release_397 = next(v for v in changelog_json["versions"] if v["version"] == "3.9.7")
 release_398 = next(v for v in changelog_json["versions"] if v["version"] == "3.9.8")
-check(latest["version"] == "3.9.9"
-      and "Cylinder" in json.dumps(latest, ensure_ascii=False)
-      and "Terminus" in json.dumps(latest, ensure_ascii=False)
+check(latest["version"] == "3.9.10"
+      and "Stop Terminus" in json.dumps(latest, ensure_ascii=False)
+      and "JinSB 2.6.0" in json.dumps(latest, ensure_ascii=False)
+      and "Beta 12" in json.dumps(latest, ensure_ascii=False)
       and "F0nt-Store" in json.dumps(release_398, ensure_ascii=False)
       and "F0nt" in json.dumps(release_398, ensure_ascii=False)
       and "Sources" in json.dumps(release_397, ensure_ascii=False)
@@ -187,14 +188,14 @@ check(latest["version"] == "3.9.9"
       and sileo["version"] == "3.9.4"
       and "Sileo" in json.dumps(sileo, ensure_ascii=False)
       and "3.9.4 (39)" in sileo["notes"] and sileo["items"],
-      "in-app release notes list 3.9.9 Cylinder/Terminus, keep the 3.9.8 F0nt, 3.9.7 Sources, 3.9.6 SnowBoard and 3.9.5 Terminus notes, and still list the 3.9.4 Sileo/package features")
-check('MARKETING_VERSION: "3.9.9"' in project
-      and 'CURRENT_PROJECT_VERSION: "44"' in project,
-      "project version is 3.9.9 (44)")
-check("## 3.9.9" in text(ROOT / "CHANGELOG.md")
-      and "source-3.9.9-blue" in text(ROOT / "README.md")
-      and "What’s new in 3.9.9" in text(ROOT / "README.md"),
-      "source release metadata is 3.9.9 (44)")
+      "in-app release notes list 3.9.10 Stop Terminus/JinSB/Beta 12, keep the 3.9.8 F0nt, 3.9.7 Sources, 3.9.6 SnowBoard and 3.9.5 Terminus notes, and still list the 3.9.4 Sileo/package features")
+check('MARKETING_VERSION: "3.9.10"' in project
+      and 'CURRENT_PROJECT_VERSION: "45"' in project,
+      "project version is 3.9.10 (45)")
+check("## 3.9.10" in text(ROOT / "CHANGELOG.md")
+      and "source-3.9.10-blue" in text(ROOT / "README.md")
+      and "What’s new in 3.9.10" in text(ROOT / "README.md"),
+      "source release metadata is 3.9.10 (45)")
 check((ROOT / "docs/sileo-packages.md").is_file()
       and "zstd" in text(ROOT / "docs/sileo-packages.md")
       and "Documents/Themes" in text(ROOT / "docs/sileo-packages.md"),

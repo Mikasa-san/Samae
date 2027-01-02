@@ -12,6 +12,7 @@
 
 #import <Foundation/Foundation.h>
 #import <sys/types.h>
+#import "Tweaks/SamaeTerminusCircleIcons.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -107,6 +108,10 @@ FOUNDATION_EXPORT BOOL SamaeTerminusApplyFloatingDock(
 FOUNDATION_EXPORT BOOL SamaeTerminusApplyFloatingDockWithOptions(
     BOOL enable, long recentsCount, BOOL showRecents, BOOL showLibrary,
     BOOL optionsEnabled, NSString * _Nullable * _Nullable error);
+/// Sets the iPad Dock's distance from the bottom of the screen, in points.
+/// The Dock must already be set up in the current SpringBoard session.
+FOUNDATION_EXPORT BOOL SamaeTerminusSetIPadDockDistance(
+    long points, NSString * _Nullable * _Nullable error);
 /// Applies or stops the recent-apps options without rebuilding the Dock.
 FOUNDATION_EXPORT BOOL SamaeTerminusApplyDockRecents(
     long recentsCount, BOOL showRecents, BOOL showLibrary,
@@ -229,15 +234,21 @@ FOUNDATION_EXPORT void SamaeTerminusStopLiveTweaks(void);
 FOUNDATION_EXPORT BOOL SamaeTerminusApplyOneShotTweaks(
     BOOL disableAppLibrary, BOOL disableIconFlyIn, BOOL hideNewAppDots,
     BOOL zeroWakeAnimation, BOOL zeroBacklightFade, BOOL doubleTapToLock,
-    BOOL hideDockBackground, BOOL hidePageDots, BOOL hidePageDotsEmpty,
-    BOOL disableTodayView, BOOL circleIconsEnabled, long circleIconsRoundness,
+    BOOL hideDockBackground, BOOL dockColorEnabled,
+    double dockColorRed, double dockColorGreen, double dockColorBlue,
+    double dockColorAlpha,
+    BOOL hidePageDots, BOOL hidePageDotsEmpty,
+    BOOL disableTodayView, BOOL spotlightDismiss,
+    BOOL circleIconsEnabled, long circleIconsRoundness,
+    unsigned circleIconsPlaces,
     BOOL dragCoefficientEnabled, double dragCoefficient,
     NSString * _Nullable * _Nullable error);
 
-/// Rounds Home Screen and Dock icons, in a SpringBoard session. Roundness is
-/// 60 to 100 percent; 100 is a full circle.
+/// Rounds icons in the selected places, in a SpringBoard session. Roundness is
+/// 60 to 100 percent; 100 is a full circle. `places` is a mask of
+/// SAMAETERMINUS_CIRCLE_ICONS_HOME/DOCK/FOLDERS/LIBRARY.
 FOUNDATION_EXPORT BOOL SamaeTerminusApplyCircleIcons(
-    long roundness, NSString * _Nullable * _Nullable error);
+    long roundness, unsigned places, NSString * _Nullable * _Nullable error);
 FOUNDATION_EXPORT BOOL SamaeTerminusStopCircleIcons(
     NSString * _Nullable * _Nullable error);
 
@@ -249,8 +260,15 @@ FOUNDATION_EXPORT BOOL SamaeTerminusIconLayoutBackupRestore(
     NSString * _Nullable * _Nullable error);
 FOUNDATION_EXPORT BOOL SamaeTerminusIconLayoutBackupRestorePrevious(
     NSString * _Nullable * _Nullable error);
+FOUNDATION_EXPORT BOOL SamaeTerminusIconLayoutBackupRestoreImported(
+    NSString * _Nullable * _Nullable error);
 FOUNDATION_EXPORT BOOL SamaeTerminusIconLayoutBackupStop(
     NSString * _Nullable * _Nullable error);
+// Export/import the saved layout as a file, outside SpringBoard.
+FOUNDATION_EXPORT NSData * _Nullable SamaeTerminusIconLayoutBackupRead(
+    NSString * _Nullable * _Nullable problem);
+FOUNDATION_EXPORT BOOL SamaeTerminusIconLayoutBackupImport(
+    NSData *data, NSString * _Nullable * _Nullable problem);
 
 /// Undoes every one-shot tweak that still has a journal entry in SpringBoard.
 FOUNDATION_EXPORT BOOL SamaeTerminusUndoOneShotTweaks(
@@ -263,6 +281,7 @@ FOUNDATION_EXPORT BOOL SamaeTerminusApplyLayoutExtras(
     double homeExtraTop, double homeExtraBottom,
     double dockExtraLeft, double dockExtraRight,
     double homeScale, double dockScale,
+    double homeBadgeScale, double dockBadgeScale,
     NSString * _Nullable * _Nullable error);
 FOUNDATION_EXPORT BOOL SamaeTerminusRestoreLayoutExtras(
     NSString * _Nullable * _Nullable error);

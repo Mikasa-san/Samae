@@ -705,8 +705,43 @@ static BOOL RCWriteMonotonicMax64(uint64_t address, uint64_t value,
     return NO;
 }
 
+/*
+ * Guard-field arming for repeated RemoteCall sessions.
+ * Derived from runtime-validated fork commit 75068024c9 (issues #28, #317).
+ *
+ * RCWriteMonotonicMax64 lowers to an exact store (krw_kwrite64_exact, both
+ * directly and through the worker's Max64 op) whenever the socket carrier is
+ * active; only the older max-store carriers depend on the destination qword
+ * not already exceeding the value being written. A prior session or a real
+ * SpringBoard guard can leave mach_exc_info populated (os_reason/type/code),
+ * making the H18 monotonic precondition fail on the next run even though an
+ * exact overwrite is safe.
+ *
+ * XNU's mach_exception_ast() bzeroes mach_exc_info when it consumes
+ * AST_MACH_EXCEPTION, and thread_ast_mach_exception() refuses to queue a new
+ * guard while mach_exc_info.code is nonzero. On the exact carriers restore
+ * the kernel-quiescent zero value instead of a stale nonzero snapshot so a
+ * later guard can still be delivered. The max-store carriers keep the old
+ * fail-closed monotonic contract and exact restore.
+ */
+static BOOL RCGuardPrepareSnapshot(BOOL exactWrites,
+                                   uint64_t originalMachInfo,
+                                   uint64_t originalCode,
+                                   uint64_t machInfo,
+                                   uint64_t guardCode,
+                                   uint64_t *restoreMachInfo,
+                                   uint64_t *restoreCode,
+                                   BOOL *monotonicOut) {
+    BOOL monotonic = machInfo > originalMachInfo && guardCode > originalCode;
+    if (monotonicOut) *monotonicOut = monotonic;
+    if (!monotonic && !exactWrites) return NO;
+    if (restoreMachInfo) *restoreMachInfo = exactWrites ? 0 : originalMachInfo;
+    if (restoreCode) *restoreCode = exactWrites ? 0 : originalCode;
+    return YES;
+}
+
 static BOOL RCQuiesceTransport(uint32_t timeoutMs, krw_log_block_t logger,
-                               NSError **error, NSString *phase) {
+                              NSError **error, NSString *phase) {
     RCLog(logger,
           @"RC DUO IO phase=transport-quiesce state=begin label=%@ timeout_ms=%u",
           phase, timeoutMs);
@@ -8260,6 +8295,7 @@ static BOOL RCAcquireTargetTaskPort(
     uint64_t deliverGuardWord = 0, machInfoAddress = 0;
     uint64_t codeAddress = 0, astWordAddress = 0;
     uint64_t originalMachInfo = 0, originalCode = 0;
+    uint64_t restoreMachInfo = 0, restoreCode = 0;
     uint64_t originalASTWord = 0, guardCode = 0, astWord = 0;
     uint64_t taskPortWordAddress = 0, originalTaskPortWord = 0;
     uint64_t policyWordAddress = 0, originalPolicyWord = 0;
@@ -8358,8 +8394,23 @@ static BOOL RCAcquireTargetTaskPort(
     unsigned astShift = (o->thread_ast & 7U) * 8U;
     uint64_t astBit = (uint64_t)RCASTGuard << astShift;
     astWord = originalASTWord | astBit;
-    if ((guard & 0xffff0000U) || (originalASTWord & astBit) ||
-        machInfo <= originalMachInfo || guardCode <= originalCode) {
+    if ((guard & 0xffff0000U) || (originalASTWord & astBit)) {
+        operationError = RCError(115,
+            @"SpringBoard guard snapshot was not safe to arm");
+        goto cleanup;
+    }
+    BOOL exactGuardWrites = krw_uses_socket_carrier();
+    BOOL guardMonotonic = NO;
+    BOOL guardSnapshotReady = RCGuardPrepareSnapshot(
+        exactGuardWrites, originalMachInfo, originalCode, machInfo, guardCode,
+        &restoreMachInfo, &restoreCode, &guardMonotonic);
+    RCLog(logger,
+        @"RC DUO TASK_PORT GUARD_SNAPSHOT ready=%d exact_writes=%d socket=%d monotonic=%d task=0x%016llx thread=0x%016llx info_addr=0x%016llx code_addr=0x%016llx original_info=0x%016llx original_code=0x%016llx restore_info=0x%016llx restore_code=0x%016llx target_info=0x%016llx target_code=0x%016llx",
+        guardSnapshotReady, exactGuardWrites, krw_uses_socket_carrier(),
+        guardMonotonic, targetTask, targetThread, machInfoAddress,
+        codeAddress, originalMachInfo, originalCode, restoreMachInfo,
+        restoreCode, machInfo, guardCode);
+    if (!guardSnapshotReady) {
         operationError = RCError(115,
             @"SpringBoard guard snapshot was not safe to arm");
         goto cleanup;
@@ -8434,7 +8485,7 @@ static BOOL RCAcquireTargetTaskPort(
             machInfoAddress, codeAddress,
         },
         .restoreValue = {
-            originalMachInfo, originalCode,
+            restoreMachInfo, restoreCode,
         },
     };
     if (!RCSetExceptionPortWithTRODance(
@@ -8631,9 +8682,9 @@ cleanup:
         (!messageReceived || messageReplied)) {
         BOOL restored = YES;
         if (guardFieldsPatched) {
-            restored = RCWrite64(machInfoAddress, originalMachInfo, NULL,
+            restored = RCWrite64(machInfoAddress, restoreMachInfo, NULL,
                                  @"task-port cleanup mach info") &&
-                RCWrite64(codeAddress, originalCode, NULL,
+                RCWrite64(codeAddress, restoreCode, NULL,
                           @"task-port cleanup code") && restored;
         }
         if (guardPatched) {
@@ -11217,6 +11268,7 @@ static RCDuoGeneralSessionState gRCDuoGeneral;
 static pthread_once_t gRCDuoGeneralInitOnce = PTHREAD_ONCE_INIT;
 static __strong krw_log_block_t gRCDuoGeneralLogger;
 static _Atomic uint64_t gRCDuoGeneralGeneration = 0;
+static _Atomic BOOL gRCDuoGeneralStartStalled;
 
 static void RCDuoGeneralInitOnce(void) {
     pthread_mutex_init(&gRCDuoGeneral.apiMutex, NULL);
@@ -11891,6 +11943,7 @@ static BOOL RCRunDuoRemoteCall(BOOL runOverlay, BOOL runFiveIcon,
     uint64_t originalActionsPointer = 0;
     uint64_t originalGuardWord = 0;
     uint64_t originalMachInfo = 0, originalCode = 0, originalASTWord = 0;
+    uint64_t restoreMachInfo = 0, restoreCode = 0;
     uint64_t guardWordAddress = 0, deliverGuardWord = 0;
     uint64_t machInfoAddress = 0, codeAddress = 0, astWordAddress = 0;
     uint64_t guardCode = 0, machInfo = RCOSReasonGuard;
@@ -12168,7 +12221,18 @@ static BOOL RCRunDuoRemoteCall(BOOL runOverlay, BOOL runFiveIcon,
             @"target thread already carried AST_GUARD");
         goto cleanup;
     }
-    if (machInfo <= originalMachInfo || guardCode <= originalCode) {
+    BOOL exactGuardWrites = krw_uses_socket_carrier();
+    BOOL guardMonotonic = NO;
+    BOOL guardSnapshotReady = RCGuardPrepareSnapshot(
+        exactGuardWrites, originalMachInfo, originalCode, machInfo, guardCode,
+        &restoreMachInfo, &restoreCode, &guardMonotonic);
+    RCLog(logger,
+        @"RC DUO GUARD_SNAPSHOT ready=%d exact_writes=%d socket=%d monotonic=%d task=0x%016llx thread=0x%016llx info_addr=0x%016llx code_addr=0x%016llx original_info=0x%016llx original_code=0x%016llx restore_info=0x%016llx restore_code=0x%016llx target_info=0x%016llx target_code=0x%016llx",
+        guardSnapshotReady, exactGuardWrites, krw_uses_socket_carrier(),
+        guardMonotonic, targetTask, targetThread, machInfoAddress,
+        codeAddress, originalMachInfo, originalCode, restoreMachInfo,
+        restoreCode, machInfo, guardCode);
+    if (!guardSnapshotReady) {
         operationError = RCError(67,
             @"guard exception fields were not monotonic on H18");
         goto cleanup;
@@ -12351,7 +12415,7 @@ static BOOL RCRunDuoRemoteCall(BOOL runOverlay, BOOL runFiveIcon,
         .triggerAddress = astWordAddress,
         .triggerValue = astWord,
         .restoreAddress = { machInfoAddress, codeAddress },
-        .restoreValue = { originalMachInfo, originalCode },
+        .restoreValue = { restoreMachInfo, restoreCode },
     };
     if (!RCSetExceptionPortWithTRODance(
             selfTask, targetTask, targetThread,
@@ -12665,9 +12729,9 @@ cleanup:
     if (!injectionPatched && guardFieldsPatched &&
         (targetParked || !actionsMayBeInstalled)) {
         BOOL fieldsRestored =
-            RCWrite64(machInfoAddress, originalMachInfo, NULL,
+            RCWrite64(machInfoAddress, restoreMachInfo, NULL,
                       @"cleanup mach_exc info") &&
-            RCWrite64(codeAddress, originalCode, NULL,
+            RCWrite64(codeAddress, restoreCode, NULL,
                       @"cleanup mach_exc code");
         if (fieldsRestored) guardFieldsPatched = NO;
     }
@@ -12866,6 +12930,7 @@ static void *RCDuoGeneralThreadMain(void *argument) {
         gRCDuoGeneral.failed = YES;
         RCDuoGeneralStoreErrorLocked(error ? (int)error.code : 194, error);
     }
+    atomic_store(&gRCDuoGeneralStartStalled, NO);
     gRCDuoGeneral.threadStarted = NO;
     gRCDuoGeneral.active = NO;
     gRCDuoGeneral.ready = NO;
@@ -12878,6 +12943,32 @@ static void *RCDuoGeneralThreadMain(void *argument) {
 BOOL krw_duo_general_session_start(krw_log_block_t logger,
                                    NSError **error) {
     return krw_duo_general_session_start_for_process("SpringBoard", logger, error);
+}
+
+enum {
+    kRCDuoGeneralStartTimeoutSeconds = 90,
+    kRCDuoGeneralStartLogIntervalSeconds = 15,
+    kRCDuoGeneralStopTimeoutSeconds = 20,
+};
+
+static BOOL RCDuoGeneralDeadlineAfterSeconds(time_t seconds,
+                                             struct timespec *out) {
+    struct timespec now = {0};
+    if (clock_gettime(CLOCK_REALTIME, &now) != 0) return NO;
+    *out = (struct timespec){ .tv_sec = now.tv_sec + seconds,
+                              .tv_nsec = now.tv_nsec };
+    return YES;
+}
+
+static BOOL RCDuoGeneralDeadlinePassed(const struct timespec *deadline) {
+    struct timespec now = {0};
+    if (clock_gettime(CLOCK_REALTIME, &now) != 0) return NO;
+    return now.tv_sec > deadline->tv_sec ||
+        (now.tv_sec == deadline->tv_sec && now.tv_nsec >= deadline->tv_nsec);
+}
+
+BOOL krw_duo_general_session_start_stalled(void) {
+    return atomic_load(&gRCDuoGeneralStartStalled);
 }
 
 BOOL krw_duo_general_session_start_for_process(const char *processName,
@@ -12927,8 +13018,61 @@ BOOL krw_duo_general_session_start_for_process(const char *processName,
             @"could not create the Duo general session thread");
         return NO;
     }
+    // Bounded wait: an unbounded cond_wait here held apiMutex forever when a
+    // second session stalled in worker/carrier I/O (issue #399), leaving
+    // force-quit as the only way out. Keep apiMutex released on timeout and do
+    // NOT join a thread that never reached ready; threadStarted stays YES until
+    // its thread main exits, preventing a concurrent second session thread.
+    struct timespec hardDeadline = {0};
+    BOOL haveDeadline = RCDuoGeneralDeadlineAfterSeconds(
+        kRCDuoGeneralStartTimeoutSeconds, &hardDeadline);
+    uint64_t waitStartNs = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
+    unsigned nextLogSeconds = kRCDuoGeneralStartLogIntervalSeconds;
+    BOOL timedOut = NO;
     while (!gRCDuoGeneral.ready && !gRCDuoGeneral.failed) {
-        pthread_cond_wait(&gRCDuoGeneral.cond, &gRCDuoGeneral.mutex);
+        if (!haveDeadline) {
+            pthread_cond_wait(&gRCDuoGeneral.cond, &gRCDuoGeneral.mutex);
+            continue;
+        }
+        struct timespec slice = {0};
+        RCDuoGeneralDeadlineAfterSeconds(kRCDuoGeneralStartLogIntervalSeconds,
+                                         &slice);
+        if (slice.tv_sec > hardDeadline.tv_sec ||
+            (slice.tv_sec == hardDeadline.tv_sec &&
+             slice.tv_nsec > hardDeadline.tv_nsec)) {
+            slice = hardDeadline;
+        }
+        pthread_cond_timedwait(&gRCDuoGeneral.cond, &gRCDuoGeneral.mutex,
+                               &slice);
+        if (gRCDuoGeneral.ready || gRCDuoGeneral.failed) break;
+        if (RCDuoGeneralDeadlinePassed(&hardDeadline)) {
+            timedOut = YES;
+            break;
+        }
+        uint64_t elapsedS = (clock_gettime_nsec_np(CLOCK_UPTIME_RAW) -
+                             waitStartNs) / NSEC_PER_SEC;
+        if (elapsedS >= nextLogSeconds) {
+            nextLogSeconds = (unsigned)elapsedS +
+                kRCDuoGeneralStartLogIntervalSeconds;
+            RCLog(logger, @"RC DUO START waiting for ready elapsed_s=%llu",
+                  (unsigned long long)elapsedS);
+        }
+    }
+    if (timedOut) {
+        gRCDuoGeneral.stop = YES;
+        gRCDuoGeneral.commandPending = NO;
+        atomic_store(&gRCDuoGeneralStartStalled, YES);
+        pthread_cond_broadcast(&gRCDuoGeneral.cond);
+        pthread_mutex_unlock(&gRCDuoGeneral.mutex);
+        gRCDuoGeneralLogger = nil;
+        pthread_mutex_unlock(&gRCDuoGeneral.apiMutex);
+        RCLog(logger, @"RC DUO START timeout=1 wait_s=%d reopen_required=1",
+              kRCDuoGeneralStartTimeoutSeconds);
+        if (error) *error = RCError(237, [NSString stringWithFormat:
+            @"Duo SpringBoard session did not become ready within %d s; "
+             "close Samae and open it again before retrying",
+             kRCDuoGeneralStartTimeoutSeconds]);
+        return NO;
     }
     BOOL success = gRCDuoGeneral.ready && !gRCDuoGeneral.failed;
     if (success) {
@@ -12967,16 +13111,37 @@ void krw_duo_general_session_stop(void) {
     }
     gRCDuoGeneral.stop = YES;
     pthread_cond_broadcast(&gRCDuoGeneral.cond);
+    struct timespec deadline = {0};
+    BOOL haveDeadline = RCDuoGeneralDeadlineAfterSeconds(
+        kRCDuoGeneralStopTimeoutSeconds, &deadline);
+    while (gRCDuoGeneral.threadStarted) {
+        if (!haveDeadline) {
+            pthread_cond_wait(&gRCDuoGeneral.cond, &gRCDuoGeneral.mutex);
+            continue;
+        }
+        pthread_cond_timedwait(&gRCDuoGeneral.cond, &gRCDuoGeneral.mutex,
+                               &deadline);
+        if (!gRCDuoGeneral.threadStarted) break;
+        if (RCDuoGeneralDeadlinePassed(&deadline)) break;
+    }
+    BOOL exited = !gRCDuoGeneral.threadStarted;
+    if (exited) {
+        gRCDuoGeneral.threadStarted = NO;
+        gRCDuoGeneral.active = NO;
+        gRCDuoGeneral.ready = NO;
+        gRCDuoGeneral.commandPending = NO;
+        gRCDuoGeneral.commandDone = YES;
+        pthread_cond_broadcast(&gRCDuoGeneral.cond);
+    } else {
+        // Thread did not exit within the budget: leave threadStarted set so
+        // no second session spawns over it, and require a fresh process.
+        atomic_store(&gRCDuoGeneralStartStalled, YES);
+    }
     pthread_mutex_unlock(&gRCDuoGeneral.mutex);
-    pthread_join(gRCDuoGeneral.thread, NULL);
-    pthread_mutex_lock(&gRCDuoGeneral.mutex);
-    gRCDuoGeneral.threadStarted = NO;
-    gRCDuoGeneral.active = NO;
-    gRCDuoGeneral.ready = NO;
-    gRCDuoGeneral.commandPending = NO;
-    gRCDuoGeneral.commandDone = YES;
-    pthread_cond_broadcast(&gRCDuoGeneral.cond);
-    pthread_mutex_unlock(&gRCDuoGeneral.mutex);
+    if (!exited) {
+        RCLog(gRCDuoGeneralLogger,
+              @"RC DUO STOP timeout=1 thread_still_running=1 reopen_required=1");
+    }
     gRCDuoGeneralLogger = nil;
     pthread_mutex_unlock(&gRCDuoGeneral.apiMutex);
 }

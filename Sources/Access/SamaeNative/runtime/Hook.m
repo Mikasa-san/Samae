@@ -729,7 +729,7 @@ static int install(int i) {
     char an[200]; snprintf(an, sizeof an, "rl_orig_%d_%s", i, h->sel); h->alias = rl_c("sel_registerName", 1, rl_cstr(an)); h->orig = rl_c("method_getImplementation", 1, m);
     if (h->gk < 0) h->gk = gate_alloc(i);
     if (!h->orig || !h->alias || h->gk < 0 || gate_set(h->gk, h->orig)) { rl_log(@"[HOOK] %s: could not be prepared - hook skipped", h->sel); return -1; }
-    rl_c("class_addMethod", 4, h->rcls, h->alias, h->orig, rtypes);
+    rl_c("class_replaceMethod", 4, h->rcls, h->alias, h->orig, rtypes);      // (an earlier run may have left that name: it stands for what was there then)
     h->fimp = g_pump_sign(g_st[h->gk].x); if (!h->fimp) return -1;
     h->installed = 1; rl_c("class_replaceMethod", 4, h->rcls, h->rsel, h->fimp, rtypes); h->rmethod = rl_c("class_getInstanceMethod", 2, h->rcls, h->rsel);
     rl_log(@"[HOOK] %c[%s %s] hooked (types %s)", h->meta ? '+' : '-', h->cname, h->sel, h->types); return 0;

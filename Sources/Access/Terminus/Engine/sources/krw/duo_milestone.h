@@ -206,6 +206,9 @@ FOUNDATION_EXPORT BOOL TerminusDuoCleanupRequiresReboot(void);
 FOUNDATION_EXPORT BOOL TerminusDuoCleanupReopenSuffices(void);
 FOUNDATION_EXPORT void krw_duo_general_session_stop(void);
 FOUNDATION_EXPORT BOOL krw_duo_general_session_active(void);
+/// YES after a general-session start timed out waiting for ready; the session
+/// thread may still be unwinding, so this process must be reopened first.
+FOUNDATION_EXPORT BOOL krw_duo_general_session_start_stalled(void);
 /// Why a general session ended by itself; None while it runs and after a
 /// normal stop. Reset when the next session starts.
 typedef NS_ENUM(int, KRWDuoSessionLoss) {

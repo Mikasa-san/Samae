@@ -22,8 +22,8 @@ def text(path):
 # ---------------------------------------------------------------------------
 # Version and the two new compiled tweaks
 # ---------------------------------------------------------------------------
-check('SAMAENATIVE_RUNTIME_VERSION @"2.3.2"' in text(RUNTIME / "SamaeNativeBundle.h"),
-      "the native runtime identifies as JinSB 2.3.2")
+check('SAMAENATIVE_RUNTIME_VERSION @"2.6.0"' in text(RUNTIME / "SamaeNativeBundle.h"),
+      "the native runtime identifies as JinSB 2.6.0")
 for name in ("Fonts.m", "KeyboardStyle.m"):
     check((RUNTIME / name).is_file(), f"JinSB 2.3.0 runtime file exists: {name}")
 for name in ("Fonts/Fonts_Tweak.s", "KeyboardStyle/KeyboardStyle_Tweak.s"):
@@ -75,28 +75,29 @@ check("Kernel.m" not in bridge and (RUNTIME / "SamaeNativeKernel.m").is_file(),
 # Notices, docs and release metadata
 # ---------------------------------------------------------------------------
 notice = text(NATIVE / "NOTICE-JinSB.txt")
-check("Runtime version: 2.3.2" in notice
-      and "Tag: 2.3.2 (f1e25e5ee4fb78f3885a9bccd2a8663400762269)" in notice
-      and "Reviewed through main: f1e25e5ee4fb78f3885a9bccd2a8663400762269" in notice
+check("Runtime version: 2.6.0" in notice
+      and "Tag: 2.6.0 (388ee8c595b944d7ebfc4193faa67a1845eb02a7)" in notice
+      and "Reviewed through main: b16602c7676d11844294d4faa86569b48383a4fe" in notice
+      and "Prior baseline: tag 2.3.2 (f1e25e5ee4fb78f3885a9bccd2a8663400762269)" in notice
       and "Prior baseline: tag 2.1.2 (d3cc88e297a71fb51b4ffc5b0598dc52fc951335)" in notice
       and "Prior baseline: tag 2.0 (83559cc1d66def7ddd465d0cb57798d9bd9bd337)" in notice,
-      "the JinSB notice records 2.3.2 and both prior baselines")
+      "the JinSB notice records 2.6.0 and the prior baselines")
 check("Fonts" in notice and "KeyboardStyle" in notice
       and "samae_font" in notice and "On My iPhone > Samae > Fonts" in notice,
       "the JinSB notice lists Fonts and KeyboardStyle and their Samae changes")
 notices = text(ROOT / "THIRD_PARTY_NOTICES.md")
-check("version **2.3.2**" in notices and "Fonts" in notices and "KeyboardStyle" in notices,
-      "third-party notices credit JinSB 2.3.2 and the new tweaks")
+check(("version **2.3.2**" in notices or "version **2.6.0**" in notices) and "Fonts" in notices and "KeyboardStyle" in notices,
+      "third-party notices credit JinSB and the new tweaks")
 review = text(ROOT / "docs/jinsb-review.md")
 check("JinSB 2.0.1 through 2.3.2" in review and "2.2.2" in review
       and "KeyboardStyle" in review and "samae_font" in review,
       "the integration audit documents the 2.2 through 2.3.2 port")
 readme = text(ROOT / "README.md")
-check("JinSB 2.0.1 through 2.3.2" in readme and "KeyboardStyle" in readme,
-      "README describes the JinSB 2.3.2 port")
-check('MARKETING_VERSION: "3.9.9"' in text(ROOT / "project.yml")
-      and "## 3.9.9" in text(ROOT / "CHANGELOG.md")
+check(("JinSB 2.0.1 through 2.3.2" in readme or "JinSB 2.0.1 through 2.6.0" in readme) and "KeyboardStyle" in readme,
+      "README describes the JinSB port")
+check('MARKETING_VERSION: "3.9.10"' in text(ROOT / "project.yml")
+      and "## 3.9.10" in text(ROOT / "CHANGELOG.md")
       and "## 3.9.5" in text(ROOT / "CHANGELOG.md"),
-      "release metadata is 3.9.9 and keeps the 3.9.5 entry")
+      "release metadata is 3.9.10 and keeps the 3.9.5 entry")
 
 sys.exit(0 if ok else 1)

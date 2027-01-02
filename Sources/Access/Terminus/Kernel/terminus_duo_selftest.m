@@ -21,17 +21,65 @@ static NSString * const kTerminusDuoSpringBoardPIDKey =
 // could not be created). A worker that is still starting up has not exited.
 static BOOL gTerminusDuoWorkerUsed = NO;
 
+static void TerminusDuoWorkerLogSink(const char *line) {
+    // printf is mirrored into the shareable log by SamaeTerminusLog.h,
+    // whereas the worker's stderr lines never reached it.
+    if (line && line[0]) printf("[DUO-WORKER] %s\n", line);
+}
+
+// Every remote call writes several of these lines, thousands per run. Without
+// Verbose logging only problems and the start/stop waits are worth showing.
+static BOOL TerminusDuoSessionLineIsNotable(NSString *line) {
+    if ([line hasPrefix:@"RC DUO START "] || [line hasPrefix:@"RC DUO STOP "]) return YES;
+    for (NSString *problem in @[ @"fail", @"error=", @" valid=0", @" ok=0", @"timeout=1",
+                                 @"quarantin", @"stalled", @"TARGET_GONE" ]) {
+        if ([line rangeOfString:problem options:NSCaseInsensitiveSearch].location != NSNotFound) return YES;
+    }
+    return NO;
+}
+
+static krw_log_block_t TerminusDuoSessionLoggerOrDefault(
+    void (^logger)(NSString *line)) {
+    if (logger) return [logger copy];
+    // Verbose off. The last hidden line goes out with the next shown one, so a
+    // session that stalls still says where it stopped.
+    NSObject *lock = [NSObject new];
+    __block NSString *lastHidden = nil;
+    return [^(NSString *line) {
+        NSString *before = nil;
+        @synchronized (lock) {
+            if (!TerminusDuoSessionLineIsNotable(line)) { lastHidden = line; return; }
+            before = lastHidden;
+            lastHidden = nil;
+        }
+        if (before) printf("%s\n", before.UTF8String);
+        printf("%s\n", line.UTF8String);
+    } copy];
+}
+
+static void TerminusDuoCloseWorkerSocket(BOOL quarantined) {
+    if (gTerminusDuoGeneralIO.fd >= 0) {
+        if (quarantined) RCDuoWorkerIOAbort(&gTerminusDuoGeneralIO);
+        else RCDuoWorkerIOClose(&gTerminusDuoGeneralIO);
+    }
+    gTerminusDuoGeneralIO.fd = -1;
+}
+
 BOOL TerminusDuoSessionUsedUp(void) {
     if (terminus_backend_is_helper_client()) return NO;
     if (TerminusDuoGeneralSessionActive()) return NO;
     // A quarantined worker must not serve another session; the target needs
     // a reboot, not a new connection.
     if (krw_duo_worker_io_quarantined()) return YES;
+    // A session thread that timed out starting or stopping may still be
+    // unwinding in kernel I/O; do not stack another session onto it.
+    if (krw_duo_general_session_start_stalled()) return YES;
     return gTerminusDuoWorkerUsed && RCDuoWorkerIOServerExited();
 }
 
 static void TerminusDuoStartWorker(void) {
     gTerminusDuoWorkerUsed = YES;
+    RCDuoWorkerIOSetLogSink(TerminusDuoWorkerLogSink);
     dispatch_once(&gTerminusDuoWorkerOnce, ^{
         RCDuoWorkerIOPrepareLocalToken();
         dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
@@ -202,34 +250,43 @@ BOOL TerminusDuoGeneralSessionStartWithLogger(void (^logger)(NSString *line),
     if (targetHint <= 1) targetHint = 37;   // SpringBoard's usual early PID
     krw_duo_set_target_pid_hint(targetHint);
     krw_kread_bulk_session_end();
+    if (gTerminusDuoGeneralIO.fd >= 0)
+        RCDuoWorkerIOAbort(&gTerminusDuoGeneralIO);
     TerminusDuoStartWorker();
 
     NSError *error = nil;
     gTerminusDuoGeneralIO.fd = -1;
+    printf("[SESSION] Connecting to Duo worker...\n");
     BOOL connected = RCDuoWorkerIOConnect(&gTerminusDuoGeneralIO, NULL, &error);
+    if (connected) {
+        printf("[SESSION] Duo worker connected; arming target session...\n");
+    } else {
+        printf("[SESSION] Duo worker connect failed: %s\n",
+               error.localizedDescription.UTF8String ?: "unknown");
+    }
     BOOL attached = connected &&
         krw_duo_attach_worker_io(&gTerminusDuoGeneralIO, &error);
     if (!attached) {
-        if (gTerminusDuoGeneralIO.fd >= 0 &&
-            !krw_duo_worker_io_quarantined()) {
-            RCDuoWorkerIOClose(&gTerminusDuoGeneralIO);
+        if (connected) {
+            printf("[SESSION] Duo worker attach failed: %s\n",
+                   error.localizedDescription.UTF8String ?: "unknown");
         }
+        krw_duo_detach_worker_io();
+        TerminusDuoCloseWorkerSocket(krw_duo_worker_io_quarantined());
+        gTerminusDuoGeneralAttached = NO;
         if (errorOut) *errorOut = error.localizedDescription ?:
             @"Duo worker attach failed";
         return NO;
     }
 
-    // Copied: the session keeps the block for as long as it runs.
-    void (^sessionLogger)(NSString *) =
-        [(logger ?: ^(NSString *line) { (void)line; }) copy];
+    // Copied by TerminusDuoSessionLoggerOrDefault / krw_duo_general_session_start.
+    void (^sessionLogger)(NSString *) = TerminusDuoSessionLoggerOrDefault(logger);
     BOOL started = krw_duo_general_session_start(sessionLogger, &error);
     if (!started) {
+        printf("[SESSION] Duo session start failed: %s\n",
+               error.localizedDescription.UTF8String ?: "unknown");
         krw_duo_detach_worker_io();
-        if (gTerminusDuoGeneralIO.fd >= 0 &&
-            !krw_duo_worker_io_quarantined()) {
-            RCDuoWorkerIOQuiesce(&gTerminusDuoGeneralIO, NULL);
-            RCDuoWorkerIOClose(&gTerminusDuoGeneralIO);
-        }
+        TerminusDuoCloseWorkerSocket(krw_duo_worker_io_quarantined());
         gTerminusDuoGeneralAttached = NO;
         if (errorOut) *errorOut = error.localizedDescription ?:
             @"Duo general session start failed";
@@ -285,34 +342,41 @@ BOOL TerminusDuoGeneralSessionStartForProcessWithLogger(
 
     krw_duo_set_target_pid_hint(0);
     krw_kread_bulk_session_end();
+    if (gTerminusDuoGeneralIO.fd >= 0)
+        RCDuoWorkerIOAbort(&gTerminusDuoGeneralIO);
     TerminusDuoStartWorker();
 
     NSError *error = nil;
     gTerminusDuoGeneralIO.fd = -1;
+    printf("[SESSION] Connecting to Duo worker for %s...\n",
+           processName.UTF8String);
     BOOL connected = RCDuoWorkerIOConnect(&gTerminusDuoGeneralIO, NULL, &error);
+    if (connected) {
+        printf("[SESSION] Duo worker connected; arming %s session...\n",
+               processName.UTF8String);
+    } else {
+        printf("[SESSION] Duo worker connect failed: %s\n",
+               error.localizedDescription.UTF8String ?: "unknown");
+    }
     BOOL attached = connected &&
         krw_duo_attach_worker_io(&gTerminusDuoGeneralIO, &error);
     if (!attached) {
-        if (gTerminusDuoGeneralIO.fd >= 0 &&
-            !krw_duo_worker_io_quarantined()) {
-            RCDuoWorkerIOClose(&gTerminusDuoGeneralIO);
-        }
+        krw_duo_detach_worker_io();
+        TerminusDuoCloseWorkerSocket(krw_duo_worker_io_quarantined());
+        gTerminusDuoGeneralAttached = NO;
         if (errorOut) *errorOut = error.localizedDescription ?:
             @"Duo worker attach failed";
         return NO;
     }
 
-    void (^sessionLogger)(NSString *) =
-        [(logger ?: ^(NSString *line) { (void)line; }) copy];
+    void (^sessionLogger)(NSString *) = TerminusDuoSessionLoggerOrDefault(logger);
     BOOL started = krw_duo_general_session_start_for_process(
         processName.UTF8String, sessionLogger, &error);
     if (!started) {
+        printf("[SESSION] Duo session start failed: %s\n",
+               error.localizedDescription.UTF8String ?: "unknown");
         krw_duo_detach_worker_io();
-        if (gTerminusDuoGeneralIO.fd >= 0 &&
-            !krw_duo_worker_io_quarantined()) {
-            RCDuoWorkerIOQuiesce(&gTerminusDuoGeneralIO, NULL);
-            RCDuoWorkerIOClose(&gTerminusDuoGeneralIO);
-        }
+        TerminusDuoCloseWorkerSocket(krw_duo_worker_io_quarantined());
         gTerminusDuoGeneralAttached = NO;
         if (errorOut) *errorOut = error.localizedDescription ?:
             @"Duo general session start failed";
@@ -348,16 +412,19 @@ void TerminusDuoGeneralSessionStop(void) {
         gTerminusDuoGeneralAttached = NO;
         return;
     }
-    if (!gTerminusDuoGeneralActive && !gTerminusDuoGeneralAttached) return;
+    if (!gTerminusDuoGeneralActive && !gTerminusDuoGeneralAttached) {
+        if (gTerminusDuoGeneralIO.fd >= 0)
+            TerminusDuoCloseWorkerSocket(YES);
+        return;
+    }
     remote_call_clear_duo_session();
     krw_duo_general_session_stop();
     if (gTerminusDuoGeneralAttached) krw_duo_detach_worker_io();
-    if (gTerminusDuoGeneralIO.fd >= 0 &&
-        !krw_duo_worker_io_quarantined()) {
-        RCDuoWorkerIOQuiesce(&gTerminusDuoGeneralIO, NULL);
-        RCDuoWorkerIOClose(&gTerminusDuoGeneralIO);
-    }
-    gTerminusDuoGeneralIO.fd = -1;
+    // The server already drains the carrier once on connection close; an
+    // extra client OpQuiesce before OpClose doubled the time the worker stayed
+    // out of accept() between sequential runs. Always close the fd even when
+    // quarantined (via raw shutdown+close) so the server never serves a ghost.
+    TerminusDuoCloseWorkerSocket(krw_duo_worker_io_quarantined());
     gTerminusDuoGeneralAttached = NO;
     gTerminusDuoGeneralActive = NO;
 }
@@ -410,9 +477,9 @@ static BOOL TerminusDuoRunRemoteCall(BOOL fiveIcon, BOOL memoryProbe,
     }
 
     if (attached) krw_duo_detach_worker_io();
-    if (io.fd >= 0 && !krw_duo_worker_io_quarantined()) {
-        RCDuoWorkerIOQuiesce(&io, NULL);
-        RCDuoWorkerIOClose(&io);
+    if (io.fd >= 0) {
+        if (krw_duo_worker_io_quarantined()) RCDuoWorkerIOAbort(&io);
+        else RCDuoWorkerIOClose(&io);
     }
     if (passed && TerminusDuoCleanupRequiresReboot()) {
         if (errorOut) *errorOut = @"Duo target handler was not cleared; restart the iPhone before retrying";

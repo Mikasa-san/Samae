@@ -7579,24 +7579,136 @@ Lloh1018:
 	.loh AdrpLdr	Lloh1017, Lloh1018
 	.cfi_endproc
                                         ; -- End function
-	.p2align	2                               ; -- Begin function +[ARITweakManager usesNativeLayout]
-"+[ARITweakManager usesNativeLayout]":  ; @"\01+[ARITweakManager usesNativeLayout]"
+	.section	__TEXT,__literal8,8byte_literals
+	.p2align	3, 0x0                          ; -- Begin function +[ARITweakManager usesNativeLabels]
+lCPI55_0:
+	.long	3221225472                      ; 0xc0000000
+	.long	0                               ; 0x0
+	.section	__TEXT,__text,regular,pure_instructions
+	.p2align	2
+"+[ARITweakManager usesNativeLabels]":  ; @"\01+[ARITweakManager usesNativeLabels]"
 	.cfi_startproc
 ; %bb.0:
+	pacibsp
+	sub	sp, sp, #64
+	stp	x29, x30, [sp, #48]             ; 16-byte Folded Spill
+	add	x29, sp, #48
+	.cfi_def_cfa w29, 16
+	.cfi_offset w30, -8
+	.cfi_offset w29, -16
+	add	x8, sp, #8
+	adrp	x16, __NSConcreteStackBlock@GOTPAGE
+	ldr	x16, [x16, __NSConcreteStackBlock@GOTPAGEOFF]
+	mov	x17, x8
+	movk	x17, #27361, lsl #48
+	pacda	x16, x17
+	str	x16, [sp, #8]
 Lloh1019:
-	adrp	x8, _usesNativeLayout.once@PAGE
+	adrp	x9, lCPI55_0@PAGE
 Lloh1020:
-	ldr	x8, [x8, _usesNativeLayout.once@PAGEOFF]
+	ldr	d0, [x9, lCPI55_0@PAGEOFF]
+	str	d0, [sp, #16]
+	add	x8, x8, #16
+	adrp	x16, "___35+[ARITweakManager usesNativeLabels]_block_invoke"@PAGE
+	add	x16, x16, "___35+[ARITweakManager usesNativeLabels]_block_invoke"@PAGEOFF
+	pacia	x16, x8
+Lloh1021:
+	adrp	x8, "___block_descriptor_40_e5_v8?0l"@PAGE
+Lloh1022:
+	add	x8, x8, "___block_descriptor_40_e5_v8?0l"@PAGEOFF
+	stp	x16, x8, [sp, #24]
+	str	x0, [sp, #40]
+Lloh1023:
+	adrp	x8, _usesNativeLabels.once@PAGE
+Lloh1024:
+	ldr	x8, [x8, _usesNativeLabels.once@PAGEOFF]
 	cmn	x8, #1
 	b.ne	LBB55_3
 ; %bb.1:
 	; InlineAsm Start
 	; InlineAsm End
 LBB55_2:
+	adrp	x8, _usesNativeLabels.native@PAGE
+	ldrb	w0, [x8, _usesNativeLabels.native@PAGEOFF]
+	ldp	x29, x30, [sp, #48]             ; 16-byte Folded Reload
+	add	sp, sp, #64
+	retab
+LBB55_3:
+Lloh1025:
+	adrp	x0, _usesNativeLabels.once@PAGE
+Lloh1026:
+	add	x0, x0, _usesNativeLabels.once@PAGEOFF
+	add	x1, sp, #8
+	bl	_dispatch_once
+	b	LBB55_2
+	.loh AdrpLdr	Lloh1023, Lloh1024
+	.loh AdrpAdd	Lloh1021, Lloh1022
+	.loh AdrpLdr	Lloh1019, Lloh1020
+	.loh AdrpAdd	Lloh1025, Lloh1026
+	.cfi_endproc
+                                        ; -- End function
+	.p2align	2                               ; -- Begin function __35+[ARITweakManager usesNativeLabels]_block_invoke
+"___35+[ARITweakManager usesNativeLabels]_block_invoke": ; @"__35+[ARITweakManager usesNativeLabels]_block_invoke"
+	.cfi_startproc
+; %bb.0:
+	pacibsp
+	stp	x29, x30, [sp, #-16]!           ; 16-byte Folded Spill
+	mov	x29, sp
+	.cfi_def_cfa w29, 16
+	.cfi_offset w30, -8
+	.cfi_offset w29, -16
+	ldr	x0, [x0, #32]
+Lloh1027:
+	adrp	x8, _OBJC_SELECTOR_REFERENCES_.652@PAGE
+Lloh1028:
+	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.652@PAGEOFF]
+	bl	_objc_msgSend
+	cbz	w0, LBB56_2
+; %bb.1:
+Lloh1029:
+	adrp	x0, l_.str.653@PAGE
+Lloh1030:
+	add	x0, x0, l_.str.653@PAGEOFF
+	bl	_rl_getClass
+Lloh1031:
+	adrp	x8, _OBJC_SELECTOR_REFERENCES_.655@PAGE
+Lloh1032:
+	ldr	x2, [x8, _OBJC_SELECTOR_REFERENCES_.655@PAGEOFF]
+Lloh1033:
+	adrp	x8, _OBJC_SELECTOR_REFERENCES_.657@PAGE
+Lloh1034:
+	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.657@PAGEOFF]
+	bl	_objc_msgSend
+LBB56_2:
+	adrp	x8, _usesNativeLabels.native@PAGE
+	strb	w0, [x8, _usesNativeLabels.native@PAGEOFF]
+	ldp	x29, x30, [sp], #16             ; 16-byte Folded Reload
+	retab
+	.loh AdrpLdr	Lloh1027, Lloh1028
+	.loh AdrpLdr	Lloh1033, Lloh1034
+	.loh AdrpAdrp	Lloh1031, Lloh1033
+	.loh AdrpLdr	Lloh1031, Lloh1032
+	.loh AdrpAdd	Lloh1029, Lloh1030
+	.cfi_endproc
+                                        ; -- End function
+	.p2align	2                               ; -- Begin function +[ARITweakManager usesNativeLayout]
+"+[ARITweakManager usesNativeLayout]":  ; @"\01+[ARITweakManager usesNativeLayout]"
+	.cfi_startproc
+; %bb.0:
+Lloh1035:
+	adrp	x8, _usesNativeLayout.once@PAGE
+Lloh1036:
+	ldr	x8, [x8, _usesNativeLayout.once@PAGEOFF]
+	cmn	x8, #1
+	b.ne	LBB57_3
+; %bb.1:
+	; InlineAsm Start
+	; InlineAsm End
+LBB57_2:
 	adrp	x8, _usesNativeLayout.native@PAGE
 	ldrb	w0, [x8, _usesNativeLayout.native@PAGEOFF]
 	ret
-LBB55_3:
+LBB57_3:
 	pacibsp
 	stp	x29, x30, [sp, #-16]!           ; 16-byte Folded Spill
 	mov	x29, sp
@@ -7606,8 +7718,8 @@ LBB55_3:
 	bl	"+[ARITweakManager usesNativeLayout].cold.1"
 	ldp	x29, x30, [sp], #16             ; 16-byte Folded Reload
 	autibsp
-	b	LBB55_2
-	.loh AdrpLdr	Lloh1019, Lloh1020
+	b	LBB57_2
+	.loh AdrpLdr	Lloh1035, Lloh1036
 	.cfi_endproc
                                         ; -- End function
 	.p2align	2                               ; -- Begin function __35+[ARITweakManager usesNativeLayout]_block_invoke
@@ -7623,54 +7735,54 @@ LBB55_3:
 	.cfi_offset w29, -16
 	.cfi_offset w19, -24
 	.cfi_offset w20, -32
-Lloh1021:
-	adrp	x0, l_.str.653@PAGE
-Lloh1022:
-	add	x0, x0, l_.str.653@PAGEOFF
+Lloh1037:
+	adrp	x0, l_.str.658@PAGE
+Lloh1038:
+	add	x0, x0, l_.str.658@PAGEOFF
 	bl	_rl_getClass
-	cbz	x0, LBB56_3
+	cbz	x0, LBB58_3
 ; %bb.1:
-Lloh1023:
-	adrp	x0, l_.str.654@PAGE
-Lloh1024:
-	add	x0, x0, l_.str.654@PAGEOFF
-	bl	_rl_getClass
-Lloh1025:
-	adrp	x8, _OBJC_SELECTOR_REFERENCES_.656@PAGE
-Lloh1026:
-	ldr	x2, [x8, _OBJC_SELECTOR_REFERENCES_.656@PAGEOFF]
-Lloh1027:
-	adrp	x8, _OBJC_SELECTOR_REFERENCES_.658@PAGE
-Lloh1028:
-	ldr	x19, [x8, _OBJC_SELECTOR_REFERENCES_.658@PAGEOFF]
-	mov	x1, x19
-	bl	_objc_msgSend
-	cbz	w0, LBB56_3
-; %bb.2:
-Lloh1029:
+Lloh1039:
 	adrp	x0, l_.str.659@PAGE
-Lloh1030:
+Lloh1040:
 	add	x0, x0, l_.str.659@PAGEOFF
 	bl	_rl_getClass
-Lloh1031:
+Lloh1041:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.661@PAGE
-Lloh1032:
+Lloh1042:
 	ldr	x2, [x8, _OBJC_SELECTOR_REFERENCES_.661@PAGEOFF]
+Lloh1043:
+	adrp	x8, _OBJC_SELECTOR_REFERENCES_.657@PAGE
+Lloh1044:
+	ldr	x19, [x8, _OBJC_SELECTOR_REFERENCES_.657@PAGEOFF]
 	mov	x1, x19
 	bl	_objc_msgSend
-LBB56_3:
+	cbz	w0, LBB58_3
+; %bb.2:
+Lloh1045:
+	adrp	x0, l_.str.662@PAGE
+Lloh1046:
+	add	x0, x0, l_.str.662@PAGEOFF
+	bl	_rl_getClass
+Lloh1047:
+	adrp	x8, _OBJC_SELECTOR_REFERENCES_.664@PAGE
+Lloh1048:
+	ldr	x2, [x8, _OBJC_SELECTOR_REFERENCES_.664@PAGEOFF]
+	mov	x1, x19
+	bl	_objc_msgSend
+LBB58_3:
 	adrp	x8, _usesNativeLayout.native@PAGE
 	strb	w0, [x8, _usesNativeLayout.native@PAGEOFF]
 	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
 	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
 	retab
-	.loh AdrpAdd	Lloh1021, Lloh1022
-	.loh AdrpLdr	Lloh1027, Lloh1028
-	.loh AdrpAdrp	Lloh1025, Lloh1027
-	.loh AdrpLdr	Lloh1025, Lloh1026
-	.loh AdrpAdd	Lloh1023, Lloh1024
-	.loh AdrpLdr	Lloh1031, Lloh1032
-	.loh AdrpAdd	Lloh1029, Lloh1030
+	.loh AdrpAdd	Lloh1037, Lloh1038
+	.loh AdrpLdr	Lloh1043, Lloh1044
+	.loh AdrpAdrp	Lloh1041, Lloh1043
+	.loh AdrpLdr	Lloh1041, Lloh1042
+	.loh AdrpAdd	Lloh1039, Lloh1040
+	.loh AdrpLdr	Lloh1047, Lloh1048
+	.loh AdrpAdd	Lloh1045, Lloh1046
 	.cfi_endproc
                                         ; -- End function
 	.p2align	2                               ; -- Begin function +[ARITweakManager currentDeviceOrientation]
@@ -7694,63 +7806,63 @@ LBB56_3:
 	.cfi_offset w24, -64
 	adrp	x22, _OBJC_CLASSLIST_REFERENCES_$_.627@PAGE
 	ldr	x0, [x22, _OBJC_CLASSLIST_REFERENCES_$_.627@PAGEOFF]
-Lloh1033:
+Lloh1049:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.629@PAGE
-Lloh1034:
+Lloh1050:
 	ldr	x20, [x8, _OBJC_SELECTOR_REFERENCES_.629@PAGEOFF]
 	mov	x1, x20
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
 	mov	x19, x0
-Lloh1035:
-	adrp	x8, _OBJC_SELECTOR_REFERENCES_.663@PAGE
-Lloh1036:
-	ldr	x21, [x8, _OBJC_SELECTOR_REFERENCES_.663@PAGEOFF]
+Lloh1051:
+	adrp	x8, _OBJC_SELECTOR_REFERENCES_.666@PAGE
+Lloh1052:
+	ldr	x21, [x8, _OBJC_SELECTOR_REFERENCES_.666@PAGEOFF]
 	mov	x1, x21
 	bl	_objc_opt_respondsToSelector
-	tbz	w0, #0, LBB57_2
+	tbz	w0, #0, LBB59_2
 ; %bb.1:
 	mov	x0, x19
 	mov	x1, x21
 	bl	_objc_msgSend
 	mov	x21, x0
-	cbnz	x0, LBB57_3
-LBB57_2:
+	cbnz	x0, LBB59_3
+LBB59_2:
 	ldr	x0, [x22, _OBJC_CLASSLIST_REFERENCES_$_.627@PAGEOFF]
 	mov	x1, x20
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
 	mov	x20, x0
-Lloh1037:
-	adrp	x8, _OBJC_SELECTOR_REFERENCES_.665@PAGE
-Lloh1038:
-	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.665@PAGEOFF]
+Lloh1053:
+	adrp	x8, _OBJC_SELECTOR_REFERENCES_.668@PAGE
+Lloh1054:
+	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.668@PAGEOFF]
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
 	mov	x22, x0
-Lloh1039:
-	adrp	x8, _OBJC_SELECTOR_REFERENCES_.667@PAGE
-Lloh1040:
-	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.667@PAGEOFF]
+Lloh1055:
+	adrp	x8, _OBJC_SELECTOR_REFERENCES_.670@PAGE
+Lloh1056:
+	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.670@PAGEOFF]
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
 	mov	x23, x0
-Lloh1041:
-	adrp	x8, _OBJC_SELECTOR_REFERENCES_.669@PAGE
-Lloh1042:
-	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.669@PAGEOFF]
+Lloh1057:
+	adrp	x8, _OBJC_SELECTOR_REFERENCES_.672@PAGE
+Lloh1058:
+	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.672@PAGEOFF]
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
 	mov	x24, x0
-Lloh1043:
-	adrp	x8, _OBJC_SELECTOR_REFERENCES_.671@PAGE
-Lloh1044:
-	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.671@PAGEOFF]
+Lloh1059:
+	adrp	x8, _OBJC_SELECTOR_REFERENCES_.674@PAGE
+Lloh1060:
+	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.674@PAGEOFF]
 	bl	_objc_msgSend
 	mov	x21, x0
 	mov	x0, x24
@@ -7761,7 +7873,7 @@ Lloh1044:
 	bl	_objc_release
 	mov	x0, x20
 	bl	_objc_release
-LBB57_3:
+LBB59_3:
 	mov	x0, x19
 	bl	_objc_release
 	mov	x0, x21
@@ -7770,12 +7882,12 @@ LBB57_3:
 	ldp	x22, x21, [sp, #16]             ; 16-byte Folded Reload
 	ldp	x24, x23, [sp], #64             ; 16-byte Folded Reload
 	retab
-	.loh AdrpLdr	Lloh1035, Lloh1036
-	.loh AdrpLdr	Lloh1033, Lloh1034
-	.loh AdrpLdr	Lloh1043, Lloh1044
-	.loh AdrpLdr	Lloh1041, Lloh1042
-	.loh AdrpLdr	Lloh1039, Lloh1040
-	.loh AdrpLdr	Lloh1037, Lloh1038
+	.loh AdrpLdr	Lloh1051, Lloh1052
+	.loh AdrpLdr	Lloh1049, Lloh1050
+	.loh AdrpLdr	Lloh1059, Lloh1060
+	.loh AdrpLdr	Lloh1057, Lloh1058
+	.loh AdrpLdr	Lloh1055, Lloh1056
+	.loh AdrpLdr	Lloh1053, Lloh1054
 	.cfi_endproc
                                         ; -- End function
 	.p2align	2                               ; -- Begin function +[ARITweakManager orientationForView:]
@@ -7804,40 +7916,40 @@ LBB57_3:
 	mov	x0, x2
 	bl	_objc_retain
 	mov	x19, x0
-Lloh1045:
-	adrp	x0, l_.str.654@PAGE
-Lloh1046:
-	add	x0, x0, l_.str.654@PAGEOFF
+Lloh1061:
+	adrp	x0, l_.str.659@PAGE
+Lloh1062:
+	add	x0, x0, l_.str.659@PAGEOFF
 	bl	_rl_getClass
 	mov	x21, x0
 	mov	x0, x19
 	bl	_objc_retain
 	mov	x19, x0
-	cbz	x0, LBB58_7
+	cbz	x0, LBB60_7
 ; %bb.1:
 	mov	x0, x19
-	cbz	x21, LBB58_7
+	cbz	x21, LBB60_7
 ; %bb.2:
-Lloh1047:
-	adrp	x8, _OBJC_SELECTOR_REFERENCES_.673@PAGE
-Lloh1048:
-	ldr	x22, [x8, _OBJC_SELECTOR_REFERENCES_.673@PAGEOFF]
-Lloh1049:
+Lloh1063:
+	adrp	x8, _OBJC_SELECTOR_REFERENCES_.676@PAGE
+Lloh1064:
+	ldr	x22, [x8, _OBJC_SELECTOR_REFERENCES_.676@PAGEOFF]
+Lloh1065:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.513@PAGE
-Lloh1050:
+Lloh1066:
 	ldr	x24, [x8, _OBJC_SELECTOR_REFERENCES_.513@PAGEOFF]
 	mov	x23, x19
-LBB58_3:                                ; =>This Inner Loop Header: Depth=1
+LBB60_3:                                ; =>This Inner Loop Header: Depth=1
 	mov	x0, x23
 	mov	x1, x21
 	bl	_objc_opt_isKindOfClass
-	tbz	w0, #0, LBB58_5
-; %bb.4:                                ;   in Loop: Header=BB58_3 Depth=1
+	tbz	w0, #0, LBB60_5
+; %bb.4:                                ;   in Loop: Header=BB60_3 Depth=1
 	mov	x0, x23
 	mov	x1, x22
 	bl	_objc_opt_respondsToSelector
-	tbnz	w0, #0, LBB58_10
-LBB58_5:                                ;   in Loop: Header=BB58_3 Depth=1
+	tbnz	w0, #0, LBB60_10
+LBB60_5:                                ;   in Loop: Header=BB60_3 Depth=1
 	mov	x0, x23
 	mov	x1, x24
 	bl	_objc_msgSend
@@ -7847,58 +7959,58 @@ LBB58_5:                                ;   in Loop: Header=BB58_3 Depth=1
 	mov	x0, x23
 	bl	_objc_release
 	mov	x23, x25
-	cbnz	x25, LBB58_3
+	cbnz	x25, LBB60_3
 ; %bb.6:
 	mov	x0, #0                          ; =0x0
-LBB58_7:
+LBB60_7:
 	bl	_objc_release
-LBB58_8:
-Lloh1051:
+LBB60_8:
+Lloh1067:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.517@PAGE
-Lloh1052:
+Lloh1068:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.517@PAGEOFF]
 	mov	x0, x19
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
 	mov	x22, x0
-Lloh1053:
-	adrp	x8, _OBJC_SELECTOR_REFERENCES_.669@PAGE
-Lloh1054:
-	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.669@PAGEOFF]
+Lloh1069:
+	adrp	x8, _OBJC_SELECTOR_REFERENCES_.672@PAGE
+Lloh1070:
+	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.672@PAGEOFF]
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
 	mov	x23, x0
-Lloh1055:
-	adrp	x8, _OBJC_SELECTOR_REFERENCES_.671@PAGE
-Lloh1056:
-	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.671@PAGEOFF]
+Lloh1071:
+	adrp	x8, _OBJC_SELECTOR_REFERENCES_.674@PAGE
+Lloh1072:
+	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.674@PAGEOFF]
 	bl	_objc_msgSend
 	mov	x21, x0
 	mov	x0, x23
 	bl	_objc_release
 	mov	x0, x22
 	bl	_objc_release
-	cbnz	x21, LBB58_11
+	cbnz	x21, LBB60_11
 ; %bb.9:
-Lloh1057:
-	adrp	x8, _OBJC_SELECTOR_REFERENCES_.675@PAGE
-Lloh1058:
-	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.675@PAGEOFF]
+Lloh1073:
+	adrp	x8, _OBJC_SELECTOR_REFERENCES_.678@PAGE
+Lloh1074:
+	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.678@PAGEOFF]
 	mov	x0, x20
 	bl	_objc_msgSend
 	mov	x21, x0
-	b	LBB58_11
-LBB58_10:
+	b	LBB60_11
+LBB60_10:
 	mov	x0, x23
 	mov	x1, x22
 	bl	_objc_msgSend
 	mov	x21, x0
 	mov	x0, x23
 	bl	_objc_release
-	cbz	x21, LBB58_8
-LBB58_11:
+	cbz	x21, LBB60_8
+LBB60_11:
 	mov	x0, x19
 	bl	_objc_release
 	mov	x0, x21
@@ -7908,14 +8020,14 @@ LBB58_11:
 	ldp	x24, x23, [sp, #16]             ; 16-byte Folded Reload
 	ldp	x26, x25, [sp], #80             ; 16-byte Folded Reload
 	retab
-	.loh AdrpAdd	Lloh1045, Lloh1046
-	.loh AdrpLdr	Lloh1049, Lloh1050
-	.loh AdrpAdrp	Lloh1047, Lloh1049
-	.loh AdrpLdr	Lloh1047, Lloh1048
-	.loh AdrpLdr	Lloh1055, Lloh1056
-	.loh AdrpLdr	Lloh1053, Lloh1054
-	.loh AdrpLdr	Lloh1051, Lloh1052
-	.loh AdrpLdr	Lloh1057, Lloh1058
+	.loh AdrpAdd	Lloh1061, Lloh1062
+	.loh AdrpLdr	Lloh1065, Lloh1066
+	.loh AdrpAdrp	Lloh1063, Lloh1065
+	.loh AdrpLdr	Lloh1063, Lloh1064
+	.loh AdrpLdr	Lloh1071, Lloh1072
+	.loh AdrpLdr	Lloh1069, Lloh1070
+	.loh AdrpLdr	Lloh1067, Lloh1068
+	.loh AdrpLdr	Lloh1073, Lloh1074
 	.cfi_endproc
                                         ; -- End function
 	.p2align	2                               ; -- Begin function +[ARITweakManager isUsingFloatingDock]
@@ -7928,15 +8040,15 @@ LBB58_11:
 	.cfi_def_cfa w29, 16
 	.cfi_offset w30, -8
 	.cfi_offset w29, -16
-Lloh1059:
+Lloh1075:
 	adrp	x0, l_.str.439@PAGE
-Lloh1060:
+Lloh1076:
 	add	x0, x0, l_.str.439@PAGEOFF
 	bl	_rl_getClass
-Lloh1061:
-	adrp	x8, _OBJC_SELECTOR_REFERENCES_.677@PAGE
-Lloh1062:
-	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.677@PAGEOFF]
+Lloh1077:
+	adrp	x8, _OBJC_SELECTOR_REFERENCES_.680@PAGE
+Lloh1078:
+	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.680@PAGEOFF]
 	ldp	x29, x30, [sp], #16             ; 16-byte Folded Reload
 	autibsp
 	eor	x16, x30, x30, lsl #1
@@ -7944,8 +8056,8 @@ Lloh1062:
 	brk	#0xc471
 Ltmp29:
 	b	_objc_msgSend
-	.loh AdrpLdr	Lloh1061, Lloh1062
-	.loh AdrpAdd	Lloh1059, Lloh1060
+	.loh AdrpLdr	Lloh1077, Lloh1078
+	.loh AdrpAdd	Lloh1075, Lloh1076
 	.cfi_endproc
                                         ; -- End function
 	.p2align	2                               ; -- Begin function +[ARITweakManager dismissFloatingDockIfPossible]
@@ -7961,30 +8073,30 @@ Ltmp29:
 	.cfi_offset w29, -16
 	.cfi_offset w19, -24
 	.cfi_offset w20, -32
-Lloh1063:
+Lloh1079:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.427@PAGE
-Lloh1064:
+Lloh1080:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.427@PAGEOFF]
 	bl	_objc_msgSend
-	cbz	w0, LBB60_2
+	cbz	w0, LBB62_2
 ; %bb.1:
-Lloh1065:
+Lloh1081:
 	adrp	x0, l_.str.439@PAGE
-Lloh1066:
+Lloh1082:
 	add	x0, x0, l_.str.439@PAGEOFF
 	bl	_rl_getClass
-Lloh1067:
+Lloh1083:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.441@PAGE
-Lloh1068:
+Lloh1084:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.441@PAGEOFF]
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
 	mov	x19, x0
-Lloh1069:
-	adrp	x8, _OBJC_SELECTOR_REFERENCES_.679@PAGE
-Lloh1070:
-	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.679@PAGEOFF]
+Lloh1085:
+	adrp	x8, _OBJC_SELECTOR_REFERENCES_.682@PAGE
+Lloh1086:
+	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.682@PAGEOFF]
 	mov	w2, #1                          ; =0x1
 	mov	x3, #0                          ; =0x0
 	bl	_objc_msgSend
@@ -7997,14 +8109,14 @@ Lloh1070:
 	brk	#0xc471
 Ltmp30:
 	b	_objc_release
-LBB60_2:
+LBB62_2:
 	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
 	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
 	retab
-	.loh AdrpLdr	Lloh1063, Lloh1064
-	.loh AdrpLdr	Lloh1069, Lloh1070
-	.loh AdrpLdr	Lloh1067, Lloh1068
-	.loh AdrpAdd	Lloh1065, Lloh1066
+	.loh AdrpLdr	Lloh1079, Lloh1080
+	.loh AdrpLdr	Lloh1085, Lloh1086
+	.loh AdrpLdr	Lloh1083, Lloh1084
+	.loh AdrpAdd	Lloh1081, Lloh1082
 	.cfi_endproc
                                         ; -- End function
 	.p2align	2                               ; -- Begin function +[ARITweakManager presentFloatingDockIfPossible]
@@ -8020,30 +8132,30 @@ LBB60_2:
 	.cfi_offset w29, -16
 	.cfi_offset w19, -24
 	.cfi_offset w20, -32
-Lloh1071:
+Lloh1087:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.427@PAGE
-Lloh1072:
+Lloh1088:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.427@PAGEOFF]
 	bl	_objc_msgSend
-	cbz	w0, LBB61_2
+	cbz	w0, LBB63_2
 ; %bb.1:
-Lloh1073:
+Lloh1089:
 	adrp	x0, l_.str.439@PAGE
-Lloh1074:
+Lloh1090:
 	add	x0, x0, l_.str.439@PAGEOFF
 	bl	_rl_getClass
-Lloh1075:
+Lloh1091:
 	adrp	x8, _OBJC_SELECTOR_REFERENCES_.441@PAGE
-Lloh1076:
+Lloh1092:
 	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.441@PAGEOFF]
 	bl	_objc_msgSend
 	mov	x29, x29
 	bl	_objc_retainAutoreleasedReturnValue
 	mov	x19, x0
-Lloh1077:
-	adrp	x8, _OBJC_SELECTOR_REFERENCES_.681@PAGE
-Lloh1078:
-	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.681@PAGEOFF]
+Lloh1093:
+	adrp	x8, _OBJC_SELECTOR_REFERENCES_.684@PAGE
+Lloh1094:
+	ldr	x1, [x8, _OBJC_SELECTOR_REFERENCES_.684@PAGEOFF]
 	mov	w2, #1                          ; =0x1
 	mov	x3, #0                          ; =0x0
 	bl	_objc_msgSend
@@ -8056,14 +8168,14 @@ Lloh1078:
 	brk	#0xc471
 Ltmp31:
 	b	_objc_release
-LBB61_2:
+LBB63_2:
 	ldp	x29, x30, [sp, #16]             ; 16-byte Folded Reload
 	ldp	x20, x19, [sp], #32             ; 16-byte Folded Reload
 	retab
-	.loh AdrpLdr	Lloh1071, Lloh1072
-	.loh AdrpLdr	Lloh1077, Lloh1078
-	.loh AdrpLdr	Lloh1075, Lloh1076
-	.loh AdrpAdd	Lloh1073, Lloh1074
+	.loh AdrpLdr	Lloh1087, Lloh1088
+	.loh AdrpLdr	Lloh1093, Lloh1094
+	.loh AdrpLdr	Lloh1091, Lloh1092
+	.loh AdrpAdd	Lloh1089, Lloh1090
 	.cfi_endproc
                                         ; -- End function
 	.p2align	2                               ; -- Begin function -[ARITweakManager isEnabled]
@@ -8179,17 +8291,17 @@ Ltmp32:
 "+[ARITweakManager usesNativeLayout].cold.1": ; @"\01+[ARITweakManager usesNativeLayout].cold.1"
 	.cfi_startproc
 ; %bb.0:
-Lloh1079:
+Lloh1095:
 	adrp	x0, _usesNativeLayout.once@PAGE
-Lloh1080:
+Lloh1096:
 	add	x0, x0, _usesNativeLayout.once@PAGEOFF
-Lloh1081:
+Lloh1097:
 	adrp	x1, ___block_literal_global@PAGE
-Lloh1082:
+Lloh1098:
 	add	x1, x1, ___block_literal_global@PAGEOFF
 	b	_dispatch_once
-	.loh AdrpAdd	Lloh1081, Lloh1082
-	.loh AdrpAdd	Lloh1079, Lloh1080
+	.loh AdrpAdd	Lloh1097, Lloh1098
+	.loh AdrpAdd	Lloh1095, Lloh1096
 	.cfi_endproc
                                         ; -- End function
 	.section	__DATA,__objc_data
@@ -11188,6 +11300,30 @@ l_OBJC_METH_VAR_NAME_.651:              ; @OBJC_METH_VAR_NAME_.651
 _OBJC_SELECTOR_REFERENCES_.652:
 	.quad	l_OBJC_METH_VAR_NAME_.651
 
+.zerofill __DATA,__bss,_usesNativeLabels.native,1,0 ; @usesNativeLabels.native
+.zerofill __DATA,__bss,_usesNativeLabels.once,8,3 ; @usesNativeLabels.once
+	.section	__TEXT,__cstring,cstring_literals
+l_.str.653:                             ; @.str.653
+	.asciz	"SBIconListGridLayoutConfiguration"
+
+	.section	__TEXT,__objc_methname,cstring_literals
+l_OBJC_METH_VAR_NAME_.654:              ; @OBJC_METH_VAR_NAME_.654
+	.asciz	"setShowsLabels:"
+
+	.section	__DATA,__objc_selrefs,literal_pointers,no_dead_strip
+	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.655
+_OBJC_SELECTOR_REFERENCES_.655:
+	.quad	l_OBJC_METH_VAR_NAME_.654
+
+	.section	__TEXT,__objc_methname,cstring_literals
+l_OBJC_METH_VAR_NAME_.656:              ; @OBJC_METH_VAR_NAME_.656
+	.asciz	"instancesRespondToSelector:"
+
+	.section	__DATA,__objc_selrefs,literal_pointers,no_dead_strip
+	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.657
+_OBJC_SELECTOR_REFERENCES_.657:
+	.quad	l_OBJC_METH_VAR_NAME_.656
+
 .zerofill __DATA,__bss,_usesNativeLayout.native,1,0 ; @usesNativeLayout.native
 .zerofill __DATA,__bss,_usesNativeLayout.once,8,3 ; @usesNativeLayout.once
 	.private_extern	"___block_descriptor_32_e5_v8?0l" ; @"__block_descriptor_32_e5_v8\01?0l"
@@ -11210,132 +11346,123 @@ ___block_literal_global:
 	.quad	"___block_descriptor_32_e5_v8?0l"
 
 	.section	__TEXT,__cstring,cstring_literals
-l_.str.653:                             ; @.str.653
+l_.str.658:                             ; @.str.658
 	.asciz	"SBHCustomIconListLayoutProvider"
 
-l_.str.654:                             ; @.str.654
+l_.str.659:                             ; @.str.659
 	.asciz	"SBIconListView"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.655:              ; @OBJC_METH_VAR_NAME_.655
-	.asciz	"setLayoutProvider:"
-
-	.section	__DATA,__objc_selrefs,literal_pointers,no_dead_strip
-	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.656
-_OBJC_SELECTOR_REFERENCES_.656:
-	.quad	l_OBJC_METH_VAR_NAME_.655
-
-	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.657:              ; @OBJC_METH_VAR_NAME_.657
-	.asciz	"instancesRespondToSelector:"
-
-	.section	__DATA,__objc_selrefs,literal_pointers,no_dead_strip
-	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.658
-_OBJC_SELECTOR_REFERENCES_.658:
-	.quad	l_OBJC_METH_VAR_NAME_.657
-
-	.section	__TEXT,__cstring,cstring_literals
-l_.str.659:                             ; @.str.659
-	.asciz	"SBFolderView"
-
-	.section	__TEXT,__objc_methname,cstring_literals
 l_OBJC_METH_VAR_NAME_.660:              ; @OBJC_METH_VAR_NAME_.660
-	.asciz	"listLayoutProvider"
+	.asciz	"setLayoutProvider:"
 
 	.section	__DATA,__objc_selrefs,literal_pointers,no_dead_strip
 	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.661
 _OBJC_SELECTOR_REFERENCES_.661:
 	.quad	l_OBJC_METH_VAR_NAME_.660
 
+	.section	__TEXT,__cstring,cstring_literals
+l_.str.662:                             ; @.str.662
+	.asciz	"SBFolderView"
+
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.662:              ; @OBJC_METH_VAR_NAME_.662
+l_OBJC_METH_VAR_NAME_.663:              ; @OBJC_METH_VAR_NAME_.663
+	.asciz	"listLayoutProvider"
+
+	.section	__DATA,__objc_selrefs,literal_pointers,no_dead_strip
+	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.664
+_OBJC_SELECTOR_REFERENCES_.664:
+	.quad	l_OBJC_METH_VAR_NAME_.663
+
+	.section	__TEXT,__objc_methname,cstring_literals
+l_OBJC_METH_VAR_NAME_.665:              ; @OBJC_METH_VAR_NAME_.665
 	.asciz	"activeInterfaceOrientation"
 
 	.section	__DATA,__objc_selrefs,literal_pointers,no_dead_strip
-	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.663
-_OBJC_SELECTOR_REFERENCES_.663:
-	.quad	l_OBJC_METH_VAR_NAME_.662
+	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.666
+_OBJC_SELECTOR_REFERENCES_.666:
+	.quad	l_OBJC_METH_VAR_NAME_.665
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.664:              ; @OBJC_METH_VAR_NAME_.664
+l_OBJC_METH_VAR_NAME_.667:              ; @OBJC_METH_VAR_NAME_.667
 	.asciz	"windows"
 
 	.section	__DATA,__objc_selrefs,literal_pointers,no_dead_strip
-	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.665
-_OBJC_SELECTOR_REFERENCES_.665:
-	.quad	l_OBJC_METH_VAR_NAME_.664
+	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.668
+_OBJC_SELECTOR_REFERENCES_.668:
+	.quad	l_OBJC_METH_VAR_NAME_.667
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.666:              ; @OBJC_METH_VAR_NAME_.666
+l_OBJC_METH_VAR_NAME_.669:              ; @OBJC_METH_VAR_NAME_.669
 	.asciz	"firstObject"
 
 	.section	__DATA,__objc_selrefs,literal_pointers,no_dead_strip
-	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.667
-_OBJC_SELECTOR_REFERENCES_.667:
-	.quad	l_OBJC_METH_VAR_NAME_.666
+	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.670
+_OBJC_SELECTOR_REFERENCES_.670:
+	.quad	l_OBJC_METH_VAR_NAME_.669
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.668:              ; @OBJC_METH_VAR_NAME_.668
+l_OBJC_METH_VAR_NAME_.671:              ; @OBJC_METH_VAR_NAME_.671
 	.asciz	"windowScene"
 
 	.section	__DATA,__objc_selrefs,literal_pointers,no_dead_strip
-	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.669
-_OBJC_SELECTOR_REFERENCES_.669:
-	.quad	l_OBJC_METH_VAR_NAME_.668
+	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.672
+_OBJC_SELECTOR_REFERENCES_.672:
+	.quad	l_OBJC_METH_VAR_NAME_.671
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.670:              ; @OBJC_METH_VAR_NAME_.670
+l_OBJC_METH_VAR_NAME_.673:              ; @OBJC_METH_VAR_NAME_.673
 	.asciz	"interfaceOrientation"
 
 	.section	__DATA,__objc_selrefs,literal_pointers,no_dead_strip
-	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.671
-_OBJC_SELECTOR_REFERENCES_.671:
-	.quad	l_OBJC_METH_VAR_NAME_.670
+	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.674
+_OBJC_SELECTOR_REFERENCES_.674:
+	.quad	l_OBJC_METH_VAR_NAME_.673
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.672:              ; @OBJC_METH_VAR_NAME_.672
+l_OBJC_METH_VAR_NAME_.675:              ; @OBJC_METH_VAR_NAME_.675
 	.asciz	"orientation"
 
 	.section	__DATA,__objc_selrefs,literal_pointers,no_dead_strip
-	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.673
-_OBJC_SELECTOR_REFERENCES_.673:
-	.quad	l_OBJC_METH_VAR_NAME_.672
+	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.676
+_OBJC_SELECTOR_REFERENCES_.676:
+	.quad	l_OBJC_METH_VAR_NAME_.675
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.674:              ; @OBJC_METH_VAR_NAME_.674
+l_OBJC_METH_VAR_NAME_.677:              ; @OBJC_METH_VAR_NAME_.677
 	.asciz	"currentDeviceOrientation"
 
 	.section	__DATA,__objc_selrefs,literal_pointers,no_dead_strip
-	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.675
-_OBJC_SELECTOR_REFERENCES_.675:
-	.quad	l_OBJC_METH_VAR_NAME_.674
+	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.678
+_OBJC_SELECTOR_REFERENCES_.678:
+	.quad	l_OBJC_METH_VAR_NAME_.677
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.676:              ; @OBJC_METH_VAR_NAME_.676
+l_OBJC_METH_VAR_NAME_.679:              ; @OBJC_METH_VAR_NAME_.679
 	.asciz	"isFloatingDockSupported"
 
 	.section	__DATA,__objc_selrefs,literal_pointers,no_dead_strip
-	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.677
-_OBJC_SELECTOR_REFERENCES_.677:
-	.quad	l_OBJC_METH_VAR_NAME_.676
+	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.680
+_OBJC_SELECTOR_REFERENCES_.680:
+	.quad	l_OBJC_METH_VAR_NAME_.679
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.678:              ; @OBJC_METH_VAR_NAME_.678
+l_OBJC_METH_VAR_NAME_.681:              ; @OBJC_METH_VAR_NAME_.681
 	.asciz	"_dismissFloatingDockIfPresentedAnimated:completionHandler:"
 
 	.section	__DATA,__objc_selrefs,literal_pointers,no_dead_strip
-	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.679
-_OBJC_SELECTOR_REFERENCES_.679:
-	.quad	l_OBJC_METH_VAR_NAME_.678
+	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.682
+_OBJC_SELECTOR_REFERENCES_.682:
+	.quad	l_OBJC_METH_VAR_NAME_.681
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.680:              ; @OBJC_METH_VAR_NAME_.680
+l_OBJC_METH_VAR_NAME_.683:              ; @OBJC_METH_VAR_NAME_.683
 	.asciz	"_presentFloatingDockIfDismissedAnimated:completionHandler:"
 
 	.section	__DATA,__objc_selrefs,literal_pointers,no_dead_strip
-	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.681
-_OBJC_SELECTOR_REFERENCES_.681:
-	.quad	l_OBJC_METH_VAR_NAME_.680
+	.p2align	3, 0x0                          ; @OBJC_SELECTOR_REFERENCES_.684
+_OBJC_SELECTOR_REFERENCES_.684:
+	.quad	l_OBJC_METH_VAR_NAME_.683
 
 	.section	__TEXT,__objc_classname,cstring_literals
 l_OBJC_CLASS_NAME_:                     ; @OBJC_CLASS_NAME_
@@ -11346,75 +11473,83 @@ l_OBJC_METH_VAR_TYPE_:                  ; @OBJC_METH_VAR_TYPE_
 	.asciz	"@16@0:8"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.682:              ; @OBJC_METH_VAR_NAME_.682
+l_OBJC_METH_VAR_NAME_.685:              ; @OBJC_METH_VAR_NAME_.685
 	.asciz	"registerOptionalHooks:"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.683:              ; @OBJC_METH_VAR_TYPE_.683
+l_OBJC_METH_VAR_TYPE_.686:              ; @OBJC_METH_VAR_TYPE_.686
 	.asciz	"v24@0:8^?16"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.684:              ; @OBJC_METH_VAR_NAME_.684
+l_OBJC_METH_VAR_NAME_.687:              ; @OBJC_METH_VAR_NAME_.687
 	.asciz	"installsEveryHook"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.685:              ; @OBJC_METH_VAR_TYPE_.685
-	.asciz	"B16@0:8"
-
-l_OBJC_METH_VAR_TYPE_.686:              ; @OBJC_METH_VAR_TYPE_.686
-	.asciz	"q16@0:8"
-
-	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.687:              ; @OBJC_METH_VAR_NAME_.687
-	.asciz	"orientationForView:"
-
-	.section	__TEXT,__objc_methtype,cstring_literals
 l_OBJC_METH_VAR_TYPE_.688:              ; @OBJC_METH_VAR_TYPE_.688
-	.asciz	"q24@0:8@16"
+	.asciz	"B16@0:8"
 
 	.section	__TEXT,__objc_methname,cstring_literals
 l_OBJC_METH_VAR_NAME_.689:              ; @OBJC_METH_VAR_NAME_.689
-	.asciz	"dismissFloatingDockIfPossible"
+	.asciz	"usesNativeLabels"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
 l_OBJC_METH_VAR_TYPE_.690:              ; @OBJC_METH_VAR_TYPE_.690
-	.asciz	"v16@0:8"
+	.asciz	"q16@0:8"
 
 	.section	__TEXT,__objc_methname,cstring_literals
 l_OBJC_METH_VAR_NAME_.691:              ; @OBJC_METH_VAR_NAME_.691
+	.asciz	"orientationForView:"
+
+	.section	__TEXT,__objc_methtype,cstring_literals
+l_OBJC_METH_VAR_TYPE_.692:              ; @OBJC_METH_VAR_TYPE_.692
+	.asciz	"q24@0:8@16"
+
+	.section	__TEXT,__objc_methname,cstring_literals
+l_OBJC_METH_VAR_NAME_.693:              ; @OBJC_METH_VAR_NAME_.693
+	.asciz	"dismissFloatingDockIfPossible"
+
+	.section	__TEXT,__objc_methtype,cstring_literals
+l_OBJC_METH_VAR_TYPE_.694:              ; @OBJC_METH_VAR_TYPE_.694
+	.asciz	"v16@0:8"
+
+	.section	__TEXT,__objc_methname,cstring_literals
+l_OBJC_METH_VAR_NAME_.695:              ; @OBJC_METH_VAR_NAME_.695
 	.asciz	"presentFloatingDockIfPossible"
 
 	.section	__DATA,__objc_const
 	.p2align	3, 0x0                          ; @"_OBJC_$_CLASS_METHODS_ARITweakManager"
 __OBJC_$_CLASS_METHODS_ARITweakManager:
 	.long	24                              ; 0x18
-	.long	9                               ; 0x9
+	.long	10                              ; 0xa
 	.quad	l_OBJC_METH_VAR_NAME_.390
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"+[ARITweakManager sharedInstance]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.682
-	.quad	l_OBJC_METH_VAR_TYPE_.683
-	.quad	"+[ARITweakManager registerOptionalHooks:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.684
-	.quad	l_OBJC_METH_VAR_TYPE_.685
-	.quad	"+[ARITweakManager installsEveryHook]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.651
-	.quad	l_OBJC_METH_VAR_TYPE_.685
-	.quad	"+[ARITweakManager usesNativeLayout]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.674
+	.quad	l_OBJC_METH_VAR_NAME_.685
 	.quad	l_OBJC_METH_VAR_TYPE_.686
-	.quad	"+[ARITweakManager currentDeviceOrientation]"@AUTH(ia,0,addr)
+	.quad	"+[ARITweakManager registerOptionalHooks:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.687
 	.quad	l_OBJC_METH_VAR_TYPE_.688
+	.quad	"+[ARITweakManager installsEveryHook]"@AUTH(ia,0,addr)
+	.quad	l_OBJC_METH_VAR_NAME_.689
+	.quad	l_OBJC_METH_VAR_TYPE_.688
+	.quad	"+[ARITweakManager usesNativeLabels]"@AUTH(ia,0,addr)
+	.quad	l_OBJC_METH_VAR_NAME_.651
+	.quad	l_OBJC_METH_VAR_TYPE_.688
+	.quad	"+[ARITweakManager usesNativeLayout]"@AUTH(ia,0,addr)
+	.quad	l_OBJC_METH_VAR_NAME_.677
+	.quad	l_OBJC_METH_VAR_TYPE_.690
+	.quad	"+[ARITweakManager currentDeviceOrientation]"@AUTH(ia,0,addr)
+	.quad	l_OBJC_METH_VAR_NAME_.691
+	.quad	l_OBJC_METH_VAR_TYPE_.692
 	.quad	"+[ARITweakManager orientationForView:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.426
-	.quad	l_OBJC_METH_VAR_TYPE_.685
+	.quad	l_OBJC_METH_VAR_TYPE_.688
 	.quad	"+[ARITweakManager isUsingFloatingDock]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.689
-	.quad	l_OBJC_METH_VAR_TYPE_.690
+	.quad	l_OBJC_METH_VAR_NAME_.693
+	.quad	l_OBJC_METH_VAR_TYPE_.694
 	.quad	"+[ARITweakManager dismissFloatingDockIfPossible]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.691
-	.quad	l_OBJC_METH_VAR_TYPE_.690
+	.quad	l_OBJC_METH_VAR_NAME_.695
+	.quad	l_OBJC_METH_VAR_TYPE_.694
 	.quad	"+[ARITweakManager presentFloatingDockIfPossible]"@AUTH(ia,0,addr)
 
 	.p2align	3, 0x0                          ; @"_OBJC_METACLASS_RO_$_ARITweakManager"
@@ -11442,159 +11577,159 @@ _OBJC_METACLASS_$_ARITweakManager:
 	.quad	__OBJC_METACLASS_RO_$_ARITweakManager@AUTH(da,25080,addr)
 
 	.section	__TEXT,__cstring,cstring_literals
-l_OBJC_LAYOUT_BITMAP_.693:              ; @OBJC_LAYOUT_BITMAP_.693
+l_OBJC_LAYOUT_BITMAP_.697:              ; @OBJC_LAYOUT_BITMAP_.697
 	.asciz	"\024\"\024"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.694:              ; @OBJC_METH_VAR_TYPE_.694
+l_OBJC_METH_VAR_TYPE_.698:              ; @OBJC_METH_VAR_TYPE_.698
 	.asciz	"v32@0:8@16@24"
 
-l_OBJC_METH_VAR_TYPE_.695:              ; @OBJC_METH_VAR_TYPE_.695
+l_OBJC_METH_VAR_TYPE_.699:              ; @OBJC_METH_VAR_TYPE_.699
 	.asciz	"v48@0:8@16@24@32f40f44"
 
-l_OBJC_METH_VAR_TYPE_.696:              ; @OBJC_METH_VAR_TYPE_.696
+l_OBJC_METH_VAR_TYPE_.700:              ; @OBJC_METH_VAR_TYPE_.700
 	.asciz	"v20@0:8B16"
 
-l_OBJC_METH_VAR_TYPE_.697:              ; @OBJC_METH_VAR_TYPE_.697
+l_OBJC_METH_VAR_TYPE_.701:              ; @OBJC_METH_VAR_TYPE_.701
 	.asciz	"v28@0:8B16B20B24"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.698:              ; @OBJC_METH_VAR_NAME_.698
+l_OBJC_METH_VAR_NAME_.702:              ; @OBJC_METH_VAR_NAME_.702
 	.asciz	"feedbackForButton"
 
-l_OBJC_METH_VAR_NAME_.699:              ; @OBJC_METH_VAR_NAME_.699
+l_OBJC_METH_VAR_NAME_.703:              ; @OBJC_METH_VAR_NAME_.703
 	.asciz	"onSpringboardLaunched"
 
-l_OBJC_METH_VAR_NAME_.700:              ; @OBJC_METH_VAR_NAME_.700
+l_OBJC_METH_VAR_NAME_.704:              ; @OBJC_METH_VAR_NAME_.704
 	.asciz	"homeScreenViewController"
 
-l_OBJC_METH_VAR_NAME_.701:              ; @OBJC_METH_VAR_NAME_.701
+l_OBJC_METH_VAR_NAME_.705:              ; @OBJC_METH_VAR_NAME_.705
 	.asciz	"indexOfListView:"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.702:              ; @OBJC_METH_VAR_TYPE_.702
+l_OBJC_METH_VAR_TYPE_.706:              ; @OBJC_METH_VAR_TYPE_.706
 	.asciz	"Q24@0:8@16"
 
-l_OBJC_METH_VAR_TYPE_.703:              ; @OBJC_METH_VAR_TYPE_.703
+l_OBJC_METH_VAR_TYPE_.707:              ; @OBJC_METH_VAR_TYPE_.707
 	.asciz	"@24@0:8@16"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.704:              ; @OBJC_METH_VAR_NAME_.704
+l_OBJC_METH_VAR_NAME_.708:              ; @OBJC_METH_VAR_NAME_.708
 	.asciz	"noteListView:"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.705:              ; @OBJC_METH_VAR_TYPE_.705
+l_OBJC_METH_VAR_TYPE_.709:              ; @OBJC_METH_VAR_TYPE_.709
 	.asciz	"v24@0:8@16"
 
-l_OBJC_METH_VAR_TYPE_.706:              ; @OBJC_METH_VAR_TYPE_.706
+l_OBJC_METH_VAR_TYPE_.710:              ; @OBJC_METH_VAR_TYPE_.710
 	.asciz	"B24@0:8@16"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.707:              ; @OBJC_METH_VAR_NAME_.707
+l_OBJC_METH_VAR_NAME_.711:              ; @OBJC_METH_VAR_NAME_.711
 	.asciz	"setColumns:rows:onConfiguration:stockFrom:"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.708:              ; @OBJC_METH_VAR_TYPE_.708
+l_OBJC_METH_VAR_TYPE_.712:              ; @OBJC_METH_VAR_TYPE_.712
 	.asciz	"v48@0:8Q16Q24@32@40"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.709:              ; @OBJC_METH_VAR_NAME_.709
+l_OBJC_METH_VAR_NAME_.713:              ; @OBJC_METH_VAR_NAME_.713
 	.asciz	"editorSettingsKeys"
 
-l_OBJC_METH_VAR_NAME_.710:              ; @OBJC_METH_VAR_NAME_.710
+l_OBJC_METH_VAR_NAME_.714:              ; @OBJC_METH_VAR_NAME_.714
 	.asciz	"getSettingByKey:"
 
-l_OBJC_METH_VAR_NAME_.711:              ; @OBJC_METH_VAR_NAME_.711
+l_OBJC_METH_VAR_NAME_.715:              ; @OBJC_METH_VAR_NAME_.715
 	.asciz	"invalidatePreferenceCache"
 
-l_OBJC_METH_VAR_NAME_.712:              ; @OBJC_METH_VAR_NAME_.712
+l_OBJC_METH_VAR_NAME_.716:              ; @OBJC_METH_VAR_NAME_.716
 	.asciz	"wantsIconScale"
 
-l_OBJC_METH_VAR_NAME_.713:              ; @OBJC_METH_VAR_NAME_.713
+l_OBJC_METH_VAR_NAME_.717:              ; @OBJC_METH_VAR_NAME_.717
 	.asciz	"layoutsOfProvider:"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.714:              ; @OBJC_METH_VAR_TYPE_.714
+l_OBJC_METH_VAR_TYPE_.718:              ; @OBJC_METH_VAR_TYPE_.718
 	.asciz	"i24@0:8@16"
 
-l_OBJC_METH_VAR_TYPE_.715:              ; @OBJC_METH_VAR_TYPE_.715
+l_OBJC_METH_VAR_TYPE_.719:              ; @OBJC_METH_VAR_TYPE_.719
 	.asciz	"f24@0:8@16"
 
-l_OBJC_METH_VAR_TYPE_.716:              ; @OBJC_METH_VAR_TYPE_.716
+l_OBJC_METH_VAR_TYPE_.720:              ; @OBJC_METH_VAR_TYPE_.720
 	.asciz	"i32@0:8@16@24"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.717:              ; @OBJC_METH_VAR_NAME_.717
+l_OBJC_METH_VAR_NAME_.721:              ; @OBJC_METH_VAR_NAME_.721
 	.asciz	"boolValueForKey:forListView:"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.718:              ; @OBJC_METH_VAR_TYPE_.718
+l_OBJC_METH_VAR_TYPE_.722:              ; @OBJC_METH_VAR_TYPE_.722
 	.asciz	"B32@0:8@16@24"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.719:              ; @OBJC_METH_VAR_NAME_.719
+l_OBJC_METH_VAR_NAME_.723:              ; @OBJC_METH_VAR_NAME_.723
 	.asciz	"rawValueForKey:forListView:"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.720:              ; @OBJC_METH_VAR_TYPE_.720
+l_OBJC_METH_VAR_TYPE_.724:              ; @OBJC_METH_VAR_TYPE_.724
 	.asciz	"@32@0:8@16@24"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.721:              ; @OBJC_METH_VAR_NAME_.721
+l_OBJC_METH_VAR_NAME_.725:              ; @OBJC_METH_VAR_NAME_.725
 	.asciz	"floatValueForKey:forListView:"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.722:              ; @OBJC_METH_VAR_TYPE_.722
+l_OBJC_METH_VAR_TYPE_.726:              ; @OBJC_METH_VAR_TYPE_.726
 	.asciz	"f32@0:8@16@24"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.723:              ; @OBJC_METH_VAR_NAME_.723
+l_OBJC_METH_VAR_NAME_.727:              ; @OBJC_METH_VAR_NAME_.727
 	.asciz	"setValue:forKey:forListView:"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.724:              ; @OBJC_METH_VAR_TYPE_.724
+l_OBJC_METH_VAR_TYPE_.728:              ; @OBJC_METH_VAR_TYPE_.728
 	.asciz	"v40@0:8@16@24@32"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.725:              ; @OBJC_METH_VAR_NAME_.725
+l_OBJC_METH_VAR_NAME_.729:              ; @OBJC_METH_VAR_NAME_.729
 	.asciz	"resetValueForKey:forListView:"
 
-l_OBJC_METH_VAR_NAME_.726:              ; @OBJC_METH_VAR_NAME_.726
+l_OBJC_METH_VAR_NAME_.730:              ; @OBJC_METH_VAR_NAME_.730
 	.asciz	"deleteCustomForListView:"
 
-l_OBJC_METH_VAR_NAME_.727:              ; @OBJC_METH_VAR_NAME_.727
+l_OBJC_METH_VAR_NAME_.731:              ; @OBJC_METH_VAR_NAME_.731
 	.asciz	"createCustomForListView:"
 
-l_OBJC_METH_VAR_NAME_.728:              ; @OBJC_METH_VAR_NAME_.728
+l_OBJC_METH_VAR_NAME_.732:              ; @OBJC_METH_VAR_NAME_.732
 	.asciz	"doesCustomConfigForListViewExist:"
 
-l_OBJC_METH_VAR_NAME_.729:              ; @OBJC_METH_VAR_NAME_.729
+l_OBJC_METH_VAR_NAME_.733:              ; @OBJC_METH_VAR_NAME_.733
 	.asciz	"isEnabled"
 
-l_OBJC_METH_VAR_NAME_.730:              ; @OBJC_METH_VAR_NAME_.730
+l_OBJC_METH_VAR_NAME_.734:              ; @OBJC_METH_VAR_NAME_.734
 	.asciz	"preferences"
 
-l_OBJC_METH_VAR_NAME_.731:              ; @OBJC_METH_VAR_NAME_.731
+l_OBJC_METH_VAR_NAME_.735:              ; @OBJC_METH_VAR_NAME_.735
 	.asciz	"firmwareVersion"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.732:              ; @OBJC_METH_VAR_TYPE_.732
+l_OBJC_METH_VAR_TYPE_.736:              ; @OBJC_METH_VAR_TYPE_.736
 	.asciz	"Q16@0:8"
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.733:              ; @OBJC_METH_VAR_NAME_.733
+l_OBJC_METH_VAR_NAME_.737:              ; @OBJC_METH_VAR_NAME_.737
 	.asciz	"isDeviceIPad"
 
-l_OBJC_METH_VAR_NAME_.734:              ; @OBJC_METH_VAR_NAME_.734
+l_OBJC_METH_VAR_NAME_.738:              ; @OBJC_METH_VAR_NAME_.738
 	.asciz	"isShyLabelsInstalled"
 
-l_OBJC_METH_VAR_NAME_.735:              ; @OBJC_METH_VAR_NAME_.735
+l_OBJC_METH_VAR_NAME_.739:              ; @OBJC_METH_VAR_NAME_.739
 	.asciz	"listViewModelMap"
 
-l_OBJC_METH_VAR_NAME_.736:              ; @OBJC_METH_VAR_NAME_.736
+l_OBJC_METH_VAR_NAME_.740:              ; @OBJC_METH_VAR_NAME_.740
 	.asciz	"settingsGeneration"
 
-l_OBJC_METH_VAR_NAME_.737:              ; @OBJC_METH_VAR_NAME_.737
+l_OBJC_METH_VAR_NAME_.741:              ; @OBJC_METH_VAR_NAME_.741
 	.asciz	".cxx_destruct"
 
 	.section	__DATA,__objc_const
@@ -11606,28 +11741,28 @@ __OBJC_$_INSTANCE_METHODS_ARITweakManager:
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[ARITweakManager init]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.48
-	.quad	l_OBJC_METH_VAR_TYPE_.690
+	.quad	l_OBJC_METH_VAR_TYPE_.694
 	.quad	"-[ARITweakManager _migrateSettings]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.323
-	.quad	l_OBJC_METH_VAR_TYPE_.694
+	.quad	l_OBJC_METH_VAR_TYPE_.698
 	.quad	"-[ARITweakManager _migrateSettingFromKey:toKey:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.56
-	.quad	l_OBJC_METH_VAR_TYPE_.695
+	.quad	l_OBJC_METH_VAR_TYPE_.699
 	.quad	"-[ARITweakManager _registerOption:translation:defaultValue:lowerLimit:upperLimit:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.649
-	.quad	l_OBJC_METH_VAR_TYPE_.696
+	.quad	l_OBJC_METH_VAR_TYPE_.700
 	.quad	"-[ARITweakManager updateLayoutForEditing:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.412
-	.quad	l_OBJC_METH_VAR_TYPE_.697
+	.quad	l_OBJC_METH_VAR_TYPE_.701
 	.quad	"-[ARITweakManager updateLayoutForRoot:forDock:animated:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.482
-	.quad	l_OBJC_METH_VAR_TYPE_.690
+	.quad	l_OBJC_METH_VAR_TYPE_.694
 	.quad	"-[ARITweakManager relayoutEntireIconModel]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.698
-	.quad	l_OBJC_METH_VAR_TYPE_.690
+	.quad	l_OBJC_METH_VAR_NAME_.702
+	.quad	l_OBJC_METH_VAR_TYPE_.694
 	.quad	"-[ARITweakManager feedbackForButton]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.699
-	.quad	l_OBJC_METH_VAR_TYPE_.690
+	.quad	l_OBJC_METH_VAR_NAME_.703
+	.quad	l_OBJC_METH_VAR_TYPE_.694
 	.quad	"-[ARITweakManager onSpringboardLaunched]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.484
 	.quad	l_OBJC_METH_VAR_TYPE_
@@ -11635,14 +11770,14 @@ __OBJC_$_INSTANCE_METHODS_ARITweakManager:
 	.quad	l_OBJC_METH_VAR_NAME_.399
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[ARITweakManager rootFolderView]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.700
+	.quad	l_OBJC_METH_VAR_NAME_.704
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[ARITweakManager homeScreenViewController]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.489
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[ARITweakManager allRootListViews]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.701
-	.quad	l_OBJC_METH_VAR_TYPE_.702
+	.quad	l_OBJC_METH_VAR_NAME_.705
+	.quad	l_OBJC_METH_VAR_TYPE_.706
 	.quad	"-[ARITweakManager indexOfListView:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.493
 	.quad	l_OBJC_METH_VAR_TYPE_
@@ -11651,115 +11786,115 @@ __OBJC_$_INSTANCE_METHODS_ARITweakManager:
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[ARITweakManager currentListView]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.645
-	.quad	l_OBJC_METH_VAR_TYPE_.703
+	.quad	l_OBJC_METH_VAR_TYPE_.707
 	.quad	"-[ARITweakManager prefixForListView:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.506
-	.quad	l_OBJC_METH_VAR_TYPE_.703
+	.quad	l_OBJC_METH_VAR_TYPE_.707
 	.quad	"-[ARITweakManager rootFolderViewContaining:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.704
-	.quad	l_OBJC_METH_VAR_TYPE_.705
+	.quad	l_OBJC_METH_VAR_NAME_.708
+	.quad	l_OBJC_METH_VAR_TYPE_.709
 	.quad	"-[ARITweakManager noteListView:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.458
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[ARITweakManager knownRootListViews]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.532
-	.quad	l_OBJC_METH_VAR_TYPE_.703
+	.quad	l_OBJC_METH_VAR_TYPE_.707
 	.quad	"-[ARITweakManager _stockGridForConfiguration:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.536
-	.quad	l_OBJC_METH_VAR_TYPE_.706
+	.quad	l_OBJC_METH_VAR_TYPE_.710
 	.quad	"-[ARITweakManager landscapeKeepsPortraitGridForConfiguration:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.707
-	.quad	l_OBJC_METH_VAR_TYPE_.708
+	.quad	l_OBJC_METH_VAR_NAME_.711
+	.quad	l_OBJC_METH_VAR_TYPE_.712
 	.quad	"-[ARITweakManager setColumns:rows:onConfiguration:stockFrom:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.709
+	.quad	l_OBJC_METH_VAR_NAME_.713
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[ARITweakManager editorSettingsKeys]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.710
-	.quad	l_OBJC_METH_VAR_TYPE_.703
+	.quad	l_OBJC_METH_VAR_NAME_.714
+	.quad	l_OBJC_METH_VAR_TYPE_.707
 	.quad	"-[ARITweakManager getSettingByKey:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.634
-	.quad	l_OBJC_METH_VAR_TYPE_.703
+	.quad	l_OBJC_METH_VAR_TYPE_.707
 	.quad	"-[ARITweakManager _pref:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.711
-	.quad	l_OBJC_METH_VAR_TYPE_.690
+	.quad	l_OBJC_METH_VAR_NAME_.715
+	.quad	l_OBJC_METH_VAR_TYPE_.694
 	.quad	"-[ARITweakManager invalidatePreferenceCache]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.712
-	.quad	l_OBJC_METH_VAR_TYPE_.685
+	.quad	l_OBJC_METH_VAR_NAME_.716
+	.quad	l_OBJC_METH_VAR_TYPE_.688
 	.quad	"-[ARITweakManager wantsIconScale]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.713
-	.quad	l_OBJC_METH_VAR_TYPE_.703
+	.quad	l_OBJC_METH_VAR_NAME_.717
+	.quad	l_OBJC_METH_VAR_TYPE_.707
 	.quad	"-[ARITweakManager layoutsOfProvider:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.452
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[ARITweakManager allRootFolderViews]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.315
-	.quad	l_OBJC_METH_VAR_TYPE_.714
+	.quad	l_OBJC_METH_VAR_TYPE_.718
 	.quad	"-[ARITweakManager intValueForKey:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.478
-	.quad	l_OBJC_METH_VAR_TYPE_.706
+	.quad	l_OBJC_METH_VAR_TYPE_.710
 	.quad	"-[ARITweakManager boolValueForKey:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.558
-	.quad	l_OBJC_METH_VAR_TYPE_.715
+	.quad	l_OBJC_METH_VAR_TYPE_.719
 	.quad	"-[ARITweakManager floatValueForKey:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.328
-	.quad	l_OBJC_METH_VAR_TYPE_.703
+	.quad	l_OBJC_METH_VAR_TYPE_.707
 	.quad	"-[ARITweakManager rawValueForKey:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.351
-	.quad	l_OBJC_METH_VAR_TYPE_.694
+	.quad	l_OBJC_METH_VAR_TYPE_.698
 	.quad	"-[ARITweakManager setValue:forKey:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.640
-	.quad	l_OBJC_METH_VAR_TYPE_.705
+	.quad	l_OBJC_METH_VAR_TYPE_.709
 	.quad	"-[ARITweakManager resetValueForKey:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.416
-	.quad	l_OBJC_METH_VAR_TYPE_.716
-	.quad	"-[ARITweakManager intValueForKey:forListView:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.717
-	.quad	l_OBJC_METH_VAR_TYPE_.718
-	.quad	"-[ARITweakManager boolValueForKey:forListView:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.719
 	.quad	l_OBJC_METH_VAR_TYPE_.720
-	.quad	"-[ARITweakManager rawValueForKey:forListView:]"@AUTH(ia,0,addr)
+	.quad	"-[ARITweakManager intValueForKey:forListView:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.721
 	.quad	l_OBJC_METH_VAR_TYPE_.722
-	.quad	"-[ARITweakManager floatValueForKey:forListView:]"@AUTH(ia,0,addr)
+	.quad	"-[ARITweakManager boolValueForKey:forListView:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.723
 	.quad	l_OBJC_METH_VAR_TYPE_.724
-	.quad	"-[ARITweakManager setValue:forKey:forListView:]"@AUTH(ia,0,addr)
+	.quad	"-[ARITweakManager rawValueForKey:forListView:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.725
-	.quad	l_OBJC_METH_VAR_TYPE_.694
-	.quad	"-[ARITweakManager resetValueForKey:forListView:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.726
-	.quad	l_OBJC_METH_VAR_TYPE_.705
-	.quad	"-[ARITweakManager deleteCustomForListView:]"@AUTH(ia,0,addr)
+	.quad	l_OBJC_METH_VAR_TYPE_.726
+	.quad	"-[ARITweakManager floatValueForKey:forListView:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.727
-	.quad	l_OBJC_METH_VAR_TYPE_.705
-	.quad	"-[ARITweakManager createCustomForListView:]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.728
-	.quad	l_OBJC_METH_VAR_TYPE_.706
-	.quad	"-[ARITweakManager doesCustomConfigForListViewExist:]"@AUTH(ia,0,addr)
+	.quad	l_OBJC_METH_VAR_TYPE_.728
+	.quad	"-[ARITweakManager setValue:forKey:forListView:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.729
-	.quad	l_OBJC_METH_VAR_TYPE_.685
-	.quad	"-[ARITweakManager isEnabled]"@AUTH(ia,0,addr)
+	.quad	l_OBJC_METH_VAR_TYPE_.698
+	.quad	"-[ARITweakManager resetValueForKey:forListView:]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.730
+	.quad	l_OBJC_METH_VAR_TYPE_.709
+	.quad	"-[ARITweakManager deleteCustomForListView:]"@AUTH(ia,0,addr)
+	.quad	l_OBJC_METH_VAR_NAME_.731
+	.quad	l_OBJC_METH_VAR_TYPE_.709
+	.quad	"-[ARITweakManager createCustomForListView:]"@AUTH(ia,0,addr)
+	.quad	l_OBJC_METH_VAR_NAME_.732
+	.quad	l_OBJC_METH_VAR_TYPE_.710
+	.quad	"-[ARITweakManager doesCustomConfigForListViewExist:]"@AUTH(ia,0,addr)
+	.quad	l_OBJC_METH_VAR_NAME_.733
+	.quad	l_OBJC_METH_VAR_TYPE_.688
+	.quad	"-[ARITweakManager isEnabled]"@AUTH(ia,0,addr)
+	.quad	l_OBJC_METH_VAR_NAME_.734
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[ARITweakManager preferences]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.731
-	.quad	l_OBJC_METH_VAR_TYPE_.732
-	.quad	"-[ARITweakManager firmwareVersion]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.733
-	.quad	l_OBJC_METH_VAR_TYPE_.685
-	.quad	"-[ARITweakManager isDeviceIPad]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.734
-	.quad	l_OBJC_METH_VAR_TYPE_.685
-	.quad	"-[ARITweakManager isShyLabelsInstalled]"@AUTH(ia,0,addr)
 	.quad	l_OBJC_METH_VAR_NAME_.735
+	.quad	l_OBJC_METH_VAR_TYPE_.736
+	.quad	"-[ARITweakManager firmwareVersion]"@AUTH(ia,0,addr)
+	.quad	l_OBJC_METH_VAR_NAME_.737
+	.quad	l_OBJC_METH_VAR_TYPE_.688
+	.quad	"-[ARITweakManager isDeviceIPad]"@AUTH(ia,0,addr)
+	.quad	l_OBJC_METH_VAR_NAME_.738
+	.quad	l_OBJC_METH_VAR_TYPE_.688
+	.quad	"-[ARITweakManager isShyLabelsInstalled]"@AUTH(ia,0,addr)
+	.quad	l_OBJC_METH_VAR_NAME_.739
 	.quad	l_OBJC_METH_VAR_TYPE_
 	.quad	"-[ARITweakManager listViewModelMap]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.736
-	.quad	l_OBJC_METH_VAR_TYPE_.732
+	.quad	l_OBJC_METH_VAR_NAME_.740
+	.quad	l_OBJC_METH_VAR_TYPE_.736
 	.quad	"-[ARITweakManager settingsGeneration]"@AUTH(ia,0,addr)
-	.quad	l_OBJC_METH_VAR_NAME_.737
-	.quad	l_OBJC_METH_VAR_TYPE_.690
+	.quad	l_OBJC_METH_VAR_NAME_.741
+	.quad	l_OBJC_METH_VAR_TYPE_.694
 	.quad	"-[ARITweakManager .cxx_destruct]"@AUTH(ia,0,addr)
 
 	.private_extern	_OBJC_IVAR_$_ARITweakManager._enabled ; @"OBJC_IVAR_$_ARITweakManager._enabled"
@@ -11770,11 +11905,11 @@ _OBJC_IVAR_$_ARITweakManager._enabled:
 	.long	8                               ; 0x8
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.738:              ; @OBJC_METH_VAR_NAME_.738
+l_OBJC_METH_VAR_NAME_.742:              ; @OBJC_METH_VAR_NAME_.742
 	.asciz	"_enabled"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.739:              ; @OBJC_METH_VAR_TYPE_.739
+l_OBJC_METH_VAR_TYPE_.743:              ; @OBJC_METH_VAR_TYPE_.743
 	.asciz	"B"
 
 	.private_extern	_OBJC_IVAR_$_ARITweakManager._preferences ; @"OBJC_IVAR_$_ARITweakManager._preferences"
@@ -11785,11 +11920,11 @@ _OBJC_IVAR_$_ARITweakManager._preferences:
 	.long	16                              ; 0x10
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.740:              ; @OBJC_METH_VAR_NAME_.740
+l_OBJC_METH_VAR_NAME_.744:              ; @OBJC_METH_VAR_NAME_.744
 	.asciz	"_preferences"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.741:              ; @OBJC_METH_VAR_TYPE_.741
+l_OBJC_METH_VAR_TYPE_.745:              ; @OBJC_METH_VAR_TYPE_.745
 	.asciz	"@\"NSUserDefaults\""
 
 	.private_extern	_OBJC_IVAR_$_ARITweakManager._orderedSettingKeys ; @"OBJC_IVAR_$_ARITweakManager._orderedSettingKeys"
@@ -11800,11 +11935,11 @@ _OBJC_IVAR_$_ARITweakManager._orderedSettingKeys:
 	.long	24                              ; 0x18
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.742:              ; @OBJC_METH_VAR_NAME_.742
+l_OBJC_METH_VAR_NAME_.746:              ; @OBJC_METH_VAR_NAME_.746
 	.asciz	"_orderedSettingKeys"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.743:              ; @OBJC_METH_VAR_TYPE_.743
+l_OBJC_METH_VAR_TYPE_.747:              ; @OBJC_METH_VAR_TYPE_.747
 	.asciz	"@\"NSMutableOrderedSet\""
 
 	.private_extern	_OBJC_IVAR_$_ARITweakManager._optionsRegistry ; @"OBJC_IVAR_$_ARITweakManager._optionsRegistry"
@@ -11815,11 +11950,11 @@ _OBJC_IVAR_$_ARITweakManager._optionsRegistry:
 	.long	32                              ; 0x20
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.744:              ; @OBJC_METH_VAR_NAME_.744
+l_OBJC_METH_VAR_NAME_.748:              ; @OBJC_METH_VAR_NAME_.748
 	.asciz	"_optionsRegistry"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.745:              ; @OBJC_METH_VAR_TYPE_.745
+l_OBJC_METH_VAR_TYPE_.749:              ; @OBJC_METH_VAR_TYPE_.749
 	.asciz	"@\"NSMutableDictionary\""
 
 	.private_extern	_OBJC_IVAR_$_ARITweakManager._listViewModelMap ; @"OBJC_IVAR_$_ARITweakManager._listViewModelMap"
@@ -11830,11 +11965,11 @@ _OBJC_IVAR_$_ARITweakManager._listViewModelMap:
 	.long	40                              ; 0x28
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.746:              ; @OBJC_METH_VAR_NAME_.746
+l_OBJC_METH_VAR_NAME_.750:              ; @OBJC_METH_VAR_NAME_.750
 	.asciz	"_listViewModelMap"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.747:              ; @OBJC_METH_VAR_TYPE_.747
+l_OBJC_METH_VAR_TYPE_.751:              ; @OBJC_METH_VAR_TYPE_.751
 	.asciz	"@\"NSMapTable\""
 
 	.private_extern	_OBJC_IVAR_$_ARITweakManager._firmwareVersion ; @"OBJC_IVAR_$_ARITweakManager._firmwareVersion"
@@ -11845,11 +11980,11 @@ _OBJC_IVAR_$_ARITweakManager._firmwareVersion:
 	.long	48                              ; 0x30
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.748:              ; @OBJC_METH_VAR_NAME_.748
+l_OBJC_METH_VAR_NAME_.752:              ; @OBJC_METH_VAR_NAME_.752
 	.asciz	"_firmwareVersion"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.749:              ; @OBJC_METH_VAR_TYPE_.749
+l_OBJC_METH_VAR_TYPE_.753:              ; @OBJC_METH_VAR_TYPE_.753
 	.asciz	"Q"
 
 	.private_extern	_OBJC_IVAR_$_ARITweakManager._deviceIPad ; @"OBJC_IVAR_$_ARITweakManager._deviceIPad"
@@ -11860,7 +11995,7 @@ _OBJC_IVAR_$_ARITweakManager._deviceIPad:
 	.long	56                              ; 0x38
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.750:              ; @OBJC_METH_VAR_NAME_.750
+l_OBJC_METH_VAR_NAME_.754:              ; @OBJC_METH_VAR_NAME_.754
 	.asciz	"_deviceIPad"
 
 	.private_extern	_OBJC_IVAR_$_ARITweakManager._shyLabelsInstalled ; @"OBJC_IVAR_$_ARITweakManager._shyLabelsInstalled"
@@ -11871,7 +12006,7 @@ _OBJC_IVAR_$_ARITweakManager._shyLabelsInstalled:
 	.long	57                              ; 0x39
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.751:              ; @OBJC_METH_VAR_NAME_.751
+l_OBJC_METH_VAR_NAME_.755:              ; @OBJC_METH_VAR_NAME_.755
 	.asciz	"_shyLabelsInstalled"
 
 	.private_extern	_OBJC_IVAR_$_ARITweakManager._prefCache ; @"OBJC_IVAR_$_ARITweakManager._prefCache"
@@ -11882,7 +12017,7 @@ _OBJC_IVAR_$_ARITweakManager._prefCache:
 	.long	64                              ; 0x40
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.752:              ; @OBJC_METH_VAR_NAME_.752
+l_OBJC_METH_VAR_NAME_.756:              ; @OBJC_METH_VAR_NAME_.756
 	.asciz	"_prefCache"
 
 	.private_extern	_OBJC_IVAR_$_ARITweakManager._prefixCache ; @"OBJC_IVAR_$_ARITweakManager._prefixCache"
@@ -11893,7 +12028,7 @@ _OBJC_IVAR_$_ARITweakManager._prefixCache:
 	.long	72                              ; 0x48
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.753:              ; @OBJC_METH_VAR_NAME_.753
+l_OBJC_METH_VAR_NAME_.757:              ; @OBJC_METH_VAR_NAME_.757
 	.asciz	"_prefixCache"
 
 	.private_extern	_OBJC_IVAR_$_ARITweakManager._prefixCacheTime ; @"OBJC_IVAR_$_ARITweakManager._prefixCacheTime"
@@ -11904,11 +12039,11 @@ _OBJC_IVAR_$_ARITweakManager._prefixCacheTime:
 	.long	80                              ; 0x50
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.754:              ; @OBJC_METH_VAR_NAME_.754
+l_OBJC_METH_VAR_NAME_.758:              ; @OBJC_METH_VAR_NAME_.758
 	.asciz	"_prefixCacheTime"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.755:              ; @OBJC_METH_VAR_TYPE_.755
+l_OBJC_METH_VAR_TYPE_.759:              ; @OBJC_METH_VAR_TYPE_.759
 	.asciz	"d"
 
 	.private_extern	_OBJC_IVAR_$_ARITweakManager._stockGrids ; @"OBJC_IVAR_$_ARITweakManager._stockGrids"
@@ -11919,7 +12054,7 @@ _OBJC_IVAR_$_ARITweakManager._stockGrids:
 	.long	88                              ; 0x58
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.756:              ; @OBJC_METH_VAR_NAME_.756
+l_OBJC_METH_VAR_NAME_.760:              ; @OBJC_METH_VAR_NAME_.760
 	.asciz	"_stockGrids"
 
 	.private_extern	_OBJC_IVAR_$_ARITweakManager._knownListViews ; @"OBJC_IVAR_$_ARITweakManager._knownListViews"
@@ -11930,11 +12065,11 @@ _OBJC_IVAR_$_ARITweakManager._knownListViews:
 	.long	96                              ; 0x60
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.757:              ; @OBJC_METH_VAR_NAME_.757
+l_OBJC_METH_VAR_NAME_.761:              ; @OBJC_METH_VAR_NAME_.761
 	.asciz	"_knownListViews"
 
 	.section	__TEXT,__objc_methtype,cstring_literals
-l_OBJC_METH_VAR_TYPE_.758:              ; @OBJC_METH_VAR_TYPE_.758
+l_OBJC_METH_VAR_TYPE_.762:              ; @OBJC_METH_VAR_TYPE_.762
 	.asciz	"@\"NSHashTable\""
 
 	.private_extern	_OBJC_IVAR_$_ARITweakManager._appliedGrids ; @"OBJC_IVAR_$_ARITweakManager._appliedGrids"
@@ -11945,7 +12080,7 @@ _OBJC_IVAR_$_ARITweakManager._appliedGrids:
 	.long	104                             ; 0x68
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.759:              ; @OBJC_METH_VAR_NAME_.759
+l_OBJC_METH_VAR_NAME_.763:              ; @OBJC_METH_VAR_NAME_.763
 	.asciz	"_appliedGrids"
 
 	.private_extern	_OBJC_IVAR_$_ARITweakManager._providerLayouts ; @"OBJC_IVAR_$_ARITweakManager._providerLayouts"
@@ -11956,7 +12091,7 @@ _OBJC_IVAR_$_ARITweakManager._providerLayouts:
 	.long	112                             ; 0x70
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.760:              ; @OBJC_METH_VAR_NAME_.760
+l_OBJC_METH_VAR_NAME_.764:              ; @OBJC_METH_VAR_NAME_.764
 	.asciz	"_providerLayouts"
 
 	.private_extern	_OBJC_IVAR_$_ARITweakManager._settingsGeneration ; @"OBJC_IVAR_$_ARITweakManager._settingsGeneration"
@@ -11967,7 +12102,7 @@ _OBJC_IVAR_$_ARITweakManager._settingsGeneration:
 	.long	120                             ; 0x78
 
 	.section	__TEXT,__objc_methname,cstring_literals
-l_OBJC_METH_VAR_NAME_.761:              ; @OBJC_METH_VAR_NAME_.761
+l_OBJC_METH_VAR_NAME_.765:              ; @OBJC_METH_VAR_NAME_.765
 	.asciz	"_settingsGeneration"
 
 	.section	__DATA,__objc_const
@@ -11976,83 +12111,83 @@ __OBJC_$_INSTANCE_VARIABLES_ARITweakManager:
 	.long	32                              ; 0x20
 	.long	16                              ; 0x10
 	.quad	_OBJC_IVAR_$_ARITweakManager._enabled
-	.quad	l_OBJC_METH_VAR_NAME_.738
-	.quad	l_OBJC_METH_VAR_TYPE_.739
+	.quad	l_OBJC_METH_VAR_NAME_.742
+	.quad	l_OBJC_METH_VAR_TYPE_.743
 	.long	0                               ; 0x0
 	.long	1                               ; 0x1
 	.quad	_OBJC_IVAR_$_ARITweakManager._preferences
-	.quad	l_OBJC_METH_VAR_NAME_.740
-	.quad	l_OBJC_METH_VAR_TYPE_.741
-	.long	3                               ; 0x3
-	.long	8                               ; 0x8
-	.quad	_OBJC_IVAR_$_ARITweakManager._orderedSettingKeys
-	.quad	l_OBJC_METH_VAR_NAME_.742
-	.quad	l_OBJC_METH_VAR_TYPE_.743
-	.long	3                               ; 0x3
-	.long	8                               ; 0x8
-	.quad	_OBJC_IVAR_$_ARITweakManager._optionsRegistry
 	.quad	l_OBJC_METH_VAR_NAME_.744
 	.quad	l_OBJC_METH_VAR_TYPE_.745
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
-	.quad	_OBJC_IVAR_$_ARITweakManager._listViewModelMap
+	.quad	_OBJC_IVAR_$_ARITweakManager._orderedSettingKeys
 	.quad	l_OBJC_METH_VAR_NAME_.746
 	.quad	l_OBJC_METH_VAR_TYPE_.747
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
-	.quad	_OBJC_IVAR_$_ARITweakManager._firmwareVersion
+	.quad	_OBJC_IVAR_$_ARITweakManager._optionsRegistry
 	.quad	l_OBJC_METH_VAR_NAME_.748
 	.quad	l_OBJC_METH_VAR_TYPE_.749
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
-	.quad	_OBJC_IVAR_$_ARITweakManager._deviceIPad
+	.quad	_OBJC_IVAR_$_ARITweakManager._listViewModelMap
 	.quad	l_OBJC_METH_VAR_NAME_.750
-	.quad	l_OBJC_METH_VAR_TYPE_.739
+	.quad	l_OBJC_METH_VAR_TYPE_.751
+	.long	3                               ; 0x3
+	.long	8                               ; 0x8
+	.quad	_OBJC_IVAR_$_ARITweakManager._firmwareVersion
+	.quad	l_OBJC_METH_VAR_NAME_.752
+	.quad	l_OBJC_METH_VAR_TYPE_.753
+	.long	3                               ; 0x3
+	.long	8                               ; 0x8
+	.quad	_OBJC_IVAR_$_ARITweakManager._deviceIPad
+	.quad	l_OBJC_METH_VAR_NAME_.754
+	.quad	l_OBJC_METH_VAR_TYPE_.743
 	.long	0                               ; 0x0
 	.long	1                               ; 0x1
 	.quad	_OBJC_IVAR_$_ARITweakManager._shyLabelsInstalled
-	.quad	l_OBJC_METH_VAR_NAME_.751
-	.quad	l_OBJC_METH_VAR_TYPE_.739
+	.quad	l_OBJC_METH_VAR_NAME_.755
+	.quad	l_OBJC_METH_VAR_TYPE_.743
 	.long	0                               ; 0x0
 	.long	1                               ; 0x1
 	.quad	_OBJC_IVAR_$_ARITweakManager._prefCache
-	.quad	l_OBJC_METH_VAR_NAME_.752
-	.quad	l_OBJC_METH_VAR_TYPE_.745
+	.quad	l_OBJC_METH_VAR_NAME_.756
+	.quad	l_OBJC_METH_VAR_TYPE_.749
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_ARITweakManager._prefixCache
-	.quad	l_OBJC_METH_VAR_NAME_.753
-	.quad	l_OBJC_METH_VAR_TYPE_.747
+	.quad	l_OBJC_METH_VAR_NAME_.757
+	.quad	l_OBJC_METH_VAR_TYPE_.751
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_ARITweakManager._prefixCacheTime
-	.quad	l_OBJC_METH_VAR_NAME_.754
-	.quad	l_OBJC_METH_VAR_TYPE_.755
+	.quad	l_OBJC_METH_VAR_NAME_.758
+	.quad	l_OBJC_METH_VAR_TYPE_.759
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_ARITweakManager._stockGrids
-	.quad	l_OBJC_METH_VAR_NAME_.756
-	.quad	l_OBJC_METH_VAR_TYPE_.747
+	.quad	l_OBJC_METH_VAR_NAME_.760
+	.quad	l_OBJC_METH_VAR_TYPE_.751
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_ARITweakManager._knownListViews
-	.quad	l_OBJC_METH_VAR_NAME_.757
-	.quad	l_OBJC_METH_VAR_TYPE_.758
+	.quad	l_OBJC_METH_VAR_NAME_.761
+	.quad	l_OBJC_METH_VAR_TYPE_.762
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_ARITweakManager._appliedGrids
-	.quad	l_OBJC_METH_VAR_NAME_.759
-	.quad	l_OBJC_METH_VAR_TYPE_.747
+	.quad	l_OBJC_METH_VAR_NAME_.763
+	.quad	l_OBJC_METH_VAR_TYPE_.751
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_ARITweakManager._providerLayouts
-	.quad	l_OBJC_METH_VAR_NAME_.760
-	.quad	l_OBJC_METH_VAR_TYPE_.747
+	.quad	l_OBJC_METH_VAR_NAME_.764
+	.quad	l_OBJC_METH_VAR_TYPE_.751
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 	.quad	_OBJC_IVAR_$_ARITweakManager._settingsGeneration
-	.quad	l_OBJC_METH_VAR_NAME_.761
-	.quad	l_OBJC_METH_VAR_TYPE_.749
+	.quad	l_OBJC_METH_VAR_NAME_.765
+	.quad	l_OBJC_METH_VAR_TYPE_.753
 	.long	3                               ; 0x3
 	.long	8                               ; 0x8
 
@@ -12060,43 +12195,43 @@ __OBJC_$_INSTANCE_VARIABLES_ARITweakManager:
 l_OBJC_PROP_NAME_ATTR_:                 ; @OBJC_PROP_NAME_ATTR_
 	.asciz	"enabled"
 
-l_OBJC_PROP_NAME_ATTR_.762:             ; @OBJC_PROP_NAME_ATTR_.762
+l_OBJC_PROP_NAME_ATTR_.766:             ; @OBJC_PROP_NAME_ATTR_.766
 	.asciz	"TB,R,N,GisEnabled,V_enabled"
 
-l_OBJC_PROP_NAME_ATTR_.763:             ; @OBJC_PROP_NAME_ATTR_.763
+l_OBJC_PROP_NAME_ATTR_.767:             ; @OBJC_PROP_NAME_ATTR_.767
 	.asciz	"preferences"
 
-l_OBJC_PROP_NAME_ATTR_.764:             ; @OBJC_PROP_NAME_ATTR_.764
+l_OBJC_PROP_NAME_ATTR_.768:             ; @OBJC_PROP_NAME_ATTR_.768
 	.asciz	"T@\"NSUserDefaults\",R,N,V_preferences"
 
-l_OBJC_PROP_NAME_ATTR_.765:             ; @OBJC_PROP_NAME_ATTR_.765
+l_OBJC_PROP_NAME_ATTR_.769:             ; @OBJC_PROP_NAME_ATTR_.769
 	.asciz	"listViewModelMap"
 
-l_OBJC_PROP_NAME_ATTR_.766:             ; @OBJC_PROP_NAME_ATTR_.766
+l_OBJC_PROP_NAME_ATTR_.770:             ; @OBJC_PROP_NAME_ATTR_.770
 	.asciz	"T@\"NSMapTable\",R,N,V_listViewModelMap"
 
-l_OBJC_PROP_NAME_ATTR_.767:             ; @OBJC_PROP_NAME_ATTR_.767
+l_OBJC_PROP_NAME_ATTR_.771:             ; @OBJC_PROP_NAME_ATTR_.771
 	.asciz	"firmwareVersion"
 
-l_OBJC_PROP_NAME_ATTR_.768:             ; @OBJC_PROP_NAME_ATTR_.768
+l_OBJC_PROP_NAME_ATTR_.772:             ; @OBJC_PROP_NAME_ATTR_.772
 	.asciz	"TQ,R,N,V_firmwareVersion"
 
-l_OBJC_PROP_NAME_ATTR_.769:             ; @OBJC_PROP_NAME_ATTR_.769
+l_OBJC_PROP_NAME_ATTR_.773:             ; @OBJC_PROP_NAME_ATTR_.773
 	.asciz	"deviceIPad"
 
-l_OBJC_PROP_NAME_ATTR_.770:             ; @OBJC_PROP_NAME_ATTR_.770
+l_OBJC_PROP_NAME_ATTR_.774:             ; @OBJC_PROP_NAME_ATTR_.774
 	.asciz	"TB,R,N,GisDeviceIPad,V_deviceIPad"
 
-l_OBJC_PROP_NAME_ATTR_.771:             ; @OBJC_PROP_NAME_ATTR_.771
+l_OBJC_PROP_NAME_ATTR_.775:             ; @OBJC_PROP_NAME_ATTR_.775
 	.asciz	"shyLabelsInstalled"
 
-l_OBJC_PROP_NAME_ATTR_.772:             ; @OBJC_PROP_NAME_ATTR_.772
+l_OBJC_PROP_NAME_ATTR_.776:             ; @OBJC_PROP_NAME_ATTR_.776
 	.asciz	"TB,R,N,GisShyLabelsInstalled,V_shyLabelsInstalled"
 
-l_OBJC_PROP_NAME_ATTR_.773:             ; @OBJC_PROP_NAME_ATTR_.773
+l_OBJC_PROP_NAME_ATTR_.777:             ; @OBJC_PROP_NAME_ATTR_.777
 	.asciz	"settingsGeneration"
 
-l_OBJC_PROP_NAME_ATTR_.774:             ; @OBJC_PROP_NAME_ATTR_.774
+l_OBJC_PROP_NAME_ATTR_.778:             ; @OBJC_PROP_NAME_ATTR_.778
 	.asciz	"TQ,R,N,V_settingsGeneration"
 
 	.section	__DATA,__objc_const
@@ -12105,10 +12240,6 @@ __OBJC_$_PROP_LIST_ARITweakManager:
 	.long	16                              ; 0x10
 	.long	7                               ; 0x7
 	.quad	l_OBJC_PROP_NAME_ATTR_
-	.quad	l_OBJC_PROP_NAME_ATTR_.762
-	.quad	l_OBJC_PROP_NAME_ATTR_.763
-	.quad	l_OBJC_PROP_NAME_ATTR_.764
-	.quad	l_OBJC_PROP_NAME_ATTR_.765
 	.quad	l_OBJC_PROP_NAME_ATTR_.766
 	.quad	l_OBJC_PROP_NAME_ATTR_.767
 	.quad	l_OBJC_PROP_NAME_ATTR_.768
@@ -12118,6 +12249,10 @@ __OBJC_$_PROP_LIST_ARITweakManager:
 	.quad	l_OBJC_PROP_NAME_ATTR_.772
 	.quad	l_OBJC_PROP_NAME_ATTR_.773
 	.quad	l_OBJC_PROP_NAME_ATTR_.774
+	.quad	l_OBJC_PROP_NAME_ATTR_.775
+	.quad	l_OBJC_PROP_NAME_ATTR_.776
+	.quad	l_OBJC_PROP_NAME_ATTR_.777
+	.quad	l_OBJC_PROP_NAME_ATTR_.778
 
 	.p2align	3, 0x0                          ; @"_OBJC_CLASS_RO_$_ARITweakManager"
 __OBJC_CLASS_RO_$_ARITweakManager:
@@ -12125,7 +12260,7 @@ __OBJC_CLASS_RO_$_ARITweakManager:
 	.long	8                               ; 0x8
 	.long	128                             ; 0x80
 	.space	4
-	.quad	l_OBJC_LAYOUT_BITMAP_.693
+	.quad	l_OBJC_LAYOUT_BITMAP_.697
 	.quad	l_OBJC_CLASS_NAME_
 	.quad	__OBJC_$_INSTANCE_METHODS_ARITweakManager@AUTH(da,49936,addr)
 	.quad	0

@@ -208,7 +208,7 @@ struct SamaeTerminusDeviceTweaksTool: View {
             }
 
             Section {
-                Text(L("CarPlay refuses to start while Siri is off. This lifts the CarPlay Siri check for the current connection; Siri itself stays off."))
+                Text(L("CarPlay refuses to start while Siri is off. This lifts the CarPlay Siri check; Siri itself stays off."))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                 if namedProcessSessionsSupported {
@@ -226,7 +226,7 @@ struct SamaeTerminusDeviceTweaksTool: View {
             } header: {
                 Text(L("CarPlay without Siri"))
             } footer: {
-                Text(L("Start CarPlay first, then apply while the car shows “CarPlay Not Available.” Apply again for each new connection."))
+                Text(L("Start CarPlay first, then apply while the car shows “CarPlay Not Available.” CarPlay should stay running after the car disconnects, until a restart. If the message comes back, apply again. Not tested in a car yet."))
             }
             .themedCard()
 

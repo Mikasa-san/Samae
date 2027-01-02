@@ -16,6 +16,7 @@ NSArray<NSDictionary *> *app_tweaks(NSString *bundle);      // the installed pac
 // switches of a source tweak, whichever process it runs in
 void tweak_script_set_active(NSString *identifier, BOOL on);
 BOOL tweak_script_is_running(NSString *identifier);
+BOOL tweak_script_is_loaded(NSString *identifier);
 NSString *app_eval(NSString *code);                         // development: a line of JavaScript in the app entered last (Cmd.m)
 NSString *app_hook_stats(void);
 NSString *app_eval_in(NSString *bundle, NSString *code);       // the same in a certain app

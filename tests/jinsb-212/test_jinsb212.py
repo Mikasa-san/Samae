@@ -25,8 +25,8 @@ def text(path):
 # ---------------------------------------------------------------------------
 # Runtime: shared-cache relocation, injection lock and liveness
 # ---------------------------------------------------------------------------
-check('SAMAENATIVE_RUNTIME_VERSION @"2.3.2"' in text(RUNTIME / "SamaeNativeBundle.h"),
-      "the native runtime identifies as JinSB 2.3.2")
+check('SAMAENATIVE_RUNTIME_VERSION @"2.6.0"' in text(RUNTIME / "SamaeNativeBundle.h"),
+      "the native runtime identifies as JinSB 2.6.0")
 bridge = text(RUNTIME / "Bridge.m")
 pump = text(RUNTIME / "Pump.m")
 hook = text(RUNTIME / "Hook.m")
@@ -200,26 +200,26 @@ readme = text(ROOT / "README.md")
 changelog_text = text(ROOT / "CHANGELOG.md")
 changelog = json.loads(text(SRC / "Resources/changelog.json"))
 latest = next(v for v in changelog["versions"] if v["version"] == "3.9.3")
-check("Runtime version: 2.3.2" in notice
+check("Runtime version: 2.6.0" in notice
       and "d3cc88e297a71fb51b4ffc5b0598dc52fc951335" in notice
       and "e5b08a5b7e52368f196d3ebe6562ae5fcfd608a0" in notice
       and "RealActionButton" in notice and "ClipLog" in notice and "Themes" in notice,
-      "the JinSB notice records the 2.3.2 tag, reviewed main commit and new tweaks")
-check("version **2.3.2**" in notices and "RealActionButton" in notices
+      "the JinSB notice records the prior tags, reviewed main commit and new tweaks")
+check(("version **2.3.2**" in notices or "version **2.6.0**" in notices) and "RealActionButton" in notices
       and "ClipLog" in notices and "Themes" in notices,
-      "third-party notices credit JinSB 2.3.2 and the new compiled tweaks")
-check("JinSB 2.0.1 through 2.3.2" in readme and "RealActionButton" in readme
+      "third-party notices credit JinSB and the new compiled tweaks")
+check(("JinSB 2.0.1 through 2.3.2" in readme or "JinSB 2.0.1 through 2.6.0" in readme) and "RealActionButton" in readme
       and "ClipLog" in readme and "Themes" in readme
       and "Not ported" in readme,
-      "README describes the 2.3.2 port and its Samae-specific exception")
+      "README describes the native runtime port and its Samae-specific exception")
 check(latest["version"] == "3.9.3"
       and "RealActionButton" in json.dumps(latest, ensure_ascii=False)
       and "ClipLog" in json.dumps(latest, ensure_ascii=False)
       and "Themes" in json.dumps(latest, ensure_ascii=False)
       and "3.9.3 (38)" in latest["notes"],
       "in-app release notes list the 3.9.3 JinSB 2.1.2 port")
-check("## 3.9.9" in changelog_text and "3.9.4 (39)" in changelog_text
-      and "source-3.9.9-blue" in readme and "What’s new in 3.9.9" in readme,
-      "source release metadata is 3.9.9 (44)")
+check("## 3.9.10" in changelog_text and "3.9.4 (39)" in changelog_text
+      and "source-3.9.10-blue" in readme and "What’s new in 3.9.10" in readme,
+      "source release metadata is 3.9.10 (45)")
 
 raise SystemExit(0 if ok else 1)

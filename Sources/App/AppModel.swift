@@ -89,8 +89,13 @@ final class AppModel: ObservableObject {
     private var isResumingTerminusAfterRespring = false
     private var isWarmingTerminusKernel = false
     private var terminusWarmTask: Task<Bool, Never>?
+    private var terminusWarmGeneration = 0
     private var lastTerminusWarmFailure: Date?
     private static let terminusWarmFailureCooldown: TimeInterval = 30
+    /// Set by the explicit Stop Terminus action. It suppresses automatic
+    /// re-warming until Run Terminus, Test Access or a fresh app process.
+    @Published private(set) var isTerminusStopped = false
+    @Published private(set) var isStoppingTerminus = false
     private static let terminusResumeBootKey = "Samae.terminus.resumeBoot"
     /// True once the selected iOS-version route has finished the same full
     /// setup Test Access performs: connect the helper, grant the paths the
@@ -118,7 +123,8 @@ final class AppModel: ObservableObject {
         }
         SamaeLog.shared.append("[springboard] respring requested (NeoSpring)")
         if SamaeTerminusAccess.isSupported, SamaeTerminusAccess.shouldUseTerminus,
-           !SamaeTerminusAccess.requiresManualStart, !isSamaeNativeMode {
+           !SamaeTerminusAccess.requiresManualStart, !isSamaeNativeMode,
+           !isTerminusStopped {
             noteTerminusResumeAfterRespring()
         }
         // A live session owns SpringBoard's target thread. Stop its loops and
@@ -169,12 +175,15 @@ final class AppModel: ObservableObject {
         guard !isRespringing,
               !isPreparingRespring,
               !isWarmingTerminusKernel,
+              !isTerminusStopped,
               !isSamaeNativeMode,
               SamaeTerminusAccess.isSupported,
               SamaeTerminusAccess.isActive,
               !SamaeTerminusAccess.requiresManualStart,
               !SamaeTerminusKernelSessionActive() else { return }
         isWarmingTerminusKernel = true
+        terminusWarmGeneration += 1
+        let generation = terminusWarmGeneration
         SamaeLog.shared.append("[access] warming Terminus kernel session")
         let warm = Task.detached(priority: .userInitiated) {
             terminus_warm_kernel_backend()
@@ -183,6 +192,9 @@ final class AppModel: ObservableObject {
         Task { [weak self] in
             let warmed = await warm.value
             guard let self else { return }
+            // A Stop Terminus action (or a newer warm-up) supersedes this one;
+            // that owner has already reset the flags and set the final status.
+            guard generation == self.terminusWarmGeneration else { return }
             self.isWarmingTerminusKernel = false
             self.terminusWarmTask = nil
             self.terminusActive = SamaeTerminusAccess.isActive
@@ -194,6 +206,47 @@ final class AppModel: ObservableObject {
                 self.lastTerminusWarmFailure = Date()
                 SamaeLog.shared.append("[access] Terminus kernel warm-up did not finish")
             }
+        }
+    }
+
+    /// Release Terminus's kernel/ANE and SpringBoard session right now while
+    /// keeping the boot's file-access tokens. This is the safe-exit action
+    /// requested in issue #80: a user who is about to quit Samae no longer has
+    /// to wait for the ten-second background cleanup before closing the app.
+    /// Run Terminus starts a fresh session again.
+    func stopTerminus() {
+        guard SamaeTerminusAccess.isSupported, !isSamaeNativeMode,
+              !isStoppingTerminus else { return }
+        isTerminusStopped = true
+        isStoppingTerminus = true
+        terminusStatus = L("Stopping Terminus…")
+        // A running warm-up belongs to the old session. Invalidate its
+        // completion so it cannot put "ready" back after the release.
+        terminusWarmGeneration += 1
+        SamaeLog.shared.append("[access] stopping the Terminus kernel session")
+        Task { [weak self] in
+            guard let self else { return }
+            if let warm = self.terminusWarmTask {
+                _ = await warm.value
+            }
+            self.terminusWarmTask = nil
+            self.isWarmingTerminusKernel = false
+            // Stop the audio keep-alive and its SpringBoard session while the
+            // kernel is still available; the C release below parks the carrier.
+            SamaeTerminusLiveMode.shared.stop()
+            let released = await Task.detached(priority: .userInitiated) { () -> Bool in
+                guard SamaeTerminusKernelSessionActive() else { return false }
+                SamaeTerminusReleaseKernelSession()
+                return true
+            }.value
+            self.isStoppingTerminus = false
+            self.terminusActive = SamaeTerminusAccess.isActive
+            self.terminusStatus = released
+                ? L("Terminus stopped. File access stays on until Samae quits.")
+                : L("Terminus is already stopped.")
+            SamaeLog.shared.append(released
+                ? "[access] Terminus kernel session stopped by the user"
+                : "[access] Terminus kernel session was already stopped")
         }
     }
 
@@ -216,6 +269,7 @@ final class AppModel: ObservableObject {
               SamaeTerminusAccess.isSupported,
               SamaeTerminusAccess.shouldUseTerminus,
               !SamaeTerminusAccess.requiresManualStart,
+              !isTerminusStopped,
               !isResumingTerminusAfterRespring else { return }
         let defaults = UserDefaults.standard
         guard let savedBoot = defaults.string(forKey: Self.terminusResumeBootKey) else { return }
@@ -493,7 +547,10 @@ final class AppModel: ObservableObject {
     func startTerminus(retry: Bool = false, userInitiated: Bool = false) {
         guard SamaeTerminusAccess.isSupported else { return }
         if isStartingTerminus { return }
-        if retry || userInitiated { lastTerminusWarmFailure = nil }
+        if retry || userInitiated {
+            isTerminusStopped = false
+            lastTerminusWarmFailure = nil
+        }
         if retry { SamaeTerminusAccess.resetUnfinishedAttempts() }
         if SamaeTerminusAccess.isActive && !retry {
             terminusActive = true
@@ -727,6 +784,9 @@ final class AppModel: ObservableObject {
             await MainActor.run {
                 self.terminusActive = terminusOK
                 self.terminusStatus = terminusStatus
+                if SamaeTerminusKernelSessionActive() {
+                    self.isTerminusStopped = false
+                }
                 self.carrierPath = carrierAtEnd
                 self.needsCarrier = needsCarrier
                 self.accessEstablished = terminusMode

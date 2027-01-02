@@ -12,6 +12,7 @@
 #import "../SamaeTerminusLog.h"
 
 #import <UIKit/UIKit.h>
+#import <math.h>
 #import <stdio.h>
 #import <stdlib.h>
 #import <sys/sysctl.h>
@@ -772,6 +773,40 @@ bool SamaeTerminusIPadDockApplyInSession(void)
     return true;
 }
 
+// SpringBoard makes it once, with the iPad's fixed distance, and sizes the Dock
+// and the home screen above it from this.
+static bool SamaeTerminusIPadDockSetMargin(uint64_t controller, double points)
+{
+    uint64_t dock = SamaeTerminusIPadDockViewController(controller);
+    if (!r_is_objc_ptr(dock) || !r_responds(dock, "setRequestedVerticalMargin:") ||
+        !r_responds(dock, "requestedVerticalMargin")) return false;
+    double now = 0;
+    bool known = r_msg2_main_struct_ret(dock, "requestedVerticalMargin", &now, sizeof(now),
+                                        NULL, 0, NULL, 0, NULL, 0, NULL, 0);
+    if (known && fabs(now - points) < 0.01) return true;
+    r_msg2_main_raw(dock, "setRequestedVerticalMargin:", &points, sizeof(points),
+                    NULL, 0, NULL, 0, NULL, 0);
+    bool ok = r_last_main_ok();
+    printf("[FLOATING-DOCK] distance from the bottom %.1f -> %.1f result=%d\n",
+           now, points, ok);
+    return ok;
+}
+
+bool SamaeTerminusIPadDockSetDistanceInSession(long points)
+{
+    if (!gSamaeTerminusIPadDockApplied) return false;
+    if (points < SAMAETERMINUS_IPAD_DOCK_DISTANCE_MIN ||
+        points > SAMAETERMINUS_IPAD_DOCK_DISTANCE_MAX)
+        points = SAMAETERMINUS_IPAD_DOCK_DISTANCE_DEFAULT;
+    if (!SamaeTerminusIPadDockSetMargin(gSamaeTerminusIPadDockControllerHint,
+                                        (double)points)) {
+        log_user("[FLOATING-DOCK] The iPad Dock's distance from the bottom could not be changed on this iOS build.\n");
+        return false;
+    }
+    (void)SamaeTerminusIPadDockRelayoutInSession();
+    return true;
+}
+
 bool SamaeTerminusIPadDockRelayoutInSession(void)
 {
     if (!gSamaeTerminusIPadDockApplied || !r_is_objc_ptr(gSamaeTerminusIPadDockControllerHint)) return false;
@@ -872,6 +907,9 @@ bool SamaeTerminusIPadDockStopInSession(void)
     }
 
     uint64_t reusableControllerHint = gSamaeTerminusIPadDockControllerHint;
+    // It is kept and may be used again.
+    (void)SamaeTerminusIPadDockSetMargin(reusableControllerHint,
+                                         SAMAETERMINUS_IPAD_DOCK_DISTANCE_MIN);
     bool contextRestored = false;
     if (r_is_objc_ptr(gSamaeTerminusIPadDockSceneContext) &&
         r_responds(gSamaeTerminusIPadDockSceneContext, "setFloatingDockController:")) {

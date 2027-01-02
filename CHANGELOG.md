@@ -1,5 +1,42 @@
 # Samae changelog
 
+## 3.9.10 (2027-01-02)
+
+A safety and upstream-sync release: a safe **Stop Terminus** action for issue #80, the resident-free parts of **JinSB 2.6.0**, selected **Cyanide-terminus Beta 12** engine and tweak fixes, and GitHub contributor credit for elixss.
+
+### Stop Terminus (issue #80)
+
+- **Immediate safe stop.** **Settings → Access** now shows **Stop Terminus** while a Terminus kernel session is live. After confirmation, Samae waits for any in-flight warm-up, stops Live Tweaks and its silent-audio keep-alive, and calls the existing safe teardown to release the Duo/A13 SpringBoard session, kernel/ANE access and socket carrier. File-access tokens stay valid until Samae quits.
+- **Restart control.** Stopping shows **Run Terminus** again. A stopped session suppresses automatic re-warming and is not automatically resumed by Samae's own respring; explicit Run Terminus or Test Access clears the stopped state. This lets a user release the carrier before quitting instead of relying on the ten-second background grace period.
+- **Safety unchanged.** A18, A18 Pro and M4 still require a manual start, and the carrier is still always released before a respring.
+
+### JinSB 2.6.0 runtime
+
+- **Script API and runtime fixes.** `setPref()` changes a known script setting as if the user had changed it; `script_is_loaded` distinguishes a loaded tweak from a running one. App-side LastCall crash attribution records the script and selector and names them if SpringBoard ended during a message. Pump detects SpringBoard ending early, aliases now use `class_replaceMethod` so a later injection can reclaim an old alias, and stable ivar lookup plus `rl_setIvarObject` are included.
+- **Sources and Tweaks UI.** Source search, Updates/Update All, a 64 MB source index, parsed-index fetching, selected-package stat caching and normalized duplicate-source checks are ported while keeping Samae's HTTPS-only rule, `samae://default`, package migration and read-only source browser. The Tweaks page gains search, on/off grouping and Turn All Off/Back On; PrefsUI gains decimal-aware sliders and reset confirmation; sources gain a share/copy menu and an “updated but old version running” notice.
+- **Tweaks and scripts.** LabelFade clamps a missing or invalid opacity. ClipLog gains the late/allow paste options and updated assembly. MilkyWay gains keyboard-in-a-window support and its new MWKeyboard assembly. Updated 2nd, Atria (manager, IconView, MainLayout) and ClipLog assemblies are imported with the Samae timer/Fonts renames and without CydiaSubstrate.
+- **Not copied.** JinSB's `KeepRunning`, `KeepRules`, `Resident`, `resident.js`, `stay.json`, `stay.js`, background relaunch/URLSession wakeups, Shortcuts action, `prefs_switches`, `traffic()`/`post()` and Logos authoring tools are not part of Samae. The “tweaks stay after jinsb is closed” engine would leave hooks running in SpringBoard after Samae exits and would bypass Samae's explicit, process-scoped native mode and Terminus carrier cleanup.
+
+### Cyanide-terminus Beta 12
+
+- **Engine correctness.** Ported the H18 guard snapshot fix (exact/socket carriers restore the quiescent snapshot; max-store carriers stay strict), the global 24A5390f one-map zero carrier, and the A14 legacy H13 clone fallback while keeping Samae's hardware-validated A13 plan and its earlier rejection of iOS 27.0 beta 1/2. The validated device matrix is unchanged: **897 profiles**, 162 default, 323 Experimental, 383 beta file-tools and 29 blocked.
+- **Duo sessions and recovery.** Duo general sessions now have bounded connect, handshake, ready and stop waits, a stalled-session flag used by `TerminusDuoSessionUsedUp`, worker lifecycle logging, stale-fd closing, and listener recreation with `SO_REUSEADDR` after accept/wait failures. The Duo self-test and default session logger expose wait/problem state.
+- **Resolver and proof fixes.** Live resolver reads are batched (thread snapshot, thread_ro headers, slide block and saved state), the TRO scan and shared-cache slide window are widened and page-bounded, and the kstackptr proof handles sparse thread lists. File offsets remain static; the removed candidate file/vnode proof is not restored.
+- **Tweak fixes and options.** Locked App Previews finds iOS 27 locked apps through `isLocked` and tag-aware candidate filtering; Disable Today View corrects page-dot count and undo; CarPlay without Siri keeps its patched process alive with an `os_transaction`; Circle Icons can select Home Screen, Dock, folders and App Library; iPad Dock gains an 8–30 pt bottom distance; Home Layout Extras scales badges; Hide Dock Background accepts a colour; Spotlight Dismiss is added; Icon Layout Backup exports/imports validated layout files. The new options live in existing sections, with experimental notes where unconfirmed. CC Toggles, Force 120 Hz, Clear Backgrounds, Landscape Lock, PlsDontCrack/Cylinder Duo, Tendies/PosterBoard changes and new device profiles are skipped for this pass.
+
+### Contributor credit
+
+- PR #74 by **elixss** is merged into main history. The CameraClick source files were already byte-identical in 3.9.8, so no code changed; the authored commit now lets GitHub credit elixss in the repository contributor list. Credit remains in the package, Credits & Licenses, README and third-party notices.
+
+### Validation
+
+- **38 test files / 1,257 checks** pass. New coverage includes Beta 12 engine/tweak fixes, the resident-free JinSB 2.6.0 runtime and source/UI changes, Stop Terminus, and the earlier Cylinder/Terminus speed work. `gen_kernel_manifest.py --check` and `gen_support_matrix.py --check` pass.
+- A clean Mac Release device build compiles. No phone operations were performed; runtime behavior on iOS is compile and static checked only.
+
+## Build
+
+- Version **3.9.10 (45)**, arm64e.
+
 ## 3.9.9 (2027-01-01)
 
 A speed release for Cylinder and Terminus. The effect picker, Tools layout and safety rules are unchanged.

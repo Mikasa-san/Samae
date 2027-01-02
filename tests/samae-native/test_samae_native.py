@@ -91,7 +91,7 @@ check("krw_ext.h" not in kernel and "sandbox_token.h" not in kernel
 hook_m = text(RUNTIME / "Hook.m")
 inject_m = text(RUNTIME / "Inject.m")
 pump_m = text(RUNTIME / "Pump.m")
-check('#define SAMAENATIVE_RUNTIME_VERSION @"2.3.2"' in text(RUNTIME / "SamaeNativeBundle.h")
+check('#define SAMAENATIVE_RUNTIME_VERSION @"2.6.0"' in text(RUNTIME / "SamaeNativeBundle.h")
       and "DM_HELD" in hook_m and "gate_returns();" in hook_m
       and "char cname[64], sel[768], types[224]" in hook_m
       and "g_lost" in hook_m and "SpringBoard ran on by itself during a call" in hook_m
@@ -282,7 +282,7 @@ with tempfile.TemporaryDirectory() as td:
           "source_template builds with the Samae source tool")
 
 # Attribution.
-check("Runtime version: 2.3.2" in notice
+check("Runtime version: 2.6.0" in notice
       and "d3cc88e297a71fb51b4ffc5b0598dc52fc951335" in notice
       and "e5b08a5b7e52368f196d3ebe6562ae5fcfd608a0" in notice
       and "Prior baseline: tag 2.0 (83559cc" in notice
@@ -292,7 +292,7 @@ check("Runtime version: 2.3.2" in notice
       and "Atria: GPL-3.0" in notice
       and "Facebook Plus Lite" in notice
       and "SamaeNativeRuntime" in notice,
-      "the JinSB notice records the 2.3.2 single-engine integration and permission")
+      "the JinSB notice records the single-engine integration and permission")
 check("JinSB native runtime, source format and tweaks" in notices
       and "Sources/Access/SamaeNative" in notices
       and "not copied" in notices
@@ -342,11 +342,11 @@ prior = next(v for v in changelog["versions"] if v["version"] == "3.8.8")
 check("JinSB 1.0.14" in json.dumps(prior, ensure_ascii=False)
       and "Samae Native Runtime" in json.dumps(prior, ensure_ascii=False),
       "3.8.8 still lists its JinSB 1.0.14 runtime fix")
-check("## 3.9.9" in text(ROOT / "CHANGELOG.md")
-      and "source-3.9.9-blue" in readme
-      and "What’s new in 3.9.9" in readme
-      and 'MARKETING_VERSION: "3.9.9"' in project
-      and 'CURRENT_PROJECT_VERSION: "44"' in project,
-      "source version is 3.9.9 (44)")
+check("## 3.9.10" in text(ROOT / "CHANGELOG.md")
+      and "source-3.9.10-blue" in readme
+      and "What’s new in 3.9.10" in readme
+      and 'MARKETING_VERSION: "3.9.10"' in project
+      and 'CURRENT_PROJECT_VERSION: "45"' in project,
+      "source version is 3.9.10 (45)")
 
 raise SystemExit(0 if ok else 1)

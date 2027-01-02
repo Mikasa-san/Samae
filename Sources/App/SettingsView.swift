@@ -12,6 +12,7 @@ import PhotosUI
 private enum SamaeTerminusRunIntent {
     case run
     case testAccess
+    case stop
 }
 
 private struct AccessCheckView: View {
@@ -253,7 +254,8 @@ struct SettingsView: View {
                 }
                 if !model.isSamaeNativeMode && SamaeTerminusAccess.isSupported &&
                     (!SamaeTerminusAccess.isActive ||
-                     (SamaeTerminusAccess.requiresManualStart && !kernelSessionActive)) {
+                     (SamaeTerminusAccess.requiresManualStart && !kernelSessionActive) ||
+                     (model.isTerminusStopped && !kernelSessionActive)) {
                     Button {
                         pendingTerminusIntent = .run
                     } label: {
@@ -266,7 +268,20 @@ struct SettingsView: View {
                                         : L("Start a fresh Terminus kernel/ANE session.")))
                     }
                     .buttonStyle(.plain)
-                    .disabled(model.isStartingTerminus || model.isTestingAccess)
+                    .disabled(model.isStartingTerminus || model.isTestingAccess || model.isStoppingTerminus)
+                }
+                if model.isTerminusMode && !model.isSamaeNativeMode && kernelSessionActive {
+                    Button {
+                        pendingTerminusIntent = .stop
+                    } label: {
+                        ToolRow(icon: "stop.circle.fill", tint: .red,
+                                title: L("Stop Terminus"),
+                                detail: model.isStoppingTerminus
+                                    ? L("Releasing the kernel/ANE session…")
+                                    : L("Release kernel access now so quitting Samae is safe"))
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(model.isStoppingTerminus || model.isStartingTerminus || model.isTestingAccess)
                 }
                 Button {
                     if SamaeTerminusAccess.isSupported, !kernelSessionActive,
@@ -283,7 +298,7 @@ struct SettingsView: View {
                                 : L("See which system locations Samae can read"))
                 }
                 .buttonStyle(.plain)
-                .disabled(model.isTestingAccess)
+                .disabled(model.isTestingAccess || model.isStoppingTerminus)
                 if experimentalAvailable {
                     Toggle(isOn: Binding(
                         get: { experimentalEnabled },
@@ -328,7 +343,12 @@ struct SettingsView: View {
                             .font(.footnote)
                     }
                 }
-                if SamaeTerminusAccess.isSupported, !model.isSamaeNativeMode {
+                if model.isTerminusStopped && !model.isSamaeNativeMode {
+                    Text(L("Terminus is stopped. File access tokens remain until Samae quits; use Run Terminus to start a fresh kernel session."))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                if SamaeTerminusAccess.isSupported, !model.isSamaeNativeMode, !model.isTerminusStopped {
                     Text(L("After a respring, Samae automatically restores Terminus access and re-warms the kernel session. Tokens are cached for this boot; if iOS has ended Samae's kernel carrier, the carrier is restored safely before the next session starts."))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -470,11 +490,11 @@ struct SettingsView: View {
         } message: {
             Text(model.carrierError ?? "")
         }
-        .alert(L("Run Terminus?"), isPresented: Binding(
+        .alert(terminusIntentTitle, isPresented: Binding(
             get: { pendingTerminusIntent != nil },
             set: { if !$0 { pendingTerminusIntent = nil } }
         )) {
-            Button(L("Run Terminus"), role: .destructive) {
+            Button(terminusIntentButton, role: .destructive) {
                 let intent = pendingTerminusIntent
                 pendingTerminusIntent = nil
                 switch intent {
@@ -482,6 +502,8 @@ struct SettingsView: View {
                     model.startTerminus(retry: true, userInitiated: true)
                 case .testAccess:
                     model.testAccess()
+                case .stop:
+                    model.stopTerminus()
                 case .none:
                     break
                 }
@@ -492,7 +514,18 @@ struct SettingsView: View {
         }
     }
 
+    private var terminusIntentTitle: String {
+        pendingTerminusIntent == .stop ? L("Stop Terminus?") : L("Run Terminus?")
+    }
+
+    private var terminusIntentButton: String {
+        pendingTerminusIntent == .stop ? L("Stop Terminus") : L("Run Terminus")
+    }
+
     private var terminusRunMessage: String {
+        if pendingTerminusIntent == .stop {
+            return L("This releases the Terminus kernel/ANE session and stops any active SpringBoard session or Live Tweaks. File access tokens remain until Samae closes. Run Terminus starts a fresh session.")
+        }
         let prefix = pendingTerminusIntent == .testAccess
             ? L("Test Access will first try to start Terminus.")
             : L("This starts a fresh Terminus kernel/ANE session.")

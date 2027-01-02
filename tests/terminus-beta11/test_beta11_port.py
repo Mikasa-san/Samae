@@ -86,8 +86,9 @@ check("ip_default_ttl" in text(ENG / "KRW/krw.m")
 # ---------------------------------------------------------------------------
 worker = text(ENG / "KRW/duo_worker_io.m")
 check("BOOL RCDuoWorkerIOServerExited(void)" in worker
-      and "if (gRCDuoLocalTokenEnabled && RCDuoWorkerIOServerExited()) break;" in worker,
-      "the Duo worker reports when it has exited and the connect retry stops then")
+      and "if (gRCDuoLocalTokenEnabled && RCDuoWorkerIOServerExited())" in worker
+      and "worker_server_exited=1" in worker,
+      "the Duo worker reports when it has exited and connect fails fast instead of retrying")
 selftest = text(KERNEL / "terminus_duo_selftest.m")
 check("krw_duo_worker_io_quarantined()" in selftest
       and "gTerminusDuoWorkerUsed && RCDuoWorkerIOServerExited()" in selftest,
@@ -239,8 +240,8 @@ check("CFBundleGetDataPointerForName" in remote
 # Release metadata
 # ---------------------------------------------------------------------------
 project = text(ROOT / "project.yml")
-check('MARKETING_VERSION: "3.9.9"' in project and 'CURRENT_PROJECT_VERSION: "44"' in project,
-      "project version is 3.9.9 (44)")
+check('MARKETING_VERSION: "3.9.10"' in project and 'CURRENT_PROJECT_VERSION: "45"' in project,
+      "project version is 3.9.10 (45)")
 changelog = text(ROOT / "CHANGELOG.md")
 check("## 3.9.5" in changelog and "Hotspot TTL" in changelog
       and "Sequential SpringBoard sessions" in changelog,

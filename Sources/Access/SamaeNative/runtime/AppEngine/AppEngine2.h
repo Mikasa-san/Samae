@@ -170,6 +170,7 @@
 #define rl_screenshot_screen ae2_rl_screenshot_screen
 #define rl_sel ae2_rl_sel
 #define rl_sel_family ae2_rl_sel_family
+#define rl_setIvarObject ae2_rl_setIvarObject
 #define rl_slot ae2_rl_slot
 #define rl_start ae2_rl_start
 #define rl_string ae2_rl_string
@@ -187,6 +188,7 @@
 #define rl_twin_remote ae2_rl_twin_remote
 #define rl_when_app_gone ae2_rl_when_app_gone
 #define script_eval ae2_script_eval
+#define script_is_loaded ae2_script_is_loaded
 #define script_is_running ae2_script_is_running
 #define script_set_active ae2_script_set_active
 #define script_start ae2_script_start

@@ -202,6 +202,9 @@ int pump_run(Pump *p, int n, int timeout_ms) {
     // expected soon - no watching at all and long naps, so that an idle SpringBoard costs this app next to nothing.
     // The first hook after such a pause is noticed up to 3 ms late; the turns after it are watched again.
     uint64_t t0 = clock_gettime_nsec_np(CLOCK_UPTIME_RAW), now = t0, watch = p->patient ? 0 : 400000; unsigned spins = 0, patient = p->patient;
+#ifndef RL_APP_ENGINE
+    uint64_t looked = 0;
+#endif
     while (*last == SENT) {
         if (idle) idle();
         if ((++spins & 31) && now - t0 < watch) { __asm__ volatile("yield"); continue; }
@@ -215,6 +218,10 @@ int pump_run(Pump *p, int n, int timeout_ms) {
         }
 #ifdef RL_APP_ENGINE        // the app may be asleep in the background: a turn waits until it runs again, or has ended
         if (now - t0 > 1000000000ull) { extern int inj_target_alive(void); if (!inj_target_alive()) return -1; if (!slept) usleep(now - t0 > 10000000000ull ? 20000 : 2000); continue; }
+#else       // SpringBoard ended during this call: no use in waiting for the time limit. (Once: the calls after it wait as before, else every timer would fail many times a minute.)
+        extern Pump g_pumpA; extern uint64_t g_inj_sbpid; static uint64_t ended;
+        if (p == &g_pumpA && now - t0 > 1000000000ull && now - looked > 200000000ull && ended != g_inj_sbpid) { extern int inj_target_alive(void); looked = now;
+            if (!inj_target_alive()) { ended = g_inj_sbpid; L(@"[PUMP] %s: SpringBoard has ended", p->name); return -1; } }
 #endif
         if (now - t0 > (uint64_t)timeout_ms * 1000000ull) { L(@"[PUMP] %s: no answer within %d ms", p->name, timeout_ms); return -1; }
         if (!slept) usleep(word && *word != SENT ? 50 : patient >= 5 ? 3000 : patient ? 1000 : now - t0 < 20000000 ? 50 : 500);

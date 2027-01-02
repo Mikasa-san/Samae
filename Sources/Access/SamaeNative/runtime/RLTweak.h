@@ -30,6 +30,7 @@ const char *rl_ivar_getName(Ivar v);
 const char *rl_ivar_getTypeEncoding(Ivar v);
 ptrdiff_t rl_ivar_getOffset(Ivar v);
 id rl_object_getIvar(id obj, Ivar ivar);
+int rl_setIvarObject(id obj, const char *name, id value);
 id rl_objc_getAssociatedObject(id object, const void *key);
 void rl_objc_setAssociatedObject(id object, const void *key, id value, objc_AssociationPolicy policy);
 Class rl_objc_allocateClassPair(Class superclass, const char *name, size_t extraBytes);   // %subclass of a SpringBoard class: made there

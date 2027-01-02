@@ -11,5 +11,6 @@ BOOL script_start(NSString *identifier);
 // A tweak that is off keeps its hooks, but they only pass the call on; its timers stop.
 void script_set_active(NSString *identifier, BOOL active);
 BOOL script_is_running(NSString *identifier);
+BOOL script_is_loaded(NSString *identifier);          // started in this run, on or off
 // Runs a line of JavaScript in a scratch tweak named "console" (dev command "js") and returns the result as text.
 NSString *script_eval(NSString *code);

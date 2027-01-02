@@ -60,6 +60,33 @@ static uint64_t cps_true_imp(void)
 // can't be mapped from Samae).
 static const char *const kCPSPreferencesNotification = "AFPreferencesDidChangeNotification";
 
+// Once per process. Kept by the patched class, where the next run finds it.
+// Without it the lift still works, for this connection only.
+static bool cps_keep_running(void)
+{
+    const uint64_t owner = r_class("DBSiriMonitor"), key = r_sel("siriEnabled");
+    if (!r_is_objc_ptr(owner) || !key) return false;
+    if (r_dlsym_call(R_TIMEOUT, "objc_getAssociatedObject", owner, key,
+                     0, 0, 0, 0, 0, 0)) {
+        printf("[CARPLAY] already kept running\n");
+        return true;
+    }
+    uint64_t name = r_alloc_str("com.hitori.samae.carplay");
+    uint64_t transaction = name ? r_dlsym_call(R_TIMEOUT, "os_transaction_create",
+                                               name, 0, 0, 0, 0, 0, 0, 0) : 0;
+    if (name) r_free(name);     // copied
+    bool ok = r_is_objc_ptr(transaction);
+    if (ok) {
+        r_dlsym_call(R_TIMEOUT, "objc_setAssociatedObject", owner, key,
+                     transaction, 1 /* retain, nonatomic */, 0, 0, 0, 0);
+        ok = r_dlsym_call(R_TIMEOUT, "objc_getAssociatedObject", owner, key,
+                          0, 0, 0, 0, 0, 0) == transaction;
+        r_release(transaction);
+    }
+    printf("[CARPLAY] kept running=%d\n", ok);
+    return ok;
+}
+
 static SamaeTerminusCarPlaySiriResult cps_apply_in_session(void)
 {
     uint64_t monitorGetter = cps_method("DBSiriMonitor", "siriEnabled");
@@ -83,7 +110,7 @@ static SamaeTerminusCarPlaySiriResult cps_apply_in_session(void)
             return SamaeTerminusCarPlaySiriFailed;
         }
     } else {
-        printf("[CARPLAY] -[DBSiriMonitor siriEnabled] already patched\n");
+        log_user("[CARPLAY] This CarPlay process was already changed by an earlier run.\n");
     }
 
     // 2. Make the monitor re-check and report the change: assistantIsEnabled
@@ -119,6 +146,9 @@ static SamaeTerminusCarPlaySiriResult cps_apply_in_session(void)
         log_user("[CARPLAY] CarPlay was patched, but it didn't re-check Siri. Apply again.\n");
         return SamaeTerminusCarPlaySiriFailed;
     }
+    log_user(cps_keep_running()
+        ? "[CARPLAY] CarPlay stays running after the car disconnects, so the next connection should work too.\n"
+        : "[CARPLAY] CarPlay couldn't be kept running. Apply again at the next connection.\n");
     return SamaeTerminusCarPlaySiriApplied;
 }
 
@@ -175,7 +205,7 @@ SamaeTerminusCarPlaySiriResult SamaeTerminusCarPlaySiriApply(void)
             TerminusDuoGeneralSessionStop();
         }
         if (result == SamaeTerminusCarPlaySiriApplied) {
-            log_user("[CARPLAY] CarPlay works without Siri until the car disconnects.\n");
+            log_user("[CARPLAY] CarPlay works without Siri now.\n");
         }
         return result;
     }
@@ -202,7 +232,7 @@ SamaeTerminusCarPlaySiriResult SamaeTerminusCarPlaySiriApply(void)
         destroy_remote_call();
     }
     if (result == SamaeTerminusCarPlaySiriApplied) {
-        log_user("[CARPLAY] CarPlay works without Siri until the car disconnects.\n");
+        log_user("[CARPLAY] CarPlay works without Siri now.\n");
     }
     return result;
 }

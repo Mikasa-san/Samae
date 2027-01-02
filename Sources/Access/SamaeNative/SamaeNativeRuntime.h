@@ -1,4 +1,4 @@
-// SamaeNativeRuntime.h - facade for the embedded JinSB 2.1.2 native runtime.
+// SamaeNativeRuntime.h - facade for the embedded JinSB 2.6.0 native runtime.
 #import <UIKit/UIKit.h>
 NS_ASSUME_NONNULL_BEGIN
 

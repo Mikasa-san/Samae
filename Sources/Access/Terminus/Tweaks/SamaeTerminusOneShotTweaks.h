@@ -26,6 +26,9 @@ bool SamaeTerminusTweakHideNewAppDotsInSession(void);
 // the icons sit inside the glass view, so they move to a plain one that takes
 // its place; before that the background is a separate view and is hidden.
 bool SamaeTerminusTweakHideDockBackgroundInSession(void);
+// After that one: a color where the background was. Red, green, blue and
+// opacity, 0 to 1; NULL for none.
+bool SamaeTerminusTweakColorDockInSession(const double *rgba);
 // No page dots on the Home Screen, until the next respring. Only the dots: the
 // control around them stays, because the Search button's tap goes through it.
 // showSlider keeps the empty slider visible, as SpringBoard does while editing.
@@ -35,6 +38,9 @@ bool SamaeTerminusTweakHidePageDotsInSession(bool showSlider);
 bool SamaeTerminusTweakDisableTodayViewInSession(void);
 // The Home Screen pages have moved by one because of it since the last call.
 bool SamaeTerminusTweakTodayViewMovedPages(void);
+// Going home from an app opened in Spotlight shows the Home Screen, not the
+// search again, until the next respring. iPhone only: iPads never return to it.
+bool SamaeTerminusTweakNoSpotlightReturnInSession(void);
 
 // Extends the lock-screen idle timer (the short "dim then sleep" countdown
 // that is separate from Settings > Auto-Lock) to the given number of seconds.
@@ -61,6 +67,7 @@ typedef enum {
     SamaeTerminusTweakDockBackground,
     SamaeTerminusTweakPageDots,
     SamaeTerminusTweakTodayView,
+    SamaeTerminusTweakSpotlightReturn,
     SamaeTerminusTweakCount
 } SamaeTerminusTweak;
 

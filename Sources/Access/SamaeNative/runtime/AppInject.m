@@ -142,6 +142,9 @@ BOOL tweak_script_is_running(NSString *identifier) {
     NSString *app = app_of(sources_installed_package(identifier)); if (!app) return script_is_running(identifier);
     engine *e = engine_of(app); return e && e->is_running(identifier);
 }
+BOOL tweak_script_is_loaded(NSString *identifier) {
+    return app_of(sources_installed_package(identifier)) ? tweak_script_is_running(identifier) : script_is_loaded(identifier);
+}
 NSString *app_eval(NSString *code) { return gNow && *gNow->ready ? gNow->eval(code) : @"no app entered"; }
 NSString *app_eval_in(NSString *bundle, NSString *code) { engine *e = engine_of(bundle); return e ? e->eval(code) : @"not entered"; }
 NSString *app_hook_stats(void) { return gNow && *gNow->ready ? gNow->stats() : @"no app entered"; }

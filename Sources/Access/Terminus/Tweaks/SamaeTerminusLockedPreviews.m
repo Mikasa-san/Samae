@@ -84,6 +84,16 @@ static uint64_t lp_find_server(void)
     return SamaeTerminusLockedPreviewsFindBbserver();
 }
 
+// Could `word` be a heap object? Most words there are packed relocations or
+// other data, and each failed read is an error in the log. Bits 56-59 may hold
+// a memory tag (A19), the other high bits are 0.
+static bool lp_may_be_object(uint64_t word)
+{
+    return (word & 0xf0ff00000000000fULL) == 0 &&
+           (word & 0xffffffffULL) != 0 &&
+           (word & 0xffff00000000ULL) != 0;
+}
+
 // The BBServer instance is a BulletinBoard static next to the exported
 // __BBServerQueue (0x128 before it on 18.0.1). Nearby words are accepted
 // only when their isa is BBServer's class, read from memory, so nothing is
@@ -106,7 +116,7 @@ uint64_t SamaeTerminusLockedPreviewsFindBbserver(void)
     }
     for (int i = 0; i < kWords; i++) {
         uint64_t candidate = words[i];
-        if (!r_is_objc_ptr(candidate) || (candidate & 7)) continue;
+        if (!r_is_objc_ptr(candidate) || !lp_may_be_object(candidate)) continue;
         uint64_t isa = 0;
         if (!remote_read(candidate, &isa, sizeof(isa))) continue;
         if (isa == serverCls ||
@@ -145,8 +155,18 @@ uint64_t SamaeTerminusLockedPreviewsSavedSectionInfo(uint64_t server)
     return r_is_objc_ptr(saved) ? saved : 0;
 }
 
+// iOS 27: a locked section has isLocked set. Before, its preview setting is 3.
+static const char *lp_locked_predicate(void)
+{
+    uint64_t cls = r_class("BBSectionInfo");
+    uint64_t sel = r_sel("isLocked");
+    bool hasFlag = r_is_objc_ptr(cls) && sel &&
+        r_dlsym_call(R_TIMEOUT, "class_getInstanceMethod", cls, sel, 0, 0, 0, 0, 0, 0) != 0;
+    return hasFlag ? "isLocked == YES" : "contentPreviewSetting == 3";
+}
+
 // Section IDs from the server's saved section infos: with onlyLocked, the
-// ones whose preview setting is the locked value 3; otherwise all of them.
+// ones saved as locked; otherwise all of them.
 static uint64_t lp_section_ids(uint64_t server, bool onlyLocked, uint64_t *countOut)
 {
     *countOut = 0;
@@ -158,7 +178,7 @@ static uint64_t lp_section_ids(uint64_t server, bool onlyLocked, uint64_t *count
     uint64_t ids = 0;
     if (onlyLocked) {
         uint64_t values = r_msg2(saved, "allValues", 0, 0, 0, 0);
-        uint64_t format = r_nsstr_retained("contentPreviewSetting == 3");
+        uint64_t format = r_nsstr_retained(lp_locked_predicate());
         uint64_t predicate = format ? r_msg2(r_class("NSPredicate"), "predicateWithFormat:", format, 0, 0, 0) : 0;
         uint64_t locked = (r_is_objc_ptr(values) && r_is_objc_ptr(predicate))
             ? r_msg2(values, "filteredArrayUsingPredicate:", predicate, 0, 0, 0) : 0;
@@ -197,7 +217,8 @@ bool SamaeTerminusLockedPreviewsApplyInSession(void)
     }
 
     uint64_t current = r_dlsym_call(R_TIMEOUT, "method_getImplementation", method, 0, 0, 0, 0, 0, 0, 0);
-    if (current != falseImp) {
+    const bool again = current == falseImp;
+    if (!again) {
         uint64_t old = r_dlsym_call(R_TIMEOUT, "method_setImplementation", method, falseImp, 0, 0, 0, 0, 0, 0);
         if (!old) {
             printf("[LOCKPREV] method_setImplementation failed\n");
@@ -214,12 +235,20 @@ bool SamaeTerminusLockedPreviewsApplyInSession(void)
     uint64_t count = 0;
     uint64_t ids = lp_section_ids(server, true, &count);
     printf("[LOCKPREV] isApplicationLocked: patched; %llu locked section(s)\n", count);
+    // From here on turning the tweak off has something to put back.
+    [NSUserDefaults.standardUserDefaults setBool:YES forKey:kSamaeTerminusLockedPreviewsRelockPendingKey];
+    if (!r_is_objc_ptr(ids)) {
+        log_user("[LOCKPREV] The notification settings of the apps could not be read, so previews stay hidden.\n");
+        return false;
+    }
     if (count > 0 && !lp_reevaluate(server, ids)) {
         printf("[LOCKPREV] re-evaluation call failed\n");
         return false;
     }
-    [NSUserDefaults.standardUserDefaults setBool:YES forKey:kSamaeTerminusLockedPreviewsRelockPendingKey];
-    log_user("[LOCKPREV] Previews restored for %llu Face ID-locked app(s).\n", count);
+    if (count > 0) log_user("[LOCKPREV] Previews restored for %llu Face ID-locked app(s).\n", count);
+    // Restored sections don't count as locked anymore.
+    else if (again) log_user("[LOCKPREV] Already active since the last respring: locked apps show their previews. Nothing new to change.\n");
+    else log_user("[LOCKPREV] No app is set to Require Face ID right now. Apps you lock later keep their previews until a respring.\n");
     return true;
 }
 

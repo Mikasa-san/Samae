@@ -1,7 +1,8 @@
 # Terminus device support
 
 Samae runs the Terminus integration with the applicable fixes and tweaks from
-upstream **Beta 11**, main at `6b49e3a` (the Beta 9 base is `15ee928`; the
+upstream **Beta 12**, main at `0fa214e`, on top of its **Beta 11** baseline
+`6b49e3a` (the Beta 9 base is `15ee928`; the
 Beta 8 base is `e0576d6`; the Beta 7 base is `43efef8`; the Beta 6 base is
 `620b70d`, which includes `test/beta-6-test2` at `599427b` and
 `test/beta-6-test1` at `8fc7264`). Samae keeps its iOS 26 support; App Decrypt is included as a
@@ -13,6 +14,25 @@ imported. Everything is under
 RemoteCall, `Kernel/` contains the full exploit entry point, adapter,
 persistence, device prober, target table and sandbox helpers, and `Tweaks/`
 contains the SpringBoard actions Samae exposes.
+
+Samae has also ported selected engine and tweak fixes from Cyanide-terminus
+beta-12 (upstream `0fa214e`): the H18/iPhone 14 Pro guard snapshot fix, the
+global `24A5390f` beta-4 one-map zero carrier, the A14
+legacy H13 clone fallback, Duo session ready/stop bounds and stalled-session
+handling, Duo worker listener recreation and stale-socket abort, worker
+lifecycle logging, batched live-resolver reads and the sparse-thread kstackptr
+proof. The corresponding tweak fixes are Locked App Previews, page dots after
+Disable Today View, CarPlay keep-running, iPad Dock distance, Circle Icons
+per-place options, Home Layout Extras badge scaling, Hide Dock Background
+color, Spotlight Dismiss and Icon Layout file export/import.
+
+**This is not the beta-12 device database.** Samae has not imported beta-12
+dynamic file-tools/offset admission, Force Dynamic Offsets, dynamic promotion,
+the kernel identity catalog, `iPad15,3`, or any new profile/matrix counts. The
+profile count remains 897; the admission buckets stay 162 Supported, 323
+Experimental, 383 beta file-tools and 29 blocked. Samae's helper-client path,
+OS gate, hardware-validated A13 redirect plan, manual A18/M4 start rule and
+early rejection of `24A5355q`/`24A5370h` are unchanged.
 
 The newer Terminus upstream main (`7a53f14`) was reviewed after the vendored
 `ab98ffe` core. Its post-baseline commits are a source-reduction, static-offset

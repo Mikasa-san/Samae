@@ -130,3 +130,22 @@ was not imported. The optional native hook runtime and its MilkyWay, Atria and
 DuoMirror tweaks remain outside this tree pending explicit permission from the
 JinSB author; Atria's own GPL-3.0 license does not cover the unlicensed hook
 runtime it requires.
+
+Cyanide Beta 12 engine fixes
+----------------------------
+Samae carries selected GPL-3.0 fixes from Cyanide-terminus beta-12 (upstream
+0fa214e): the H18/iPhone 14 Pro guard snapshot fix derived from
+AshwinNarayanan2011's runtime-validated fork commit 75068024c9, the global
+24A5390f one-map zero carrier, the A14 legacy H13 clone fallback, the Duo
+session ready/stop bounds and stalled-session state, the worker listener
+recreation and stale-socket abort, the worker lifecycle log sink, batched
+live-resolver reads, and the sparse-thread kstackptr proof. The guard fix
+accepts stale non-monotonic snapshots only on exact/socket carriers and
+restores quiescent zero; max-store carriers keep their strict checks.
+
+Samae does not carry beta-12's dynamic file-tools/offset admission, Force
+Dynamic Offsets, dynamic promotion, kernel identity catalog or new device
+profiles. The removed candidate file/vnode live proof is also not imported:
+file offsets remain on Samae's vetted iOS 27 defaults. Samae's helper-client
+session path, store-timing/VM-stats extensions, OS gate, hardware-validated
+A13 redirect plan and early rejection of 24A5355q/24A5370h are preserved.

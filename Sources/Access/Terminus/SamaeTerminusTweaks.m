@@ -43,6 +43,7 @@
 #import "Tweaks/SamaeTerminusIconThemer.h"
 #import "Tweaks/SamaeTerminusCircleIcons.h"
 #import "Tweaks/SamaeTerminusIconLayoutBackup.h"
+#import "Tweaks/SamaeTerminusIconLayoutFile.h"
 #import "SamaeTerminusAppDecrypt.h"
 
 #import <fcntl.h>
@@ -1272,6 +1273,15 @@ BOOL SamaeTerminusApplyFloatingDock(BOOL enable, NSString **error) {
         enable, SAMAETERMINUS_DOCK_RECENTS_DEFAULT, YES, YES, NO, error);
 }
 
+BOOL SamaeTerminusSetIPadDockDistance(long points, NSString **error) {
+    if (points < SAMAETERMINUS_IPAD_DOCK_DISTANCE_MIN ||
+        points > SAMAETERMINUS_IPAD_DOCK_DISTANCE_MAX)
+        points = SAMAETERMINUS_IPAD_DOCK_DISTANCE_DEFAULT;
+    return RunSpringBoardSession(^BOOL {
+        return SamaeTerminusIPadDockSetDistanceInSession(points);
+    }, error);
+}
+
 BOOL SamaeTerminusApplyDockRecents(long recentsCount, BOOL showRecents,
                                    BOOL showLibrary, NSString **error) {
     if (recentsCount < SAMAETERMINUS_DOCK_RECENTS_MIN)
@@ -1630,8 +1640,13 @@ typedef bool (*SamaeTerminusTweakApplyFunction)(void);
 BOOL SamaeTerminusApplyOneShotTweaks(
     BOOL disableAppLibrary, BOOL disableIconFlyIn, BOOL hideNewAppDots,
     BOOL zeroWakeAnimation, BOOL zeroBacklightFade, BOOL doubleTapToLock,
-    BOOL hideDockBackground, BOOL hidePageDots, BOOL hidePageDotsEmpty,
-    BOOL disableTodayView, BOOL circleIconsEnabled, long circleIconsRoundness,
+    BOOL hideDockBackground, BOOL dockColorEnabled,
+    double dockColorRed, double dockColorGreen, double dockColorBlue,
+    double dockColorAlpha,
+    BOOL hidePageDots, BOOL hidePageDotsEmpty,
+    BOOL disableTodayView, BOOL spotlightDismiss,
+    BOOL circleIconsEnabled, long circleIconsRoundness,
+    unsigned circleIconsPlaces,
     BOOL dragCoefficientEnabled, double dragCoefficient,
     NSString **error) {
     if (dragCoefficient < 0.01) dragCoefficient = 0.01;
@@ -1652,6 +1667,7 @@ BOOL SamaeTerminusApplyOneShotTweaks(
         { SamaeTerminusTweakDoubleTapLock, SamaeTerminusTweakDoubleTapToLockInSession },
         { SamaeTerminusTweakDockBackground, SamaeTerminusTweakHideDockBackgroundInSession },
         { SamaeTerminusTweakTodayView,    SamaeTerminusTweakDisableTodayViewInSession },
+        { SamaeTerminusTweakSpotlightReturn, SamaeTerminusTweakNoSpotlightReturnInSession },
     };
     // Blocks cannot capture C arrays, so keep the selection in a scalar mask.
     uint32_t selectionMask =
@@ -1662,7 +1678,8 @@ BOOL SamaeTerminusApplyOneShotTweaks(
         (zeroBacklightFade ? (1u << 4) : 0u) |
         (doubleTapToLock ? (1u << 5) : 0u) |
         (hideDockBackground ? (1u << 6) : 0u) |
-        (disableTodayView ? (1u << 7) : 0u);
+        (disableTodayView ? (1u << 7) : 0u) |
+        (spotlightDismiss ? (1u << 8) : 0u);
     return RunSpringBoardSession(^BOOL {
         BOOL ok = YES;
         for (NSUInteger i = 0; i < sizeof(tweaks) / sizeof(tweaks[0]); i++) {
@@ -1677,13 +1694,21 @@ BOOL SamaeTerminusApplyOneShotTweaks(
         } else if (SamaeTerminusTweakUndoPending(SamaeTerminusTweakPageDots)) {
             if (!SamaeTerminusTweakUndoInSession(SamaeTerminusTweakPageDots)) ok = NO;
         }
+        if (hideDockBackground) {
+            const double rgba[4] = {
+                dockColorRed, dockColorGreen, dockColorBlue, dockColorAlpha
+            };
+            if (!SamaeTerminusTweakColorDockInSession(dockColorEnabled ? rgba : NULL))
+                ok = NO;
+        }
         if (dragCoefficientEnabled) {
             if (!SamaeTerminusDragCoefficientApply(dragCoefficient)) ok = NO;
         } else if (SamaeTerminusTweakUndoPending(SamaeTerminusTweakDragCoefficient)) {
             if (!SamaeTerminusTweakUndoInSession(SamaeTerminusTweakDragCoefficient)) ok = NO;
         }
         if (circleIconsEnabled) {
-            if (!SamaeTerminusCircleIconsApplyInSession(circleIconsRoundness)) ok = NO;
+            if (!SamaeTerminusCircleIconsApplyInSession(circleIconsRoundness,
+                                                         circleIconsPlaces)) ok = NO;
         } else {
             (void)SamaeTerminusCircleIconsStopInSession();
         }
@@ -1706,13 +1731,13 @@ BOOL SamaeTerminusUndoOneShotTweaks(NSString **error) {
     }, error);
 }
 
-BOOL SamaeTerminusApplyCircleIcons(long roundness, NSString **error) {
+BOOL SamaeTerminusApplyCircleIcons(long roundness, unsigned places, NSString **error) {
     if (roundness < SAMAETERMINUS_CIRCLE_ICONS_ROUNDNESS_MIN)
         roundness = SAMAETERMINUS_CIRCLE_ICONS_ROUNDNESS_MIN;
     if (roundness > SAMAETERMINUS_CIRCLE_ICONS_ROUNDNESS_MAX)
         roundness = SAMAETERMINUS_CIRCLE_ICONS_ROUNDNESS_MAX;
     return RunSpringBoardSession(^BOOL {
-        return SamaeTerminusCircleIconsApplyInSession(roundness);
+        return SamaeTerminusCircleIconsApplyInSession(roundness, places);
     }, error);
 }
 
@@ -1740,6 +1765,28 @@ BOOL SamaeTerminusIconLayoutBackupRestorePrevious(NSString **error) {
     }, error);
 }
 
+BOOL SamaeTerminusIconLayoutBackupRestoreImported(NSString **error) {
+    return RunSpringBoardSession(^BOOL {
+        return SamaeTerminusIconLayoutBackupRestoreImportedInSession();
+    }, error);
+}
+
+NSData *SamaeTerminusIconLayoutBackupRead(NSString **problem) {
+    if (!SamaeTerminusIconLayoutFileReady()) {
+        if (problem) *problem = @"The icon layout folder could not be opened.";
+        return nil;
+    }
+    return SamaeTerminusIconLayoutFileRead(problem);
+}
+
+BOOL SamaeTerminusIconLayoutBackupImport(NSData *data, NSString **problem) {
+    if (!SamaeTerminusIconLayoutFileReady()) {
+        if (problem) *problem = @"The icon layout folder could not be opened.";
+        return NO;
+    }
+    return SamaeTerminusIconLayoutFileImport(data, problem);
+}
+
 BOOL SamaeTerminusIconLayoutBackupStop(NSString **error) {
     return RunSpringBoardSession(^BOOL {
         return SamaeTerminusIconLayoutBackupStopInSession();
@@ -1751,11 +1798,13 @@ BOOL SamaeTerminusApplyLayoutExtras(
     double homeExtraTop, double homeExtraBottom,
     double dockExtraLeft, double dockExtraRight,
     double homeScale, double dockScale,
+    double homeBadgeScale, double dockBadgeScale,
     NSString **error) {
     return RunSpringBoardSession(^BOOL {
         return SamaeTerminusLayoutExtrasApplyInSession(
             homeExtraLeft, homeExtraRight, homeExtraTop, homeExtraBottom,
-            dockExtraLeft, dockExtraRight, homeScale, dockScale);
+            dockExtraLeft, dockExtraRight, homeScale, dockScale,
+            homeBadgeScale, dockBadgeScale);
     }, error);
 }
 

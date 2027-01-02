@@ -1,10 +1,10 @@
 # JinSB integration and Samae Native Runtime
 
 Initially reviewed [34306/jinsb](https://github.com/34306/jinsb) at tag **1.0.13**
-(`6a774cb`); the native runtime is now updated through version **2.3.2** (tag `f1e25e5`). The project describes iOS 27.0–27.2.1 and the betas from
+(`6a774cb`); the native runtime is now updated through version **2.6.0** (tag `388ee8c`, reviewed through main `b16602c`). The project describes iOS 27.0–27.2.1 and the betas from
 27.0 beta 3 to 27.2.
 
-## JinSB 2.0.1 through 2.3.2: the current native runtime
+## JinSB 2.0.1 through 2.3.2: the previous native runtime
 
 The native runtime has followed JinSB through its **2.3.2** tag
 (`f1e25e5ee4fb78f3885a9bccd2a8663400762269`). The earlier 2.0.1-2.1.2 port is
@@ -40,6 +40,79 @@ other compiled tweaks. Not copied: JinSB's kernelcache refetch, the
 `make_fat.sh` symbol change, and JinSB's standalone app shell. Samae keeps its
 single Terminus engine, its own app shell and its native-runtime selection
 flow.
+
+## JinSB 2.4.0 through 2.6.0: LastCall, sources and compiled tweaks
+
+The runtime now follows JinSB through **2.6.0** (`388ee8c`, tag
+`2.6.0`), reviewed through main `b16602c`; `b16602c` only adds Logos-to-JS
+authoring tools after the 2.6.0 tag. The earlier 2.0.1–2.3.2 history is
+above.
+
+- **2.4.0** (`d43604f`): MilkyWay shows an app in a window with its keyboard.
+  The new `MilkyWay_MWKeyboard.s` and the updated `MilkyWay_Tweak.s` and
+  `MilkyWay_MWWindowView.s` are compiled into Samae. The upstream
+  `tweak_sources/` sources for this work are not carried; Samae imports the
+  generated assemblies. The assemblies use the existing runtime only and need
+  the usual Samae `samae_timer_handler` rename.
+- **2.5.0** (`671463e`): ClipLog and Themes stay scripts follow JinSB's
+  Documents folder after an update. That path applies only to the Resident
+  scripts, which Samae does not port; the compiled ClipLog and Themes still
+  use Samae's app container. The AppInject UITextView test helper is not
+  copied.
+- **2.6.0** (`388ee8c`): source search, installed-tweak search, update and
+  Update All, the waiting list for a script updated while its old version is
+  running, 64 MB source indexes, parsed-index fetching and a stat-cached
+  installed package. All are ported with Samae's HTTPS-only rule,
+  `samae://default`, Samae names, old-ID migration and read-only source
+  browser preserved.
+
+Other ported changes from the range:
+
+- **LastCall** (app-side only): script calls are recorded around the bridge
+  call, a SpringBoard that ends during a call is reported at the next launch
+  or when the app sees it, and the Log tab offers to turn that tweak off. The
+  Resident stay-record functions and the `last_call_stay` file are not
+  copied.
+- **Script APIs**: `setPref()` and `script_is_loaded()`; `always()` and
+  `filter()` were already present. `traffic()` and `post()` are not added:
+  their only users in this range are Resident built-in scripts.
+- **TweakRT**: stable ivar lookup (`tl_last` save/restore), larger ivar token
+  name/type buffers, the remote-object guard in `rl_object_getIvar`, and
+  `rl_setIvarObject()`. **Hook**: the hook-alias name is reclaimed with
+  `class_replaceMethod` so a later injection can reuse it.
+- **Compiled tweaks**: 2nd reads a copy of its tracked clocks; Atria's
+  hide-labels settings use the grid layout's own `showsLabels` setting; ClipLog
+  gains the iOS paste question handling and late reads. CydiaSubstrate is
+  still stripped and `_jinsb_timer_handler` is renamed to
+  `_samae_timer_handler` in the new 2nd and MilkyWay assemblies.
+- **LabelFade**: the script clamps `opacity` and falls back to 100 for a missing
+  value.
+
+Not copied from 2.4.0–2.6.0:
+
+- **KeepRunning/KeepRules** (`KeepRunning.h/.m`, `KeepRules.h`), the AppDelegate
+  background-URL-session and launch callbacks, `kernel_busy`, and the
+  background `inject_in_background_until`/`inject_is_busy` helpers. Keeping
+  Samae unswipable and re-injecting it in the background would contradict the
+  explicit, process-scoped native mode and its requirement to release the
+  Terminus session before leaving. Samae also has no background Shortcuts
+  action.
+- **Resident** (`Resident.h/.m`, `resident.js`, `stay.json`,
+  `tweak_sources/*/stay.js`, `AE*_Resident.m` and the `make_stay.py` build
+  step). Script hooks would remain in SpringBoard after Samae exits, bypassing
+  `rl_hooks_remove_all` and the termination cleanup that releases Samae's
+  kernel session. The Resident engine would also have to be added to
+  `tools/make_app_engine.py`; Samae keeps that file without Resident.
+- **Shortcuts action** (`Shortcuts.swift` and its bridging header, the
+  `prefs_switches()` helper) and the upstream standalone-app Settings/UI
+  additions.
+- The upstream `tweak_sources/` sources and Logos authoring tools; Samae keeps
+  generated `.s` assemblies.
+
+The native runtime remains process-scoped: terminating Samae removes its
+hooks, and the single Terminus engine's kernel session is released before
+native mode starts and on SIGTERM. `tools/make_app_engine.py` still generates
+three copies from Pump, Inject, Bridge, Hook, TweakRT and Script only.
 
 ## 3.8.7: one Terminus, Samae naming, native sources
 

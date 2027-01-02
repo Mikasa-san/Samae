@@ -179,6 +179,7 @@
 		63A3D510413734FB7F8452DF /* PortableSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DBB0DCEB1DBB6E9C50617F9 /* PortableSettings.swift */; };
 		64695CC5BF4367E826C569AC /* selftest_Tweak.s in Sources */ = {isa = PBXBuildFile; fileRef = AF615BC0DEF0881EE599A573 /* selftest_Tweak.s */; };
 		64922B5B0A2539CED7B9D865 /* TwitterGlass.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC210267025059FA99ED05D5 /* TwitterGlass.swift */; };
+		64AD73089E3E0DA76D1DDA6F /* MilkyWay_MWKeyboard.s in Sources */ = {isa = PBXBuildFile; fileRef = 02E7A9ED011E0B67AEE8E76D /* MilkyWay_MWKeyboard.s */; };
 		650F8784F02FEE0EC4DD1BE9 /* SamaeTerminusIconThemeMap.m in Sources */ = {isa = PBXBuildFile; fileRef = 771F4DD7398788AE23A395ED /* SamaeTerminusIconThemeMap.m */; };
 		652BAA1896DACF6D7C8D0366 /* ThemesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA69D8D7612DFA350B29F6B8 /* ThemesView.swift */; };
 		6665751C130AF8F432770BE4 /* Atria_ARIDynamicView.s in Sources */ = {isa = PBXBuildFile; fileRef = 8ED6CE89E006FBE494526732 /* Atria_ARIDynamicView.s */; };
@@ -301,6 +302,7 @@
 		B75B4E07D1FD0759DB4DADAB /* SamaeNativeKernel.m in Sources */ = {isa = PBXBuildFile; fileRef = 7104CF4EB132DBEAC1D8155F /* SamaeNativeKernel.m */; };
 		B7F2FCD5302A6A25B316FE53 /* IconLayoutSort.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30A3638E408C4D7968024ACF /* IconLayoutSort.swift */; };
 		B84A94911260A506423AC7AA /* SamaeTerminusTweaks.m in Sources */ = {isa = PBXBuildFile; fileRef = DE11D475B280779EFBC50353 /* SamaeTerminusTweaks.m */; };
+		B85D017BBE33251E909D90E9 /* LastCall.m in Sources */ = {isa = PBXBuildFile; fileRef = EC74F63F5130614C1375A50A /* LastCall.m */; };
 		B881C3069CE5C1FC3504A404 /* StatusBar.m in Sources */ = {isa = PBXBuildFile; fileRef = FC8CAFD2CFD2BFE4F69188AF /* StatusBar.m */; };
 		B9664EC6F836B30314215B7A /* AE1_Hook.m in Sources */ = {isa = PBXBuildFile; fileRef = 519F07857A9ACA31AEEA3BEE /* AE1_Hook.m */; };
 		B9968A647F5C212AB8996B21 /* AppIconView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72D48BC2FD57E35866649474 /* AppIconView.swift */; };
@@ -464,6 +466,7 @@
 		010057991C69F14F11F42893 /* SamaeTerminusCircleIcons.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SamaeTerminusCircleIcons.m; sourceTree = "<group>"; };
 		02090DC2FBA20D627DB144F4 /* SandboxTokenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SandboxTokenView.swift; sourceTree = "<group>"; };
 		02D1104212BECEDFC9695149 /* SamaeTerminusSpringBoardWalk.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SamaeTerminusSpringBoardWalk.m; sourceTree = "<group>"; };
+		02E7A9ED011E0B67AEE8E76D /* MilkyWay_MWKeyboard.s */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.asm; path = MilkyWay_MWKeyboard.s; sourceTree = "<group>"; };
 		03BBD0C90B0F1A618463C292 /* ljumptab.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ljumptab.h; sourceTree = "<group>"; };
 		03CC9E166185CF53DC5BF2F3 /* SamaeTerminusPowercuff.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SamaeTerminusPowercuff.m; sourceTree = "<group>"; };
 		0404C39E563FB695C458FA99 /* BadgeStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BadgeStore.swift; sourceTree = "<group>"; };
@@ -692,6 +695,7 @@
 		5D2896840976C186D94F3210 /* luaconf.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = luaconf.h; sourceTree = "<group>"; };
 		5D47BD51ACA0E714A5EF6EE7 /* read_s9_template.hwx */ = {isa = PBXFileReference; path = read_s9_template.hwx; sourceTree = "<group>"; };
 		5D87D90B8C894B2BF2D30233 /* 2nd_Tweak.s */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.asm; path = 2nd_Tweak.s; sourceTree = "<group>"; };
+		5D93ABB114F2CE0ECC37DE33 /* LastCall.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = LastCall.h; sourceTree = "<group>"; };
 		5DB68332E7B447EA8438091D /* ldebug.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = ldebug.c; sourceTree = "<group>"; };
 		5DDDCD028C5A3E58CA695B05 /* IconThemeTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconThemeTool.swift; sourceTree = "<group>"; };
 		5E6A686629A966D9309C2F18 /* VideoWallpaperStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoWallpaperStore.swift; sourceTree = "<group>"; };
@@ -901,6 +905,7 @@
 		BA96B25E40C7C954B3F24FC8 /* SamaeTerminusOneShotTweaks.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SamaeTerminusOneShotTweaks.m; sourceTree = "<group>"; };
 		BBE0CDD99625E909D4F3E035 /* CardFace-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "CardFace-Bridging-Header.h"; sourceTree = "<group>"; };
 		BC6AA4AF87E3182EDA31F596 /* AE2_Inject.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AE2_Inject.m; sourceTree = "<group>"; };
+		BC7B8F6D0023436963DF0C9B /* SamaeTerminusIconLayoutFile.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SamaeTerminusIconLayoutFile.h; sourceTree = "<group>"; };
 		BC86B84CF142D47855427A03 /* PosterStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PosterStore.swift; sourceTree = "<group>"; };
 		BCDEFB0DF45B3A2D48518F8F /* llex.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = llex.h; sourceTree = "<group>"; };
 		BD853DA3163F4AAF5246460B /* Atria_IconView.s */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.asm; path = Atria_IconView.s; sourceTree = "<group>"; };
@@ -1017,6 +1022,7 @@
 		EB9C1E5394ECAEDEE07B1D06 /* SamaeTerminusDragCoefficient.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SamaeTerminusDragCoefficient.h; sourceTree = "<group>"; };
 		EBCF946A85F02DFAAF2FFDB8 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/Localizable.strings; sourceTree = "<group>"; };
 		EC06A861474C090FF86F4926 /* SamaeTerminusCylinder.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SamaeTerminusCylinder.h; sourceTree = "<group>"; };
+		EC74F63F5130614C1375A50A /* LastCall.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = LastCall.m; sourceTree = "<group>"; };
 		ECB834FC344930F48226897C /* SamaeTerminusHideHomeBar.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SamaeTerminusHideHomeBar.h; sourceTree = "<group>"; };
 		ED317713E0D753D3732A6BB5 /* zero_s6_template.hwx */ = {isa = PBXFileReference; path = zero_s6_template.hwx; sourceTree = "<group>"; };
 		ED45FA5F8181E60DA37FDE7F /* Bridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Bridge.h; sourceTree = "<group>"; };
@@ -1224,6 +1230,8 @@
 				CC61DF9D3D5C7FF6DA399447 /* Inject.h */,
 				8C36F41022E562E69986FDAA /* Inject.m */,
 				10E426B85F77F51B6556D230 /* KeyboardStyle.m */,
+				5D93ABB114F2CE0ECC37DE33 /* LastCall.h */,
+				EC74F63F5130614C1375A50A /* LastCall.m */,
 				AEC81D026D2A093D10AE1A49 /* Prefs.h */,
 				B4FF82C03F1AB315E9EA6822 /* Prefs.m */,
 				E20DD74E0766BF6545F82729 /* PrefsUI.m */,
@@ -1462,6 +1470,7 @@
 				F67ED1AF5B3CBDDB161AD951 /* SamaeTerminusHideHomeBar.m */,
 				8D35C182231F9284966B07E6 /* SamaeTerminusIconLayoutBackup.h */,
 				CE0C6037756F40FAB44CC95E /* SamaeTerminusIconLayoutBackup.m */,
+				BC7B8F6D0023436963DF0C9B /* SamaeTerminusIconLayoutFile.h */,
 				07F533C72C56433B6B6FC812 /* SamaeTerminusIconThemeMap.h */,
 				771F4DD7398788AE23A395ED /* SamaeTerminusIconThemeMap.m */,
 				3AD04ED7C2B1005AB24BAD7F /* SamaeTerminusIconThemer.h */,
@@ -1981,6 +1990,7 @@
 			isa = PBXGroup;
 			children = (
 				F16D4B4C620A50C7F05222F2 /* MilkyWay_MWBackgrounderManager.s */,
+				02E7A9ED011E0B67AEE8E76D /* MilkyWay_MWKeyboard.s */,
 				8C161F96A4E481F71AE0444E /* MilkyWay_MWPassthroughWindow.s */,
 				F1028BCD80C2479DB277C9D2 /* MilkyWay_MWSceneHelper.s */,
 				85B04E6D21915DEB341CAEDA /* MilkyWay_MWThemeManager.s */,
@@ -2418,6 +2428,7 @@
 				13A290E96EC7341CBFFC6EA6 /* KeyboardStyle_Tweak.s in Sources */,
 				589E6CB6AA77A782808D63C9 /* KeypadThemeImportSession.swift in Sources */,
 				E72A17B3E8D6360F84E9378A /* KeypadThemeStore.swift in Sources */,
+				B85D017BBE33251E909D90E9 /* LastCall.m in Sources */,
 				9535395CD29644EA1998DA19 /* LaunchImagesStore.swift in Sources */,
 				2422CCDE00B1B66EE3860991 /* LaunchImagesView.swift in Sources */,
 				F7973329C6619DB654521849 /* LeanViewStubs.swift in Sources */,
@@ -2434,6 +2445,7 @@
 				E1BE3C60BDF3A986C72935B7 /* MGQuery.m in Sources */,
 				C21AC7C5EC73EE963FD18AFD /* MigFilterBypassThread.m in Sources */,
 				567C0029B9E600B546CB4532 /* MilkyWay_MWBackgrounderManager.s in Sources */,
+				64AD73089E3E0DA76D1DDA6F /* MilkyWay_MWKeyboard.s in Sources */,
 				41C9E8DFF28B832FF50C0C91 /* MilkyWay_MWPassthroughWindow.s in Sources */,
 				EED7D37BE16E16DD89D17387 /* MilkyWay_MWSceneHelper.s in Sources */,
 				0896F06611674047C6DF6CA4 /* MilkyWay_MWThemeManager.s in Sources */,
@@ -2775,7 +2787,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 44;
+				CURRENT_PROJECT_VERSION = 45;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_BITCODE = NO;
@@ -2796,7 +2808,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 3.9.9;
+				MARKETING_VERSION = 3.9.10;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -2889,7 +2901,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 44;
+				CURRENT_PROJECT_VERSION = 45;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "";
 				ENABLE_BITCODE = NO;
@@ -2904,7 +2916,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 3.9.9;
+				MARKETING_VERSION = 3.9.10;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

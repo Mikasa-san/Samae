@@ -1094,11 +1094,129 @@ static bool ds_layout26_renew_icon_cache(uint64_t mgr, const RC_SBIconImageInfo 
     return true;
 }
 
+// The badge of an icon: its size, the size of its number and its place at the
+// icon's corner. They stand next to the icon size in the layout configuration.
+typedef struct { double width, height, fontSize, x, y; } RC_Badge;
+
+static bool rc_read_badge(uint64_t badge, RC_Badge *out)
+{
+    *out = (RC_Badge){0};
+    return r_msg2_main_struct_ret(badge, "size", &out->width, 2 * sizeof(double), NULL, 0, NULL, 0, NULL, 0, NULL, 0) &&
+           r_msg2_main_struct_ret(badge, "fontSize", &out->fontSize, sizeof(double), NULL, 0, NULL, 0, NULL, 0, NULL, 0) &&
+           r_msg2_main_struct_ret(badge, "offset", &out->x, 2 * sizeof(double), NULL, 0, NULL, 0, NULL, 0, NULL, 0) &&
+           out->width >= 0.0 && out->width <= 80.0 && out->height >= 0.0 && out->height <= 80.0 &&
+           out->fontSize >= 0.0 && out->fontSize <= 60.0 && fabs(out->x) <= 60.0 && fabs(out->y) <= 60.0;
+}
+
+static bool rc_badge_equal(const RC_Badge *a, const RC_Badge *b)
+{
+    return fabs(a->width - b->width) < 0.01 && fabs(a->height - b->height) < 0.01 &&
+           fabs(a->fontSize - b->fontSize) < 0.01 && fabs(a->x - b->x) < 0.01 && fabs(a->y - b->y) < 0.01;
+}
+
+static bool rc_badge_from_defaults(NSString *key, RC_Badge *out)
+{
+    NSArray *a = [NSUserDefaults.standardUserDefaults arrayForKey:key];
+    if (a.count != 5) return false;
+    for (id v in a) if (![v isKindOfClass:NSNumber.class]) return false;
+    *out = (RC_Badge){ [a[0] doubleValue], [a[1] doubleValue], [a[2] doubleValue], [a[3] doubleValue], [a[4] doubleValue] };
+    return true;
+}
+
+static void rc_badge_to_defaults(NSString *key, const RC_Badge *b)
+{
+    [NSUserDefaults.standardUserDefaults setObject:@[ @(b->width), @(b->height), @(b->fontSize), @(b->x), @(b->y) ] forKey:key];
+}
+
+static RC_Badge rc_scale_badge(const RC_Badge *native, double scale)
+{
+    if (scale == 1.0) return *native;
+    // 0 means SpringBoard's own 26 pt and 16 pt. Whole points: SpringBoard rounds
+    // the width up, and a badge with one digit would not be round.
+    return (RC_Badge){
+        .width    = round((native->width > 0.0 ? native->width : 26.0) * scale),
+        .height   = round((native->height > 0.0 ? native->height : 26.0) * scale),
+        .fontSize = (native->fontSize > 0.0 ? native->fontSize : 16.0) * scale,
+        .x = native->x * scale, .y = native->y * scale,
+    };
+}
+
+// The layout keeps the badge fonts it once made. Key-value coding raises for an
+// unknown key, so look for the field first.
+static void rc_forget_font(uint64_t layout, const char *field)
+{
+    uint64_t cls = r_dlsym_call(R_TIMEOUT, "object_getClass", layout, 0, 0, 0, 0, 0, 0, 0);
+    uint64_t name = cls ? r_alloc_str(field) : 0;
+    uint64_t ivar = name ? r_dlsym_call(R_TIMEOUT, "class_getInstanceVariable", cls, name, 0, 0, 0, 0, 0, 0) : 0;
+    if (name) r_free(name);
+    uint64_t key = ivar ? r_cfstr(field) : 0;
+    if (key) r_msg2_main(layout, "setValue:forKey:", 0, key, 0, 0);
+}
+
+// Badges as large as their icons. As for the icon size, the stock values are
+// remembered next to ours, so a second run doesn't scale them twice.
+static bool ds_layout26_scale_badges(uint64_t provider, const char *location, uint64_t cfg,
+                                     NSString *where, double scale)
+{
+    uint64_t current = r_responds(cfg, "setIconAccessoryVisualConfiguration:")
+        ? r_msg2_main(cfg, "iconAccessoryVisualConfiguration", 0, 0, 0, 0) : 0;
+    RC_Badge cur;
+    if (!r_is_objc_ptr(current) || !r_responds(current, "setSize:") || !r_responds(current, "setFontSize:") ||
+        !r_responds(current, "setOffset:") || !rc_read_badge(current, &cur)) {
+        printf("[LAYOUT26] %s: badge size not readable\n", location);
+        return scale == 1.0;
+    }
+    NSString *nativeKey = [@"LayoutBadgeNative" stringByAppendingString:where];
+    NSString *appliedKey = [@"LayoutBadgeApplied" stringByAppendingString:where];
+    NSString *prevKey = [@"LayoutBadgeAppliedPrev" stringByAppendingString:where];
+    RC_Badge native, applied, prev;
+    bool haveApplied = rc_badge_from_defaults(appliedKey, &applied);
+    bool ours = (haveApplied && rc_badge_equal(&cur, &applied)) ||
+                (rc_badge_from_defaults(prevKey, &prev) && rc_badge_equal(&cur, &prev));
+    if (!ours || !rc_badge_from_defaults(nativeKey, &native)) {
+        native = cur;
+        rc_badge_to_defaults(nativeKey, &native);
+    }
+    RC_Badge want = rc_scale_badge(&native, scale);
+    if (haveApplied && !rc_badge_equal(&applied, &want)) rc_badge_to_defaults(prevKey, &applied);
+    rc_badge_to_defaults(appliedKey, &want);
+    if (rc_badge_equal(&cur, &want)) return true;
+
+    // A copy: other layouts may share this one.
+    uint64_t badge = r_msg2_main(current, "copy", 0, 0, 0, 0);
+    if (!r_is_objc_ptr(badge)) return false;
+    double size[2] = { want.width, want.height }, offset[2] = { want.x, want.y };
+    r_msg2_main_raw(badge, "setSize:", size, sizeof(size), NULL, 0, NULL, 0, NULL, 0);
+    bool ok = r_last_main_ok();
+    r_msg2_main_raw(badge, "setFontSize:", &want.fontSize, sizeof(double), NULL, 0, NULL, 0, NULL, 0);
+    ok = r_last_main_ok() && ok;
+    r_msg2_main_raw(badge, "setOffset:", offset, sizeof(offset), NULL, 0, NULL, 0, NULL, 0);
+    ok = r_last_main_ok() && ok;
+    if (ok) {
+        r_msg2_main(cfg, "setIconAccessoryVisualConfiguration:", badge, 0, 0, 0);
+        uint64_t loc = r_cfstr(location);
+        uint64_t layout = loc ? r_msg2_main(provider, "layoutForIconLocation:", loc, 0, 0, 0) : 0;
+        if (r_is_objc_ptr(layout)) {
+            rc_forget_font(layout, "_accessoryFont");
+            rc_forget_font(layout, "_accessoryBoldFont");
+        }
+        RC_Badge got;
+        ok = rc_read_badge(r_msg2_main(cfg, "iconAccessoryVisualConfiguration", 0, 0, 0, 0), &got) &&
+             rc_badge_equal(&got, &want);
+    }
+    r_release(badge);
+    printf("[LAYOUT26] %s badge %.1f -> %.1f pt, number %.1f -> %.1f pt%s\n", location, cur.width, want.width,
+           cur.fontSize, want.fontSize, ok ? "" : " (NOT verified)");
+    return ok;
+}
+
 // Returns false with *unavailable = true when nothing was changed and the
 // caller should use the per-page fallback.
 static bool ds_layout26_apply_shared(uint64_t ctrl, uint64_t mgr,
                                      const RC_UIEdgeInsets *homeExtra, const RC_UIEdgeInsets *dockExtra,
-                                     double homeScale, double dockScale, bool *unavailable)
+                                     double homeScale, double dockScale,
+                                     double homeBadgeScale, double dockBadgeScale,
+                                     bool *unavailable)
 {
     *unavailable = true;
     uint64_t provider = rc_list_layout_provider(ctrl, mgr);
@@ -1156,6 +1274,17 @@ static bool ds_layout26_apply_shared(uint64_t ctrl, uint64_t mgr,
                gotInfo.width, gotInsets.top, gotInsets.left, gotInsets.bottom, gotInsets.right,
                set ? "" : " (NOT verified)");
         ok = set && ok;
+        RC_SBIconImageInfo nativeInfo = {0};
+        double badgeScale = t[i].dock ? dockBadgeScale : homeBadgeScale;
+        const bool followIcon = badgeScale <= 0.0;
+        if (followIcon) badgeScale = t[i].dock ? dockScale : homeScale;
+        // By what the icons really became: their size is rounded to whole pixels.
+        if (followIcon && badgeScale != 1.0 &&
+            rc_info_from_defaults([@"LayoutIconInfoNative" stringByAppendingString:t[i].where], &nativeInfo) &&
+            nativeInfo.width > 0.0)
+            badgeScale = gotInfo.width / nativeInfo.width;
+        ok = ds_layout26_scale_badges(provider, t[i].location, t[i].cfg, t[i].where,
+                                      badgeScale) && ok;
     }
 
     // Before the rebuild, so the new icon views get the new cache.
@@ -1184,7 +1313,8 @@ static bool ds_layout26_apply_shared(uint64_t ctrl, uint64_t mgr,
 
 static bool SamaeTerminusLayoutExtrasApplyInSessionIos26(double exL, double exR, double exT, double exB,
                                                     double dockExL, double dockExR,
-                                                    double homeScale, double dockScale)
+                                                    double homeScale, double dockScale,
+                                                    double homeBadgeScale, double dockBadgeScale)
 {
     printf("[LAYOUT26] home=+L%.1f/R%.1f/T%.1f/B%.1f dock=+L%.1f/R%.1f homeScale=%.2f dockScale=%.2f\n",
            exL, exR, exT, exB, dockExL, dockExR, homeScale, dockScale);
@@ -1205,9 +1335,10 @@ static bool SamaeTerminusLayoutExtrasApplyInSessionIos26(double exL, double exR,
     RC_UIEdgeInsets dockExtra = { .top = 0.0, .left = dockExL, .bottom = 0.0, .right = dockExR };
     bool unavailable = false;
     bool sharedOK = ds_layout26_apply_shared(ctrl, mgr, &homeExtra, &dockExtra,
-                                             homeScale, dockScale, &unavailable);
+                                             homeScale, dockScale,
+                                             homeBadgeScale, dockBadgeScale, &unavailable);
     if (!unavailable) return sharedOK;
-    printf("[LAYOUT26] falling back to per-page adjustments; new pages stay stock\n");
+    printf("[LAYOUT26] falling back to per-page adjustments; new pages and badges stay stock\n");
     // The stock margins aren't known here, so there is no safe limit outward.
     if (exL < 0.0 || exR < 0.0 || exT < 0.0 || exB < 0.0) {
         printf("[LAYOUT26] icons can't be moved outward this way; using 0 instead\n");
@@ -1391,11 +1522,13 @@ static bool SamaeTerminusLayoutExtrasApplyInSessionIos26(double exL, double exR,
 
 bool SamaeTerminusLayoutExtrasApplyInSession(double exL, double exR, double exT, double exB,
                                        double dockExL, double dockExR,
-                                       double homeScale, double dockScale)
+                                       double homeScale, double dockScale,
+                                       double homeBadgeScale, double dockBadgeScale)
 {
     if (ds_layout_ios_major() >= 26) {
         return SamaeTerminusLayoutExtrasApplyInSessionIos26(exL, exR, exT, exB,
-                                                        dockExL, dockExR, homeScale, dockScale);
+                                                        dockExL, dockExR, homeScale, dockScale,
+                                                        homeBadgeScale, dockBadgeScale);
     }
     bool homeOK = rc_home_spacing(exL, exR, exT, exB, false);
     bool dockOK = rc_dock_spacing(dockExL, dockExR, false);
@@ -1418,5 +1551,5 @@ bool SamaeTerminusLayoutExtrasRestoreInSession(void)
     // image caches. Saved slider values remain in NSUserDefaults for a later
     // re-enable; only the caller's applied-state marker is cleared.
     return SamaeTerminusLayoutExtrasApplyInSession(0.0, 0.0, 0.0, 0.0,
-                                             0.0, 0.0, 1.0, 1.0);
+                                             0.0, 0.0, 1.0, 1.0, 0.0, 0.0);
 }

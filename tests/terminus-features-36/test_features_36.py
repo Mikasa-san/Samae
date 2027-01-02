@@ -171,8 +171,8 @@ hits = [p.name for p in ui_files if brand.search(text(p))]
 check(not hits, "new UI files carry no legacy vendor branding" + (f" ({', '.join(hits)})" if hits else ""))
 
 project = text(ROOT / "project.yml")
-check('MARKETING_VERSION: "3.9.9"' in project and 'CURRENT_PROJECT_VERSION: "44"' in project,
-      "project version is 3.9.9 (44)")
+check('MARKETING_VERSION: "3.9.10"' in project and 'CURRENT_PROJECT_VERSION: "45"' in project,
+      "project version is 3.9.10 (45)")
 changelog = text(ROOT / "CHANGELOG.md")
 check("## 3.6 (" in changelog, "CHANGELOG has the 3.6 entry")
 versions = json.loads(text(SRC / "Resources/changelog.json"))["versions"]
